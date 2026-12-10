@@ -419,6 +419,7 @@ struct Search<'a> {
     ckr: Option<ck::Solver<'a>>,  // the kernel, for the root test with its sets
     complete: bool,               // run the completion search on every set that passes the root test
     extra: Option<(&'a Vec<Mask>, &'a Vec<u8>)>, // rows to count the final sets against
+    dual2: bool,                  // the two-row bound of the rank-one phase
     dual_rounds: usize,
     tail_on: bool,              // the rank-one phase in one word (rank one last, all 49 in the last word)
     tact: Vec<Vec<(u64, u8)>>,  // per depth in that phase: (row restricted to the rank-one candidates, what is left)
@@ -455,7 +456,7 @@ impl<'a> Search<'a> {
         let mut live: Vec<Vec<(u32, u16)>> = (0..=R22).map(|_| Vec::new()).collect();
         live[0] = (0..md.ng).map(|g| (g as u32, INF)).collect();
         let forb: Vec<Vec<Mask>> = (0..=R22).map(|_| vec![[0u64; 8]; NE]).collect();
-        Search { md, kmin, kmax, rank1_mask, class_of, above, set: Vec::new(), fm: [0; 8], k1: 0, act, live, st: Stats::new(), out: Vec::new(), check_canon: 0, split: 0, jobs: Vec::new(), typecut: false, root: None, resid: None, keep_sets: true, tick: 0, deadline: None, forb, cand_at: vec![[0u64; 8]; R22 + 2], ckr: None, complete: false, extra: None, dual_rounds: 4, tail_on: md.class_rank[2] == 1 && md.class_start[2] >= 448, tact: (0..=R22 + 1).map(|_| Vec::new()).collect(), tforb: vec![[0u64; 64]; R22 + 2], dual: false, sav: Vec::new(), ord: Vec::new() }
+        Search { md, kmin, kmax, rank1_mask, class_of, above, set: Vec::new(), fm: [0; 8], k1: 0, act, live, st: Stats::new(), out: Vec::new(), check_canon: 0, split: 0, jobs: Vec::new(), typecut: false, root: None, resid: None, keep_sets: true, tick: 0, deadline: None, forb, cand_at: vec![[0u64; 8]; R22 + 2], ckr: None, complete: false, extra: None, dual2: false, dual_rounds: 4, tail_on: md.class_rank[2] == 1 && md.class_start[2] >= 448, tact: (0..=R22 + 1).map(|_| Vec::new()).collect(), tforb: vec![[0u64; 64]; R22 + 2], dual: false, sav: Vec::new(), ord: Vec::new() }
     }
     // is F0 + u canonical, given the live list of F0?  fills the live list of the child
     fn canon_child(&mut self, d: usize, u: usize) -> bool {
@@ -927,6 +928,8 @@ impl<'a> Search<'a> {
                 let mut dead = false;
                 let dual = self.dual;
                 let mut sum_sav = 0u32;
+                let mut g1 = 0u32;
+                let mut m1 = 0u64;
                 for &(m, res) in act_in.iter() {
                     let res2 = res - ((m & ubit != 0) as u8);
                     if res2 == 0 || res2 as u32 >= need2 {
@@ -942,12 +945,32 @@ impl<'a> Search<'a> {
                     }
                     act_out.push((m, res2));
                     sum_sav += inc - res2 as u32;
+                    if inc - res2 as u32 > g1 {
+                        g1 = inc - res2 as u32;
+                        m1 = m;
+                    }
                 }
                 if dead {
                     self.st.rej_look[d] += 1;
                     continue;
                 }
                 let slack = cnt - need2;
+                if self.dual2 && 2 * g1 > slack {
+                    // two rows: the row that saves most, and the row that saves most beyond it.  A second row saves
+                    // at most what the first does, so this is tried only when twice the first can pass the slack.
+                    let free = cu & !m1;
+                    let mut g2 = 0u32;
+                    for &(m, res2) in act_out.iter() {
+                        let g = (m & free).count_ones().saturating_sub(res2 as u32);
+                        if g > g2 {
+                            g2 = g;
+                        }
+                    }
+                    if g1 + g2 > slack {
+                        self.st.rej_dual[d] += 1;
+                        continue;
+                    }
+                }
                 if dual && sum_sav > slack {
                     // a bound from several rows: at most (what is left in the chosen rows) + (candidates outside
                     // them) elements can still come.  In each round the row that saves most beyond the candidates
@@ -1479,6 +1502,7 @@ fn main() {
     let mut shuffle = false;
     let mut dual = false;
     let mut no_tail = false;
+    let mut dual2 = false;
     let mut fast_root = false;
     let mut count_rows: Option<String> = None;
     let mut complete = false;
@@ -1510,6 +1534,7 @@ fn main() {
             "--shuffle" => shuffle = true,
             "--dual" => dual = true,
             "--no-tail" => no_tail = true,
+            "--dual2" => dual2 = true,
             "--fast-root" => fast_root = true,
             "--count-rows" => { i += 1; count_rows = Some(args[i].clone()); }
             "--complete" => { fast_root = true; complete = true; }
@@ -1758,6 +1783,7 @@ fn main() {
                         s.typecut = typecut;
                         s.dual = dual;
                         s.dual_rounds = dual_rounds;
+                        s.dual2 = dual2;
                         if no_tail {
                             s.tail_on = false;
                         }

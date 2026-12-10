@@ -1,0 +1,4 @@
+search: 10989005 nodes and 2037189 solutions in this run, 77.9 s wall on 10 threads
+TOTAL with earlier runs: nodes 10989005, solutions 2037189, check value 68f89886b999e8bd
+completion search on every solution (with earlier runs): 2037189 refuted, 0 SATISFIABLE, 0 over the node limit; 50551201 nodes; 1168514 of this run with at most one node
+       78.20 real       137.88 user         0.32 sys

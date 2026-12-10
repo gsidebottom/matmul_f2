@@ -1,0 +1,4 @@
+target: 63 functionals, symmetry on; 1227 instances of 19 terms
+instances 1227: UNSAT 1227 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; 5.32 s on 4 threads
+nodes 183175 in all, 149.29 an instance; 0 instances (0.0%) with at most one node
+exit 0

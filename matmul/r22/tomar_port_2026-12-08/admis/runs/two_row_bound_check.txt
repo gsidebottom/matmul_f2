@@ -1,0 +1,14 @@
+the two-row bound of the rank-one phase (--dual2), 2026-12-09 23:50
+two jobs without the line cap, one thread each, side by side:
+index nodes sets rootok final check secs done respect-line-cap check refuted sat over compnodes
+--- without the two-row bound:
+84 50501360 748715 76408 76408 b452a1793140164a 132.256 1 28241 3c35f83aa9b87596 76408 0 0 1644759
+28 142516405 1301307 151504 151504 6047c31de65309c3 336.853 1 85624 c17528088a2c8849 151504 0 0 3102532
+--- with it:
+84 22737939 748715 76408 76408 b452a1793140164a 113.811 1 28241 3c35f83aa9b87596 76408 0 0 1644759
+28 66381076 1301307 151504 151504 6047c31de65309c3 289.963 1 85624 c17528088a2c8849 151504 0 0 3102532
+
+[exited with code 0]
+
+the 16 benchmark jobs of the capped search:
+two-row bound: nodes 55934666 (107153744 without), sets 351422, final 29093, respecting the line cap 29093, refuted 29093, satisfiable 0; thread-seconds 203.0; jobs differing from the full run in sets/root-ok/final/check value: 0

@@ -4,17 +4,125 @@
 dense style of the logic repository's doc/matmul_plan.md. The entries up
 to 2026-12-10 were written there and copied from it (logic commit
 865f0aa6 and its working tree); later entries are written here. "logic"
-names that repository. Paths are relative to the root of this repository;
-a path that does not exist here (matmul/r22/exact_leaf_2026-12-08/, the
-Rust sources of the probe, tools/) is a path of logic. The earlier
-history of logic's matmul track, 2026-07-02 to 2026-12-08 (scheme
-searches, the certified rank ladder, the substitution game), stays in
-logic.*
+names that repository. Paths are relative to the root of this
+repository; a path that does not exist here
+(matmul/r22/exact_leaf_2026-12-08/, the Rust sources of the probe,
+tools/) is a path of logic. The earlier history of logic's matmul track,
+2026-07-02 to 2026-12-08 (scheme searches, the certified rank ladder,
+the substitution game), stays in logic.*
 
 ---
 
 ## 0. Log
 
+- **THE WORK MOVES TO THE matmul_f2 REPOSITORY (2026-12-10, 09:00;
+  and_i_try session)**: Greg: "Can you factor the work we are doing on
+  F_2 matrix multiplication out of logic into a new repo matmul_f2 that
+  we can push to github. Leave a copy behind in logic for now, do all
+  subsequent work in matmul_f2." DONE: ~/projects/matmul_f2, branch
+  main, no remote, nothing pushed. As for and_i_try (copied from logic
+  at 83a3e3a), the paths are kept and the history is not: FIRST COMMIT =
+  matmul/r22/tomar_port_2026-12-08 of logic 865f0aa6, blob for blob (220
+  files, 7 MB), the entries of logic's doc/matmul_plan.md on this work
+  under a new header, and README.md, NOTICE, LICENSE (Apache 2.0 as
+  logic), CLAUDE.md, .gitignore. SECOND COMMIT = what was not committed
+  in logic: classes/, admis.rs with --dual2 and its check, the two
+  entries of 2026-12-09 23:56 and 2026-12-10 08:00, and this one. SCOPE:
+  the work on rank_F2(<3,3,3>) >= 23 after Tomar's proof, nothing else.
+  NOT COPIED: the rest of logic's matmul track (573 commits since
+  2026-07-02: scheme searches, other fields, fastmm, the papers, the
+  older rank ladder and its CNFs under matmul/r22), the exact-leaf
+  records (matmul/r22/exact_leaf_2026-12-08/) and the probe's Rust code
+  they belong to, and the run in progress: admis/runs/nocap_full/ stays
+  in logic until the run ends, then its records come here. PROVENANCE
+  CHECK: no file here equals a file of Tomar's two repositories (sha256
+  of 456 of his source, script and text files against all files here);
+  NOTICE lists what is derived from them: his command lines, numbers and
+  rows from his data used as gates, and the Rust programs written after
+  his completion search. Both of his repositories are Apache 2.0. logic
+  keeps its copy, with the same changes uncommitted in its working tree
+  and a pointer to here at the top of its plan. BEFORE A PUSH, Greg's
+  call: the visibility of the GitHub repository, and whether the plan
+  entries keep their quotes of his instructions.
+- **WHAT THE ROUTE WILL AND WILL NOT GIVE; THE 66 SMALL CLASSES ARE NOT
+  COVERED YET (2026-12-10, 08:00; and_i_try session)**: Greg: "What will
+  we have when this completes in 375 to 395 CPU hours? Is the fix
+  running?" ANSWER GIVEN: a recomputation of the searches behind rank >=
+  23 by our own programs that agrees with his counts, NOT a checked
+  proof: no certificates, no checker; the main gate (75,177,701) covers
+  only the final sets that respect the line cap, about a fifth of them;
+  the paper's mathematics and the Rudich-Rousseau table are taken as
+  given. COST LIKE FOR LIKE: his 478,076 vCPU-h is provisioned capacity
+  and pays for search, certificates and the compiled Lean check; his
+  search programs on this Mac extrapolate to 15,000-20,000 CPU-h; this
+  route 375-395: about 1,200x under the published number, 40-50x under
+  his search here. His compiled checker takes 1-2 ms a search node and
+  our tree has 2.7e11 nodes: a checker for this route needs its own
+  design, not sized. CORRECTION, FOUND WHILE ANSWERING: the paper raises
+  111 classes, 88 by enumeration (Table 2: dim 1: 1; dim 2: 3; dim 3:
+  27; dim 4: 36; dim 5: 21) and 23 by monotonicity. The route covers the
+  point and the 21 large classes of the kernel repository (18 planes, 3
+  lines: 6,180,960,325 of the leaves, 99.7%; their node and leaf sums
+  equal the table's dim-2 row and all but 1,040,154 nodes / 180,973
+  leaves of its dim-3 row). THE OTHER 66 ENUMERATIONS (9 planes, 36 of
+  dimension 4, 21 of dimension 5: 48,170,436 nodes, 16,528,928 leaves, a
+  few CPU-minutes) HAVE NO INSTANCE FILES HERE: his first repository
+  holds 57 of them only as Lean constants (lean/E1/IP_e<c>.lean, written
+  by enum/e1consts.py from c<c>/ipns), among them 303 and 321, the
+  "crowns" of the kernel proof. They need a decoder or a generator from
+  the table: programming, not CPU. STATE OF THE FULL RUN at 07:29: 450 of
+  5,406 jobs (all 100 head jobs, 350 of the 400 middle ones), 5.33e10
+  nodes, 321,725,116 final sets, all refuted, 0 satisfiable, 0 over the
+  limit, 62,420,688 respect the line cap; 104 CPU-h; expect about 250
+  and the end between 17:00 and 19:00. THE FIX (rarest-first orders) IS
+  NOT RUNNING: all 14 cores are on the rank-22 run and background
+  priority gets about 8% of a core. PREPARED meanwhile (scratch
+  classes/prep, ipenum_h): --hard-out FILE writes the solutions that the
+  completion search does not refute (over the node limit or completed),
+  a job's before its line in the job log; gate on 150 jobs of class 460
+  with the limit at 40 nodes: 1,227 written = the job log's count, the
+  standalone kernel refutes all 1,227, and the node totals add up
+  exactly (116,494 - 1,227 x 41 + 183,175 = 249,362 = a run without a
+  limit). In class 420 one job of 600 holds almost all the hard leaves.
+- **THE FULL RANK-22 RUN WITHOUT THE LINE CAP IS STARTED; THE CLASS
+  RAISES MEASURED A FIRST TIME (2026-12-09, 23:56; and_i_try session)**:
+  Greg: "Please commit, measure the class raises starting now, then
+  launch the full run." COMMIT 865f0aa6 (kernel, faster admis, sizing).
+  CLASS RAISES (records matmul/r22/tomar_port_2026-12-08/classes/): the
+  21 class enumerations of his kernel proof have 2.9955e10 nodes and
+  6.181e9 leaves (rootjobs.tsv), 5.21e9 of the leaves in the line
+  classes 485 / 487 / 490. ipenum now carries the kernel (--complete --E
+  basis: every solution refuted on the spot); gate: plane class 460
+  whole, his order: 2,037,189 solutions = his leaves, all refuted
+  inside, 50,551,201 completion nodes, 138 CPU-s (his enumeration with
+  gen7 certificates: 594 here). FIRST MEASUREMENT WITH HIS ORDERS, 600
+  random jobs a class with a time limit, scaled by his leaves: plane
+  classes about 38 CPU-h, line classes about 284 (24 / 199 / 61): worse
+  than my estimate of 70-175, and biased (small, time-limited samples).
+  With his order my LP-free enumeration wastes nodes: 6-360 enumeration
+  nodes a leaf against his 3.5-5.5. One sampled leaf of class 420 passed
+  3e6 completion nodes. THE ORDER AGAIN: labels sorted by how often they
+  occur in sampled solutions, rarest first (freq_order.py). Line class
+  487, 600 random jobs run to the end, enumeration only: 0.86 us a node
+  against 6.5, 76-130 rows that can bind at depths 13-15 against
+  380-1,030, 18 nodes a leaf against 5.4; about 11 CPU-h for the class's
+  enumeration, and with completions (23 nodes a leaf) about 54, not 199.
+  ESTIMATE, to be replaced by runs: line classes about 92 (54 / 32 / 6),
+  plane classes 20-38: class raises 110-130 CPU-h. THE FULL RUN
+  (admis/runs/nocap_full/: run.sh, the binary, its source, the job log):
+  case II without the 441 line rows, type condition, root test,
+  completion search on every final set, --count-rows on the 441 rows, 14
+  threads, resumable, 72-hour limit, caffeinate. Source = 865f0aa6 plus
+  --dual2: in the rank-one phase, the row that saves most (found in the
+  filter loop) and the row that saves most beyond it, tried only when
+  twice the first passes the slack; checked on two jobs without the cap
+  side by side (132 -> 114 s and 337 -> 290 s, nodes more than halved,
+  sets / final sets / check values / line-cap counts / completions
+  equal) and on the 16 capped benchmark jobs (equal job by job).
+  EXPECTED: about 260 CPU-h, 19-21 h of wall time. THE GATE: the final
+  sets that respect the 441 rows must number 75,177,701; no set may be
+  satisfiable. BUDGET OF THE ROUTE, all estimates: search about 260, the
+  point 4, class raises 110-130: about 375-395 CPU-h.
 - **THE COMPLETION KERNEL: HIS TREE, A NODE 7-12x CHEAPER; THE PLANE
   CAPS MEASURED, AND THEY ARE THE WRONG PLACE TO SPEND IT (2026-12-09,
   and_i_try session; records
