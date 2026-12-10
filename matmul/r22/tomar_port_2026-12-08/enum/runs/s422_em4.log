@@ -1,0 +1,39 @@
+lenum: dense add/undo on, bitmap separation on, leaf check from counts on
+vsep: 2761 separable rows (identity: AVX-512 pass)
+R 19 N 63 rows 2761 (avg incidences 372) lookahead rows 714 group 8
+frontier loaded from /private/tmp/claude-501/-Users-greg-projects-and-i-try/fdf9efe8-cc23-466a-af28-b22f9fdc339a/scratchpad/tomar/e1g/ip/fr422_d6.txt: 138846 jobs
+frontier hash 384013d6479da859 (138846 nodes)
+resumed 0 done
+e1p: writing e_47088_t*.e1p (IP 2761 rows)
+t=60s done 0/138846 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 551006 heavy 0
+rss 0.00 GB
+FINAL t=85s done 2/138846 (0.001%) nodes 2.692e+06 mean 1.346e+06 EST 1.869e+11 rate 3.18e+04 n/s ETA 1.63e+03 h leaves 551006 heavy 0
+e1p: 2 jobs converted (258728 literals, 2692252 st-nodes, 0.051 ms per st-node), 0 jobs with leaves and 0 failures written as traces
+gen7: 551006 leaf certificates (1 by the fit fallback) in 124.00 s, 0 over maxnodes, 0 SAT, 0 not encodable, 0 over E1P_EXTBITS (external)
+e1p split: check 4.401 s, emit 129.609 s (gen7 124.002 s of it), mirror 1.822 s
+depth hist: 0 0 0 0 0 0 2 33 231 1273 4962 16527 44732 111814 259764 423896 440614 386376 451022 551006
+d63: kill duals sparsified to <= 63 rows 0, not sparsifiable 0
+PACKLP solves 4084749 pivots 48507455 fails 0 fallbacks 0
+LP calls/kills by depth: d6 2/0+0+s0 d7 33/19+0+s0 d8 214/117+17+s0 d9 1143/715+130+s0 d10 4400/2935+562+s0 d11 15304/11017+1223+s0 d12 43344/31440+1388+s0 d13 110303/81457+1511+s0 d14 258408/186770+1356+s0 d15 422418/299617+1478+s0 d16 439138/241915+1476+s0 d17 385676/74929+700+s0 d18 451022/0+0+s0  rounds 4084749 fails 0 fixed 467133
+jobs with an infeasible prefix (no leaves): 0
+DONE frontier run leaves 551006 heavy 0
+       84.70 real       162.62 user         0.48 sys
+          1780006912  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              120153  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                   2  voluntary context switches
+                7903  involuntary context switches
+            15914336  instructions retired
+             5995287  cycles elapsed
+             1016096  peak memory footprint
+EXIT 0
+output kB 116872

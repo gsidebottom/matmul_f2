@@ -1,0 +1,7 @@
+case II of the rank-22 search WITHOUT the 441 line-cap rows: a sample by part of the depth-5 frontier (5,406 jobs),
+faster search (one-word rank-one phase, kernel root test) with the completion search on every final set, 2026-12-09
+head : 100 jobs, 7 sampled, 7 finished; thread-s 6058 (largest job 2059), nodes 1.437e+09, sets 3.795e+07, final 9918547; scaled: 24.0 CPU-h, nodes 2.053e+10, sets 5.421e+08, final 1.417e+08
+mid  : 400 jobs, 16 sampled, 14 finished; thread-s 12309 (largest job 2996), nodes 4.116e+09, sets 4.624e+07, final 7060088; scaled: 85.5 CPU-h, nodes 1.029e+11, sets 1.156e+09, final 1.765e+08 (LOWER BOUNDS: unfinished jobs)
+rest : 4906 jobs, 80 sampled, 80 finished; thread-s 8543 (largest job 1801), nodes 2.463e+09, sets 1.188e+07, final 1310357; scaled: 145.5 CPU-h, nodes 1.511e+11, sets 7.283e+08, final 8.036e+07
+all 5,406 jobs: at least 255 CPU-h, nodes 2.745e+11, sets 2.426e+09, final 3.986e+08
+the capped case II for comparison: 30.4e9 nodes, 4.03e8 sets, 7.52e7 final; 54 CPU-h with the old code

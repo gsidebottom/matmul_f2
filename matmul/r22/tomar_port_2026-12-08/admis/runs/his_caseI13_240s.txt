@@ -1,0 +1,4 @@
+t=121s done 1/3 (33.333%) mean 0 sd 0 max 0 | EST total 3 +- 0 nodes | rate 0 n/s | ETA 0 h | leaves 40637 profiles 5788 | wl nodes 0 d5 0/0 d6 0/0 d7 0/0 d8 0/0 | MIS 3780/0/1317105 V 0 ms 0.32 m4 0/251 m5 0/962 m6 0/2577 m7 0/3646 m8 0/2739 m9 0/1159 m10 3780/16324 m11 0/54175 m12 0/137501 m13 0/2
+t=181s done 1/3 (33.333%) mean 0 sd 0 max 0 | EST total 3 +- 0 nodes | rate 0 n/s | ETA 0 h | leaves 67870 profiles 10267 | wl nodes 0 d5 0/0 d6 0/0 d7 0/0 d8 0/0 | MIS 5112/0/2004526 V 0 ms 0.31 m4 0/260 m5 0/1078 m6 0/2957 m7 0/4228 m8 0/3323 m9 0/1568 m10 5112/22231 m11 0/75719 m12 0/197332 m13 0
+      240.12 real      2319.48 user         3.90 sys
+EXIT 124

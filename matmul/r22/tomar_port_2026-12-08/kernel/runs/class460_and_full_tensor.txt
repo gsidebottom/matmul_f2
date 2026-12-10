@@ -1,0 +1,7 @@
+20,000 leaves of plane class 460 (e1g/run/leaves460/q460_20k.a, target q460.t), one thread, 2026-12-09
+his tsolve4:  UNSAT 20000, 203,610 nodes, 5.47 s user, 47,253,162,923 instructions
+ckern (first build, his scan): 203,610 nodes, 0.94 s user, 19,306,223,078 instructions; per-leaf node counts all equal
+ckern (cheap dead-node test):  203,610 nodes, 0.47 s user,  7,274,206,587 instructions; per-leaf node counts all equal
+
+full tensor, 3,000 sets of the rank-22 search (admis/ts3k.txt): tsolve4 64,060 nodes, 4.03 s; ckern 64,060 nodes, 0.58 s; all equal
+full tensor, 30,000 sets: leafreasons 623,596 nodes, 75.98 CPU-s; ckern 623,596 nodes, 6.05 CPU-s; all equal

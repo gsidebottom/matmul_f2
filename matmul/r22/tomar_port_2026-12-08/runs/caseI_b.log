@@ -1,0 +1,31 @@
+loaded 8283457 table entries
+L16: preff 1 cntcanon 0 hstat 0
+L48: agedonate 60 agedepth 16 abortdone 0 drainfile -
+group 56448 identity 12844
+L90: linear image tables on
+L77: rootcut on
+split constraints 64
+leaf W-lists 4141728
+ lookahead dim 5: 3309747 subspaces, scan when A-need < 27
+ lookahead dim 6: 788035 subspaces, scan when A-need < 59
+ lookahead dim 7: 43435 subspaces, scan when A-need < 119
+ lookahead dim 8: 511 subspaces, scan when A-need < 242
+dual signs: upper-row +1 lower-row +1 (min form)
+LP: screen 0 sib 0 sfx 0 (from depth 0) inc 1 (boxchk 0), objective bound on -21.999999
+LP knobs: edge -1 scale 2 initdim 8 cheapdim 7 keepstop 1 sfxkeepstop 0 sfxnofull 0
+LP: depths 99..99, kept rows 3781613 nnz 112468643, init 511, cheap 38360, full separation on (to depth 99, mode 0), maxit 40, pool 1500, load 0.4s
+r2screen: 201390 static cap-2 rows, row masks 242 MB
+MIS: depths 4..20, node limit 20000, cap-1 rows 8904, child screen on (node limit 2000)
+leaf W-lists: 2423256 kept-tracked, 1688288 dominated by kept-tracked superspaces, 30184 summed at leaves (0.8s)
+frontier loaded from /private/tmp/claude-501/-Users-greg-projects-and-i-try/fdf9efe8-cc23-466a-af28-b22f9fdc339a/scratchpad/tomar/tables/frontier_d1_321.txt: 3 jobs, hash 11a4ee935adf1c72
+frontier depth 1: 3 nodes (nodes above 0, leaves above 0) in 0.0s
+ d0:0 d1:0
+resumed: 0 frontier nodes already done (0 nodes)
+t=60s done 2/3 (66.667%) mean 1.462e+04 sd 2.07e+04 max 2.923e+04 | EST total 4.385e+04 +- 4.4e+04 nodes | rate 484 n/s | ETA 0.00839 h | leaves 20357 profiles 3535 | wl nodes 0 d5 0/0 d6 0/0 d7 0/0 d8 0/0 | MIS 72/0/534999 V 0 ms 0.36 m4 0/959 m5 0/4537 m6 0/11256 m7 0/14888 m8 0/11379 m9 0/5178 m10 72/1495 m11 0/10350 m12 0/35155 m13 0/71151 m14 0/96283 m15 0/93895 m16 0/69722 m17 0/43104 m18 0/26858 m19 0/19960 m20 0/18830 | PRE cut 3681624 screened 8729164 limit 0 | VSKIP 6232940 norow 0 | DMIS nodes 486804 cut 72 kids 1842961 cut 864292 | CROW tests 241386 cut 7 limit 0 builds 158240 rows activated 0 Mcyc build 37 test 1190 | R2 full 21060 inc 304486 rows/build 152 try 2234556 cut 507392 | VSKIPLAST 40232 over 0 norow 0 | DOOM 1143501 | LP ms 0.0 | cpu 609s | ST 1:3/16/5/0/0/0/0/722 2:11/277/167/0/0/0/0/2600 3:110/5453/4494/0/0/0/0/14940 4:959/4537/0/65/0/0/722/5891 5:4537/11256/0/898/0/0/5681/8863 6:11256/14890/0/2607/0/0/25259/8747 7:14888/11383/0/5640/0/0/51253/5653 8:11379/5178/0/6038/0/0/57977/2312 9:5178/1495/0/3339/0/0/36963/633 10:1495/10352/0/980/0/72/18955/766 11:10350/35158/0/6114/0/0/125742/1297 12:35155/71158/0/23290/0/0/386192/2423 13:71155/96287/0/61498/0/0/694911/2816 14:96284/93901/0/101949/0/0/825872/2891 15:93895/69724/0/110876/0/0/694636/2405 16:69722/43104/0/92046/0/0/425327/1638 17:43104/26858/0/59618/0/0/199013/858 18:26858/19960/0/28155/0/0/87220/685 19:19960/18830/0/19772/0/0/35378/667 20:18830/19893/0/26201/0/0/10524/535 21:19893/20357/0/27524/0/0/0/371 22:20357/0/0/0/0/0/0/0 | prog 2.998683949
+FINAL t=66s done 3/3 (100.000%) mean 2.098e+05 sd 3.38e+05 max 6.002e+05 | EST total 6.294e+05 +- 5.9e+05 nodes | rate 9.47e+03 n/s | ETA 0 h | leaves 20880 profiles 3580 | wl nodes 0 d5 0/0 d6 0/0 d7 0/0 d8 0/0 | MIS 73/0/588012 V 0 ms 0.36 m4 0/1070 m5 0/5211 m6 0/13234 m7 0/17639 m8 0/13295 m9 0/5901 m10 73/1652 m11 0/11965 m12 0/41133 m13 0/81791 m14 0/107396 m15 0/101499 m16 0/73696 m17 0/44956 m18 0/27754 m19 0/20516 m20 0/19304 | PRE cut 4085126 screened 9785110 limit 0 | VSKIP 7163908 norow 0 | DMIS nodes 531662 cut 73 kids 2044859 cut 973288 | CROW tests 255705 cut 7 limit 0 builds 169247 rows activated 0 Mcyc build 40 test 1277 | R2 full 23163 inc 334519 rows/build 156 try 2551889 cut 562349 | VSKIPLAST 41152 over 0 norow 0 | DOOM 1353054 | LP ms 0.0 | cpu 666s | ST 1:3/16/5/0/0/0/0/722 2:11/293/175/0/0/0/0/2862 3:118/6143/5073/0/0/0/0/16266 4:1070/5211/0/65/0/0/761/6326 5:5211/13234/0/968/0/0/6222/9325 6:13234/17639/0/2769/0/0/28321/9064 7:17639/13295/0/6166/0/0/57833/5733 8:13295/5901/0/6532/0/0/64772/2329 9:5901/1652/0/3528/0/0/40486/637 10:1652/11965/0/1010/0/73/20773/778 11:11965/41133/0/6357/0/0/143241/1308 12:41133/81791/0/24854/0/0/449034/2433 13:81791/107396/0/66886/0/0/798936/2820 14:107396/101499/0/110837/0/0/923263/2892 15:101499/73696/0/118428/0/0/753089/2405 16:73696/44956/0/95725/0/0/451493/1638 17:44956/27754/0/61333/0/0/208936/858 18:27754/20516/0/28912/0/0/90568/685 19:20516/19304/0/20224/0/0/36516/667 20:19304/20403/0/26796/0/0/10882/535 21:20403/20880/0/28364/0/0/0/371 22:20880/0/0/0/0/0/0/0 | prog 3.000000000
+job-tree depth counts (scaled by 1/p below the sample depth): d1 3(3) d2 11(11) d3 118(118) d4 1070(1070) d5 5211(5211) d6 13234(1.323e+04) d7 17639(1.764e+04) d8 13295(1.33e+04) d9 5901(5901) d10 1652(1652) d11 11965(1.196e+04) d12 41133(4.113e+04) d13 81791(8.179e+04) d14 107396(1.074e+05) d15 101499(1.015e+05) d16 73696(7.37e+04) d17 44956(4.496e+04) d18 27754(2.775e+04) d19 20516(2.052e+04) d20 19304(1.93e+04) d21 20403(2.04e+04) d22 20880(2.088e+04)
+EST job-tree nodes 6.294e+05
+DONE frontier run: profiles 3580 (minr1 cuts 143, jobs cut at replay 0, skipped as done elsewhere 0, abandoned as done elsewhere 0)
+ROOTCUT leaf tests 20880, leaves cut 17300
+DEPTHTIME (CPU s incl/excl): d10 254.8/0.0 d11 275.6/0.0 d12 280.7/20.8 d13 259.9/38.2 d14 221.7/47.0 d15 174.8/68.8 d16 105.9/29.0 d17 76.9/18.9 d18 58.0/14.3 d19 43.7/13.8 d20 29.9/13.4 d21 16.5/14.4 d22 2.1/2.1
+$S/bin/prof7R3b $(cat flagsI.txt) --frontier 1 --frontierfile  --threads 10    664.42s user 1.23s system 881% cpu 1:15.55 total

@@ -1,0 +1,41 @@
+lenum: dense add/undo on, bitmap separation on, leaf check from counts on
+vsep: 29083 separable rows (identity: AVX-512 pass)
+R 20 N 127 rows 29083 (avg incidences 2823) lookahead rows 2794 group 24
+frontier loaded from /private/tmp/claude-501/-Users-greg-projects-and-i-try/fdf9efe8-cc23-466a-af28-b22f9fdc339a/scratchpad/tomar/e1g/ip/hcap/run/c485/root5/fr.txt: 10618 jobs
+frontier hash 7b16b46b56cac40d (10618 nodes)
+resumed 0 done
+e1p: writing e_40428_t*.e1p (IP 29083 rows)
+t=60s done 2908/10618 (27.387%) nodes 5.776e+06 mean 1986 EST 2.109e+07 rate 9.56e+04 n/s ETA 0.0445 h leaves 402937 heavy 0
+rss 0.00 GB
+t=121s done 6107/10618 (57.516%) nodes 1.153e+07 mean 1888 EST 2.005e+07 rate 9.55e+04 n/s ETA 0.0248 h leaves 860460 heavy 0
+rss 0.00 GB
+FINAL t=143s done 9742/10618 (91.750%) nodes 1.6e+07 mean 1642 EST 1.743e+07 rate 1.12e+05 n/s ETA 0.00357 h leaves 904080 heavy 0
+e1p: 9742 jobs converted (593326 literals, 15996408 st-nodes, 0.025 ms per st-node), 0 jobs with leaves and 0 failures written as traces
+gen7: 904080 leaf certificates (88 by the fit fallback) in 253.71 s, 0 over maxnodes, 0 SAT, 0 not encodable, 4 over E1P_EXTBITS (external)
+e1p split: check 79.476 s, emit 292.546 s (gen7 253.710 s of it), mirror 22.071 s
+depth hist: 0 0 0 0 0 9742 35984 97267 220873 439216 784204 1252410 1763844 2162486 2277675 2018620 1508527 1005827 738442 777211 904080
+d63: kill duals sparsified to <= 63 rows 0, not sparsifiable 0
+PACKLP solves 28475164 pivots 559226810 fails 0 fallbacks 0
+LP calls/kills by depth: d5 9742/6366+0+s0 d6 33252/23316+2732+s0 d7 89077/64967+8190+s0 d8 205017/153282+15856+s0 d9 414487/317240+24729+s0 d10 753547/588179+30657+s0 d11 1222670/971716+29740+s0 d12 1739819/1394979+24025+s0 d13 2145463/1719982+17023+s0 d14 2265931/1788057+11744+s0 d15 2010888/1507456+7732+s0 d16 1504049/972328+4478+s0 d17 1003814/417035+2013+s0 d18 737997/74935+445+s0 d19 777211/0+0+s0  rounds 28475164 fails 0 fixed 1847875
+jobs with an infeasible prefix (no leaves): 0
+DONE frontier run leaves 904080 heavy 0
+      143.03 real      1410.24 user         1.76 sys
+          1747681280  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              136516  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                  98  voluntary context switches
+               34707  involuntary context switches
+            16784996  instructions retired
+             8074555  cycles elapsed
+             1016096  peak memory footprint
+EXIT 0
+output kB 836052

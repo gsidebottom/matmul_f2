@@ -1,0 +1,18 @@
+== admissible sets of the rank-22 search: caseI_b.out
+leaves 3580: UNSAT 3580 (hyperplane count 0), SAT 0, over the node limit 0; 11.3 s on 10 threads
+nodes of the UNSAT leaves: 231648 in all, 64.71 a leaf
+refuted at the root because a term has no candidate: 0 leaves (0.0%), 0.0% of the nodes
+by search size (nodes+1 in [2^(k-1), 2^k)): leaves / share of all nodes: k=2: 2 / 0.0% k=3: 1276 / 2.8% k=4: 997 / 4.2% k=5: 745 / 7.1% k=6: 313 / 5.4% k=7: 140 / 4.8% k=8: 55 / 3.7% k=9: 11 / 1.5% k=10: 39 / 10.4% k=11: 1 / 0.7% k=15: 1 / 59.3%
+leaves whose search used an ordering cut among equal first factors: 0; reasons that failed to refute their own profile: 0
+== admissible sets of the rank-22 search: lp_99_99.out
+leaves 731: UNSAT 731 (hyperplane count 0), SAT 0, over the node limit 0; 0.1 s on 10 threads
+nodes of the UNSAT leaves: 8620 in all, 11.79 a leaf
+refuted at the root because a term has no candidate: 0 leaves (0.0%), 0.0% of the nodes
+by search size (nodes+1 in [2^(k-1), 2^k)): leaves / share of all nodes: k=3: 446 / 25.9% k=4: 107 / 12.3% k=5: 138 / 32.8% k=6: 22 / 9.9% k=7: 16 / 14.8% k=8: 2 / 4.3%
+leaves whose search used an ordering cut among equal first factors: 0; reasons that failed to refute their own profile: 0
+== admissible sets of the rank-22 search: wide_lp_99_99.out
+leaves 18829: UNSAT 18829 (hyperplane count 0), SAT 0, over the node limit 0; 4.3 s on 10 threads
+nodes of the UNSAT leaves: 371582 in all, 19.73 a leaf
+refuted at the root because a term has no candidate: 0 leaves (0.0%), 0.0% of the nodes
+by search size (nodes+1 in [2^(k-1), 2^k)): leaves / share of all nodes: k=3: 6553 / 8.8% k=4: 4523 / 11.5% k=5: 4624 / 26.4% k=6: 2160 / 23.3% k=7: 692 / 14.6% k=8: 209 / 8.2% k=9: 52 / 3.9% k=10: 15 / 2.8% k=11: 1 / 0.4%
+leaves whose search used an ordering cut among equal first factors: 0; reasons that failed to refute their own profile: 0

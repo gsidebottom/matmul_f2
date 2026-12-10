@@ -1,0 +1,35 @@
+model: 3782054 rows, 56448 group elements, order 321; loaded in 0.5 s
+top: 4670 jobs at depth 5, 200 taken; 15.7 s
+search: order 321, rank-one count 14..22, type condition: 1127990709 nodes, 719.8 s wall on 10 threads
+jobs: 4670 at depth 5, 200 taken (0 finished in an earlier run), 200 finished; seconds on their threads 5719.9
+sets: 9837154 respect the kept rows and the type condition; 0 complete sets of an excluded type were dropped, and 51542 subtrees whose type was already excluded
+      1308882 pass the root test
+      1308882 final; check value add71fa1e3586e0c
+ESTIMATE for all 4670 jobs from 200 finished sample jobs: nodes 2.634e10, sets 2.297e8, final 3.056e7, CPU 37.1 h; the largest sample job took 337.6 s, the 5 largest 25% of the sample's time
+depth: nodes | children tried | rejected by canonicity, count, look-ahead, case | mean active rows
+   0:           1 |          511 |        460           0           0         0 |   3782054
+   1:           2 |          602 |        497           0           0         0 |   3676720
+   2:          10 |         1457 |        894           0           0         0 |   2306791
+   3:         110 |         8125 |       2448           0           0         0 |    622053
+   4:         975 |        48902 |       5314          69           0         0 |    148007
+   5:        4670 |         8342 |        306          64           3         0 |     48381
+   6:         575 |        20963 |        700        8677        1038         0 |     21957
+   7:       10548 |       276815 |       2644      148768       22244         0 |      5292
+   8:      103159 |      2284688 |      11818     1361304      231306         0 |      2454
+   9:      680260 |     13321915 |      45032     8359475     1560977      6730 |      1439
+  10:     3349701 |     58977321 |     130741    38245333     7795076      1869 |       946
+  11:    12804302 |    204263244 |     320357   135373875    29781553       445 |       675
+  12:    38787014 |    561002041 |     614916   378253430    89467483        66 |       507
+  13:    92666146 |   1211683321 |     943534   830215169   208695896        18 |       395
+  14:   171828704 |   2015188597 |    1049339  1411158644   361979642         0 |       313
+  15:   241000972 |   2499102292 |     949604  1797529711   454258469         0 |       244
+  16:   246364508 |   2210904842 |     634122  1640234681   395319440         0 |       182
+  17:   174716599 |   1313944311 |     318809  1005880013   223116823         0 |       123
+  18:    84628666 |    505793323 |      98537   403601234    70623940         0 |        70
+  19:    31469612 |    136241492 |      25690   112916956    13032956         0 |        30
+  20:    10265890 |     25885001 |       9007    16404863           0         0 |         7
+  21:     9471131 |      9848277 |      11123           0           0         0 |         0
+  22:     9837154 |            0 |          0           0           0         0 |         0
+      720.32 real      5731.24 user         3.73 sys
+          2050490368  maximum resident set size
+EXIT 0

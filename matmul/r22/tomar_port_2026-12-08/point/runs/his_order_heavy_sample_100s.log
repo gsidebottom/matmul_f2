@@ -1,0 +1,4 @@
+INCOMPLETE: stopped at the time limit of 100 s; the counts below are partial
+search: 2949812 nodes and 98398 solutions in this run, 102.0 s wall on 10 threads
+jobs: 66 in all, 10 taken (0 finished in an earlier run), 0 finished now; seconds on their threads 1017.3
+TOTAL with earlier runs: nodes 2949812, solutions 98398, check value 81e1e12cfc600c6e

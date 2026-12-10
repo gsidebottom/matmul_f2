@@ -1,0 +1,25 @@
+search: order 321, rank-one count 0..12: 6975195 nodes, 60.9 s wall on 2 threads
+jobs: 2491 at depth 6, 2491 taken (0 finished in an earlier run), 2491 finished; seconds on their threads 82.7
+sets: 20880 respect the kept rows; 0 complete sets of an excluded type were dropped, and 0 subtrees whose type was already excluded
+      3580 pass the root test
+      3580 final; check value d6b74fda408b99b5
+depth: nodes | children tried | rejected by canonicity, count, look-ahead, case, several rows | mean active rows
+canonicity cross-checks against the definition: 18789202 tests, every 2000th checked, 0 mismatches (must be 0)
+       61.56 real       102.38 user         0.35 sys
+          1154744320  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               98861  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               17941  involuntary context switches
+        999595469150  instructions retired
+        332492200873  cycles elapsed
+          1154581728  peak memory footprint

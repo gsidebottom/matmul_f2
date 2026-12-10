@@ -1,0 +1,43 @@
+lenum: dense add/undo on, bitmap separation on, leaf check from counts on
+vsep: 29083 separable rows (identity: AVX-512 pass)
+R 20 N 127 rows 29083 (avg incidences 2823) lookahead rows 2794 group 16
+frontier loaded from /private/tmp/claude-501/-Users-greg-projects-and-i-try/fdf9efe8-cc23-466a-af28-b22f9fdc339a/scratchpad/tomar/e1g/ip/hcap/run/c487/root5/fr.txt: 37363 jobs
+frontier hash 4e03ccc4eedb73f7 (37363 nodes)
+resumed 0 done
+e1p: writing e_41018_t*.e1p (IP 29083 rows)
+t=60s done 6389/37363 (17.100%) nodes 4.405e+06 mean 689.5 EST 2.576e+07 rate 7.29e+04 n/s ETA 0.0814 h leaves 243425 heavy 0
+rss 0.00 GB
+t=121s done 13598/37363 (36.394%) nodes 1.039e+07 mean 764.1 EST 2.855e+07 rate 8.6e+04 n/s ETA 0.0586 h leaves 319003 heavy 0
+rss 0.00 GB
+t=181s done 20660/37363 (55.295%) nodes 1.617e+07 mean 782.8 EST 2.925e+07 rate 8.93e+04 n/s ETA 0.0407 h leaves 394624 heavy 0
+rss 0.00 GB
+FINAL t=214s done 33851/37363 (90.600%) nodes 1.949e+07 mean 575.8 EST 2.151e+07 rate 9.09e+04 n/s ETA 0.00618 h leaves 402715 heavy 0
+e1p: 33851 jobs converted (634060 literals, 19490757 st-nodes, 0.019 ms per st-node), 0 jobs with leaves and 0 failures written as traces
+gen7: 402715 leaf certificates (30 by the fit fallback) in 131.31 s, 0 over maxnodes, 0 SAT, 0 not encodable, 3 over E1P_EXTBITS (external)
+e1p split: check 134.400 s, emit 200.013 s (gen7 131.311 s of it), mirror 39.696 s
+depth hist: 0 0 0 0 0 33851 122372 349400 775667 1410047 2133939 2719998 2982308 2799845 2204333 1458413 852296 502294 374307 368972 402715
+d63: kill duals sparsified to <= 63 rows 0, not sparsifiable 0
+PACKLP solves 33566462 pivots 1080456961 fails 0 fallbacks 0
+LP calls/kills by depth: d5 33851/25671+0+s0 d6 121848/95731+524+s0 d7 347832/283471+1568+s0 d8 773316/643746+2351+s0 d9 1406472/1188886+3575+s0 d10 2129479/1820644+4460+s0 d11 2715188/2331630+4810+s0 d12 2977312/2558144+4996+s0 d13 2795126/2389822+4719+s0 d14 2199588/1838982+4745+s0 d15 1454688/1133426+3725+s0 d16 849778/545012+2518+s0 d17 501108/187914+1186+s0 d18 373915/37166+392+s0 d19 368972/0+0+s0  rounds 33566462 fails 0 fixed 2266069
+jobs with an infeasible prefix (no leaves): 0
+DONE frontier run leaves 402715 heavy 0
+      214.35 real      2132.76 user         2.86 sys
+          1655521280  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              155141  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                 104  voluntary context switches
+               60120  involuntary context switches
+            15924735  instructions retired
+             5921148  cycles elapsed
+             1016096  peak memory footprint
+EXIT 0
+output kB 1622872

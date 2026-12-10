@@ -1,0 +1,23 @@
+loaded 8283457 table entries
+L16: preff 1 cntcanon 0 hstat 0
+L48: agedonate 60 agedepth 17 abortdone 0 drainfile -
+group 56448 identity 12844
+L90: linear image tables on
+L77: rootcut on
+split constraints 64
+leaf W-lists 4141728
+ lookahead dim 5: 3309747 subspaces, scan when A-need < 27
+ lookahead dim 6: 788035 subspaces, scan when A-need < 59
+ lookahead dim 7: 43435 subspaces, scan when A-need < 119
+ lookahead dim 8: 511 subspaces, scan when A-need < 242
+dual signs: upper-row +1 lower-row +1 (min form)
+LP: screen 0 sib 0 sfx 0 (from depth 0) inc 1 (boxchk 0), objective bound on -21.999999
+LP knobs: edge -1 scale 2 initdim 8 cheapdim 7 keepstop 1 sfxkeepstop 0 sfxnofull 0
+LP: depths 99..99, kept rows 3782054 nnz 112469966, init 511, cheap 38360, full separation on (to depth 99, mode 0), maxit 40, pool 1500, load 0.5s
+r2screen: 201390 static cap-2 rows, row masks 242 MB
+MIS: depths 4..21, node limit 20000, cap-1 rows 9345, child screen on (node limit 500)
+leaf W-lists: 2423256 kept-tracked, 1688288 dominated by kept-tracked superspaces, 30184 summed at leaves (3.5s)
+frontier depth 7: 25636 nodes (nodes above 6831, leaves above 0) in 175.9s
+ d0:1 d1:3 d2:7 d3:39 d4:265 d5:1018 d6:5498 d7:25636
+dumponly: exit after the frontier dump
+timeout 2400 $S/bin/prof7R3 $(cat flagsII.txt) --frontier 7 --dumpfrontier     171.54s user 0.53s system 90% cpu 3:10.23 total

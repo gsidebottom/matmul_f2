@@ -1,0 +1,14 @@
+control | his tsolve4 here: verdict nodes | ckern: verdict nodes verified
+lader | SAT 32 verified 1 | SAT 32 | instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 
+pos0 | SAT 37 verified 1 | SAT 35 | instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 
+pos1 | SAT 924 verified 1 | SAT 923 | instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 
+pos2 | SAT 203 verified 1 | SAT 203 | instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 
+pos3 | SAT 42 verified 1 | SAT 43 | instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 
+pos4 | SAT 42 verified 1 | SAT 43 | instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 
+pos5 | SAT 59 verified 1 | SAT 54 | instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 
+pos6 | SAT 28 verified 1 | SAT 26 | instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 
+pos7 | SAT 312 verified 1 | SAT 312 | instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 
+pos8 | SAT 39 verified 1 | SAT 36 | instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 
+pos9 | SAT 59 verified 1 | SAT 59 | instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 
+pos10 | SAT 27 verified 1 | SAT 24 | instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 
+pos11 | SAT 88 verified 1 | SAT 87 | instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 

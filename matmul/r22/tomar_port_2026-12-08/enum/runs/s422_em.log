@@ -1,0 +1,39 @@
+lenum: dense add/undo on, bitmap separation on, leaf check from counts on
+vsep: 2761 separable rows (identity: AVX-512 pass)
+R 19 N 63 rows 2761 (avg incidences 372) lookahead rows 714 group 8
+frontier loaded from /private/tmp/claude-501/-Users-greg-projects-and-i-try/fdf9efe8-cc23-466a-af28-b22f9fdc339a/scratchpad/tomar/e1g/ip/fr422_d6.txt: 138846 jobs
+frontier hash 384013d6479da859 (138846 nodes)
+resumed 0 done
+e1p: writing e_46794_t*.e1p (IP 2761 rows)
+t=60s done 47947/138846 (34.533%) nodes 1.298e+07 mean 270.8 EST 3.759e+07 rate 2.15e+05 n/s ETA 0.0318 h leaves 1311224 heavy 0
+rss 0.00 GB
+FINAL t=99s done 123891/138846 (89.229%) nodes 2.278e+07 mean 183.9 EST 2.553e+07 rate 2.31e+05 n/s ETA 0.00331 h leaves 1770219 heavy 0
+e1p: 123891 jobs converted (1154933 literals, 22783181 st-nodes, 0.023 ms per st-node), 0 jobs with leaves and 0 failures written as traces
+gen7: 1770219 leaf certificates (3 by the fit fallback) in 400.81 s, 0 over maxnodes, 0 SAT, 0 not encodable, 4 over E1P_EXTBITS (external)
+e1p split: check 39.660 s, emit 455.891 s (gen7 400.809 s of it), mirror 21.223 s
+depth hist: 0 0 0 0 0 0 123891 243449 410011 655772 1013224 1525375 2186535 2913016 3493089 3165260 2162210 1522794 1598336 1770219
+d63: kill duals sparsified to <= 63 rows 0, not sparsifiable 0
+PACKLP solves 41651109 pivots 764156422 fails 0 fallbacks 0
+LP calls/kills by depth: d6 123891/100718+0+s0 d7 204631/160273+38818+s0 d8 356036/279278+53975+s0 d9 591063/467289+64709+s0 d10 944669/755459+68555+s0 d11 1463205/1184902+62170+s0 d12 2136478/1738501+50057+s0 d13 2880150/2342630+32866+s0 d14 3472520/2764613+20569+s0 d15 3149220/2319417+16040+s0 d16 2151815/1131592+10395+s0 d17 1519666/218897+3128+s0 d18 1598336/0+0+s0  rounds 41651109 fails 0 fixed 4480415
+jobs with an infeasible prefix (no leaves): 0
+DONE frontier run leaves 1770219 heavy 0
+       98.76 real       971.52 user         3.51 sys
+          1727856640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              137324  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                 134  voluntary context switches
+              244283  involuntary context switches
+            15981429  instructions retired
+             6112519  cycles elapsed
+             1016096  peak memory footprint
+EXIT 0
+output kB 1165628

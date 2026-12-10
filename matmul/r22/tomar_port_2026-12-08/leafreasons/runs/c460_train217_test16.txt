@@ -1,0 +1,39 @@
+leaves 293008: UNSAT 293008 (hyperplane count 0), SAT 0, over the node limit 0; 18.8 s on 10 threads
+nodes of the UNSAT leaves: 4110488 in all, 14.03 a leaf
+refuted at the root because a term has no candidate: 169457 leaves (57.8%), 4.1% of the nodes
+by search size (nodes+1 in [2^(k-1), 2^k)): leaves / share of all nodes: k=2: 169529 / 4.1% k=3: 44834 / 5.5% k=4: 19041 / 4.3% k=5: 32186 / 17.6% k=6: 13729 / 13.5% k=7: 7928 / 16.2% k=8: 4099 / 16.9% k=9: 1213 / 10.0% k=10: 302 / 5.1% k=11: 111 / 4.0% k=12: 31 / 2.0% k=13: 3 / 0.3% k=14: 2 / 0.6%
+leaves whose search used an ordering cut among equal first factors: 2; reasons that failed to refute their own profile: 0
+TRAINING on 235857 profiles of e1g/run/leaves460/train_2_17.txt (3745139 search nodes):
+  profiles   20000: since the last line killed 87.3% of leaves, saved 49.6% of nodes | so far killed 87.3%, saved 49.6%, reasons 120816 from 2546 profiles (67 s)
+  profiles   40000: since the last line killed 87.0% of leaves, saved 29.9% of nodes | so far killed 87.1%, saved 35.0%, reasons 244680 from 5148 profiles (112 s)
+  profiles   60000: since the last line killed 93.3% of leaves, saved 58.6% of nodes | so far killed 89.2%, saved 41.6%, reasons 308312 from 6489 profiles (142 s)
+  profiles   80000: since the last line killed 94.9% of leaves, saved 67.6% of nodes | so far killed 90.6%, saved 45.2%, reasons 356960 from 7507 profiles (158 s)
+  profiles  100000: since the last line killed 94.2% of leaves, saved 56.4% of nodes | so far killed 91.3%, saved 47.0%, reasons 411992 from 8657 profiles (178 s)
+  profiles  120000: since the last line killed 93.7% of leaves, saved 56.5% of nodes | so far killed 91.7%, saved 47.8%, reasons 471320 from 9908 profiles (191 s)
+  profiles  140000: since the last line killed 92.2% of leaves, saved 59.0% of nodes | so far killed 91.8%, saved 49.0%, reasons 545540 from 11465 profiles (204 s)
+  profiles  160000: since the last line killed 94.6% of leaves, saved 68.8% of nodes | so far killed 92.2%, saved 51.1%, reasons 597116 from 12543 profiles (221 s)
+  profiles  180000: since the last line killed 93.9% of leaves, saved 57.1% of nodes | so far killed 92.4%, saved 51.6%, reasons 655772 from 13769 profiles (243 s)
+  profiles  200000: since the last line killed 96.5% of leaves, saved 66.6% of nodes | so far killed 92.8%, saved 52.6%, reasons 689240 from 14471 profiles (257 s)
+  profiles  220000: since the last line killed 96.9% of leaves, saved 70.3% of nodes | so far killed 93.1%, saved 53.8%, reasons 718856 from 15090 profiles (271 s)
+  profiles  235857: since the last line killed 96.6% of leaves, saved 57.0% of nodes | so far killed 93.4%, saved 54.0%, reasons 744200 from 15622 profiles (281 s)
+  total: 220235 leaves killed by a stored reason (93.4% of UNSAT), 15622 refuted by search
+  search nodes spent 1722734 of 3745139 (46.0%), saved 54.0%; reasons 744200 from 15622 profiles
+  minimisation: functionals 20.2 -> 7.8 a reason, terms 3.72 -> 2.93
+  replays of covered profiles from the reason alone: 11011 run, 0 failed, 1468520 nodes
+  kills by the most used reasons: top 1: 1.0% top 10: 7.3% top 100: 27.9% top 1000: 68.1% top 10000: 96.0% (of 220235 kills); reasons never used: 725562
+  terms in a stored reason (count: reasons): 1:42332 2:312348 3:206088 4:100320 5:50064 6:17232 7:4944 8:2688 9:1872 10:1968 11:1200 12:1056 13:1008 14:552 15:240 16:96 17:96 18:96
+  functionals in a stored reason (count: reasons): 3:26424 4:72344 5:100896 6:113592 7:105528 8:95424 9:73128 10:56904 11:38976 12:23520 13:13200 14:6384 15:2544 16:1104 17:432 18:48 19:96 20:48 23:48 24:48 25:240 26:96 27:144 28:240 29:624 30:192 31:720 32:912 33:576 34:816 35:1104 36:1056 37:1008 38:624 39:1200 40:816 41:960 42:576 43:576 44:240 45:96 46:168 47:288 48:144 49:48 51:48
+       2295 kills: cosets 001010 010000 | functionals (rank of X: slack allowed) 001000(r1:+1) 110110(r3:+0) 111000(r1:+2)
+       2098 kills: cosets 010000 100100 | functionals (rank of X: slack allowed) 011110(r3:+0) 100000(r1:+1) 111000(r1:+2)
+       1864 kills: cosets 110010 | functionals (rank of X: slack allowed) 100100(r2:+0) 101001(r3:+0) 111010(r3:+0)
+       1670 kills: cosets 000100 | functionals (rank of X: slack allowed) 001101(r3:+0) 011110(r3:+0) 100100(r2:+0)
+       1670 kills: cosets 010100 | functionals (rank of X: slack allowed) 100100(r2:+0) 111001(r3:+0) 111010(r3:+0)
+       1630 kills: cosets 001010 010000 100100 | functionals (rank of X: slack allowed) 010001(r2:+1) 011001(r2:+2) 110001(r2:+2) 111000(r1:+1) 111001(r3:+0)
+  training took 263 s
+APPLIED to the 293008 UNSAT leaves of e1g/run/leaves460/leaves_j16.txt: 261774 covered (89.3%), holding 52.9% of the search nodes; 326 s; covered profiles that are NOT unsat: 0 (must be 0)
+  covered leaves by the prefix length that already holds a covering reason's cosets: 1:18864 2:52607 3:4309 5:28642 6:12749 7:15508 8:18231 9:13539 10:19989 11:17423 12:13737 13:10062 14:9313 15:7261 16:5987 17:5266 18:4741 19:3546
+  prefix tree of these leaves: 874829 nodes; with every dead subtree cut at its top: 249953 nodes (28.6%)
+  nodes by depth (all/kept): 1:1/1 2:1/1 3:1/1 4:1/1 5:1/1 6:2/2 7:12/12 8:56/56 9:197/184 10:650/544 11:1870/1418 12:5062/3691 13:11723/7745 14:24980/13989 15:49096/23951 16:92347/37072 17:158773/53076 18:237048/58560 19:293008/49648
+  leaves by the depth where their path is cut (20 = never: the leaf needs a search): 8:38 9:507 10:2262 11:4412 12:13300 13:26043 14:26681 15:37431 16:45213 17:49681 18:37792 19:18414 20:31234
+  leaves still generated: 49648 of 293008 (16.9%); of them 31234 need a search, holding 47.1% of all search nodes
+EXIT 0

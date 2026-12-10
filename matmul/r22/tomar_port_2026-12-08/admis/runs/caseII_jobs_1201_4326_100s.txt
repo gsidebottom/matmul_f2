@@ -1,0 +1,34 @@
+=== job 1201, 100 s
+INCOMPLETE: stopped at the time limit of 100 s; the counts below are partial
+search: order 123, rank-one count 14..22: 33082 nodes, 0 admissible sets, 0 sets of an excluded type, 202.6 s wall on 10 threads
+depth: nodes | children tried | rejected by canonicity, count, look-ahead, case | mean active rows
+   8:          4 |         320 |         19          0          0      295 |    928742
+   9:          6 |         276 |         21          0          0      252 |    609350
+  10:          3 |         261 |         13          0          0      241 |   1209710
+  11:          7 |         249 |         14          0          0      230 |    514768
+  12:          5 |         236 |          8          0          0      219 |    713774
+  13:          9 |         437 |         13          0          0      406 |    778374
+  14:         18 |         824 |        132        121        155        0 |    758456
+  15:        416 |       17992 |       1286       9706       3162        0 |    670941
+  16:       3838 |      133343 |       2323      95728      21787        0 |    323540
+  17:      13505 |      365989 |       2251     300753      49348        0 |    138278
+  18:      13637 |      279868 |        629     259082      18523        0 |     37711
+  19:       1634 |       22819 |         31      22053        735        0 |      4558
+=== job 4326, 100 s
+INCOMPLETE: stopped at the time limit of 100 s; the counts below are partial
+search: order 123, rank-one count 14..22: 33107 nodes, 0 admissible sets, 0 sets of an excluded type, 198.0 s wall on 10 threads
+depth: nodes | children tried | rejected by canonicity, count, look-ahead, case | mean active rows
+   8:         11 |         354 |          8          0          0      341 |    340001
+   9:          5 |         341 |          4          0          0      328 |    746602
+  10:          9 |         328 |         11          0          0      315 |    413832
+  11:          2 |         316 |          8          0          0      303 |   1856564
+  12:          5 |         303 |          5          0          0      293 |    738884
+  13:          5 |         290 |          3          0          0      284 |    734099
+  14:          3 |         827 |        109         68         35        0 |   3602259
+  15:        615 |       31100 |        510      13118       6566        0 |    827465
+  16:      10906 |      271781 |        836     218940      33102        0 |    135345
+  17:      18903 |      256825 |        187     239180      14880        0 |     14892
+  18:       2578 |       23708 |          9      22923        711        0 |      3023
+  19:         65 |         391 |          0        380         11        0 |       530
+
+[exited with code 0]

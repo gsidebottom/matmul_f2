@@ -1,0 +1,11 @@
+model: 3757822 rows, 56448 group elements, order 321; loaded in 0.8 s
+table: 4141728 subspaces of dimension >= 5, 28882 of them not decided by the kept rows; 7.5 s
+top: 2 jobs at depth 1, 0 taken; 7.6 s
+search: order 321, rank-one count 14..22, type condition: 3 nodes, 7.6 s wall on 1 threads
+jobs: 2 at depth 1, 0 taken (0 finished in an earlier run), 0 finished; seconds on their threads 0.0
+sets: 0 respect the kept rows and the type condition; 0 complete sets of an excluded type were dropped, and 49 subtrees whose type was already excluded
+      0 final (root test and table subspaces); check value 0000000000000000
+depth: nodes | children tried | rejected by canonicity, count, look-ahead, case | mean active rows
+   0:           1 |          511 |        460           0           0         0 |   3757822
+   1:           2 |            0 |          0           0           0         0 |   3652488
+EXIT 0

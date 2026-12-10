@@ -1,0 +1,32 @@
+lenum: dense add/undo on, bitmap separation on, leaf check from counts on
+vsep: 2760 separable rows (identity: AVX-512 pass)
+R 19 N 63 rows 2760 (avg incidences 372) lookahead rows 714 group 48
+frontier loaded from /private/tmp/claude-501/-Users-greg-projects-and-i-try/fdf9efe8-cc23-466a-af28-b22f9fdc339a/scratchpad/tomar/e1g/ip/hcap/run/c460/root5/fr.txt: 579 jobs
+frontier hash 115481a20f42ee30 (579 nodes)
+resumed 0 done
+FINAL t=6s done 579/579 (100.000%) nodes 7.248e+06 mean 1.252e+04 EST 7.248e+06 rate 1.2e+06 n/s ETA 0 h leaves 2037189 heavy 0
+depth hist: 0 0 0 0 0 579 1485 3452 7939 18174 38848 76799 143490 245346 393866 607942 878700 1198779 1595781 2037189
+d63: kill duals sparsified to <= 63 rows 0, not sparsifiable 0
+PACKLP solves 8371203 pivots 63677289 fails 0 fallbacks 0
+LP calls/kills by depth: d5 579/320+0+s0 d6 1483/878+2+s0 d7 3425/2029+27+s0 d8 7892/4602+47+s0 d9 18019/10414+155+s0 d10 38461/21636+387+s0 d11 76232/40000+567+s0 d12 142532/70018+958+s0 d13 244010/110008+1336+s0 d14 391820/153791+2046+s0 d15 604873/194071+3069+s0 d16 875409/178907+3291+s0 d17 1197847/90213+932+s0 d18 1595781/0+0+s0  rounds 8371203 fails 0 fixed 410507
+jobs with an infeasible prefix (no leaves): 0
+DONE frontier run leaves 2037189 heavy 0
+        6.05 real        58.41 user         0.28 sys
+            22249472  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1994  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                   1  voluntary context switches
+               39418  involuntary context switches
+            15968438  instructions retired
+             6295450  cycles elapsed
+             1016096  peak memory footprint
+EXIT 0

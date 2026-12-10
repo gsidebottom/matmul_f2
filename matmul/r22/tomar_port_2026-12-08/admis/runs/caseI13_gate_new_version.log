@@ -1,0 +1,23 @@
+search: order 321, rank-one count 13..13: 217399436 nodes, 554.6 s wall on 2 threads
+jobs: 3833 at depth 6, 3833 taken (0 finished in an earlier run), 3833 finished; seconds on their threads 1063.3
+sets: 939185 respect the kept rows; 0 complete sets of an excluded type were dropped, and 0 subtrees whose type was already excluded
+      146319 pass the root test
+      146319 final; check value a29fa21bf1247832
+      555.25 real      1085.48 user         0.81 sys
+          1048887296  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              100788  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               36163  involuntary context switches
+      10465884358040  instructions retired
+       3829832027757  cycles elapsed
+          1048691816  peak memory footprint

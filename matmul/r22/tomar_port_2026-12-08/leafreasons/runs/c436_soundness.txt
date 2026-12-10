@@ -1,0 +1,21 @@
+leaves 1253: UNSAT 1146 (hyperplane count 0), SAT 83, over the node limit 24; 40.8 s on 10 threads
+nodes of the UNSAT leaves: 5732638 in all, 5002.30 a leaf
+refuted at the root because a term has no candidate: 8 leaves (0.7%), 0.0% of the nodes
+by search size (nodes+1 in [2^(k-1), 2^k)): leaves / share of all nodes: k=2: 8 / 0.0% k=3: 102 / 0.0% k=4: 1 / 0.0% k=5: 76 / 0.0% k=6: 41 / 0.0% k=7: 78 / 0.1% k=8: 76 / 0.2% k=9: 120 / 0.7% k=10: 74 / 0.9% k=11: 117 / 2.9% k=12: 130 / 6.6% k=13: 148 / 14.6% k=14: 82 / 17.1% k=15: 93 / 56.7%
+leaves whose search used an ordering cut among equal first factors: 776; reasons that failed to refute their own profile: 0
+LEARNING in file order, with the stabilizer images of every reason, minimised reasons:
+  profiles    1253: since the last line killed 24.7% of leaves, saved 3.8% of nodes | so far killed 22.6%, saved 3.8%, reasons 3442 from 863 profiles (55 s)
+  total: 283 leaves killed by a stored reason (24.7% of UNSAT), 863 refuted by search
+  search nodes spent 5516395 of 5732638 (96.2%), saved 3.8%; reasons 3442 from 863 profiles
+  minimisation: functionals 40.7 -> 28.0 a reason, terms 8.04 -> 7.49
+  replays of covered profiles from the reason alone: 283 run, 0 failed, 90449 nodes
+  kills by the most used reasons: top 1: 7.8% top 10: 35.7% top 100: 86.2% top 1000: 100.0% (of 283 kills); reasons never used: 3303
+  terms in a stored reason (count: reasons): 1:4 2:184 3:256 4:340 5:360 6:280 7:168 8:314 9:392 10:452 11:368 12:212 13:96 14:16
+  functionals in a stored reason (count: reasons): 3:12 4:144 5:336 6:312 7:352 8:264 9:164 10:56 11:40 12:12 14:4 31:8 33:18 34:36 35:32 36:32 37:56 38:16 39:92 40:52 41:76 42:20 43:124 44:44 45:48 46:42 47:192 48:4 49:34 50:12 51:156 52:12 53:56 54:12 55:240 56:4 57:44 59:124 60:8 61:4 62:8 63:140
+         22 kills: cosets 001001 011000 | functionals (rank of X: slack allowed) 001100(r2:+0) 010000(r1:+0) 011000(r2:+0) 011110(r2:+1) 110101(r3:+1)
+         19 kills: cosets 001001 111000 | functionals (rank of X: slack allowed) 010000(r1:+0) 011100(r1:+0) 100101(r3:+1)
+         13 kills: cosets 001001 111010 | functionals (rank of X: slack allowed) 010000(r1:+0) 011100(r1:+0) 100101(r3:+1)
+         10 kills: cosets 001001 011000 111000 | functionals (rank of X: slack allowed) 010010(r2:+0) 010100(r2:+1) 011100(r1:+0) 110101(r3:+1) 111110(r2:+1)
+          7 kills: cosets 001101 011001 | functionals (rank of X: slack allowed) 010000(r1:+0) 010100(r2:+0) 011000(r2:+0) 011101(r3:+1) 100110(r2:+1)
+          7 kills: cosets 001001 011001 | functionals (rank of X: slack allowed) 001100(r2:+0) 010000(r1:+0) 011000(r2:+0) 100101(r3:+1) 111110(r2:+1)
+  satisfiable profiles checked against the 3442 reasons: 83 profiles satisfiable of 83 given, 0 covered (must be 0)

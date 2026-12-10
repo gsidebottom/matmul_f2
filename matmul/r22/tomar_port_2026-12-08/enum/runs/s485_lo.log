@@ -1,0 +1,38 @@
+lenum: dense add/undo on, bitmap separation on, leaf check from counts on
+vsep: 29083 separable rows (identity: AVX-512 pass)
+R 20 N 127 rows 29083 (avg incidences 2823) lookahead rows 2794 group 24
+frontier loaded from /private/tmp/claude-501/-Users-greg-projects-and-i-try/fdf9efe8-cc23-466a-af28-b22f9fdc339a/scratchpad/tomar/e1g/ip/hcap/run/c485/root5/fr.txt: 10618 jobs
+frontier hash 7b16b46b56cac40d (10618 nodes)
+resumed 0 done
+t=60s done 2363/10618 (22.255%) nodes 4.678e+06 mean 1980 EST 2.102e+07 rate 7.75e+04 n/s ETA 0.0586 h leaves 1188955 heavy 0
+rss 0.00 GB
+t=121s done 4793/10618 (45.140%) nodes 1.776e+07 mean 3704 EST 3.933e+07 rate 1.47e+05 n/s ETA 0.0408 h leaves 2180644 heavy 0
+rss 0.00 GB
+t=181s done 9747/10618 (91.797%) nodes 2.507e+07 mean 2572 EST 2.731e+07 rate 1.38e+05 n/s ETA 0.0045 h leaves 3280199 heavy 0
+rss 0.00 GB
+FINAL t=184s done 9748/10618 (91.806%) nodes 3.396e+07 mean 3484 EST 3.7e+07 rate 1.84e+05 n/s ETA 0.00457 h leaves 3339862 heavy 0
+depth hist: 0 0 0 0 0 9748 36077 98243 226667 464620 872401 1507578 2379653 3391643 4282435 4639754 4210827 3253135 2536238 2715163 3339862
+d63: kill duals sparsified to <= 63 rows 0, not sparsifiable 0
+PACKLP solves 57628732 pivots 962423257 fails 0 fallbacks 0
+LP calls/kills by depth: d5 9748/6366+0+s0 d6 33345/23353+2732+s0 d7 90017/65516+8226+s0 d8 210618/156924+16049+s0 d9 439008/334009+25612+s0 d10 838949/648412+33452+s0 d11 1472651/1153547+34927+s0 d12 2347196/1847461+32457+s0 d13 3363868/2640709+27775+s0 d14 4258735/3291546+23700+s0 d15 4620620/3411400+19134+s0 d16 4197333/2730203+13494+s0 d17 3245943/1455966+7192+s0 d18 2534024/343552+2214+s0 d19 2715163/0+0+s0  rounds 57628732 fails 0 fixed 4375491
+jobs with an infeasible prefix (no leaves): 0
+DONE frontier run leaves 3339862 heavy 0
+      184.21 real      1830.91 user         1.46 sys
+            63897600  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                4500  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                   3  voluntary context switches
+              107314  involuntary context switches
+            16002036  instructions retired
+             6778969  cycles elapsed
+             1016096  peak memory footprint
+EXIT 0

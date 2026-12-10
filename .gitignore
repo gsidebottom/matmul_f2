@@ -1,0 +1,14 @@
+# macOS Finder metadata, never project content
+.DS_Store
+.claude/
+.idea/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Built programs: the build lines are in the READMEs.  A run directory keeps
+# the binary it ran with beside its logs; the source of that binary is
+# recorded there too, the binary is not committed.
+target/
+admis_bin

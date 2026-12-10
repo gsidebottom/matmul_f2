@@ -1,0 +1,10 @@
+== positive control: the point spanned by 3, the 21 other first factors of a known 23-term scheme (E = 3)
+3: 10 12 132 356 483 4 4 5 9 18 24 36 128 130 192 195 288 320 365 455 504
+target: 255 functionals, symmetry on; 1 instances of 21 terms
+leaves 1: UNSAT 0 (hyperplane count 0), SAT 1, over the node limit 0; 0.0 s on 1 threads
+leaves whose search used an ordering cut among equal first factors: 0; reasons that failed to refute their own profile: 0
+== positive control: the point spanned by 4, the 21 other first factors of a known 23-term scheme (E = 4)
+4: 10 12 132 356 483 3 3 5 9 18 24 36 128 130 192 195 288 320 365 455 504
+target: 255 functionals, symmetry on; 1 instances of 21 terms
+leaves 1: UNSAT 0 (hyperplane count 0), SAT 1, over the node limit 0; 0.0 s on 1 threads
+leaves whose search used an ordering cut among equal first factors: 0; reasons that failed to refute their own profile: 0

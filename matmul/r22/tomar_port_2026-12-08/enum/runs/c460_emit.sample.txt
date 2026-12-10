@@ -1,0 +1,139 @@
+Sort by top of stack, same collapsed (when >= 5):
+        __psynch_cvwait  (in libsystem_kernel.dylib)        25367
+        g7::Tables::elim(unsigned int*, unsigned int*, int&, int&)  (in lineenum9qe)        8289
+        __ulock_wait  (in libsystem_kernel.dylib)        6814
+        __semwait_signal  (in libsystem_kernel.dylib)        6781
+        g7::Leaf::count_cands(g7::Leaf::Node&, int, std::vector<g7::Rec const*> const&, std::vector<int> const&, std::vector<int> const&, long long)  (in lineenum9qe)        5973
+        g7::Leaf::okset(g7::Leaf::Node&, std::vector<g7::Rec const*> const&, std::vector<int> const&, std::vector<int> const&, std::vector<std::pair<int, int>> const&)  (in lineenum9qe)        2796
+        _xzm_free  (in libsystem_malloc.dylib)        2476
+        _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib)        2008
+        g7::Leaf::Node::term_data(int, std::vector<g7::Rec const*>&, std::vector<int>&, std::vector<int>&) const  (in lineenum9qe)        1512
+        g7::Leaf::minimize(g7::Leaf::Node&, std::vector<g7::Rec const*> const&, std::vector<int>, std::vector<int>, std::vector<std::pair<int, int>> const&)  (in lineenum9qe)        1120
+        State::add(int)  (in lineenum9qe)        1107
+        g7::Tables::elim_ok(unsigned int const*, unsigned int const*, int)  (in lineenum9qe)        1093
+        _platform_memmove  (in libsystem_platform.dylib)        1083
+        State::lpCustom(int, int, M128, M128, M128, M128, M128, M128, int, int const*, int const*, double const*, int&, bool&)  (in lineenum9qe)        1003
+        g7::Leaf::resC(int, std::vector<g7::Asg> const&, unsigned int*) const  (in lineenum9qe)        916
+        State::canonAdd(int)  (in lineenum9qe)        828
+        State::prepF(int)  (in lineenum9qe)        702
+        e1p::Job::add(int, int, std::vector<int>&)  (in lineenum9qe)        647
+        g7::Leaf::Node::sl_of(int)  (in lineenum9qe)        621
+        PackLP::solveF<State::lpCustom(int, int, M128, M128, M128, M128, M128, M128, int, int const*, int const*, double const*, int&, bool&)::'lambda'(int, double*)>(int, int, State::lpCustom(int, int, M128, M128, M128, M128, M128, M128, int, int const*, int const*, double const*, int&, bool&)::'la
+        <deduplicated_symbol>  (in libsystem_malloc.dylib)        547
+        g7::Leaf::rgen(unsigned int, std::vector<g7::Asg> const&, std::vector<g7::Rec> const&, std::vector<g7::Leaf::Info> const*, int, g7::Leaf::Node*)  (in lineenum9qe)        521
+        <deduplicated_symbol>  (in lineenum9qe)        493
+        _xzm_xzone_malloc  (in libsystem_malloc.dylib)        442
+        g7::Leaf::Leaf(std::vector<int> const&, std::vector<int> const&, bool)  (in lineenum9qe)        407
+        g7::Leaf::Node::Node(g7::Leaf const*, unsigned int, std::vector<g7::Asg> const*, std::vector<g7::Rec> const*, std::vector<g7::Leaf::Info> const&, g7::Leaf::Node*, int)  (in lineenum9qe)        407
+        g7::Leaf::Node::rec_of(int)  (in lineenum9qe)        396
+        _free  (in libsystem_malloc.dylib)        356
+        malloc_type_malloc  (in libsystem_malloc.dylib)        346
+        _platform_memset  (in libsystem_platform.dylib)        324
+        std::vector<g7::Leaf::Info>::assign(unsigned long, g7::Leaf::Info const&)  (in lineenum9qe)        292
+        g7::Leaf::analyze(unsigned int, std::vector<g7::Asg> const&, std::vector<g7::Leaf::Info> const*, int, std::vector<g7::Leaf::Info>&) const  (in lineenum9qe)        283
+        g7::Leaf::cands(std::vector<g7::Rec const*> const&, std::vector<g7::Slk const*> const&, bool, bool, std::vector<std::pair<int, int>>&) const::'lambda'(int)::operator()(int) const  (in lineenum9qe)        255
+        mach_absolute_time  (in libsystem_kernel.dylib)        225
+        operator new(unsigned long)  (in libc++abi.dylib)        207
+        e1p::Job::undo(int, std::vector<int>&)  (in lineenum9qe)        206
+        g7::Tables::ker_mask(unsigned int const*) const  (in lineenum9qe)        182
+        std::__uninitialized_allocator_relocate[abi:nqe220106]<std::allocator<g7::Leaf::Opt>, g7::Leaf::Opt*>(std::allocator<g7::Leaf::Opt>&, g7::Leaf::Opt*, g7::Leaf::Opt*, g7::Leaf::Opt*)  (in lineenum9qe)        172
+        DYLD-STUB$$free  (in libc++abi.dylib)        151
+        g7::Leaf::domsize(std::vector<g7::Rec const*> const&, bool) const  (in lineenum9qe)        138
+        __bzero  (in libsystem_platform.dylib)        129
+        std::__stable_sort<std::_ClassicAlgPolicy, g7::Leaf::minimize(g7::Leaf::Node&, std::vector<g7::Rec const*> const&, std::vector<int>, std::vector<int>, std::vector<std::pair<int, int>> const&)::'lambda'(g7::Leaf::minimize(g7::Leaf::Node&, std::vector<g7::Rec const*> const&, std::vector<int>, 
+        DYLD-STUB$$operator delete(void*)  (in lineenum9qe)        126
+        DYLD-STUB$$memcpy  (in lineenum9qe)        122
+        State::undo(int)  (in lineenum9qe)        112
+        g7::Leaf::resR(int, std::vector<g7::Asg> const&, unsigned int*) const  (in lineenum9qe)        109
+        e1p::Job::prune1(int, int, std::vector<int>&, std::vector<int>)  (in lineenum9qe)        96
+        g7::Leaf::mkrec(int, unsigned int, std::vector<g7::Asg> const&, g7::Rec&) const  (in lineenum9qe)        96
+        std::vector<g7::M>::resize(unsigned long)  (in lineenum9qe)        96
+        g7::Leaf::Opt::operator=(g7::Leaf::Opt&&)  (in lineenum9qe)        83
+        _platform_memcmp  (in libsystem_platform.dylib)        81
+        e1p::Job::node2(int)  (in lineenum9qe)        76
+        _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib)        69
+        g7::Tables::lm_compl(unsigned int const*, int) const  (in lineenum9qe)        69
+        g7::Leaf::rgen(unsigned int, std::vector<g7::Asg> const&, std::vector<g7::Rec> const&, std::vector<g7::Leaf::Info> const*, int, g7::Leaf::Node*)::'lambda'(std::vector<int> const&)::operator()(std::vector<int> const&) const  (in lineenum9qe)        66
+        DYLD-STUB$$malloc_type_malloc  (in libc++abi.dylib)        61
+        std::__try_key_extraction_impl[abi:nqe220106]<std::basic_string<char>, std::pair<std::__tree_iterator<std::__value_type<std::basic_string<char>, long long>, std::__tree_node<std::__value_type<std::basic_string<char>, long long>, void*>*, long>, bool>, std::pair<std::__tree_iterator<std::__va
+        <deduplicated_symbol>  (in libc++.1.dylib)        57
+        _platform_memset_pattern16  (in libsystem_platform.dylib)        56
+        g7::Leaf::mkslack(int, unsigned int, std::vector<g7::Asg> const&, g7::Slk&) const  (in lineenum9qe)        54
+        PackLP::elim<2>(int, int, double, double const*)  (in lineenum9qe)        51
+        std::__lexicographical_compare[abi:nqe220106]<int const, std::__identity, std::__identity, std::__less<void, void>, 0>(int const*, int const*, int const*, int const*, std::__less<void, void>&, std::__identity&, std::__identity&)  (in lineenum9qe)        50
+        DYLD-STUB$$_platform_bzero  (in libsystem_malloc.dylib)        49
+        g7::Leaf::hoist(g7::Cert const*, unsigned int, std::vector<g7::Asg> const&, std::vector<g7::Rec> const&)  (in lineenum9qe)        49
+        g7::Leaf::costset(g7::Leaf::Node&, std::vector<g7::Rec const*> const&, std::vector<int> const&, std::vector<int> const&)  (in lineenum9qe)        43
+        State::lpFix(int, int, bool&)  (in lineenum9qe)        42
+        State::lpPrune(int, int&, bool&)  (in lineenum9qe)        41
+        DYLD-STUB$$operator new(unsigned long)  (in lineenum9qe)        40
+        e1p::Job::bound(std::vector<std::pair<int, long long>> const&, int, std::vector<long long>&)  (in lineenum9qe)        40
+        e1p::Job::own_rows(int, std::vector<int>&) const  (in lineenum9qe)        40
+        std::__split_buffer<g7::Leaf::Opt>::~__split_buffer()  (in lineenum9qe)        40
+        g7::Leaf::cands(std::vector<g7::Rec const*> const&, std::vector<g7::Slk const*> const&, bool, bool, std::vector<std::pair<int, int>>&) const  (in lineenum9qe)        37
+        e1p::Job::too_many_rows(int, std::unordered_set<int> const&)  (in lineenum9qe)        36
+        g7::Tables::xof(unsigned int const*, int)  (in lineenum9qe)        36
+        State::certB(std::vector<unsigned int> const&, std::vector<long long> const&, M128, M128, M128, M128, M128, M128, int)  (in lineenum9qe)        34
+        g7::Leaf::upd(g7::Rec const&, int, int, int) const  (in lineenum9qe)        32
+        std::vector<g7::Leaf::Opt>::insert(std::__wrap_iter<g7::Leaf::Opt const*>, g7::Leaf::Opt&&)  (in lineenum9qe)        29
+        DYLD-STUB$$memmove  (in lineenum9qe)        28
+        State::post(int, int)  (in lineenum9qe)        25
+        DYLD-STUB$$memset_pattern16  (in lineenum9qe)        24
+        g7::Leaf::cands(std::vector<g7::Rec const*> const&, std::vector<g7::Slk const*> const&, bool, bool, std::vector<std::pair<int, int>>&) const::'lambda0'(int)::operator()(int) const  (in lineenum9qe)        24
+        std::vector<g7::Rec>::emplace_back<g7::Rec const&>(g7::Rec const&)::'lambda0'()::operator()() const  (in lineenum9qe)        23
+        _xzm_xzone_malloc_from_freelist_chunk  (in libsystem_malloc.dylib)        22
+        _xzm_free_outlined  (in libsystem_malloc.dylib)        21
+        std::vector<e1p::Item>::__emplace_back_slow_path<e1p::Item>(e1p::Item&&)  (in lineenum9qe)        21
+        State::verifyLeafF(bool&)  (in lineenum9qe)        20
+        std::vector<double>::assign(unsigned long, double const&)  (in lineenum9qe)        20
+        std::vector<int>::insert(std::__wrap_iter<int const*>, int const&)  (in lineenum9qe)        20
+        e1p::Job::size_est(int, std::vector<int>&)  (in lineenum9qe)        19
+        e1p::Job::u8()  (in lineenum9qe)        19
+        DYLD-STUB$$memcmp  (in lineenum9qe)        17
+        std::__tree_balance_after_insert[abi:nqe220106]<std::__tree_node_base<void*>*>(std::__tree_node_base<void*>*, std::__tree_node_base<void*>*)  (in lineenum9qe)        17
+        _xzm_chunk_list_pop  (in libsystem_malloc.dylib)        16
+        _xzm_xzone_free_freelist  (in libsystem_malloc.dylib)        16
+        State::lpCustom(int, int, M128, M128, M128, M128, M128, M128, int, int const*, int const*, double const*, int&, bool&)::'lambda0'(int)::operator()(int) const  (in lineenum9qe)        15
+        WL::build(M128 const&, M128 const&, M128 const&, M128 const&, M128 const&, M128 const&)  (in lineenum9qe)        15
+        g7::Leaf::mkrecs(std::vector<int> const&, unsigned int, std::vector<g7::Asg> const&, std::vector<g7::Rec>&) const  (in lineenum9qe)        15
+        topk(M128, M128, M128, M128, M128, M128, int)  (in lineenum9qe)        15
+        std::vector<g7::Leaf::Opt>::__destroy_vector::operator()[abi:nqe220106]()  (in lineenum9qe)        14
+        __ulock_wake  (in libsystem_kernel.dylib)        13
+        g7::BW::put(unsigned long long, int)  (in lineenum9qe)        13
+        PackLP::elim<3>(int, int, double, double const*)  (in lineenum9qe)        12
+        State::dfs(int)  (in lineenum9qe)        12
+        _xzm_xzone_malloc_small_freelist  (in libsystem_malloc.dylib)        12
+        e1p::Job::skip(e1p::Node&, int)  (in lineenum9qe)        12
+        mach_continuous_time  (in libsystem_kernel.dylib)        12
+        e1p::Mirror::node(e1p::BR&, int, int, std::vector<int>&, std::vector<int>&, std::vector<int>)  (in lineenum9qe)        11
+        e1p::Mirror::rdual(e1p::BR&)  (in lineenum9qe)        11
+        g7::Leaf::attach(g7::Cert*, unsigned int, std::vector<g7::Asg> const&, std::vector<g7::Rec> const&)  (in lineenum9qe)        11
+        g7::Leaf::min_cands(unsigned int, std::vector<g7::Asg> const&, std::vector<g7::Rec> const&, std::vector<g7::Leaf::Info> const&, int, long long, g7::Leaf::Node*)  (in lineenum9qe)        11
+        g7::Leaf::set_target(std::vector<std::pair<int, int>> const&)  (in lineenum9qe)        11
+        std::__hash_table<int>::__emplace_unique[abi:nqe220106]<int const&>(int const&)::'lambda'(int const&, int const&)::operator()(int const&, int const&) const  (in lineenum9qe)        11
+        std::__uninitialized_allocator_relocate[abi:nqe220106]<std::allocator<e1p::Node>, e1p::Node*>(std::allocator<e1p::Node>&, e1p::Node*, e1p::Node*, e1p::Node*)  (in lineenum9qe)        11
+        std::vector<g7::Leaf::MinRes>::__swap_out_circular_buffer(std::__split_buffer<g7::Leaf::MinRes&>&)  (in lineenum9qe)        11
+        std::vector<unsigned long long>::resize(unsigned long, unsigned long long const&)  (in lineenum9qe)        11
+        g7::Leaf::claimed_below(g7::Cert const*, std::set<int>&)  (in lineenum9qe)        10
+        std::deque<g7::Cert>::clear()  (in lineenum9qe)        10
+        DYLD-STUB$$bzero  (in lineenum9qe)        9
+        _xzm_xzone_find_and_malloc_from_freelist_chunk  (in libsystem_malloc.dylib)        9
+        e1p::Job::dual()  (in lineenum9qe)        9
+        e1p::Job::emit_tree(int, int, int, std::vector<int>&, std::vector<int>, std::vector<int>, std::unordered_map<int, int> const&, std::vector<e1p::Job::Sub>&, e1p::BW&)  (in lineenum9qe)        9
+        std::vector<g7::Asg>::__insert_with_size[abi:nqe220106]<std::_ClassicAlgPolicy, std::__wrap_iter<g7::Asg const*>, std::__wrap_iter<g7::Asg const*>>(std::__wrap_iter<g7::Asg const*>, std::__wrap_iter<g7::Asg const*>, std::__wrap_iter<g7::Asg const*>, long)  (in lineenum9qe)        9
+        e1p::BW::put(unsigned long long, int)  (in lineenum9qe)        8
+        g7::Leaf::full_cands(g7::Leaf::Node&, int, std::vector<g7::Rec const*> const&, std::vector<int> const&, std::vector<int> const&, std::vector<std::pair<int, int>>*)  (in lineenum9qe)        8
+        e1p::Job::plan(int, std::unordered_set<int>&, std::vector<int>&)  (in lineenum9qe)        7
+        e1p::LeafGen::operator()(std::vector<int> const&, e1p::BW&)  (in lineenum9qe)        7
+        g7::Leaf::strip(g7::Cert const*, std::set<int> const&)  (in lineenum9qe)        7
+        g7::enc_cert(g7::BW&, g7::Cert const*)  (in lineenum9qe)        7
+        std::__hash_table<std::__hash_value_type<int, int>>::__emplace_unique[abi:nqe220106]<std::piecewise_construct_t const&, std::tuple<int const&>, std::tuple<>>(std::piecewise_construct_t const&, std::tuple<int const&>&&, std::tuple<>&&)::'lambda'(int const&, std::piecewise_construct_t const&, 
+        _xzm_chunk_list_slot_push  (in libsystem_malloc.dylib)        6
+        e1p::Job::v()  (in lineenum9qe)        6
+        operator delete(void*)  (in libc++abi.dylib)        6
+        std::__split_buffer<g7::Leaf::Opt>::emplace_back<g7::Leaf::Opt>(g7::Leaf::Opt&&)  (in lineenum9qe)        6
+        _xzm_chunk_list_push  (in libsystem_malloc.dylib)        5
+        e1p::BW::cat(e1p::BW const&)  (in lineenum9qe)        5
+        std::deque<g7::Slk>::__add_back_capacity()  (in lineenum9qe)        5
+        std::vector<long long>::assign(unsigned long, long long const&)  (in lineenum9qe)        5
+

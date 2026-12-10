@@ -1,0 +1,122 @@
+# Per-stratum reports (scripts/strat_report.py), 2026-12-09, M4 Pro, 10 threads
+
+## class 460, all 579 root jobs, search only: three runs
+c460: nodes 7248675 leaves 2037189;  6.03 real 57.47 user 0.18 sys
+c460_b: nodes 7248369 leaves 2037189;  6.05 real 58.41 user 0.28 sys
+c460_t1: nodes 7248617 leaves 2037189;  48.31 real 47.08 user 0.30 sys
+reference (rootjobs.tsv): nodes 7248463 leaves 2037189
+
+## plane cap 436, light jobs, search only
+sample jobs 172033, finished 172033, missing 0; jobs with different leaves 0, with different nodes 8036
+stratum    jobs    ref nodes   nodes here  ref leaves leaves here    s here     s ref     us/n us/n ref |     pop nodes  est CPU-h
+<1e3     170142      6000100      6000973       69628       69628     143.4     452.8    23.90    75.47 |       8762917       0.06
+1e3-1e4    1683      6003058      6002556      186617      186617     120.8     371.0    20.13    61.80 |      49616924       0.28
+1e4-1e5     176      6044291      6044566      375524      375524     100.6     314.8    16.64    52.08 |     252831920       1.17
+1e5-1e6      20      6413348      6413643      721529      721529      86.5     291.4    13.49    45.44 |    1201487324       4.50
+1e6-1e7       6     19563423     19562837     4219243     4219243     176.5     683.4     9.02    34.93 |    4547262118      11.40
+>=1e7         6     94000616     94000019    22843489    22843489     689.6    3058.1     7.34    32.53 |    3011071473       6.14
+population of the reference file: 9071032676 nodes; estimate here 23.5 CPU-h (9.34 us/node); reference seconds sum 91.1 h (36.15 us/node)
+process: 150.0 s real, 1480.4 s user, 4.0 s sys; 138024594 nodes in finished jobs -> 10.73 us/node of user CPU
+PACKLP solves 198078157 pivots 2416008323 fails 0 fallbacks 0
+EXIT 0
+DONE frontier run leaves 28416030 heavy 0
+
+## plane cap 422, light jobs, search only
+sample jobs 123903, finished 123903, missing 0; jobs with different leaves 0, with different nodes 5606
+stratum    jobs    ref nodes   nodes here  ref leaves leaves here    s here     s ref     us/n us/n ref |     pop nodes  est CPU-h
+<1e3     122046      4647599      4647893       97442       97442     128.5     277.3    27.66    59.66 |       4647599       0.04
+1e3-1e4    1657      6001302      5999420      296394      296394     131.0     280.1    21.83    46.68 |      33210907       0.20
+1e4-1e5     171      6033488      6031704      539087      539087     104.4     226.6    17.31    37.56 |     169259292       0.81
+1e5-1e6      17      6103857      6104164      837296      837296      86.2     195.5    14.11    32.03 |     596487966       2.34
+1e6-1e7       6     26790386     26790289     6392474     6392474     270.5     637.9    10.10    23.81 |    1978134291       5.55
+>=1e7         6     91944177     91944772    26000195    26000195     752.0    1590.1     8.18    17.29 |    1148722752       2.61
+population of the reference file: 3930462807 nodes; estimate here 11.5 CPU-h (10.58 us/node); reference seconds sum 27.0 h (24.69 us/node)
+process: 151.0 s real, 1503.5 s user, 2.5 s sys; 141518242 nodes in finished jobs -> 10.62 us/node of user CPU
+PACKLP solves 199266627 pivots 2405187382 fails 0 fallbacks 0
+EXIT 0
+DONE frontier run leaves 34162888 heavy 0
+
+## class 485, root jobs under 1e7 nodes, search only (the 's ref' column is his predicted kernel seconds, not a native time)
+sample jobs 9748, finished 9748, missing 0; jobs with different leaves 0, with different nodes 2135
+stratum    jobs    ref nodes   nodes here  ref leaves leaves here    s here     s ref     us/n us/n ref |     pop nodes  est CPU-h
+<1e3       8632       493039       492802        5429        5429      43.6     270.7    88.40   549.04 |        493039       0.01
+1e3-1e4     931      3328122      3327930       82118       82118     244.7    2274.8    73.54   683.51 |       3328122       0.07
+1e4-1e5     166      6033266      6031892      302988      302988     376.7    5270.6    62.45   873.59 |      19282143       0.33
+1e5-1e6      13      6143302      6143780      513545      513545     323.2    6892.4    52.60  1121.94 |     114397624       1.67
+1e6-1e7       6     17969062     17967640     2435782     2435782     608.8   27106.7    33.88  1508.52 |     541482591       5.10
+>=1e7    no sample
+population of the reference file: 678983519 nodes; estimate here 7.2 CPU-h (38.08 us/node); reference seconds sum 265.1 h (1405.61 us/node)
+process: 184.2 s real, 1830.9 s user, 1.5 s sys; 33964044 nodes in finished jobs -> 53.91 us/node of user CPU
+PACKLP solves 57628732 pivots 962423257 fails 0 fallbacks 0
+EXIT 0
+DONE frontier run leaves 3339862 heavy 0
+
+## class 485, six root jobs of 1e7 nodes or more, budget 2e7 nodes a job, search only
+ 718.64 real 3237.13 user 2.27 sys
+nodes visited: 91823331
+
+## class 487, root jobs under 1e7 nodes, search only (the 's ref' column is his predicted kernel seconds, not a native time)
+sample jobs 33857, finished 33857, missing 0; jobs with different leaves 0, with different nodes 2735
+stratum    jobs    ref nodes   nodes here  ref leaves leaves here    s here     s ref     us/n us/n ref |     pop nodes  est CPU-h
+<1e3      31976      1450509      1450641        2779        2779     168.1     705.9   115.89   486.66 |       1450509       0.05
+1e3-1e4    1694      6000275      6000251       39145       39145     592.7    3435.6    98.78   572.57 |       8978169       0.25
+1e4-1e5     163      6013294      6013663      120957      120957     518.5    4350.4    86.22   723.46 |      53889044       1.29
+1e5-1e6      18      6026306      6026202      239834      239834     444.4    5676.2    73.74   941.90 |     280303151       5.74
+1e6-1e7       6     22994256     22993010     1315128     1315128    1073.9   26100.3    46.71  1135.08 |    1186290370      15.39
+>=1e7    no sample
+population of the reference file: 1530911243 nodes; estimate here 22.7 CPU-h (53.42 us/node); reference seconds sum 501.3 h (1178.93 us/node)
+process: 341.2 s real, 3400.7 s user, 3.4 s sys; 42483767 nodes in finished jobs -> 80.05 us/node of user CPU
+PACKLP solves 74911451 pivots 1968040305 fails 0 fallbacks 0
+EXIT 0
+DONE frontier run leaves 1717843 heavy 0
+
+## class 487, six root jobs of 1e7 nodes or more, budget 2e7 nodes a job, search only
+ 825.70 real 3949.09 user 2.56 sys
+nodes visited: 95410676
+
+## class 490, root jobs under 1e7 nodes, search only (the 's ref' column is his predicted kernel seconds, not a native time)
+sample jobs 18641, finished 18641, missing 0; jobs with different leaves 0, with different nodes 3252
+stratum    jobs    ref nodes   nodes here  ref leaves leaves here    s here     s ref     us/n us/n ref |     pop nodes  est CPU-h
+<1e3      17100       615370       615348         904         904      73.5     295.4   119.38   480.04 |        615370       0.02
+1e3-1e4    1355      5192355      5192681       69852       69852     461.2    3493.9    88.81   672.89 |       5192355       0.13
+1e4-1e5     160      6034154      6033904      325431      325431     395.7    7202.7    65.58  1193.66 |      33616558       0.61
+1e5-1e6      20      6097359      6097050      723022      723022     292.8   12349.6    48.03  2025.40 |     249646074       3.33
+1e6-1e7       6     15575832     15574482     2166775     2166775     459.8   35661.3    29.52  2289.53 |    1250723335      10.26
+>=1e7    no sample
+population of the reference file: 1539793692 nodes; estimate here 14.3 CPU-h (33.54 us/node); reference seconds sum 967.1 h (2261.11 us/node)
+process: 197.3 s real, 1957.8 s user, 1.7 s sys; 33513465 nodes in finished jobs -> 58.42 us/node of user CPU
+PACKLP solves 59374635 pivots 1057453055 fails 0 fallbacks 0
+EXIT 0
+DONE frontier run leaves 3285984 heavy 0
+
+## class 490, six root jobs of 1e7 nodes or more, budget 2e7 nodes a job, search only
+ 694.75 real 3517.84 user 2.85 sys
+nodes visited: 110039640
+
+## the point, light jobs, search only (timed out at 1500 s with 9 jobs unfinished)
+sample jobs 2260, finished 2251, missing 9; jobs with different leaves 0, with different nodes 66
+stratum    jobs    ref nodes   nodes here  ref leaves leaves here    s here     s ref     us/n us/n ref |     pop nodes  est CPU-h
+<1e3       2206        28961        28953           0           0    1172.7     545.7 40503.64 18843.72 |         31104       0.35
+1e3-1e4      34       124458       124509           0           0    2010.8     961.9 16149.54  7728.65 |        140402       0.63
+1e4-1e5       7       256881       256949           3           3    3770.7    1205.8 14674.71  4693.99 |       1448832       5.91
+1e5-1e6       4       542898       542808        1892        1892    1404.3     688.0  2587.18  1267.31 |        542898       0.39
+population of the reference file: 2163236 nodes; estimate here 7.3 CPU-h (12108.26 us/node); reference seconds sum 2.9 h (4862.51 us/node)
+process: 1500.0 s real, 14780.3 s user, 25.7 s sys; 953219 nodes in finished jobs -> 15505.64 us/node of user CPU
+EXIT 124
+
+## the point, ten heavy jobs, budget 50000 nodes a job (timed out at 1200 s; 9 jobs reached the budget by t = 301 s, the tenth never did)
+ 1200.00 real 1981.12 user 6.49 sys
+
+## leaf certificates (gen7 in the worker): leaves, gen7 seconds, microseconds a leaf, and the leaves gen7 gave up on
+c460_emit: 2037189 certificates in 523.00 s = 257 us a leaf | 0 over maxnodes, 0 SAT, 0 not encodable, 1 over E1P_EXTBITS (external) |  172.53 real 593.88 user 1.20 sys
+s436_em: 1353208 certificates in 1026.91 s = 759 us a leaf | 7 over maxnodes, 83 SAT, 0 not encodable, 106 over E1P_EXTBITS (external) |  700.50 real 1587.20 user 4.23 sys
+s436_em4: 296340 certificates in 42.13 s = 142 us a leaf | 0 over maxnodes, 0 SAT, 0 not encodable, 0 over E1P_EXTBITS (external) |  53.55 real 77.30 user 0.39 sys
+s422_em: 1770219 certificates in 400.81 s = 226 us a leaf | 0 over maxnodes, 0 SAT, 0 not encodable, 4 over E1P_EXTBITS (external) |  98.76 real 971.52 user 3.51 sys
+s422_em4: 551006 certificates in 124.00 s = 225 us a leaf | 0 over maxnodes, 0 SAT, 0 not encodable, 0 over E1P_EXTBITS (external) |  84.70 real 162.62 user 0.48 sys
+s485_em: 904080 certificates in 253.71 s = 281 us a leaf | 0 over maxnodes, 0 SAT, 0 not encodable, 4 over E1P_EXTBITS (external) |  143.03 real 1410.24 user 1.76 sys
+s485_em4: 441940 certificates in 76.95 s = 174 us a leaf | 0 over maxnodes, 0 SAT, 0 not encodable, 1 over E1P_EXTBITS (external) |  170.55 real 301.58 user 0.63 sys
+s487_em: 402715 certificates in 131.31 s = 326 us a leaf | 0 over maxnodes, 0 SAT, 0 not encodable, 3 over E1P_EXTBITS (external) |  214.35 real 2132.76 user 2.86 sys
+s490_em: 1119209 certificates in 269.39 s = 241 us a leaf | 0 over maxnodes, 0 SAT, 0 not encodable, 0 over E1P_EXTBITS (external) |  170.70 real 1640.20 user 2.04 sys
+
+## tsolve4 (no certificates) on 20,000 leaves of class 460, one P-core
+ 6.14 real 5.99 user 0.14 sys

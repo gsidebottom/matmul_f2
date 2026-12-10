@@ -1,0 +1,45 @@
+loaded 8283457 table entries
+L16: preff 1 cntcanon 0 hstat 0
+L48: agedonate 60 agedepth 17 abortdone 0 drainfile -
+group 56448 identity 12844
+L90: linear image tables on
+L77: rootcut on
+split constraints 64
+leaf W-lists 4141728
+ lookahead dim 5: 3309747 subspaces, scan when A-need < 27
+ lookahead dim 6: 788035 subspaces, scan when A-need < 59
+ lookahead dim 7: 43435 subspaces, scan when A-need < 119
+ lookahead dim 8: 511 subspaces, scan when A-need < 242
+dual signs: upper-row -1 lower-row +1 (min form)
+LP: screen 0 sib 0 sfx 0 (from depth 0) inc 1 (boxchk 0), objective bound on -21.999999
+LP knobs: edge -1 scale 2 initdim 8 cheapdim 7 keepstop 1 sfxkeepstop 0 sfxnofull 0
+LP: depths 99..99, kept rows 3782054 nnz 112469966, init 511, cheap 38360, full separation on (to depth 99, mode 0), maxit 40, pool 1500, load 0.4s
+r2screen: 201390 static cap-2 rows, row masks 242 MB
+MIS: depths 4..21, node limit 20000, cap-1 rows 9345, child screen on (node limit 500)
+leaf W-lists: 2423256 kept-tracked, 1688288 dominated by kept-tracked superspaces, 30184 summed at leaves (0.8s)
+frontier loaded from frontII_d7.txt: 25636 jobs, hash ce256a4d616b8136
+frontier depth 7: 25636 nodes (nodes above 0, leaves above 0) in 0.0s
+ d0:0 d1:0 d2:0 d3:0 d4:0 d5:0 d6:0 d7:0
+resumed: 0 frontier nodes already done (0 nodes)
+SIGTERM: profiles synced, 0 journal records and 0 state lines committed; exit 143
+      900.04 real      8836.72 user        32.13 sys
+          5163843584  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              344162  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                   4  voluntary context switches
+             4139195  involuntary context switches
+            15981430  instructions retired
+             6958880  cycles elapsed
+             1016096  peak memory footprint
+t=301s done 23/25636 (0.090%) mean 1834 sd 8.35e+03 max 4.008e+04 | EST total 4.704e+07 +- 4.5e+07 nodes | rate 140 n/s | ETA 93.1 h | leaves 9023 profiles 8406 | wl nodes 0 d5 0/0 d6 0/0 d7 0/0 d8 0/0 | MIS 683/0/543150 V 0 ms 4.68 m7 0/26 m8 0/37 m9 0/105 m10 0/283 m11 0/892 m12 0/3101 m13 0/10234 m14 1/29653 m15 682/17969 m16 0/29494 m17 0/67931 m18 0/171736 m19 0/160557 m20 0/35017 m21 0/16115 | PRE cut 37942358 screened 42164180 limit 4547 | VSKIP 102360053 norow 0 | DMIS nodes 508543 cut 0 kids 9774170 cut 4097985 | CROW tests 1310648 cut 396130 limit 5736 builds 319204 rows activated 0 Mcyc build 5590 test 131551 | R2 full 3682 inc 293418 rows/build 79637 try 5685351 cut 4122395 | VSKIPLAST 74535 over 0 norow 0 | DOOM 198902 | TYPECUT 410209 | LP ms 0.0 | cpu 2994s | ST 7:26/37/0/342/0/0/1511/47 8:37/105/0/1073/0/0/5350/66 9:105/283/0/3199/0/0/16337/175 10:283/892/0/8244/0/0/51716/302 11:892/3102/0/22841/0/0/165592/723 12:3101/10239/0/67783/0/0/571799/1862 13:10234/29658/0/188852/0/0/1783577/4659 14:29653/17971/0/582985/0/1/4849482/3760 15:17969/29501/0/320873/0/682/2999354/4423 16:29494/67931/0/412475/0/0/4380702/5848 17:67931/171736/0/740554/0/1/7665041/7148 18:171736/160557/0/2580957/0/97/12980575/722 19:160557/35018/0/2238758/0/6399/2439325/98 20:35018/16115/0/420377/0/19826/31997/38 21:16115/9023/0/281667/0/7433/0/9 22:9023/0/0/0/0/0/0/0 | prog 23.000008672
+t=602s done 23/25636 (0.090%) mean 1834 sd 8.35e+03 max 4.008e+04 | EST total 4.704e+07 +- 4.5e+07 nodes | rate 70.1 n/s | ETA 186 h | leaves 15661 profiles 14528 | wl nodes 0 d5 0/0 d6 0/0 d7 0/0 d8 0/0 | MIS 2115/0/1040592 V 0 ms 4.94 m7 0/26 m8 0/37 m9 0/107 m10 0/296 m11 0/1027 m12 0/3971 m13 0/14157 m14 1/42588 m15 2113/46243 m16 1/67581 m17 0/136223 m18 0/326021 m19 0/308449 m20 0/64402 m21 0/29464 | PRE cut 75294260 screened 83444669 limit 8839 | VSKIP 194818929 norow 0 | DMIS nodes 975845 cut 0 kids 19538228 cut 8072874 | CROW tests 2612760 cut 869268 limit 12842 builds 626875 rows activated 0 Mcyc build 12760 test 290964 | R2 full 6670 inc 573298 rows/build 83216 try 11461423 cut 8399493 | VSKIPLAST 128909 over 0 norow 0 | DOOM 377675 | TYPECUT 750004 | LP ms 0.0 | cpu 5991s | ST 7:26/37/0/342/0/0/1511/47 8:37/107/0/1073/0/0/5350/66 9:107/296/0/3236/0/0/16489/205 10:296/1027/0/8655/0/0/53552/342 11:1027/3973/0/28025/0/0/188169/924 12:3971/14161/0/97108/0/0/724516/2472 13:14157/42591/0/300414/0/0/2528150/7277 14:42588/46250/0/890564/0/1/7648780/9115 15:46243/67585/0/853243/0/2113/8271111/10561 16:67581/136224/0/1020141/0/1/10641508/11848 17:136223/326021/0/1694493/0/1/15707937/13341 18:326021/308449/0/4860969/0/179/24761768/1414 19:308449/64402/0/3960721/0/11449/4687481/195 20:64402/29464/0/745559/0/36518/57938/46 21:29464/15661/0/482342/0/14315/0/22 22:15661/0/0/0/0/0/0/0 | prog 23.000017489
+t=844s done 23/25636 (0.090%) mean 1834 sd 8.35e+03 max 4.008e+04 | EST total 4.704e+07 +- 4.5e+07 nodes | rate 50 n/s | ETA 261 h | leaves 19418 profiles 17942 | wl nodes 0 d5 0/0 d6 0/0 d7 0/0 d8 0/0 | MIS 2764/0/1394718 V 0 ms 5.20 m7 0/26 m8 0/39 m9 0/115 m10 0/366 m11 0/1432 m12 0/5707 m13 0/19847 m14 1/57438 m15 2761/70437 m16 2/98419 m17 0/191547 m18 0/434194 m19 0/397093 m20 0/81436 m21 0/36622 | PRE cut 103621533 screened 115045490 limit 14317 | VSKIP 264940863 norow 0 | DMIS nodes 1312023 cut 0 kids 26933313 cut 10897529 | CROW tests 3502589 cut 1210447 limit 20865 builds 846070 rows activated 0 Mcyc build 17831 test 427506 | R2 full 9414 inc 768804 rows/build 84782 try 16026349 cut 11812901 | VSKIPLAST 164039 over 0 norow 0 | DOOM 615592 | TYPECUT 960142 | LP ms 0.0 | cpu 8394s | ST 7:26/39/0/342/0/0/1511/49 8:39/115/0/1109/0/0/5496/88 9:115/366/0/3491/0/0/17547/236 10:366/1432/0/11217/0/0/65320/442 11:1432/5707/0/41227/0/0/260132/1206 12:5707/19848/0/146141/0/0/1055219/3470 13:19847/57440/0/437401/0/0/3685843/10471 14:57438/70443/0/1237584/0/1/10863155/13183 15:70437/98430/0/1382969/0/2761/12690580/14016 16:98419/191547/0/1577932/0/2/14978088/15322 17:191547/434195/0/2468943/0/3/21464469/16909 18:434195/397093/0/6612847/0/233/32444470/1739 19:397093/81436/0/5152025/0/14817/6018339/227 20:81436/36622/0/942888/0/46813/71495/49 21:36622/19418/0/607855/0/17885/0/24 22:19418/0/0/0/0/0/0/0 | prog 23.006280657

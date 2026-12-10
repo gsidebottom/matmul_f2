@@ -1,0 +1,8 @@
+model: 3782054 rows, 56448 group elements, order 321; loaded in 0.5 s
+top: 4670 jobs at depth 5, 400 taken; 14.8 s
+INCOMPLETE: stopped at the time limit of 260 s; the counts below are partial
+search: order 321, rank-one count 14..22, type condition: 472266060 nodes, 260.1 s wall on 10 threads
+jobs: 4670 at depth 5, 400 taken (0 finished in an earlier run), 155 finished; seconds on their threads 2452.7
+sets: 2967720 respect the kept rows and the type condition; 0 complete sets of an excluded type were dropped, and 50343 subtrees whose type was already excluded
+      346535 pass the root test
+      346535 final; check value c6eb185367cf0a71

@@ -1,0 +1,5 @@
+model: R 19, 63 labels, 96 elements, 2657 of 2761 rows can bind, 3 of 4 group elements act (identity and repeats left out); loaded in 0.0 s
+search: 15588403 nodes and 1958908 solutions in this run, 13.0 s wall on 10 threads
+jobs: 500 in all, 500 taken (0 finished in an earlier run), 500 finished now; seconds on their threads 41.5
+TOTAL with earlier runs: nodes 15588403, solutions 1958908, check value be089f3b483f7bf8
+       14.24 real        42.54 user         0.14 sys

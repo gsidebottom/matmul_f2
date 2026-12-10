@@ -1,0 +1,4 @@
+head: exit 0 ; 7 jobs finished of        8 started ; 11230.85 CPU-s
+mid: exit 0 ; 10 jobs finished of       16 started ; 11130.01 CPU-s
+rest: exit 0 ; 65 jobs finished of       73 started ; 11816.31 CPU-s
+DONE

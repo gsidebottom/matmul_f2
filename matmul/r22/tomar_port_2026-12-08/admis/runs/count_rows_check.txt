@@ -1,0 +1,22 @@
+the counter of final sets that respect counted rows (--count-rows runs/lines441.txt), 2026-12-09:
+== with the line-cap rows enforced (jobs 900-903): every final set must respect them
+count-rows: 441 rows
+completion search on the sets that pass the root test: 14815 refuted, 0 SATISFIABLE, 0 over the node limit; 237116 nodes
+      14815 pass the root test
+      14815 final; check value 0342c68b8c72ed6b
+      14815 of the final sets respect the counted rows; check value 0342c68b8c72ed6b
+903 1440457 5080 311 311 8c1ccfcdea25a2ce 2.406 1 311 8c1ccfcdea25a2ce 311 0 0 4306
+902 6853930 4563 189 189 8ac348c95e61e248 19.158 1 189 8ac348c95e61e248 189 0 0 3209
+901 9006636 22905 1639 1639 a82f0d023d2f9439 19.347 1 1639 a82f0d023d2f9439 1639 0 0 25252
+900 23217638 130455 12676 12676 4433a0f206bbd41c 46.051 1 12676 4433a0f206bbd41c 12676 0 0 204349
+== without them (job 84): the count against a separate script
+count-rows: 441 rows
+completion search on the sets that pass the root test: 76408 refuted, 0 SATISFIABLE, 0 over the node limit; 1644759 nodes
+      76408 pass the root test
+      76408 final; check value b452a1793140164a
+      28241 of the final sets respect the counted rows; check value 3c35f83aa9b87596
+84 50501360 748715 76408 76408 b452a1793140164a 120.574 1 28241 3c35f83aa9b87596 76408 0 0 1644759
+sets 76408: 28241 respect the line cap, 48167 break it (63.0%)
+lines broken per breaking set: {1: 25129, 2: 15542, 3: 4527, 4: 2700, 5: 236, 6: 33}
+
+[exited with code 0]

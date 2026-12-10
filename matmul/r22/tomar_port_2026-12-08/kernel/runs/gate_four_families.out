@@ -1,0 +1,3 @@
+class485_line            50000 instances: UNSAT 50000 (423621 nodes), SAT 0, over the limit 0 | verdicts differing 0, UNSAT node counts differing 0 | CPU-s: reference 32.70, ckern 1.81 (x18.1)
+cap436_hard               1253 instances: UNSAT 1164 (8507184 nodes), SAT 83, over the limit 6 | verdicts differing 0, UNSAT node counts differing 0 | CPU-s: reference 412.61, ckern 25.74 (x16.0)
+point                    30000 instances: UNSAT 30000 (427757 nodes), SAT 0, over the limit 0 | verdicts differing 0, UNSAT node counts differing 0 | CPU-s: reference 39.73, ckern 2.89 (x13.7)

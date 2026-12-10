@@ -1,0 +1,64 @@
+sepskip: 235027 of 416943 rows never separated
+lenum: dense add/undo on, bitmap separation off, leaf check from counts on
+vsep: 181916 separable rows
+R 20 N 255 rows 416943 (avg incidences 29211) lookahead rows 11051 group 1152
+frontier loaded from /private/tmp/claude-501/-Users-greg-projects-and-i-try/fdf9efe8-cc23-466a-af28-b22f9fdc339a/scratchpad/tomar/e1g/ip/fr_Rptc.txt: 2352 jobs
+frontier hash 9604ae41577864c5 (2352 nodes)
+resumed 0 done
+t=60s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 14499 heavy 2
+rss 0.00 GB
+t=120s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15280 heavy 8
+rss 0.00 GB
+t=181s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15280 heavy 8
+rss 0.00 GB
+t=241s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=301s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=361s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=422s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=482s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=542s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=602s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=663s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=723s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=783s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=843s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=904s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=964s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=1024s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=1084s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+t=1145s done 0/2352 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 15317 heavy 9
+rss 0.00 GB
+     1200.00 real      1981.12 user         6.49 sys
+           441450496  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               28078  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   2  signals received
+                  14  voluntary context switches
+              335582  involuntary context switches
+            16261534  instructions retired
+             6581564  cycles elapsed
+             1016096  peak memory footprint
+EXIT 124

@@ -1,0 +1,41 @@
+model: R 20, 255 labels, 252 elements, 415988 of 416943 rows can bind, 1151 of 1152 group elements act (identity and repeats left out); loaded in 0.1 s
+  orbit 0: 36 labels, bound [1], elements 0..35, first vectors [84, 86, 92, 94]
+  orbit 1: 9 labels, bound [0], elements -..-, first vectors [10, 12, 14, 66]
+  orbit 2: 72 labels, bound [1], elements 132..203, first vectors [20, 22, 28, 30]
+  orbit 3: 96 labels, bound [1], elements 36..131, first vectors [160, 162, 164, 166]
+  orbit 4: 36 labels, bound [1], elements 204..239, first vectors [16, 18, 24, 26]
+  orbit 5: 6 labels, bound [2], elements 240..251, first vectors [2, 4, 6, 8]
+top: 5693 jobs, 5693 in the range, 200 to run, 0 finished before; 0.5 s
+search: 48269666 nodes and 229935 solutions in this run, 53.1 s wall on 10 threads
+jobs: 5693 in all, 200 taken (0 finished in an earlier run), 200 finished now; seconds on their threads 433.5
+TOTAL with earlier runs: nodes 48269666, solutions 229935, check value 28f8602f7ded3917
+ESTIMATE for the 5693 jobs of the range from 200 finished sample jobs: nodes 1.374e9, solutions 6.545e6, CPU 3.4 h
+depth: nodes | children tried | rejected by count, canonicity, look-ahead | mean rows that can bind | mean live group elements
+   0:            1 |           246 |           13          229            0 |    415988 |   1151
+   1:            4 |           321 |           48          230            0 |    199446 |   1151
+   2:           43 |          2044 |          489          968           67 |     69849 |    456
+   3:          520 |         16985 |         5381         4028         1883 |     22919 |     71
+   4:          200 |          5332 |         1872          662         1021 |     12212 |      9
+   5:         1777 |         39065 |        15135         2726         9939 |      7552 |      2
+   6:        11265 |        214425 |        85855         8096        65023 |      5470 |      1
+   7:        55451 |        928654 |       377643        19821       298336 |      4245 |      0
+   8:       232854 |       3391446 |      1495053        39862      1019131 |      3324 |      0
+   9:       837400 |      10474213 |      4673634        72493      3308783 |      2591 |      0
+  10:      2419303 |      25889831 |     13165470       107334      7228090 |      2039 |      0
+  11:      5388937 |      49040709 |     24274408       137324     15713263 |      1613 |      0
+  12:      8915714 |      68379580 |     39837890       129301     17442282 |      1282 |      0
+  13:     10970107 |      69455005 |     37233277        98646     22676147 |       949 |      0
+  14:      9446935 |      48184289 |     31590316        49029     11968239 |       711 |      0
+  15:      4576705 |      19730246 |     10213891        19874      6925361 |       521 |      0
+  16:      2571120 |       8349187 |      5379813         3647       794301 |       320 |      0
+  17:      2171426 |       4644643 |      2195135          617      2232574 |       113 |      0
+  18:       216317 |        440074 |       216399           23            0 |       137 |      0
+  19:       223652 |        230354 |            0          419            0 |         0 |      0
+  20:       229935 |             0 |            0            0            0 |         0 |      0
+canonicity cross-checks against the definition: 138654927 tests, every 2000th checked, 0 mismatches (must be 0)
+       53.26 real       433.61 user         0.41 sys
+           166477824  maximum resident set size
+       4356572112840  instructions retired
+       1600063797650  cycles elapsed
+           151667168  peak memory footprint
+EXIT 0

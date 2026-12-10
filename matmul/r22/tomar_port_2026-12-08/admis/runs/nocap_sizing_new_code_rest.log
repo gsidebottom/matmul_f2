@@ -1,0 +1,25 @@
+top: 5406 jobs at depth 5, 80 taken; 18.0 s
+search: order 321, rank-one count 14..22, type condition: 2463392920 nodes, 2143.5 s wall on 10 threads
+jobs: 5406 at depth 5, 80 taken (0 finished in an earlier run), 80 finished; seconds on their threads 8543.2
+sets: 11876407 respect the kept rows and the type condition; 0 complete sets of an excluded type were dropped, and 61129 subtrees whose type was already excluded
+completion search on the sets that pass the root test: 1310357 refuted, 0 SATISFIABLE, 0 over the node limit; 28420282 nodes
+      1310357 pass the root test
+      1310357 final; check value 310ee021fffd8c6e
+     2144.05 real      8536.85 user        12.94 sys
+          1984626688  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              199327  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+              942621  involuntary context switches
+      83510788815685  instructions retired
+      31698462284670  cycles elapsed
+          1984923568  peak memory footprint

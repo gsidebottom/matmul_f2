@@ -1,0 +1,20 @@
+16 benchmark jobs of case II (jobs 900-915 of the depth-5 frontier), 2 threads beside an 8-thread job, 2026-12-09
+reference: the full run of the afternoon (runs/caseII_full.jobs): nodes 107,153,744, sets 351,422, final 29,093
+
+tail     : nodes 107153744, sets 351422, final 29093, thread-seconds 347.6; jobs differing from the full run in sets/final/check value: 0, in node count: 0
+canonicity cross-checks against the definition: 291163986 tests, every 5000th checked, 0 mismatches (must be 0)
+taildual : nodes 34688161, sets 351422, final 29093, thread-seconds 364.0; jobs differing from the full run in sets/final/check value: 0, in node count: 15
+canonicity cross-checks against the definition: 146664576 tests, every 5000th checked, 0 mismatches (must be 0)
+notail   : nodes 107153744, sets 351422, final 29093, thread-seconds 516.1; jobs differing from the full run in sets/final/check value: 0, in node count: 0
+canonicity cross-checks against the definition: 291163986 tests, every 5000th checked, 0 mismatches (must be 0)
+(the three lines above: with a canonicity cross-check every 5,000th test)
+second version of the several-row bound, list order: taildual : nodes 93753452, sets 351422, final 29093, thread-seconds 258.5; jobs differing from the full run in sets/final/check value: 0, in node count: 15
+best row first, rounds 2 / 4 / 8:
+rounds 2: nodes 55934598, sets 351422, final 29093, thread-seconds 237.2
+rounds 4: nodes 54915773, sets 351422, final 29093, thread-seconds 238.6
+rounds 8: nodes 54915773, sets 351422, final 29093, thread-seconds 238.3
+one-word phase + the kernel's root test (--fast-root):
+one-word phase + kernel root test: nodes 107153744, sets 351422, final 29093, thread-seconds 224.8; jobs differing from the full run in sets/root-ok/final/check value: 0, in node count: 0
+the same with the completion search on every final set (--complete):
+completion search on the sets that pass the root test: 29093 refuted, 0 SATISFIABLE, 0 over the node limit; 452116 nodes
+with completion: nodes 107153744, sets 351422, final 29093, thread-seconds 249.8

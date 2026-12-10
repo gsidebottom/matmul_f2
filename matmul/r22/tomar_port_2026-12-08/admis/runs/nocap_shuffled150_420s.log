@@ -1,0 +1,34 @@
+model: 3781613 rows, 56448 group elements, order 321; loaded in 0.8 s
+top: 5406 jobs at depth 5, 150 taken; 41.7 s
+INCOMPLETE: stopped at the time limit of 420 s; the counts below are partial
+search: order 321, rank-one count 14..22, type condition: 119358409 nodes, 420.1 s wall on 4 threads
+jobs: 5406 at depth 5, 150 taken (0 finished in an earlier run), 3 finished; seconds on their threads 1513.6
+sets: 753897 respect the kept rows and the type condition; 0 complete sets of an excluded type were dropped, and 57751 subtrees whose type was already excluded
+      82168 pass the root test
+      82168 final; check value e4cc161215993a0c
+ESTIMATE for all 5406 jobs from 3 finished sample jobs: nodes 5.102e10, sets 4.998e8, final 7.242e7, CPU 154.0 h; the largest sample job took 307.5 s, the 5 largest 100% of the sample's time
+depth: nodes | children tried | rejected by canonicity, count, look-ahead, case | mean active rows
+   0:           1 |          511 |        460           0           0         0 |   3781613
+   1:           2 |          608 |        499           0           0         0 |   3683787
+   2:          11 |         1775 |       1119           0           0         0 |   2497816
+   3:         119 |         9690 |       2860           0           0         0 |    749897
+   4:        1087 |        63097 |       6573          69           0         0 |    221542
+   5:        5406 |          344 |         14          16           1         0 |     92656
+   6:          38 |          364 |         26         121          11         0 |     11213
+   7:         206 |         3419 |        161        1532         201         0 |      7956
+   8:        1525 |        36384 |       1057       18991        3005         0 |      5966
+   9:       13331 |       286609 |       5311      162420       28930         0 |      3266
+  10:       89948 |      1714314 |      15787     1030071      196552         0 |      1924
+  11:      471904 |      8033616 |      33840     5034274     1035771         0 |      1219
+  12:     1929731 |     29519899 |      47701    19006097     4409191         0 |       832
+  13:     6056910 |     83424719 |      60572    54757715    14232153         0 |       607
+  14:    14374279 |    176961764 |      58051   120375758    31469050         0 |       461
+  15:    25058905 |    271511525 |      58243   191239655    49964901         0 |       345
+  16:    30248726 |    282595252 |      40272   207054073    52184017         0 |       248
+  17:    23316890 |    182165732 |      23001   139217569    31435206         0 |       163
+  18:    11489956 |     70816469 |       6240    57254549     9605784         0 |        90
+  19:     3949896 |     17601905 |       1191    15125005     1602552         0 |        39
+  20:      873157 |      2326993 |        203     1604306           0         0 |        10
+  21:      722484 |       753997 |        100           0           0         0 |         0
+  22:      753897 |            0 |          0           0           0         0 |         0
+EXIT 0

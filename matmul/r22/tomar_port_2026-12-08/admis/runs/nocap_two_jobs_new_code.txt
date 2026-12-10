@@ -1,0 +1,6 @@
+two of the head jobs again with the faster search and the completion search inside (one thread each):
+old code: job 84: 50501360 nodes, 748715 sets, 76408 final, 285.8 s; job 28: 142516405 nodes, 1301307 sets, 151504 final, 717.4 s
+new code: job 84 : 50501360 nodes, 748715 sets, 76408 final, 130.038 s
+new code: job 28 : 142516405 nodes, 1301307 sets, 151504 final, 350.037 s
+completion search on the sets that pass the root test: 151504 refuted, 0 SATISFIABLE, 0 over the node limit; 3102532 nodes
+completion search on the sets that pass the root test: 76408 refuted, 0 SATISFIABLE, 0 over the node limit; 1644759 nodes

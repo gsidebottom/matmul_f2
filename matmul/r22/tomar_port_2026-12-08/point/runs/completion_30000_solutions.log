@@ -1,0 +1,8 @@
+target: 255 functionals, symmetry on; 30000 instances of 20 terms
+leaves 30000: UNSAT 30000 (hyperplane count 0), SAT 0, over the node limit 0; 4.0 s on 10 threads
+nodes of the UNSAT leaves: 427757 in all, 14.26 a leaf
+refuted at the root because a term has no candidate: 15914 leaves (53.0%), 3.7% of the nodes
+by search size (nodes+1 in [2^(k-1), 2^k)): leaves / share of all nodes: k=2: 15916 / 3.7% k=3: 4904 / 5.7% k=4: 2691 / 6.1% k=5: 3380 / 18.4% k=6: 1601 / 15.4% k=7: 836 / 16.1% k=8: 528 / 19.2% k=9: 113 / 8.3% k=10: 26 / 3.7% k=11: 4 / 1.5% k=13: 1 / 1.8%
+leaves whose search used an ordering cut among equal first factors: 1; reasons that failed to refute their own profile: 0
+        4.06 real        39.90 user         0.04 sys
+EXIT 0

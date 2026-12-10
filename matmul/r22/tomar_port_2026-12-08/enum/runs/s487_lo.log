@@ -1,0 +1,42 @@
+lenum: dense add/undo on, bitmap separation on, leaf check from counts on
+vsep: 29083 separable rows (identity: AVX-512 pass)
+R 20 N 127 rows 29083 (avg incidences 2823) lookahead rows 2794 group 16
+frontier loaded from /private/tmp/claude-501/-Users-greg-projects-and-i-try/fdf9efe8-cc23-466a-af28-b22f9fdc339a/scratchpad/tomar/e1g/ip/hcap/run/c487/root5/fr.txt: 37363 jobs
+frontier hash 4e03ccc4eedb73f7 (37363 nodes)
+resumed 0 done
+t=60s done 7055/37363 (18.882%) nodes 6.453e+06 mean 914.7 EST 3.418e+07 rate 1.07e+05 n/s ETA 0.072 h leaves 397097 heavy 0
+rss 0.00 GB
+t=121s done 13429/37363 (35.942%) nodes 1.061e+07 mean 790.3 EST 2.953e+07 rate 8.79e+04 n/s ETA 0.0598 h leaves 683103 heavy 0
+rss 0.00 GB
+t=181s done 15819/37363 (42.339%) nodes 1.661e+07 mean 1050 EST 3.923e+07 rate 9.17e+04 n/s ETA 0.0685 h leaves 1027077 heavy 0
+rss 0.00 GB
+t=242s done 24703/37363 (66.116%) nodes 2.083e+07 mean 843 EST 3.15e+07 rate 8.62e+04 n/s ETA 0.0344 h leaves 1303914 heavy 0
+rss 0.00 GB
+t=302s done 33855/37363 (90.611%) nodes 3.079e+07 mean 909.5 EST 3.398e+07 rate 1.02e+05 n/s ETA 0.00869 h leaves 1596260 heavy 0
+rss 0.00 GB
+FINAL t=341s done 33857/37363 (90.616%) nodes 4.248e+07 mean 1255 EST 4.688e+07 rate 1.25e+05 n/s ETA 0.00981 h leaves 1717843 heavy 0
+depth hist: 0 0 0 0 0 33857 122545 351341 789504 1480503 2401103 3497405 4741918 5884249 6321272 5602484 3997532 2421425 1599814 1520972 1717843
+d63: kill duals sparsified to <= 63 rows 0, not sparsifiable 0
+PACKLP solves 74911451 pivots 1968040305 fails 0 fallbacks 0
+LP calls/kills by depth: d5 33857/25671+0+s0 d6 122020/95808+525+s0 d7 349766/284560+1575+s0 d8 787134/652554+2370+s0 d9 1476783/1237740+3720+s0 d10 2396047/2017308+5056+s0 d11 3491204/2928479+6201+s0 d12 4733811/3950895+8107+s0 d13 5873975/4883200+10274+s0 d14 6308579/5183617+12693+s0 d15 5589409/4418712+13075+s0 d16 3986850/2808488+10682+s0 d17 2415373/1193613+6052+s0 d18 1597762/261534+2052+s0 d19 1520972/0+0+s0  rounds 74911451 fails 0 fixed 6195721
+jobs with an infeasible prefix (no leaves): 0
+DONE frontier run leaves 1717843 heavy 0
+      341.22 real      3400.71 user         3.41 sys
+            67354624  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                4675  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                  10  voluntary context switches
+              359078  involuntary context switches
+            15990086  instructions retired
+             6001029  cycles elapsed
+             1016096  peak memory footprint
+EXIT 0

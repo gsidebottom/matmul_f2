@@ -1,0 +1,35 @@
+leaves 293008: UNSAT 293008 (hyperplane count 0), SAT 0, over the node limit 0; 18.8 s on 10 threads
+nodes of the UNSAT leaves: 4110488 in all, 14.03 a leaf
+refuted at the root because a term has no candidate: 169457 leaves (57.8%), 4.1% of the nodes
+by search size (nodes+1 in [2^(k-1), 2^k)): leaves / share of all nodes: k=2: 169529 / 4.1% k=3: 44834 / 5.5% k=4: 19041 / 4.3% k=5: 32186 / 17.6% k=6: 13729 / 13.5% k=7: 7928 / 16.2% k=8: 4099 / 16.9% k=9: 1213 / 10.0% k=10: 302 / 5.1% k=11: 111 / 4.0% k=12: 31 / 2.0% k=13: 3 / 0.3% k=14: 2 / 0.6%
+leaves whose search used an ordering cut among equal first factors: 2; reasons that failed to refute their own profile: 0
+LEARNING in file order, with the stabilizer images of every reason, minimised reasons:
+  profiles   20000: since the last line killed 96.4% of leaves, saved 88.7% of nodes | so far killed 96.4%, saved 88.7%, reasons 33924 from 727 profiles (21 s)
+  profiles   40000: since the last line killed 89.2% of leaves, saved 53.4% of nodes | so far killed 92.8%, saved 63.6%, reasons 136968 from 2891 profiles (67 s)
+  profiles   60000: since the last line killed 96.2% of leaves, saved 55.0% of nodes | so far killed 93.9%, saved 60.8%, reasons 172776 from 3642 profiles (114 s)
+  profiles   80000: since the last line killed 95.1% of leaves, saved 61.8% of nodes | so far killed 94.2%, saved 61.0%, reasons 219648 from 4623 profiles (128 s)
+  profiles  100000: since the last line killed 99.4% of leaves, saved 96.6% of nodes | so far killed 95.3%, saved 66.9%, reasons 224904 from 4734 profiles (129 s)
+  profiles  120000: since the last line killed 91.8% of leaves, saved 52.5% of nodes | so far killed 94.7%, saved 62.8%, reasons 303024 from 6369 profiles (187 s)
+  profiles  140000: since the last line killed 91.0% of leaves, saved 67.0% of nodes | so far killed 94.2%, saved 63.9%, reasons 389496 from 8175 profiles (225 s)
+  profiles  160000: since the last line killed 93.2% of leaves, saved 64.2% of nodes | so far killed 94.0%, saved 64.0%, reasons 454224 from 9531 profiles (271 s)
+  profiles  180000: since the last line killed 92.9% of leaves, saved 56.9% of nodes | so far killed 93.9%, saved 62.9%, reasons 522048 from 10949 profiles (334 s)
+  profiles  200000: since the last line killed 95.0% of leaves, saved 55.9% of nodes | so far killed 94.0%, saved 62.0%, reasons 570012 from 11951 profiles (487 s)
+  profiles  220000: since the last line killed 98.0% of leaves, saved 78.2% of nodes | so far killed 94.4%, saved 63.8%, reasons 589572 from 12361 profiles (569 s)
+  profiles  240000: since the last line killed 93.5% of leaves, saved 61.7% of nodes | so far killed 94.3%, saved 63.6%, reasons 652116 from 13671 profiles (624 s)
+  profiles  260000: since the last line killed 96.3% of leaves, saved 70.7% of nodes | so far killed 94.5%, saved 64.1%, reasons 687852 from 14419 profiles (644 s)
+  profiles  280000: since the last line killed 95.1% of leaves, saved 59.9% of nodes | so far killed 94.5%, saved 63.8%, reasons 734460 from 15394 profiles (683 s)
+  profiles  293008: since the last line killed 96.2% of leaves, saved 67.0% of nodes | so far killed 94.6%, saved 63.9%, reasons 758004 from 15887 profiles (717 s)
+  total: 277121 leaves killed by a stored reason (94.6% of UNSAT), 15887 refuted by search
+  search nodes spent 1482422 of 4110488 (36.1%), saved 63.9%; reasons 758004 from 15887 profiles
+  minimisation: functionals 20.4 -> 7.1 a reason, terms 3.77 -> 2.98
+  replays of covered profiles from the reason alone: 13856 run, 0 failed, 1441719 nodes
+  kills by the most used reasons: top 1: 1.4% top 10: 8.5% top 100: 31.4% top 1000: 68.9% top 10000: 95.6% (of 277121 kills); reasons never used: 737425
+  terms in a stored reason (count: reasons): 1:36552 2:288348 3:229008 4:103728 5:68832 6:23088 7:5616 8:1872 9:672 10:192 11:96
+  functionals in a stored reason (count: reasons): 3:22428 4:76284 5:119052 6:133296 7:113208 8:97080 9:71976 10:51168 11:33192 12:18480 13:10800 14:5616 15:2112 16:1440 17:912 18:480 19:192 20:144 21:48 23:96
+       4003 kills: cosets 001010 100100 | functionals (rank of X: slack allowed) 001000(r1:+1) 100000(r1:+1) 101001(r3:+1) 111000(r1:+2) 111001(r3:+0)
+       3604 kills: cosets 001010 100100 | functionals (rank of X: slack allowed) 001000(r1:+1) 100000(r1:+1) 100001(r2:+1) 101001(r3:+0) 111000(r1:+2) 111001(r3:+1)
+       3568 kills: cosets 001010 100100 | functionals (rank of X: slack allowed) 001000(r1:+1) 001001(r2:+1) 100000(r1:+1) 101001(r3:+0) 111000(r1:+2) 111001(r3:+1)
+       2327 kills: cosets 000011 001010 | functionals (rank of X: slack allowed) 000001(r2:+0) 001001(r2:+1) 001101(r3:+0) 111001(r3:+0)
+       1894 kills: cosets 010111 | functionals (rank of X: slack allowed) 000001(r2:+0) 101001(r3:+0) 110000(r2:+1)
+       1868 kills: cosets 001010 010000 | functionals (rank of X: slack allowed) 001000(r1:+1) 110110(r3:+0) 111000(r1:+2)
+EXIT 0

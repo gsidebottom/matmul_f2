@@ -1,0 +1,74 @@
+sepskip: 235027 of 416943 rows never separated
+lenum: dense add/undo on, bitmap separation off, leaf check from counts on
+vsep: 181916 separable rows
+R 20 N 255 rows 416943 (avg incidences 29211) lookahead rows 11051 group 1152
+frontier loaded from /private/tmp/claude-501/-Users-greg-projects-and-i-try/fdf9efe8-cc23-466a-af28-b22f9fdc339a/scratchpad/tomar/e1g/ip/fr_Rptc.txt: 2352 jobs
+frontier hash 9604ae41577864c5 (2352 nodes)
+resumed 0 done
+t=60s done 269/2352 (11.437%) nodes 4.012e+04 mean 149.2 EST 3.508e+05 rate 665 n/s ETA 0.13 h leaves 1293 heavy 0
+rss 0.00 GB
+t=121s done 328/2352 (13.946%) nodes 4.36e+04 mean 132.9 EST 3.127e+05 rate 361 n/s ETA 0.207 h leaves 1876 heavy 0
+rss 0.00 GB
+t=181s done 444/2352 (18.878%) nodes 7.156e+04 mean 161.2 EST 3.791e+05 rate 395 n/s ETA 0.216 h leaves 1895 heavy 0
+rss 0.00 GB
+t=241s done 711/2352 (30.230%) nodes 2.607e+05 mean 366.7 EST 8.625e+05 rate 1.08e+03 n/s ETA 0.155 h leaves 1895 heavy 0
+rss 0.00 GB
+t=302s done 1082/2352 (46.003%) nodes 4.253e+05 mean 393.1 EST 9.245e+05 rate 1.41e+03 n/s ETA 0.0984 h leaves 1895 heavy 0
+rss 0.00 GB
+t=362s done 1112/2352 (47.279%) nodes 4.254e+05 mean 382.5 EST 8.997e+05 rate 1.17e+03 n/s ETA 0.112 h leaves 1895 heavy 0
+rss 0.00 GB
+t=423s done 1114/2352 (47.364%) nodes 4.305e+05 mean 386.4 EST 9.089e+05 rate 1.02e+03 n/s ETA 0.13 h leaves 1895 heavy 0
+rss 0.00 GB
+t=483s done 1150/2352 (48.895%) nodes 5.171e+05 mean 449.6 EST 1.058e+06 rate 1.07e+03 n/s ETA 0.14 h leaves 1895 heavy 0
+rss 0.00 GB
+t=543s done 1151/2352 (48.937%) nodes 6.367e+05 mean 553.2 EST 1.301e+06 rate 1.17e+03 n/s ETA 0.158 h leaves 1895 heavy 0
+rss 0.00 GB
+t=604s done 1152/2352 (48.980%) nodes 6.431e+05 mean 558.2 EST 1.313e+06 rate 1.07e+03 n/s ETA 0.175 h leaves 1895 heavy 0
+rss 0.00 GB
+t=664s done 1185/2352 (50.383%) nodes 6.672e+05 mean 563 EST 1.324e+06 rate 1e+03 n/s ETA 0.182 h leaves 1895 heavy 0
+rss 0.00 GB
+t=725s done 1214/2352 (51.616%) nodes 6.746e+05 mean 555.7 EST 1.307e+06 rate 931 n/s ETA 0.189 h leaves 1895 heavy 0
+rss 0.00 GB
+t=785s done 1306/2352 (55.527%) nodes 6.761e+05 mean 517.7 EST 1.218e+06 rate 862 n/s ETA 0.175 h leaves 1895 heavy 0
+rss 0.00 GB
+t=845s done 1306/2352 (55.527%) nodes 6.761e+05 mean 517.7 EST 1.218e+06 rate 800 n/s ETA 0.188 h leaves 1895 heavy 0
+rss 0.00 GB
+t=905s done 1308/2352 (55.612%) nodes 6.816e+05 mean 521.1 EST 1.226e+06 rate 753 n/s ETA 0.201 h leaves 1895 heavy 0
+rss 0.00 GB
+t=965s done 1308/2352 (55.612%) nodes 6.816e+05 mean 521.1 EST 1.226e+06 rate 706 n/s ETA 0.214 h leaves 1895 heavy 0
+rss 0.00 GB
+t=1026s done 1308/2352 (55.612%) nodes 6.816e+05 mean 521.1 EST 1.226e+06 rate 665 n/s ETA 0.227 h leaves 1895 heavy 0
+rss 0.00 GB
+t=1086s done 1386/2352 (58.929%) nodes 6.99e+05 mean 504.3 EST 1.186e+06 rate 644 n/s ETA 0.21 h leaves 1895 heavy 0
+rss 0.00 GB
+t=1146s done 1398/2352 (59.439%) nodes 7.181e+05 mean 513.7 EST 1.208e+06 rate 627 n/s ETA 0.217 h leaves 1895 heavy 0
+rss 0.00 GB
+t=1206s done 1400/2352 (59.524%) nodes 8.592e+05 mean 613.7 EST 1.443e+06 rate 712 n/s ETA 0.228 h leaves 1895 heavy 0
+rss 0.00 GB
+t=1266s done 1444/2352 (61.395%) nodes 8.64e+05 mean 598.3 EST 1.407e+06 rate 682 n/s ETA 0.221 h leaves 1895 heavy 0
+rss 0.00 GB
+t=1327s done 1474/2352 (62.670%) nodes 9.35e+05 mean 634.3 EST 1.492e+06 rate 705 n/s ETA 0.219 h leaves 1895 heavy 0
+rss 0.00 GB
+t=1387s done 1555/2352 (66.114%) nodes 9.511e+05 mean 611.6 EST 1.439e+06 rate 686 n/s ETA 0.197 h leaves 1895 heavy 0
+rss 0.00 GB
+t=1447s done 2251/2352 (95.706%) nodes 9.532e+05 mean 423.5 EST 9.96e+05 rate 659 n/s ETA 0.018 h leaves 1895 heavy 0
+rss 0.00 GB
+     1500.00 real     14780.27 user        25.72 sys
+           621805568  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               46918  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   2  signals received
+                  12  voluntary context switches
+             2825727  involuntary context switches
+            16013642  instructions retired
+             6252038  cycles elapsed
+             1016096  peak memory footprint
+EXIT 124

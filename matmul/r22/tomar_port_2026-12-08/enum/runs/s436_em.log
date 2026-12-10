@@ -1,0 +1,59 @@
+lenum: dense add/undo on, bitmap separation on, leaf check from counts on
+vsep: 2761 separable rows (identity: AVX-512 pass)
+R 19 N 63 rows 2761 (avg incidences 372) lookahead rows 714 group 4
+frontier loaded from /private/tmp/claude-501/-Users-greg-projects-and-i-try/fdf9efe8-cc23-466a-af28-b22f9fdc339a/scratchpad/tomar/e1g/ip/fr436_d6.txt: 276332 jobs
+frontier hash dbf33fc02361d49b (276332 nodes)
+resumed 0 done
+e1p: writing e_42334_t*.e1p (IP 2761 rows)
+t=60s done 84600/276332 (30.615%) nodes 1.33e+07 mean 157.3 EST 4.346e+07 rate 2.2e+05 n/s ETA 0.038 h leaves 1002368 heavy 0
+rss 0.00 GB
+t=121s done 172020/276332 (62.251%) nodes 2.446e+07 mean 142.2 EST 3.929e+07 rate 2.02e+05 n/s ETA 0.0204 h leaves 1353298 heavy 0
+rss 0.00 GB
+t=181s done 172020/276332 (62.251%) nodes 2.446e+07 mean 142.2 EST 3.929e+07 rate 1.35e+05 n/s ETA 0.0305 h leaves 1353298 heavy 0
+rss 0.00 GB
+t=242s done 172020/276332 (62.251%) nodes 2.446e+07 mean 142.2 EST 3.929e+07 rate 1.01e+05 n/s ETA 0.0407 h leaves 1353298 heavy 0
+rss 0.00 GB
+t=302s done 172020/276332 (62.251%) nodes 2.446e+07 mean 142.2 EST 3.929e+07 rate 8.1e+04 n/s ETA 0.0509 h leaves 1353298 heavy 0
+rss 0.00 GB
+t=362s done 172020/276332 (62.251%) nodes 2.446e+07 mean 142.2 EST 3.929e+07 rate 6.75e+04 n/s ETA 0.061 h leaves 1353298 heavy 0
+rss 0.00 GB
+t=423s done 172020/276332 (62.251%) nodes 2.446e+07 mean 142.2 EST 3.929e+07 rate 5.78e+04 n/s ETA 0.0713 h leaves 1353298 heavy 0
+rss 0.00 GB
+t=484s done 172020/276332 (62.251%) nodes 2.446e+07 mean 142.2 EST 3.929e+07 rate 5.06e+04 n/s ETA 0.0814 h leaves 1353298 heavy 0
+rss 0.00 GB
+t=544s done 172020/276332 (62.251%) nodes 2.446e+07 mean 142.2 EST 3.929e+07 rate 4.5e+04 n/s ETA 0.0916 h leaves 1353298 heavy 0
+rss 0.00 GB
+t=605s done 172020/276332 (62.251%) nodes 2.446e+07 mean 142.2 EST 3.929e+07 rate 4.05e+04 n/s ETA 0.102 h leaves 1353298 heavy 0
+rss 0.00 GB
+t=665s done 172020/276332 (62.251%) nodes 2.446e+07 mean 142.2 EST 3.929e+07 rate 3.68e+04 n/s ETA 0.112 h leaves 1353298 heavy 0
+rss 0.00 GB
+FINAL t=700s done 172021/276332 (62.252%) nodes 2.446e+07 mean 142.2 EST 3.929e+07 rate 3.49e+04 n/s ETA 0.118 h leaves 1353298 heavy 0
+e1p: 172021 jobs converted (1057123 literals, 24461738 st-nodes, 0.046 ms per st-node), 0 jobs with leaves and 0 failures written as traces
+gen7: 1353208 leaf certificates (3 by the fit fallback) in 1026.91 s, 7 over maxnodes, 83 SAT, 0 not encodable, 106 over E1P_EXTBITS (external)
+e1p split: check 34.709 s, emit 1077.233 s (gen7 1026.909 s of it), mirror 19.000 s
+depth hist: 0 0 0 0 0 0 172021 430158 792908 1233719 1709102 2248613 2790739 3246616 3602002 2745136 1700192 1194692 1242542 1353298
+d63: kill duals sparsified to <= 63 rows 0, not sparsifiable 0
+PACKLP solves 41436414 pivots 769194239 fails 0 fallbacks 0
+LP calls/kills by depth: d6 172021/144196+0+s0 d7 426452/369597+3706+s0 d8 785158/688415+7750+s0 d9 1221493/1074908+12226+s0 d10 1691812/1480233+17290+s0 d11 2223920/1926777+24693+s0 d12 2757494/2353507+33245+s0 d13 3193894/2681049+52722+s0 d14 3580632/2964205+21370+s0 d15 2725256/2006267+19880+s0 d16 1688243/819245+11949+s0 d17 1191891/132310+2801+s0 d18 1242542/0+0+s0  rounds 41436414 fails 0 fixed 5959823
+jobs with an infeasible prefix (no leaves): 0
+DONE frontier run leaves 1353298 heavy 0
+      700.50 real      1587.20 user         4.23 sys
+          2344370176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              197966  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                  79  voluntary context switches
+              148457  involuntary context switches
+            15950624  instructions retired
+             6631269  cycles elapsed
+             1016096  peak memory footprint
+EXIT 0
+output kB 1170832

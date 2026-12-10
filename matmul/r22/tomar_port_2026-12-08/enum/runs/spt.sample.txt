@@ -1,0 +1,19 @@
+Sort by top of stack, same collapsed (when >= 5):
+        PackLP::solveF<State::lpCustom(int, int, M128, M128, M128, M128, M128, M128, int, int const*, int const*, double const*, int&, bool&)::'lambda'(int, double*)>(int, int, State::lpCustom(int, int, M128, M128, M128, M128, M128, M128, int, int const*, int const*, double const*, int&, bool&)::'la
+        __semwait_signal  (in libsystem_kernel.dylib)        3265
+        __ulock_wait  (in libsystem_kernel.dylib)        3265
+        State::lpCustom(int, int, M128, M128, M128, M128, M128, M128, int, int const*, int const*, double const*, int&, bool&)  (in lineenum9qe)        715
+        State::add(int)  (in lineenum9qe)        237
+        State::canonAdd(int)  (in lineenum9qe)        143
+        State::prep0(int)  (in lineenum9qe)        86
+        State::undo(int)  (in lineenum9qe)        86
+        State::post(int, int)  (in lineenum9qe)        60
+        PackLP::elim<4>(int, int, double, double const*)  (in lineenum9qe)        33
+        PackLP::elim<3>(int, int, double, double const*)  (in lineenum9qe)        32
+        PackLP::elim<5>(int, int, double, double const*)  (in lineenum9qe)        26
+        <deduplicated_symbol>  (in lineenum9qe)        14
+        State::lpPrune(int, int&, bool&)  (in lineenum9qe)        9
+        PackLP::elim<6>(int, int, double, double const*)  (in lineenum9qe)        8
+        _platform_memset_pattern16  (in libsystem_platform.dylib)        7
+        State::lpPrune(int, int&, bool&)::'lambda0'(int)::operator()(int) const  (in lineenum9qe)        5
+

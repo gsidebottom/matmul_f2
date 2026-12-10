@@ -1,0 +1,28 @@
+head: 735323 sets in the file, 30000 taken
+== head
+leaves 30000: UNSAT 30000 (hyperplane count 0), SAT 0, over the node limit 0; 7.8 s on 10 threads
+nodes of the UNSAT leaves: 623596 in all, 20.79 a leaf
+refuted at the root because a term has no candidate: 0 leaves (0.0%), 0.0% of the nodes
+by search size (nodes+1 in [2^(k-1), 2^k)): leaves / share of all nodes: k=2: 5 / 0.0% k=3: 8212 / 6.6% k=4: 8771 / 13.2% k=5: 8104 / 27.2% k=6: 2901 / 19.1% k=7: 1508 / 18.8% k=8: 435 / 10.1% k=9: 32 / 1.5% k=10: 30 / 3.0% k=11: 2 / 0.5%
+leaves whose search used an ordering cut among equal first factors: 0; reasons that failed to refute their own profile: 0
+        7.83 real        76.12 user         0.26 sys
+        756632338170  instructions retired
+mid: 373355 sets in the file, 30000 taken
+== mid
+leaves 30000: UNSAT 30000 (hyperplane count 0), SAT 0, over the node limit 0; 7.8 s on 10 threads
+nodes of the UNSAT leaves: 584373 in all, 19.48 a leaf
+refuted at the root because a term has no candidate: 0 leaves (0.0%), 0.0% of the nodes
+by search size (nodes+1 in [2^(k-1), 2^k)): leaves / share of all nodes: k=2: 7 / 0.0% k=3: 9881 / 8.5% k=4: 8388 / 13.5% k=5: 7246 / 25.9% k=6: 2715 / 18.9% k=7: 1308 / 17.3% k=8: 372 / 9.2% k=9: 43 / 2.3% k=10: 38 / 3.9% k=11: 1 / 0.2% k=12: 1 / 0.5%
+leaves whose search used an ordering cut among equal first factors: 0; reasons that failed to refute their own profile: 0
+        7.76 real        73.76 user         0.32 sys
+        731440415293  instructions retired
+rest: 346535 sets in the file, 30000 taken
+== rest
+leaves 30000: UNSAT 30000 (hyperplane count 0), SAT 0, over the node limit 0; 7.2 s on 10 threads
+nodes of the UNSAT leaves: 566612 in all, 18.89 a leaf
+refuted at the root because a term has no candidate: 0 leaves (0.0%), 0.0% of the nodes
+by search size (nodes+1 in [2^(k-1), 2^k)): leaves / share of all nodes: k=2: 3 / 0.0% k=3: 10272 / 9.1% k=4: 8448 / 14.0% k=5: 7313 / 27.2% k=6: 2308 / 16.5% k=7: 1276 / 17.3% k=8: 285 / 7.3% k=9: 31 / 1.6% k=10: 62 / 6.6% k=11: 2 / 0.5%
+leaves whose search used an ordering cut among equal first factors: 0; reasons that failed to refute their own profile: 0
+        7.25 real        69.52 user         0.29 sys
+        692650301454  instructions retired
+DONE

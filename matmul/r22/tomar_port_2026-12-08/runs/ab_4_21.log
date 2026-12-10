@@ -1,0 +1,50 @@
+loaded 8283457 table entries
+L16: preff 1 cntcanon 0 hstat 0
+L48: agedonate 60 agedepth 17 abortdone 0 drainfile -
+group 56448 identity 12844
+L90: linear image tables on
+L77: rootcut on
+split constraints 64
+leaf W-lists 4141728
+ lookahead dim 5: 3309747 subspaces, scan when A-need < 27
+ lookahead dim 6: 788035 subspaces, scan when A-need < 59
+ lookahead dim 7: 43435 subspaces, scan when A-need < 119
+ lookahead dim 8: 511 subspaces, scan when A-need < 242
+dual signs: upper-row +1 lower-row +1 (min form)
+LP: screen 0 sib 0 sfx 0 (from depth 0) inc 1 (boxchk 0), objective bound on -21.999999
+LP knobs: edge -1 scale 2 initdim 8 cheapdim 7 keepstop 1 sfxkeepstop 0 sfxnofull 0
+LP: depths 99..99, kept rows 3782054 nnz 112469966, init 511, cheap 38360, full separation on (to depth 99, mode 0), maxit 40, pool 1500, load 0.3s
+r2screen: 201390 static cap-2 rows, row masks 242 MB
+MIS: depths 4..21, node limit 20000, cap-1 rows 9345, child screen on (node limit 500)
+leaf W-lists: 2423256 kept-tracked, 1688288 dominated by kept-tracked superspaces, 30184 summed at leaves (0.7s)
+frontier loaded from frontII_d7.txt: 25636 jobs, hash ce256a4d616b8136
+frontier depth 7: 25636 nodes (nodes above 0, leaves above 0) in 0.0s
+ d0:0 d1:0 d2:0 d3:0 d4:0 d5:0 d6:0 d7:0
+resumed: 0 frontier nodes already done (0 nodes)
+t=60s none done yet nodes~76800 | MIS 280/0/81767 V 0 ms 6.45 m7 0/2 m8 0/15 m9 0/47 m10 0/136 m11 0/331 m12 0/793 m13 0/2058 m14 0/5346 m15 275/19137 m16 5/18167 m17 0/13775 m18 0/9655 m19 0/7842 m20 0/3198 m21 0/1265 | PRE cut 8514368 screened 9228568 limit 2744 | VSKIP 14433378 norow 0 | DMIS nodes 77563 cut 0 kids 2001096 cut 1090251 | CROW tests 163758 cut 86892 limit 1867 builds 42158 rows activated 0 Mcyc build 671 test 45235 | R2 full 919 inc 31054 rows/build 107997 try 918870 cut 625108 | VSKIPLAST 1989 over 0 norow 0 | DOOM 115011 | TYPECUT 2590 | LP ms 0.0 | cpu 611s | ST 7:2/15/0/69/0/0/303/24 8:15/47/0/316/0/0/1389/28 9:47/136/0/919/0/0/6671/112 10:136/331/0/2452/0/0/23767/244 11:331/793/0/5589/0/0/59986/666 12:793/2058/0/11917/0/0/144982/1297 13:2058/5346/0/28588/0/0/363187/2280 14:5346/19145/0/67904/0/0/906867/1629 15:19137/18180/0/148763/0/275/2985356/533 16:18167/13775/0/142876/0/5/2206442/303 17:13775/9655/0/135924/0/2/1196361/82 18:9655/7842/0/164677/0/90/486617/39 19:7842/3198/0/236821/0/928/128721/7 20:3198/1265/0/74824/0/2015/3722/1 21:1265/458/0/26592/0/825/0/2 22:458/0/0/0/0/0/0/0 | prog 1.987317529
+t=121s none done yet nodes~134144 | MIS 477/0/138118 V 0 ms 7.80 m7 0/2 m8 0/15 m9 0/59 m10 0/225 m11 0/658 m12 0/1926 m13 0/5561 m14 0/14971 m15 468/33158 m16 9/29228 m17 0/20797 m18 0/13943 m19 0/11061 m20 0/4652 m21 0/1862 | PRE cut 15481826 screened 16807096 limit 4960 | VSKIP 25367192 norow 0 | DMIS nodes 131964 cut 0 kids 3919336 cut 1994365 | CROW tests 276505 cut 156389 limit 3551 builds 69854 rows activated 0 Mcyc build 1228 test 91445 | R2 full 1890 inc 50269 rows/build 116701 try 1934130 cut 1403653 | VSKIPLAST 2719 over 0 norow 0 | DOOM 224861 | TYPECUT 3263 | LP ms 0.0 | cpu 1214s | ST 7:2/15/0/69/0/0/303/24 8:15/59/0/421/0/0/1836/46 9:59/225/0/1211/0/0/9366/160 10:225/661/0/4086/0/0/41214/444 11:658/1932/0/10892/0/0/123117/1071 12:1926/5567/0/27504/0/0/364293/2248 13:5561/14974/0/70729/0/0/1010599/4056 14:14971/33158/0/222668/0/0/2550864/2897 15:33158/29228/0/263960/0/468/5197388/912 16:29228/20797/0/235130/0/9/3544644/489 17:20797/13943/0/209664/0/2/1782397/111 18:13943/11061/0/233820/0/144/675398/55 19:11061/4652/0/332941/0/1363/174952/12 20:4652/1862/0/115123/0/2904/5455/4 21:1862/702/0/40346/0/1188/0/3 22:702/0/0/0/0/0/0/0 | prog 1.993745403
+FINAL t=167s done 2/25636 (0.008%) mean 8.643e+04 sd 6.55e+04 max 1.328e+05 | EST total 2.216e+09 +- 1.2e+09 nodes | rate 1.04e+03 n/s | ETA 595 h | leaves 797 profiles 731 | wl nodes 0 d5 0/0 d6 0/0 d7 0/0 d8 0/0 | MIS 568/0/172061 V 0 ms 8.68 m7 0/2 m8 0/15 m9 0/71 m10 0/309 m11 0/1008 m12 0/3251 m13 0/9722 m14 1/26138 m15 553/38761 m16 14/33783 m17 0/23728 m18 0/15697 m19 0/12317 m20 0/5178 m21 0/2081 | PRE cut 20047793 screened 21878248 limit 6203 | VSKIP 32803256 norow 0 | DMIS nodes 165130 cut 0 kids 5308225 cut 2565041 | CROW tests 333950 cut 196219 limit 4288 builds 85937 rows activated 0 Mcyc build 1549 test 117994 | R2 full 2880 inc 61703 rows/build 122664 try 2754265 cut 2084341 | VSKIPLAST 3184 over 0 norow 0 | DOOM 290689 | TYPECUT 3623 | LP ms 0.0 | cpu 1665s | ST 7:2/15/0/69/0/0/303/24 8:15/71/0/527/0/0/2322/72 9:71/309/0/1635/0/0/11882/181 10:309/1008/0/6724/0/0/57779/562 11:1008/3251/0/20651/0/0/190960/1304 12:3251/9722/0/58699/0/0/613703/2912 13:9722/26138/0/149880/0/0/1745873/5315 14:26138/38761/0/460385/0/1/4320260/3397 15:38761/33783/0/307779/0/553/6067418/1076 16:33783/23728/0/269096/0/14/4076423/587 17:23728/15697/0/236126/0/4/2014028/120 18:15697/12317/0/258231/0/175/749160/55 19:12317/5178/0/366954/0/1553/191683/13 20:5178/2081/0/127531/0/3226/5999/4 21:2081/797/0/44847/0/1317/0/3 22:797/0/0/0/0/0/0/0 | prog 2.000000000
+job-tree depth counts (scaled by 1/p below the sample depth): d7 2(2) d8 15(15) d9 71(71) d10 309(309) d11 1008(1008) d12 3251(3251) d13 9722(9722) d14 26138(2.614e+04) d15 38761(3.876e+04) d16 33783(3.378e+04) d17 23728(2.373e+04) d18 15697(1.57e+04) d19 12317(1.232e+04) d20 5178(5178) d21 2081(2081) d22 797(797)
+EST job-tree nodes 1.729e+05
+DONE frontier run: profiles 731 (minr1 cuts 0, jobs cut at replay 0, skipped as done elsewhere 0, abandoned as done elsewhere 0)
+FLOOK (tests/cuts by depth): d17 23728/4 x0 d18 15697/175 x0 d19 12317/1553 x0 d20 5178/3226 x0 d21 2081/1317 x0
+ROOTCUT leaf tests 797, leaves cut 66
+DEPTHTIME (CPU s incl/excl): d10 949.4/0.0 d11 1225.1/0.0 d12 1308.1/40.4 d13 1267.7/233.2 d14 1034.5/479.6 d15 554.9/289.2 d16 265.7/148.0 d17 117.7/70.6 d18 47.1/32.4 d19 14.7/11.3 d20 3.5/2.3 d21 1.1/1.0 d22 0.1/0.1
+      175.02 real      1663.39 user         1.87 sys
+          4817305600  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              322344  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+               44974  involuntary context switches
+      25317647367175  instructions retired
+       6156942054041  cycles elapsed
+          4692988416  peak memory footprint

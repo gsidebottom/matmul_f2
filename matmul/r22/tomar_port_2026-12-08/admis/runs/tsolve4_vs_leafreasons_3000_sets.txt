@@ -1,0 +1,6 @@
+3,000 sets of the head sample (the first 3,000 lines of strata_head_30k.txt), one thread, 2026-12-09
+
+his tsolve4 (full tensor, no --target):   UNSAT 3000, 64,060 nodes, 4.03 s user, 39,301,488,907 instructions
+leafreasons_v5 --target full333.t:        UNSAT 3000, 64,060 nodes, 7.15 s user, 78,651,123,511 instructions
+
+1.34 ms and 2.38 ms a set; 63 and 112 microseconds a node.

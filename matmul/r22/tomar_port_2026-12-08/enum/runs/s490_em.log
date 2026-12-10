@@ -1,0 +1,41 @@
+lenum: dense add/undo on, bitmap separation on, leaf check from counts on
+vsep: 29083 separable rows (identity: AVX-512 pass)
+R 20 N 127 rows 29083 (avg incidences 2823) lookahead rows 2794 group 12
+frontier loaded from /private/tmp/claude-501/-Users-greg-projects-and-i-try/fdf9efe8-cc23-466a-af28-b22f9fdc339a/scratchpad/tomar/e1g/ip/hcap/run/c490/root5/fr.txt: 20504 jobs
+frontier hash ea1dcb408fa78594 (20504 nodes)
+resumed 0 done
+e1p: writing e_42147_t*.e1p (IP 29083 rows)
+t=60s done 3933/20504 (19.182%) nodes 5.247e+06 mean 1334 EST 2.736e+07 rate 8.71e+04 n/s ETA 0.0705 h leaves 461879 heavy 0
+rss 0.00 GB
+t=120s done 9788/20504 (47.737%) nodes 1.286e+07 mean 1314 EST 2.695e+07 rate 1.07e+05 n/s ETA 0.0366 h leaves 771282 heavy 0
+rss 0.00 GB
+FINAL t=171s done 18635/20504 (90.885%) nodes 1.794e+07 mean 962.7 EST 1.974e+07 rate 1.05e+05 n/s ETA 0.00475 h leaves 1119209 heavy 0
+e1p: 18635 jobs converted (724605 literals, 17938989 st-nodes, 0.023 ms per st-node), 0 jobs with leaves and 0 failures written as traces
+gen7: 1119209 leaf certificates (35 by the fit fallback) in 269.39 s, 0 over maxnodes, 0 SAT, 0 not encodable, 0 over E1P_EXTBITS (external)
+e1p split: check 83.038 s, emit 306.590 s (gen7 269.390 s of it), mirror 20.337 s
+depth hist: 0 0 0 0 0 18635 62609 182753 435680 846306 1341484 1778997 2042486 2083502 1934499 1677883 1376205 1095778 948398 994565 1119209
+d63: kill duals sparsified to <= 63 rows 0, not sparsifiable 0
+PACKLP solves 34625481 pivots 724072985 fails 0 fallbacks 0
+LP calls/kills by depth: d5 18635/14336+0+s0 d6 61855/47594+754+s0 d7 180685/141795+2068+s0 d8 430676/344310+5004+s0 d9 838225/681741+8081+s0 d10 1331499/1092312+9985+s0 d11 1768661/1448948+10336+s0 d12 2032561/1646613+9925+s0 d13 2074820/1637505+8682+s0 d14 1926874/1446438+7625+s0 d15 1671199/1144399+6684+s0 d16 1370725/776349+5480+s0 d17 1091940/392876+3838+s0 d18 946838/106582+1560+s0 d19 994565/0+0+s0  rounds 34625481 fails 0 fixed 1252328
+jobs with an infeasible prefix (no leaves): 0
+DONE frontier run leaves 1119209 heavy 0
+      170.70 real      1640.20 user         2.04 sys
+          1907441664  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              148752  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                  56  voluntary context switches
+              194627  involuntary context switches
+            15959631  instructions retired
+             7300435  cycles elapsed
+             1016096  peak memory footprint
+EXIT 0
+output kB 934508

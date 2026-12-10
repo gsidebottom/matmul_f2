@@ -1,0 +1,54 @@
+lenum: dense add/undo on, bitmap separation on, leaf check from counts on
+vsep: 29083 separable rows (identity: AVX-512 pass)
+R 20 N 127 rows 29083 (avg incidences 2823) lookahead rows 2794 group 12
+frontier loaded from /private/tmp/claude-501/-Users-greg-projects-and-i-try/fdf9efe8-cc23-466a-af28-b22f9fdc339a/scratchpad/tomar/e1g/ip/hcap/run/c490/root5/fr.txt: 20504 jobs
+frontier hash ea1dcb408fa78594 (20504 nodes)
+resumed 0 done
+t=61s done 0/20504 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 2507588 heavy 0
+rss 0.00 GB
+t=121s done 0/20504 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 4708948 heavy 0
+rss 0.00 GB
+t=181s done 0/20504 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 6703208 heavy 0
+rss 0.00 GB
+t=242s done 0/20504 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 8890947 heavy 0
+rss 0.00 GB
+t=302s done 0/20504 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 11300623 heavy 0
+rss 0.00 GB
+t=362s done 0/20504 (0.000%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 13474381 heavy 0
+rss 0.00 GB
+t=423s done 1/20504 (0.005%) nodes 1.004e+07 mean 1.004e+07 EST 2.059e+11 rate 2.38e+04 n/s ETA 2.41e+03 h leaves 15460596 heavy 0
+rss 0.00 GB
+t=483s done 1/20504 (0.005%) nodes 1.004e+07 mean 1.004e+07 EST 2.059e+11 rate 2.08e+04 n/s ETA 2.75e+03 h leaves 17190227 heavy 0
+rss 0.00 GB
+t=543s done 1/20504 (0.005%) nodes 1.004e+07 mean 1.004e+07 EST 2.059e+11 rate 1.85e+04 n/s ETA 3.09e+03 h leaves 18982751 heavy 1
+rss 0.00 GB
+t=603s done 1/20504 (0.005%) nodes 1.004e+07 mean 1.004e+07 EST 2.059e+11 rate 1.66e+04 n/s ETA 3.44e+03 h leaves 20647932 heavy 2
+rss 0.00 GB
+t=664s done 1/20504 (0.005%) nodes 1.004e+07 mean 1.004e+07 EST 2.059e+11 rate 1.51e+04 n/s ETA 3.78e+03 h leaves 21452610 heavy 3
+rss 0.00 GB
+FINAL t=695s done 1/20504 (0.005%) nodes 1.004e+07 mean 1.004e+07 EST 2.059e+11 rate 1.45e+04 n/s ETA 3.96e+03 h leaves 21652611 heavy 5
+depth hist: 0 0 0 0 0 6 42 601 5323 32690 149365 535621 1551532 3683799 7180250 11427256 14737112 15699772 15653669 17729991 21652611
+d63: kill duals sparsified to <= 63 rows 0, not sparsifiable 0
+PACKLP solves 158189963 pivots 1740412706 fails 0 fallbacks 0
+LP calls/kills by depth: d5 6/0+0+s0 d6 42/11+0+s0 d7 597/288+4+s0 d8 5278/3018+45+s0 d9 32491/20714+199+s0 d10 148217/99386+1148+s0 d11 531923/366638+3698+s0 d12 1541855/1075186+9677+s0 d13 3663058/2545347+20741+s0 d14 7144570/4849193+35680+s0 d15 11377742/7271290+49514+s0 d16 14681456/8110245+55656+s0 d17 15651989/5951133+47783+s0 d18 15629939/2106118+23730+s0 d19 17729991/0+0+s0  rounds 158189963 fails 0 fixed 9244856
+jobs with an infeasible prefix (no leaves): 0
+DONE frontier run leaves 21652611 heavy 5
+      694.75 real      3517.84 user         2.85 sys
+            50053120  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3645  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                   2  voluntary context switches
+              412537  involuntary context switches
+            15980688  instructions retired
+             6423636  cycles elapsed
+             1016096  peak memory footprint
+EXIT 0

@@ -1,0 +1,6 @@
+nodes with a term scan 203610; computeInfo calls 12825438 (63.0 a node)
+candidates calls 796664 (785218 counting, 3.9 a node); tight functionals a call 3.96, slack-1 6.66; calls with no tight functional 17979 (2.3%)
+b tried 22575721 (28.3 a call), b with a consistent c system 6818363; calls ended early by the cap 354180, calls with count 0: 192164
+calls by log2 of the size of the b space: 0:7799 1:18201 2:54992 3:95665 4:73659 5:115186 6:139645 7:80390 8:60053 9:151074 10:0 11:0
+calls by number of tight functionals: 0:17979 1:61141 2:120449 3:147833 4:144824 5:125629 6:96124 7:51248 8:20816 9:6089 10:3271 11:1261
+counting calls that finished, by bits of the count (0 = zero): 0:192164 1:4877 2:14258 3:51210 4:32908 5:34395 6:28664 7:24439 8:20217 9:14873 10:7650 11:3452 12:1339 13:328 14:192 15:72
