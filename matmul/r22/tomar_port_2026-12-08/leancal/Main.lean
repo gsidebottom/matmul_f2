@@ -1,0 +1,150 @@
+/-
+leancal: the driver of Leancal.Kern, with the options of ../kernel/ckern.rs.
+
+usage: leancal [--target TENSORFILE | --E e1,e2,..] [--maxnodes N] [--nodes-out FILE] [--max N] [--nosym]
+               [--plain-scan] [--root] [--repeat K] INSTANCES
+  INSTANCES: one line per instance, "v1 .. vR" or "tag: v1 .. vR"; with --E the values are 9-bit matrices and are
+  reduced modulo E; with --target (lines "x y z") they are in the coordinates of the target.  Without --target and
+  --E the target is <3,3,3>.
+  --root: the root test of ckern_lib.rs (root_alive) before the search, as admis does.
+  --repeat K: solve the instances K times (for timing); the output is of the last pass.
+One thread.  The time of the search alone is printed in nanoseconds.
+-/
+import Leancal
+
+open Leancal
+
+/-- the quotient map of ckern.rs for --E: a 9-bit value -> its coordinates modulo E; and the quotient dimension -/
+def quotientMap (e : List Nat) : Array Nat × Nat := Id.run do
+  let mut basis : Array (Nat × Nat) := #[]
+  for v0 in e do
+    let mut v := v0
+    for pb in basis do
+      if (v >>> pb.1) &&& 1 == 1 then v := v ^^^ pb.2
+    if v != 0 then
+      let p := Nat.log2 v
+      basis := basis.map fun pb => if (pb.2 >>> p) &&& 1 == 1 then (pb.1, pb.2 ^^^ v) else pb
+      basis := basis.push (p, v)
+  let piv := basis.map (·.1)
+  let comp := (List.range 9).filter fun x => !piv.contains x
+  let mut lt : Array Nat := Array.replicate 512 0
+  for a in [0:512] do
+    let mut r := a
+    for pb in basis do
+      if (r >>> pb.1) &&& 1 == 1 then r := r ^^^ pb.2
+    let mut o := 0
+    for (c, i2) in comp.zipIdx do
+      if (r >>> c) &&& 1 == 1 then o := o ||| (1 <<< i2)
+    lt := lt.set! a o
+  return (lt, comp.length)
+
+def matmulTensor (lt : Array Nat) : ByteArray := Id.run do
+  let mut tt : ByteArray := ⟨Array.replicate 729 0⟩
+  for i3 in [0:3] do
+    for j in [0:3] do
+      for k in [0:3] do
+        let (x, y, z) := (3 * i3 + j, 3 * j + k, 3 * k + i3)
+        let lx := lt[1 <<< x]!
+        for xp in [0:9] do
+          if (lx >>> xp) &&& 1 == 1 then
+            tt := tt.set! (xp * 81 + y * 9 + z) (tt[xp * 81 + y * 9 + z]! ^^^ 1)
+  return tt
+
+structure Opts where
+  target : Option String := none
+  e : Option (List Nat) := none
+  inst : Option String := none
+  nodesOut : Option String := none
+  maxnodes : Nat := 1 <<< 62
+  maxInst : Nat := 1 <<< 62
+  nosym : Bool := false
+  plainScan : Bool := false
+  root : Bool := false
+  repeat_ : Nat := 1
+
+partial def parseArgs (args : List String) (o : Opts) : Opts :=
+  match args with
+  | "--target" :: f :: rest => parseArgs rest { o with target := some f }
+  | "--E" :: l :: rest => parseArgs rest { o with e := some ((l.splitOn ",").map String.toNat!) }
+  | "--nodes-out" :: f :: rest => parseArgs rest { o with nodesOut := some f }
+  | "--maxnodes" :: n :: rest => parseArgs rest { o with maxnodes := n.toNat! }
+  | "--max" :: n :: rest => parseArgs rest { o with maxInst := n.toNat! }
+  | "--nosym" :: rest => parseArgs rest { o with nosym := true }
+  | "--plain-scan" :: rest => parseArgs rest { o with plainScan := true }
+  | "--root" :: rest => parseArgs rest { o with root := true }
+  | "--repeat" :: n :: rest => parseArgs rest { o with repeat_ := n.toNat! }
+  | f :: rest => parseArgs rest { o with inst := some f }
+  | [] => o
+
+def main (args : List String) : IO UInt32 := do
+  let o := parseArgs args {}
+  let some instFile := o.inst | do IO.eprintln "no instance file"; return 1
+  let tb := Tables.new
+  -- the target, and the map from the values of the instance file to its coordinates
+  let mut tt : ByteArray := ⟨Array.replicate 729 0⟩
+  let mut lt : Array Nat := Array.range 512
+  let mut xlTarget := 512
+  if let some tf := o.target then
+    for line in (← IO.FS.lines tf) do
+      let v := parseInts line
+      if v.size == 3 then
+        let i := v[0]! * 81 + v[1]! * 9 + v[2]!
+        tt := tt.set! i (tt[i]! ^^^ 1)
+    let mut mx := 0
+    for x in [0:9] do
+      if (List.range 81).any (fun k => tt[x * 81 + k]! != 0) then mx := x
+    xlTarget := 1 <<< (mx + 1)
+  else if let some e := o.e then
+    let (l, dq) := quotientMap e
+    lt := l
+    tt := matmulTensor lt
+    xlTarget := 1 <<< dq
+  else
+    tt := matmulTensor lt
+  -- the instances
+  let lines ← IO.FS.lines instFile
+  let mut insts : Array (Array Nat) := #[]
+  for line in lines do
+    if insts.size ≥ o.maxInst then break
+    let v := parseInts line
+    if v.isEmpty then continue
+    let a := v.map fun x => lt[x &&& 511]!
+    if a.any (· == 0) then
+      IO.eprintln "a first factor inside E"; return 1
+    insts := insts.push a
+  let orA := insts.foldl (init := 0) fun acc p => p.foldl (init := acc) (· ||| ·)
+  let mut xl := xlTarget
+  while xl < 512 && orA ≥ xl do xl := xl <<< 1
+  let t0 ← IO.monoNanosNow
+  let t := Target.new tb tt xl (!o.nosym)
+  let s0 := Solver.new t
+  let t1 ← IO.monoNanosNow
+  IO.eprintln s!"target: {xl - 1} functionals, symmetry {if t.sym then "on" else "off"}; {insts.size} instances of {(insts[0]?.map (·.size)).getD 0} terms; set-up {(t1 - t0) / 1000000} ms"
+  -- the search, timed
+  let mut res : Array Outcome := #[]
+  let mut times : Array Nat := #[]
+  for _ in [0:o.repeat_] do
+    let a ← IO.monoNanosNow
+    res := solveAll t tb s0 insts o.maxnodes o.root o.plainScan
+    -- force the results before the clock is read
+    let nodes := res.foldl (init := 0) fun n r => n + r.nodes
+    let b ← IO.monoNanosNow
+    times := times.push (b - a)
+    IO.eprintln s!"pass: {nodes} nodes, {b - a} ns"
+  let n := res.size
+  let nun := (res.filter (·.verdict == 0)).size
+  let nsat := (res.filter (·.verdict == 1)).size
+  let nab := (res.filter (·.verdict == 2)).size
+  let nhp := (res.filter (·.hp)).size
+  let nroot := (res.filter (·.root)).size
+  let nbad := (res.filter (!·.ok)).size
+  let nodes := res.foldl (init := 0) fun n r => n + r.nodes
+  let le1 := (res.filter (·.nodes ≤ 1)).size
+  IO.println s!"instances {n}: UNSAT {nun} (hyperplane count {nhp}, root test {nroot}), SAT {nsat} ({nbad} not verified), over the node limit {nab}; search ns per pass {times}"
+  IO.println s!"nodes {nodes} in all; {le1} instances with at most one node"
+  if let some f := o.nodesOut then
+    let h ← IO.FS.Handle.mk f .write
+    for r in res do
+      let v := if r.verdict == 0 then "UNSAT" else if r.verdict == 1 then "SAT" else "ABORT"
+      h.putStrLn s!"{v} {r.nodes}{if r.hp then " hp" else ""}{if r.root then " root" else ""}"
+  return 0

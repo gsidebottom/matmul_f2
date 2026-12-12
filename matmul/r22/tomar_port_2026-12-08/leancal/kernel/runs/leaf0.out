@@ -1,0 +1,38 @@
+type checking took 21s
+cumulative profiling times:
+	attribute application 0.00679ms
+	compilation (IR) 0.0293ms
+	compilation (LCNF base) 0.387ms
+	compilation (LCNF impure) 0.122ms
+	compilation (LCNF mono) 0.181ms
+	elaboration 2.03ms
+	fix level params 0.00821ms
+	instantiate metavars 0.016ms
+	let-to-have transformation 0.0812ms
+	linting 0.28ms
+	module linting 0.000584ms
+	parsing 0.273ms
+	process pre-definitions 0.162ms
+	share common exprs 0.037ms
+	tactic execution 0.236ms
+	type checking 21s
+	typeclass inference 1.33ms
+       21.83 real        21.53 user         0.61 sys
+          8199979008  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              506203  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                 672  involuntary context switches
+           327013784  instructions retired
+           110063592  cycles elapsed
+            10895984  peak memory footprint
+watch: exit 0 after about 21 s, peak resident 8007680 kB

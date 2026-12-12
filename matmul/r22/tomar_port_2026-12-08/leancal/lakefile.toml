@@ -1,0 +1,15 @@
+name = "leancal"
+defaultTargets = ["leancal"]
+
+# the search; compiled to a shared library as well, so that native_decide in NativeCheck runs compiled code
+[[lean_lib]]
+name = "Leancal"
+precompileModules = true
+
+# a theorem about the 20,000 leaves of class 460, proved with native_decide (lake build NativeCheck)
+[[lean_lib]]
+name = "NativeCheck"
+
+[[lean_exe]]
+name = "leancal"
+root = "Main"

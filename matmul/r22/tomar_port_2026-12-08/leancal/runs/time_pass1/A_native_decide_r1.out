@@ -1,0 +1,40 @@
+interpretation of class460_20k._native.native_decide.decl_1_1 took 2.19s
+'class460_20k' depends on axioms: [propext, Classical.choice, Quot.sound, class460_20k._native.native_decide.ax_1_1]
+elaboration took 2.2s
+cumulative profiling times:
+	attribute application 0.00829ms
+	compilation (IR) 0.0365ms
+	compilation (LCNF base) 0.582ms
+	compilation (LCNF impure) 0.169ms
+	compilation (LCNF mono) 0.445ms
+	elaboration 2.2s
+	fix level params 0.00467ms
+	instantiate metavars 0.00496ms
+	interpretation 2.19s
+	let-to-have transformation 0.00654ms
+	linting 0.183ms
+	module linting 0.000666ms
+	parsing 0.152ms
+	process pre-definitions 0.0647ms
+	share common exprs 0.439ms
+	tactic execution 0.322ms
+	type checking 0.424ms
+	typeclass inference 0.823ms
+        2.33 real         2.26 user         0.06 sys
+           427737088  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               27216  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 140  involuntary context switches
+         49958215484  instructions retired
+          9935576476  cycles elapsed
+            93377720  peak memory footprint

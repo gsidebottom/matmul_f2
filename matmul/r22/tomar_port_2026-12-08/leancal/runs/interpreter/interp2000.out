@@ -1,0 +1,38 @@
+interpretation of _private.runs.interpreter.Interp2000.0._eval took 81.3s
+true
+cumulative profiling times:
+	attribute application 0.00471ms
+	compilation (IR) 0.0416ms
+	compilation (LCNF base) 0.325ms
+	compilation (LCNF impure) 0.175ms
+	compilation (LCNF mono) 0.215ms
+	elaboration 1.98ms
+	fix level params 0.00371ms
+	instantiate metavars 0.00158ms
+	interpretation 81.3s
+	let-to-have transformation 0.00367ms
+	linting 0.18ms
+	module linting 0.000667ms
+	parsing 0.0479ms
+	process pre-definitions 0.0638ms
+	share common exprs 0.0355ms
+	type checking 0.0468ms
+	typeclass inference 0.729ms
+       81.52 real        81.27 user         0.17 sys
+           413515776  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               31565  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                 716  voluntary context switches
+                1104  involuntary context switches
+            15881891  instructions retired
+             6822248  cycles elapsed
+              999712  peak memory footprint
