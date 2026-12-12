@@ -30,6 +30,7 @@ sum_l a_l (x) b_l (x) c_l = T.
 | 6 | symmetry: the action of GL3 on (b, c), the check `sym`, orbit_min at depth 0; the order of terms with equal first factors | done 2026-12-12 (order.rs, sym.rs, symtab.rs, ksearch.rs): equal to ckern in verdicts and nodes on both gate families with the symmetry on (runs/stage6_vs_ckern) |
 | 7 | the tables and the target: hyp0, gl3, orbit_min, tx and txt, info0, col0 and row0, xs_of and xs_mask; load; root_alive | done 2026-12-12 (target.rs, kload.rs) without gl3 and orbit_min (stage 6): `solve` proves the theorem without the symmetry and the group order; equal to ckern (symmetry off) in verdicts on 23,000 instances and in nodes on the 16,086 with distinct first factors (runs/stage7_vs_ckern) |
 | 8 | the verified kernel against ckern: node counts on samples, and time | done 2026-12-12 01:15: equal nodes and verdicts on both gate families; 4 to 12% slower than ckern (runs/stage8_vs_ckern) |
+| 9 | closing the gap (Greg: "Yes, commit and push, then close the gap"): no vector made per call or per instance; the loops over a term's functionals read the list through a reference of their own | done 2026-12-12 (changes 7, 12, 15 to 17): 603 items; equal nodes and verdicts on the three gate families; 1.1% slower on the full tensor, 0.8% on class 460 (20k), 0.7% on all of class 460 (runs/gap_vs_ckern) |
 
 ## Decisions
 
@@ -66,21 +67,35 @@ Each change keeps ckern's results; stage 8 checks the node counts.
 5. `list` returns a new vector; ckern reuses one vector per depth.
 6. The node counter adds with `wrapping_add` (ckern's `+=` in a release
    build).
-7. `classify` returns new vectors for the tight and the slack
-   functionals; ckern reuses two vectors of the solver.  (Before stage 5,
-   `classify` also computed each rank and Info again; stage 5 added
-   ckern's caches per level.)
+7. `classify` fills two lists given by reference; ckern fills two lists
+   of the solver.  (Before stage 5, `classify` also computed each rank and
+   Info again; stage 5 added ckern's caches per level.  Until the gap was
+   closed, it returned two new vectors per call.)
 8. Loops with `continue` are written with nested `if`s.
 9. hyp0 and xs_of take the dot product bit by bit (ckern counts the ones
    of v & k).
 10. Target::new forms the rows of the slices first and T(X) as their
     sums, and computes the rank of each T(X) once more by rows (rank9).
 11. The kernel owns its target (ckern keeps a reference).
-12. load is split into functions; root_alive copies the functionals of a
-    term into lists, forms c0 and bl from the list, and stops with flags.
+12. load is split into functions (they fill the kernel's vectors in
+    place, as ckern); root_alive takes its two lists from solve, lists the
+    functionals of a term by index, and stops with flags.  (Until the gap
+    was closed, it copied each functional's Info and masks into new
+    vectors, and load made new vectors.)
 13. The symmetry check compares the image of each slice row by row; new
     checks turn the symmetry off unless every S keeps nonzero vectors
     nonzero (both sides) and every nonzero b has an S that takes it into
     orbit_min.  They never fail for GL3; the node counts are ckern's.
 14. dfs is split: dead_scan (fast_dead) and choose_term are functions of
     their own; the order test is out_of_order.
+15. `count` and `list` are wrappers: they lend the kernel's lists `tl` and
+    `sl` (made once in `Kern::new`) to `count_with` and `list_with`, the
+    former bodies, with `mem::swap`.  The hot loops then read the lists
+    from locals.
+16. `solve` lends the same two lists to the root test with `mem::swap`.
+17. The loops of apply, unapply, enter and leave over the functionals of a
+    term are functions of their own (`sub_term`, `add_back`,
+    `enter_levels`, `leave_levels`).  Each takes the list and the fields it
+    changes as references of their own, as `flip` does, so the compiler
+    keeps the list's address in registers (ckern reads its target through
+    a shared reference).

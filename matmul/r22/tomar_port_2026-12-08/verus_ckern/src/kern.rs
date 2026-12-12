@@ -48,6 +48,10 @@ pub struct Kern {
     pub info_c: Vec<Info>,
     pub col_c: Vec<M512>,
     pub row_c: Vec<M512>,
+    // ckern's lists tl and sl: the slots of the tight and the slack-1 functionals of a term (classify), or the
+    // functionals themselves (the root test); count, list and solve lend them out for one call
+    pub tl: Vec<u32>,
+    pub sl: Vec<u32>,
     // ghost: the depth, and the residuals (rows, columns) of every functional at each level of the current path
     pub dep: Ghost<int>,
     pub hres: Ghost<Seq<Seq<[u16; 9]>>>,
@@ -434,6 +438,300 @@ pub proof fn lemma_add_outer_transposed(rows: Seq<u16>, cols: Seq<u16>, bb: u16,
     }
 }
 
+/// u[x] - 1 for every x in xs (the count update of ckern's apply), in a loop that reads xs through a reference of
+/// its own.  Change: a function of its own (the compiler keeps the list's address in registers).
+fn sub_term(u: &mut Vec<i16>, xs: &Vec<u16>, xl: usize)
+    requires
+        old(u).len() == xl,
+        forall|i: int| 0 <= i < xs.len() ==> 1 <= #[trigger] xs[i] < xl,
+        forall|i: int, j: int| 0 <= i < j < xs.len() ==> #[trigger] xs[i] < #[trigger] xs[j],
+        forall|x: int| 1 <= x < xl ==> 0 <= #[trigger] old(u)[x] <= 32,
+    ensures
+        final(u).len() == xl,
+        forall|x: int| 0 <= x < xl ==> #[trigger] final(u)[x] == (if among(xs@, xs.len() as int, x) {
+            old(u)[x] - 1
+        } else {
+            old(u)[x] as int
+        }),
+{
+    let ghost u0 = u@;
+    let n = xs.len();
+    let mut i: usize = 0;
+    while i < n
+        invariant
+            n == xs.len(),
+            i <= n,
+            u.len() == xl,
+            u0.len() == xl,
+            forall|i2: int| 0 <= i2 < xs.len() ==> 1 <= #[trigger] xs[i2] < xl,
+            forall|i2: int, j: int| 0 <= i2 < j < xs.len() ==> #[trigger] xs[i2] < #[trigger] xs[j],
+            forall|x: int| 1 <= x < xl ==> 0 <= #[trigger] u0[x] <= 32,
+            forall|x: int| 0 <= x < xl ==> #[trigger] u[x] == (if among(xs@, i as int, x) {
+                u0[x] - 1
+            } else {
+                u0[x] as int
+            }),
+        decreases n - i,
+    {
+        let x = xs[i] as usize;
+        proof {
+            assert(1 <= xs[i as int] < xl);
+            assert(!among(xs@, i as int, x as int)) by {
+                if among(xs@, i as int, x as int) {
+                    let j = choose|j: int| 0 <= j < i && xs@[j] as int == x as int;
+                    assert(xs[j] < xs[i as int]);
+                }
+            }
+        }
+        let ux = u[x];
+        u.set(x, ux - 1);
+        proof {
+            assert forall|y: int| 0 <= y < xl implies #[trigger] u[y] == (if among(xs@, (i + 1) as int, y) {
+                u0[y] - 1
+            } else {
+                u0[y] as int
+            }) by {
+                if y != x as int {
+                    if among(xs@, (i + 1) as int, y) {
+                        let j = choose|j: int| 0 <= j < i + 1 && xs@[j] as int == y;
+                        assert(j != i);
+                    }
+                } else {
+                    assert(xs@[i as int] as int == y);
+                }
+            }
+        }
+        i = i + 1;
+    }
+}
+
+/// u[x] + 1 for every x in xs (the count update of ckern's unapply); see sub_term.
+fn add_back(u: &mut Vec<i16>, xs: &Vec<u16>, xl: usize)
+    requires
+        old(u).len() == xl,
+        forall|i: int| 0 <= i < xs.len() ==> 1 <= #[trigger] xs[i] < xl,
+        forall|i: int, j: int| 0 <= i < j < xs.len() ==> #[trigger] xs[i] < #[trigger] xs[j],
+        forall|x: int| 1 <= x < xl ==> 0 <= #[trigger] old(u)[x] <= 32,
+    ensures
+        final(u).len() == xl,
+        forall|x: int| 0 <= x < xl ==> #[trigger] final(u)[x] == (if among(xs@, xs.len() as int, x) {
+            old(u)[x] + 1
+        } else {
+            old(u)[x] as int
+        }),
+{
+    let ghost u0 = u@;
+    let n = xs.len();
+    let mut i: usize = 0;
+    while i < n
+        invariant
+            n == xs.len(),
+            i <= n,
+            u.len() == xl,
+            u0.len() == xl,
+            forall|i2: int| 0 <= i2 < xs.len() ==> 1 <= #[trigger] xs[i2] < xl,
+            forall|i2: int, j: int| 0 <= i2 < j < xs.len() ==> #[trigger] xs[i2] < #[trigger] xs[j],
+            forall|x: int| 1 <= x < xl ==> 0 <= #[trigger] u0[x] <= 32,
+            forall|x: int| 0 <= x < xl ==> #[trigger] u[x] == (if among(xs@, i as int, x) {
+                u0[x] + 1
+            } else {
+                u0[x] as int
+            }),
+        decreases n - i,
+    {
+        let x = xs[i] as usize;
+        proof {
+            assert(1 <= xs[i as int] < xl);
+            assert(!among(xs@, i as int, x as int)) by {
+                if among(xs@, i as int, x as int) {
+                    let j = choose|j: int| 0 <= j < i && xs@[j] as int == x as int;
+                    assert(xs[j] < xs[i as int]);
+                }
+            }
+        }
+        let ux = u[x];
+        u.set(x, ux + 1);
+        proof {
+            assert forall|y: int| 0 <= y < xl implies #[trigger] u[y] == (if among(xs@, (i + 1) as int, y) {
+                u0[y] + 1
+            } else {
+                u0[y] as int
+            }) by {
+                if y != x as int {
+                    if among(xs@, (i + 1) as int, y) {
+                        let j = choose|j: int| 0 <= j < i + 1 && xs@[j] as int == y;
+                        assert(j != i);
+                    }
+                } else {
+                    assert(xs@[i as int] as int == y);
+                }
+            }
+        }
+        i = i + 1;
+    }
+}
+
+/// The functionals in xs move to level child, with their old level in prev at child * xl + x (the level update of
+/// ckern's apply), in a loop that reads xs through a reference of its own.
+fn enter_levels(lvl: &mut Vec<u8>, prev: &mut Vec<u8>, xs: &Vec<u16>, child: usize, xl: usize)
+    requires
+        old(lvl).len() == xl,
+        old(prev).len() == 33 * xl,
+        child <= 32,
+        forall|i: int| 0 <= i < xs.len() ==> 1 <= #[trigger] xs[i] < xl,
+        forall|i: int, j: int| 0 <= i < j < xs.len() ==> #[trigger] xs[i] < #[trigger] xs[j],
+    ensures
+        final(lvl).len() == xl,
+        final(prev).len() == 33 * xl,
+        forall|x: int| 0 <= x < xl ==> #[trigger] final(lvl)[x] == (if among(xs@, xs.len() as int, x) {
+            child as u8
+        } else {
+            old(lvl)[x]
+        }),
+        forall|x: int| 0 <= x < xl && among(xs@, xs.len() as int, x) ==> #[trigger] final(prev)[child * xl + x] == old(
+            lvl)[x],
+        forall|j: int| 0 <= j < 33 * xl && !(child * xl <= j < child * xl + xl) ==> #[trigger] final(prev)[j] == old(
+            prev)[j],
+{
+    let ghost lvl0 = lvl@;
+    let ghost prev0 = prev@;
+    let n = xs.len();
+    let mut i: usize = 0;
+    while i < n
+        invariant
+            n == xs.len(),
+            i <= n,
+            child <= 32,
+            lvl.len() == xl,
+            prev.len() == 33 * xl,
+            lvl0.len() == xl,
+            prev0.len() == 33 * xl,
+            forall|i2: int| 0 <= i2 < xs.len() ==> 1 <= #[trigger] xs[i2] < xl,
+            forall|i2: int, j: int| 0 <= i2 < j < xs.len() ==> #[trigger] xs[i2] < #[trigger] xs[j],
+            forall|x: int| 0 <= x < xl ==> #[trigger] lvl[x] == (if among(xs@, i as int, x) {
+                child as u8
+            } else {
+                lvl0[x]
+            }),
+            forall|x: int| 0 <= x < xl && among(xs@, i as int, x) ==> #[trigger] prev[child * xl + x] == lvl0[x],
+            forall|j: int| 0 <= j < 33 * xl && !(child * xl <= j < child * xl + xl) ==> #[trigger] prev[j] == prev0[j],
+        decreases n - i,
+    {
+        let x = xs[i] as usize;
+        proof {
+            assert(1 <= x < xl);
+            assert(!among(xs@, i as int, x as int)) by {
+                if among(xs@, i as int, x as int) {
+                    let j = choose|j: int| 0 <= j < i && xs@[j] as int == x as int;
+                    assert(xs[j] < xs[i as int]);
+                }
+            }
+            crate::kload::lemma_slot_div(child as int, x as int, xl as int, 33);
+        }
+        let p = lvl[x];
+        let ghost pr = prev@;
+        prev.set(child * xl + x, p);
+        lvl.set(x, child as u8);
+        proof {
+            assert forall|y: int| 0 <= y < xl && among(xs@, (i + 1) as int, y) implies #[trigger] prev[child * xl + y]
+                == lvl0[y] by {
+                crate::kload::lemma_slot_div(child as int, y, xl as int, 33);
+                if y != x as int {
+                    let j = choose|j: int| 0 <= j < i + 1 && xs@[j] as int == y;
+                    assert(j != i);
+                    assert(among(xs@, i as int, y));
+                    if child * xl + y == child * xl + x {
+                    }
+                    assert(pr[child * xl + y] == lvl0[y]);
+                }
+            }
+            assert forall|y: int| 0 <= y < xl implies #[trigger] lvl[y] == (if among(xs@, (i + 1) as int, y) {
+                child as u8
+            } else {
+                lvl0[y]
+            }) by {
+                if y != x as int && among(xs@, (i + 1) as int, y) {
+                    let j = choose|j: int| 0 <= j < i + 1 && xs@[j] as int == y;
+                    assert(j != i);
+                }
+                if y == x as int {
+                    assert(xs@[i as int] as int == y);
+                }
+            }
+        }
+        i = i + 1;
+    }
+}
+
+/// The functionals in xs go back to their level in prev (the level update of ckern's unapply), in a loop that reads
+/// xs through a reference of its own.
+fn leave_levels(lvl: &mut Vec<u8>, prev: &Vec<u8>, xs: &Vec<u16>, child: usize, xl: usize)
+    requires
+        old(lvl).len() == xl,
+        prev.len() == 33 * xl,
+        child <= 32,
+        forall|i: int| 0 <= i < xs.len() ==> 1 <= #[trigger] xs[i] < xl,
+        forall|i: int, j: int| 0 <= i < j < xs.len() ==> #[trigger] xs[i] < #[trigger] xs[j],
+    ensures
+        final(lvl).len() == xl,
+        forall|x: int| 0 <= x < xl ==> #[trigger] final(lvl)[x] == (if among(xs@, xs.len() as int, x) {
+            prev[child * xl + x]
+        } else {
+            old(lvl)[x]
+        }),
+{
+    let ghost lvl0 = lvl@;
+    let n = xs.len();
+    let mut i: usize = 0;
+    while i < n
+        invariant
+            n == xs.len(),
+            i <= n,
+            child <= 32,
+            lvl.len() == xl,
+            prev.len() == 33 * xl,
+            lvl0.len() == xl,
+            forall|i2: int| 0 <= i2 < xs.len() ==> 1 <= #[trigger] xs[i2] < xl,
+            forall|i2: int, j: int| 0 <= i2 < j < xs.len() ==> #[trigger] xs[i2] < #[trigger] xs[j],
+            forall|x: int| 0 <= x < xl ==> #[trigger] lvl[x] == (if among(xs@, i as int, x) {
+                prev[child * xl + x]
+            } else {
+                lvl0[x]
+            }),
+        decreases n - i,
+    {
+        let x = xs[i] as usize;
+        proof {
+            assert(1 <= x < xl);
+            assert(!among(xs@, i as int, x as int)) by {
+                if among(xs@, i as int, x as int) {
+                    let j = choose|j: int| 0 <= j < i && xs@[j] as int == x as int;
+                    assert(xs[j] < xs[i as int]);
+                }
+            }
+            crate::kload::lemma_slot_div(child as int, x as int, xl as int, 33);
+        }
+        let p = prev[child * xl + x];
+        lvl.set(x, p);
+        proof {
+            assert forall|y: int| 0 <= y < xl implies #[trigger] lvl[y] == (if among(xs@, (i + 1) as int, y) {
+                prev[child * xl + y]
+            } else {
+                lvl0[y]
+            }) by {
+                if y != x as int && among(xs@, (i + 1) as int, y) {
+                    let j = choose|j: int| 0 <= j < i + 1 && xs@[j] as int == y;
+                    assert(j != i);
+                }
+                if y == x as int {
+                    assert(xs@[i as int] as int == y);
+                }
+            }
+        }
+        i = i + 1;
+    }
+}
+
 impl Kern {
     /// Assign the unassigned term l the pair (b, c) (ckern's apply, with the bit of l in assigned set here).
     #[verifier::loop_isolation(false)]
@@ -467,53 +765,19 @@ impl Kern {
                 assert(old_self.x_ok(x));
             }
         }
-        let mut i: usize = 0;
-        while i < n
-            invariant
-                self.same_tables(&old_self),
-                n == self.tg.xs_of[v as int].len(),
-                v < self.tg.xl,
-                self.u.len() == self.tg.xl,
-                i <= n,
-                xs_ok(self.tg.xs_of@, self.tg.xl as int),
-                forall|x: int| 0 <= x < self.tg.xl ==> #[trigger] self.u[x] == (if crate::resid::among(self.tg.xs_of[v as int]@,
-                    i as int, x) { u0[x] - 1 } else { u0[x] as int }),
-                forall|x: int| 1 <= x < self.tg.xl ==> u0[x] as int == ccount(reaches(self.a@, self.assigned, x as u16),
-                    self.r as int),
-                u0.len() == self.tg.xl,
-            decreases n - i,
-        {
-            let x = self.tg.xs_of[v][i] as usize;
-            proof {
-                assert(1 <= x < self.tg.xl);
-                assert(dot(v as u16, x as u16));
-                assert(!crate::resid::among(self.tg.xs_of[v as int]@, i as int, x as int)) by {
-                    if crate::resid::among(self.tg.xs_of[v as int]@, i as int, x as int) {
-                        let j = choose|j: int| 0 <= j < i && self.tg.xs_of[v as int]@[j] as int == x as int;
-                        assert(self.tg.xs_of[v as int][j] < self.tg.xs_of[v as int][i as int]);
-                    }
-                }
-                lemma_ccount_assign(self.a@, self.assigned, l as int, x as u16, self.r as int);
-                assert(self.a@[l as int] == v as u16);
+        proof {
+            assert forall|i: int| 0 <= i < self.tg.xs_of[v as int].len() implies 1 <= #[trigger] self.tg.xs_of[v as
+                int][i] < self.tg.xl by {
             }
-            let ux = self.u[x];
-            self.u.set(x, ux - 1);
-            proof {
-                assert forall|y: int| 0 <= y < self.tg.xl implies #[trigger] self.u[y] == (if crate::resid::among(
-                    self.tg.xs_of[v as int]@,
-                    (i + 1) as int,
-                    y,
-                ) { u0[y] - 1 } else { u0[y] as int }) by {
-                    if y != x as int {
-                        if crate::resid::among(self.tg.xs_of[v as int]@, (i + 1) as int, y) {
-                            let j = choose|j: int| 0 <= j < i + 1 && self.tg.xs_of[v as int]@[j] as int == y;
-                            assert(j != i);
-                        }
-                    }
-                }
+            assert forall|i: int, j: int| 0 <= i < j < self.tg.xs_of[v as int].len() implies #[trigger] self.tg.xs_of[v as
+                int][i] < #[trigger] self.tg.xs_of[v as int][j] by {
             }
-            i = i + 1;
+            assert forall|x: int| 1 <= x < self.tg.xl implies 0 <= #[trigger] u0[x] <= 32 by {
+                lemma_ccount_le32(reaches(self.a@, self.assigned, x as u16), self.r as int);
+            }
         }
+        sub_term(&mut self.u, &self.tg.xs_of[v], self.tg.xl);
+
         let ghost asg0 = self.assigned;
         self.assigned = self.assigned | (1u32 << (l as u32));
         self.bsel.set(l, bb);
@@ -601,53 +865,19 @@ impl Kern {
                 assert(old_self.x_ok(x));
             }
         }
-        let mut i: usize = 0;
-        while i < n
-            invariant
-                self.same_tables(&old_self),
-                n == self.tg.xs_of[v as int].len(),
-                v < self.tg.xl,
-                self.u.len() == self.tg.xl,
-                i <= n,
-                xs_ok(self.tg.xs_of@, self.tg.xl as int),
-                forall|x: int| 0 <= x < self.tg.xl ==> #[trigger] self.u[x] == (if crate::resid::among(self.tg.xs_of[v as int]@,
-                    i as int, x) { u0[x] + 1 } else { u0[x] as int }),
-                forall|x: int| 1 <= x < self.tg.xl ==> u0[x] as int == ccount(reaches(self.a@, asg, x as u16), self.r as int),
-                u0.len() == self.tg.xl,
-            decreases n - i,
-        {
-            let x = self.tg.xs_of[v][i] as usize;
-            proof {
-                assert(1 <= x < self.tg.xl);
-                assert(dot(v as u16, x as u16));
-                assert(!crate::resid::among(self.tg.xs_of[v as int]@, i as int, x as int)) by {
-                    if crate::resid::among(self.tg.xs_of[v as int]@, i as int, x as int) {
-                        let j = choose|j: int| 0 <= j < i && self.tg.xs_of[v as int]@[j] as int == x as int;
-                        assert(self.tg.xs_of[v as int][j] < self.tg.xs_of[v as int][i as int]);
-                    }
-                }
-                lemma_ccount_assign(self.a@, asg2, l as int, x as u16, self.r as int);
-                assert(self.a@[l as int] == v as u16);
-                lemma_ccount_le32(reaches(self.a@, asg2, x as u16), self.r as int);
+        proof {
+            assert forall|i: int| 0 <= i < self.tg.xs_of[v as int].len() implies 1 <= #[trigger] self.tg.xs_of[v as
+                int][i] < self.tg.xl by {
             }
-            let ux = self.u[x];
-            self.u.set(x, ux + 1);
-            proof {
-                assert forall|y: int| 0 <= y < self.tg.xl implies #[trigger] self.u[y] == (if crate::resid::among(
-                    self.tg.xs_of[v as int]@,
-                    (i + 1) as int,
-                    y,
-                ) { u0[y] + 1 } else { u0[y] as int }) by {
-                    if y != x as int {
-                        if crate::resid::among(self.tg.xs_of[v as int]@, (i + 1) as int, y) {
-                            let j = choose|j: int| 0 <= j < i + 1 && self.tg.xs_of[v as int]@[j] as int == y;
-                            assert(j != i);
-                        }
-                    }
-                }
+            assert forall|i: int, j: int| 0 <= i < j < self.tg.xs_of[v as int].len() implies #[trigger] self.tg.xs_of[v as
+                int][i] < #[trigger] self.tg.xs_of[v as int][j] by {
             }
-            i = i + 1;
+            assert forall|x: int| 1 <= x < self.tg.xl implies 0 <= #[trigger] u0[x] <= 32 by {
+                lemma_ccount_le32(reaches(self.a@, asg, x as u16), self.r as int);
+            }
         }
+        add_back(&mut self.u, &self.tg.xs_of[v], self.tg.xl);
+
         self.assigned = self.assigned & !(1u32 << tl);
         proof {
             let lt = l as int;
@@ -765,69 +995,16 @@ impl Kern {
             assert(1 <= self.a[l as int] < xl);
         }
         let n = self.tg.xs_of[v].len();
-        let mut i: usize = 0;
-        while i < n
-            invariant
-                i <= n,
-                n == self.tg.xs_of[v as int].len(),
-                v < xl,
-                xl == self.tg.xl,
-                self.tg == s0.tg,
-                self.a@ == s0.a@,
-                self.lvl.len() == xl,
-                self.prev.len() == 33 * xl,
-                xs_ok(self.tg.xs_of@, xl as int),
-                forall|x: int| 0 <= x < xl ==> #[trigger] self.lvl[x] == (if among(self.tg.xs_of[v as int]@, i as int, x) {
-                    child as u8
-                } else {
-                    s0.lvl[x]
-                }),
-                forall|x: int| 0 <= x < xl && among(self.tg.xs_of[v as int]@, i as int, x) ==> #[trigger] self.prev[child
-                    * xl + x] == s0.lvl[x],
-                forall|j: int| 0 <= j < 33 * xl && !(child * xl <= j < child * xl + xl) ==> #[trigger] self.prev[j] == s0.prev[j],
-            decreases n - i,
-        {
-            let x = self.tg.xs_of[v][i] as usize;
-            proof {
-                assert(1 <= x < xl);
-                assert(!among(self.tg.xs_of[v as int]@, i as int, x as int)) by {
-                    if among(self.tg.xs_of[v as int]@, i as int, x as int) {
-                        let j = choose|j: int| 0 <= j < i && self.tg.xs_of[v as int]@[j] as int == x as int;
-                        assert(self.tg.xs_of[v as int][j] < self.tg.xs_of[v as int][i as int]);
-                    }
-                }
-                crate::kload::lemma_slot_div(child as int, x as int, xl as int, 33);
+        proof {
+            assert forall|i: int| 0 <= i < self.tg.xs_of[v as int].len() implies 1 <= #[trigger] self.tg.xs_of[v as
+                int][i] < self.tg.xl by {
             }
-            let p = self.lvl[x];
-            let ghost pr = self.prev@;
-            self.prev.set(child * xl + x, p);
-            self.lvl.set(x, child as u8);
-            proof {
-                assert forall|y: int| 0 <= y < xl && among(self.tg.xs_of[v as int]@, (i + 1) as int, y) implies #[trigger] self.prev[child
-                    * xl + y] == s0.lvl[y] by {
-                    crate::kload::lemma_slot_div(child as int, y, xl as int, 33);
-                    if y != x as int {
-                        let j = choose|j: int| 0 <= j < i + 1 && self.tg.xs_of[v as int]@[j] as int == y;
-                        assert(j != i);
-                        assert(among(self.tg.xs_of[v as int]@, i as int, y));
-                        if child * xl + y == child * xl + x {
-                        }
-                        assert(pr[child * xl + y] == s0.lvl[y]);
-                    }
-                }
-                assert forall|y: int| 0 <= y < xl implies #[trigger] self.lvl[y] == (if among(self.tg.xs_of[v as int]@, (i
-                    + 1) as int, y) { child as u8 } else { s0.lvl[y] }) by {
-                    if y != x as int && among(self.tg.xs_of[v as int]@, (i + 1) as int, y) {
-                        let j = choose|j: int| 0 <= j < i + 1 && self.tg.xs_of[v as int]@[j] as int == y;
-                        assert(j != i);
-                    }
-                    if y == x as int {
-                        assert(self.tg.xs_of[v as int]@[i as int] as int == y);
-                    }
-                }
+            assert forall|i: int, j: int| 0 <= i < j < self.tg.xs_of[v as int].len() implies #[trigger] self.tg.xs_of[v as
+                int][i] < #[trigger] self.tg.xs_of[v as int][j] by {
             }
-            i = i + 1;
         }
+        enter_levels(&mut self.lvl, &mut self.prev, &self.tg.xs_of[v], child, xl);
+
         let nw = self.nw;
         proof {
             crate::kload::lemma_slot_div(child as int, 0, nw as int, 33);
@@ -999,52 +1176,16 @@ impl Kern {
             assert(1 <= self.a[l as int] < xl);
         }
         let n = self.tg.xs_of[v].len();
-        let mut i: usize = 0;
-        while i < n
-            invariant
-                i <= n,
-                n == self.tg.xs_of[v as int].len(),
-                v < xl,
-                xl == self.tg.xl,
-                self.tg == s0.tg,
-                self.a@ == s0.a@,
-                self.prev@ == s0.prev@,
-                self.lvl.len() == xl,
-                xs_ok(self.tg.xs_of@, xl as int),
-                forall|x: int| 0 <= x < xl ==> #[trigger] self.lvl[x] == (if among(self.tg.xs_of[v as int]@, i as int, x) {
-                    s0.prev[child * xl + x]
-                } else {
-                    s0.lvl[x]
-                }),
-            decreases n - i,
-        {
-            let x = self.tg.xs_of[v][i] as usize;
-            proof {
-                assert(1 <= x < xl);
-                assert(!among(self.tg.xs_of[v as int]@, i as int, x as int)) by {
-                    if among(self.tg.xs_of[v as int]@, i as int, x as int) {
-                        let j = choose|j: int| 0 <= j < i && self.tg.xs_of[v as int]@[j] as int == x as int;
-                        assert(self.tg.xs_of[v as int][j] < self.tg.xs_of[v as int][i as int]);
-                    }
-                }
-                crate::kload::lemma_slot_div(child as int, x as int, xl as int, 33);
+        proof {
+            assert forall|i: int| 0 <= i < self.tg.xs_of[v as int].len() implies 1 <= #[trigger] self.tg.xs_of[v as
+                int][i] < self.tg.xl by {
             }
-            let p = self.prev[child * xl + x];
-            self.lvl.set(x, p);
-            proof {
-                assert forall|y: int| 0 <= y < xl implies #[trigger] self.lvl[y] == (if among(self.tg.xs_of[v as int]@, (i
-                    + 1) as int, y) { s0.prev[child * xl + y] } else { s0.lvl[y] }) by {
-                    if y != x as int && among(self.tg.xs_of[v as int]@, (i + 1) as int, y) {
-                        let j = choose|j: int| 0 <= j < i + 1 && self.tg.xs_of[v as int]@[j] as int == y;
-                        assert(j != i);
-                    }
-                    if y == x as int {
-                        assert(self.tg.xs_of[v as int]@[i as int] as int == y);
-                    }
-                }
+            assert forall|i: int, j: int| 0 <= i < j < self.tg.xs_of[v as int].len() implies #[trigger] self.tg.xs_of[v as
+                int][i] < #[trigger] self.tg.xs_of[v as int][j] by {
             }
-            i = i + 1;
         }
+        leave_levels(&mut self.lvl, &self.prev, &self.tg.xs_of[v], child, xl);
+
         self.dep = Ghost(child as int - 1);
         self.hres = Ghost(s0.hres@.subrange(0, child as int));
         self.hrest = Ghost(s0.hrest@.subrange(0, child as int));

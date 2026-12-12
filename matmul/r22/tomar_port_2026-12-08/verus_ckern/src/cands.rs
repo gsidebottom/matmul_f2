@@ -446,9 +446,11 @@ impl Kern {
         slot as u32
     }
 
-    /// ckern's classify: the slots of the tight and the slack-1 functionals through the first factor of term l, with
-    /// ghost copies of their Infos and masks.
-    pub fn classify(&mut self, l: usize) -> (out: (Vec<u32>, Vec<u32>, Ghost<Seq<Fun>>, Ghost<Seq<Fun>>))
+    /// ckern's classify: the slots of the tight and the slack-1 functionals through the first factor of term l, into
+    /// tl and sl, with ghost copies of their Infos and masks.  Change: the lists come from the caller (ckern keeps
+    /// them in the solver).
+    pub fn classify(&mut self, l: usize, tl: &mut Vec<u32>, sl: &mut Vec<u32>) -> (out: (Ghost<Seq<Fun>>,
+        Ghost<Seq<Fun>>))
         requires
             old(self).state_ok(),
             old(self).cache_ok(),
@@ -457,12 +459,12 @@ impl Kern {
             final(self).state_ok(),
             final(self).cache_ok(),
             final(self).same_but_cache(old(self)),
-            final(self).funs_ok(out.2@, out.3@, l as int),
-            final(self).slots_ok(out.0@, out.2@),
-            final(self).slots_ok(out.1@, out.3@),
+            final(self).funs_ok(out.0@, out.1@, l as int),
+            final(self).slots_ok(final(tl)@, out.0@),
+            final(self).slots_ok(final(sl)@, out.1@),
     {
-        let mut tl: Vec<u32> = Vec::with_capacity(64);
-        let mut sl: Vec<u32> = Vec::with_capacity(64);
+        tl.clear();
+        sl.clear();
         let ghost mut tls: Seq<Fun> = Seq::empty();
         let ghost mut sls: Seq<Fun> = Seq::empty();
         let ghost s0 = *self;
@@ -605,15 +607,49 @@ impl Kern {
                 }
             }
         }
-        (tl, sl, Ghost(tls), Ghost(sls))
+        (Ghost(tls), Ghost(sls))
     }
 
     /// ckern's count without the symmetry: the number of candidate pairs of the unassigned term l (c = 0 is counted
     /// when no functional is tight), exact up to cap, some number above cap otherwise.  It is 0 only when no
     /// completion is a decomposition.  Changes from ckern: the cap is clamped at 2^40 (the count is below 2^18, so
     /// the result is the same), and "tight functionals and one c" is tested as "no c but 0" (0 is in every row mask).
-    #[verifier::loop_isolation(false)]
     pub fn count(&mut self, l: usize, cap: u64, sym: bool) -> (n: u64)
+        requires
+            old(self).state_ok(),
+            old(self).cache_ok(),
+            l < old(self).r,
+            !abit(old(self).assigned, l as int),
+        ensures
+            final(self).state_ok(),
+            final(self).cache_ok(),
+            final(self).same_but_cache(old(self)),
+            n <= 0x100_0000_0200u64,
+            n == 0 ==> final(self).no_completion_if(l as int, sym),
+    {
+        let ghost s_entry = *self;
+        let mut tl: Vec<u32> = Vec::new();
+        let mut sl: Vec<u32> = Vec::new();
+        std::mem::swap(&mut tl, &mut self.tl);
+        std::mem::swap(&mut sl, &mut self.sl);
+        proof {
+            s_entry.lemma_same_data(self);
+            s_entry.lemma_cache_same(self);
+        }
+        let n = self.count_with(l, cap, sym, &mut tl, &mut sl);
+        let ghost s_end = *self;
+        std::mem::swap(&mut tl, &mut self.tl);
+        std::mem::swap(&mut sl, &mut self.sl);
+        proof {
+            s_end.lemma_same_data(self);
+            s_end.lemma_cache_same(self);
+        }
+        n
+    }
+
+    /// count with the lists tl and sl of classify given (the body of ckern's count).
+    #[verifier::loop_isolation(false)]
+    pub fn count_with(&mut self, l: usize, cap: u64, sym: bool, tl: &mut Vec<u32>, sl: &mut Vec<u32>) -> (n: u64)
         requires
             old(self).state_ok(),
             old(self).cache_ok(),
@@ -631,7 +667,7 @@ impl Kern {
         } else {
             cap
         };
-        let (tl, sl, gt, gs) = self.classify(l);
+        let (gt, gs) = self.classify(l, tl, sl);
         let ghost tls = gt@;
         let ghost sls = gs@;
         let mut c0 = m_all();
@@ -965,7 +1001,6 @@ pub proof fn lemma_has_pair_push(s: Seq<(u16, u16)>, p: (u16, u16))
 impl Kern {
     /// ckern's list without the symmetry: the candidate pairs (b, c), both nonzero, of the unassigned term l.  The
     /// pair of term l of every completion that is a decomposition is in the list.
-    #[verifier::loop_isolation(false)]
     pub fn list(&mut self, l: usize, sym: bool) -> (out: Vec<(u16, u16)>)
         requires
             old(self).state_ok(),
@@ -986,7 +1021,49 @@ impl Kern {
                     final(self).r as int,
                 ) && (sym ==> mbit(final(self).tg.orbit_min, b2[l as int] as int)) ==> has_pair(out@, b2[l as int], c2[l as int]),
     {
-        let (tl, sl, gt, gs) = self.classify(l);
+        let ghost s_entry = *self;
+        let mut tl: Vec<u32> = Vec::new();
+        let mut sl: Vec<u32> = Vec::new();
+        std::mem::swap(&mut tl, &mut self.tl);
+        std::mem::swap(&mut sl, &mut self.sl);
+        proof {
+            s_entry.lemma_same_data(self);
+            s_entry.lemma_cache_same(self);
+        }
+        let out = self.list_with(l, sym, &mut tl, &mut sl);
+        let ghost s_end = *self;
+        std::mem::swap(&mut tl, &mut self.tl);
+        std::mem::swap(&mut sl, &mut self.sl);
+        proof {
+            s_end.lemma_same_data(self);
+            s_end.lemma_cache_same(self);
+        }
+        out
+    }
+
+    /// list with the lists tl and sl of classify given (the body of ckern's list).
+    #[verifier::loop_isolation(false)]
+    pub fn list_with(&mut self, l: usize, sym: bool, tl: &mut Vec<u32>, sl: &mut Vec<u32>) -> (out: Vec<(u16, u16)>)
+        requires
+            old(self).state_ok(),
+            old(self).cache_ok(),
+            l < old(self).r,
+            !abit(old(self).assigned, l as int),
+        ensures
+            final(self).state_ok(),
+            final(self).cache_ok(),
+            final(self).same_but_cache(old(self)),
+            forall|j: int| 0 <= j < out.len() ==> 1 <= (#[trigger] out[j]).0 < 512 && 1 <= out[j].1 < 512,
+            forall|b2: Seq<u16>, c2: Seq<u16>| #[trigger]
+                completes32(final(self).bsel@, final(self).csel@, final(self).assigned, b2, c2, final(self).r as int) && is_decomp32(
+                    final(self).tg.ts@,
+                    final(self).a@,
+                    b2,
+                    c2,
+                    final(self).r as int,
+                ) && (sym ==> mbit(final(self).tg.orbit_min, b2[l as int] as int)) ==> has_pair(out@, b2[l as int], c2[l as int]),
+    {
+        let (gt, gs) = self.classify(l, tl, sl);
         let ghost tls = gt@;
         let ghost sls = gs@;
         let mut c0 = m_all();

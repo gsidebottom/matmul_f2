@@ -51,6 +51,32 @@ the substitution game), stays in logic.*
   1.000003-1.00033, cycles 0.996-1.005. SIDE FINDING: par_map's chunk
   of 64 runs every hard file (at most 92 instances) on one thread; c485
   took 506 s on one thread in the full run. Not committed.
+- **THE VERIFIED KERNEL IS WITHIN 1% OF CKERN: GAP CLOSED, ALL
+  VERIFIED, SAME NODES (2026-12-12, 10:33; matmul_f2 session)**: Greg:
+  "Yes, commit and push, then close the gap" (and asked whether the Verus
+  overhead is not ghost code that is erased: it is; the gap was in the
+  executable code). README of verus_ckern, section "Closing the gap";
+  PLAN.md stage 9 and changes 7, 12, 15 to 17; effort_log.txt. CAUSES
+  (profiles with sample, examples/one_kern.rs): allocation 9% of the time
+  on class 460 and 4% on the full tensor (classify's two vectors per
+  call, the root test's copies of Info and masks, load's five vectors per
+  instance); the loops over a term's functionals read the list through
+  the kernel, which owns its target, so the compiler re-read the list's
+  address after each store (ckern reads its target through a shared
+  reference). FIXES, all verified (603 items, 0 errors, 6.5 s): classify
+  fills lists given by reference, count and list lend it the kernel's
+  lists for one call (mem::swap); the root test lists functionals by
+  index into the same lists; load fills in place; the four bookkeeping
+  loops are helpers that take the list as a reference of their own, as
+  flip does. A first form (lists read through the kernel in count) was 7%
+  slower on the full tensor; 8 variants without proofs found the fast
+  form. RESULT (vk/ck, least of 3 interleaved rounds): full tensor 1.011
+  (was 1.043-1.052), class 460 1.008 (was 1.109-1.120); all of class 460
+  (306,094 instances, 4,083,291 nodes in both) 12.18 s against 12.10 s,
+  0.7% (was 9.9%). Same verdicts and node counts on all three families.
+  8 planted bugs rejected; removing a filter (sound weakening) accepted,
+  correctly. 256 verified lines more (10,662); 38 minutes. Committed and
+  pushed 2026-12-12 on Greg's "Yes, commit and push".
 - **IPENUM PRINTS AND CHECKS TWICE EVERY SCHEME ITS COMPLETION SEARCH
   FINDS, MODULO E; LADERMAN TESTS WITH E OF DIMENSION 0 TO 3 AND THE
   REGATE PASS, NO COST (2026-12-11, 23:45; matmul_f2 side session,
@@ -120,7 +146,8 @@ the substitution game), stays in logic.*
   functions split for the proofs, copies in the root test). NOT VERIFIED:
   sol and sol_ok (the check of a found scheme), the drivers (admis,
   ipenum, classes). Committed and pushed 2026-12-12 on Greg's "Yes, commit
-  and push, then close the gap"; closing the gap is the next step.
+  and push, then close the gap"; the gap was closed at 10:33 (entry
+  above): within 1% of ckern.
 - **VERUS PILOT 2: A REDUCED SEARCH PROVED COMPLETE IN 7 MINUTES, 993
   VERIFIED LINES (2026-12-11, 23:15; matmul_f2 session)**: Greg: "Yes,
   commit and push, and start the second pilot". The search keeps ckern's

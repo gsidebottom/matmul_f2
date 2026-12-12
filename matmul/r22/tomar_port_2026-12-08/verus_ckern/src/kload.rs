@@ -205,19 +205,19 @@ impl Kern {
         let k = Kern {
             tg: t,
             r: 0,
-            a: Vec::new(),
+            a: Vec::with_capacity(32),
             res,
             rest,
             u,
             assigned: 0,
-            bsel: Vec::new(),
-            csel: Vec::new(),
+            bsel: Vec::with_capacity(32),
+            csel: Vec::with_capacity(32),
             nodes: 0,
             maxnodes: u64::MAX,
             aborted: false,
             found: false,
-            grp: Vec::new(),
-            gsz: Vec::new(),
+            grp: Vec::with_capacity(32),
+            gsz: Vec::with_capacity(32),
             killer,
             fast_dead: true,
             lvl,
@@ -229,6 +229,8 @@ impl Kern {
             info_c,
             col_c,
             row_c,
+            tl: Vec::with_capacity(256),
+            sl: Vec::with_capacity(256),
             dep: Ghost(0),
             hres: Ghost(Seq::empty().push(t.tx@)),
             hrest: Ghost(Seq::empty().push(t.txt@)),
@@ -302,27 +304,15 @@ impl Kern {
         reset_store(&mut self.res, &mut self.rest, &mut self.u, &mut self.lvl, &self.tg.tx, &self.tg.txt);
         let r = inst.len();
         self.r = r;
-        let (a, grp) = terms_of(inst, &mut self.u, &self.tg);
-        self.a = a;
-        self.grp = grp;
-        let mut bsel: Vec<u16> = Vec::new();
-        let mut csel: Vec<u16> = Vec::new();
-        for l in 0..r
-            invariant
-                bsel.len() == l,
-                csel.len() == l,
-        {
-            bsel.push(0);
-            csel.push(0);
-        }
-        self.bsel = bsel;
-        self.csel = csel;
+        terms_of(inst, &mut self.u, &self.tg, &mut self.a, &mut self.grp);
+        zeros16(&mut self.bsel, r);
+        zeros16(&mut self.csel, r);
         proof {
             assert forall|l: int| 0 <= l < self.grp.len() implies #[trigger] self.grp[l] <= l by {
                 assert(grp_ok(inst@, self.grp@, l));
             }
         }
-        self.gsz = group_sizes(&self.grp);
+        group_sizes(&self.grp, &mut self.gsz);
         self.assigned = 0;
         self.nodes = 0;
         self.aborted = false;
@@ -406,9 +396,18 @@ impl Kern {
 }
 
 impl Kern {
-    /// One Fun per functional in sel that the first factor of term l reaches, in increasing order: the tight or the
-    /// slack-1 functionals of term l at the root (ckern's extraction loops in root_alive).
-    fn root_funs(&self, l: usize, sel: &M512, tight: bool) -> (tl: Vec<Fun>)
+    /// The functionals lst, with their Infos and masks at the root, are fs.
+    pub open spec fn idx_ok(&self, lst: Seq<u32>, fs: Seq<Fun>) -> bool {
+        &&& lst.len() == fs.len()
+        &&& forall|i: int| 0 <= i < lst.len() ==> (#[trigger] lst[i] as int) < self.tg.xl && fs[i].x as int == lst[i]
+            as int && fs[i].inf == self.tg.info0[lst[i] as int] && fs[i].col == self.tg.col0[lst[i] as int] && fs[i].row
+            == self.tg.row0[lst[i] as int]
+    }
+
+    /// The functionals in sel that the first factor of term l reaches, in increasing order, into lst: the tight or the
+    /// slack-1 functionals of term l at the root (ckern's extraction loops in root_alive), with ghost copies of their
+    /// Infos and masks.
+    fn root_funs(&self, l: usize, sel: &M512, tight: bool, lst: &mut Vec<u32>) -> (fs: Ghost<Seq<Fun>>)
         requires
             self.state_ok(),
             self.assigned == 0,
@@ -421,13 +420,15 @@ impl Kern {
                 self.u[v] - self.tg.info0[v].rk == 1
             }),
         ensures
-            forall|i: int| 0 <= i < tl.len() ==> #[trigger] self.fun_ok(tl[i], l as int, tight),
+            self.idx_ok(final(lst)@, fs@),
+            forall|i: int| 0 <= i < fs@.len() ==> #[trigger] self.fun_ok(fs@[i], l as int, tight),
     {
         let xm = &self.tg.xs_mask[self.a[l] as usize];
         proof {
             assert(1 <= self.a[l as int] < self.tg.xl);
         }
-        let mut tl: Vec<Fun> = Vec::new();
+        lst.clear();
+        let ghost mut fs: Seq<Fun> = Seq::empty();
         let mut w: usize = 0;
         while w < 8
             invariant
@@ -444,7 +445,8 @@ impl Kern {
                 } else {
                     self.u[v] - self.tg.info0[v].rk == 1
                 }),
-                forall|i: int| 0 <= i < tl.len() ==> #[trigger] self.fun_ok(tl[i], l as int, tight),
+                self.idx_ok(lst@, fs),
+                forall|i: int| 0 <= i < fs.len() ==> #[trigger] self.fun_ok(fs[i], l as int, tight),
             decreases 8 - w,
         {
             let both = sel[w] & xm[w];
@@ -469,7 +471,8 @@ impl Kern {
                     }),
                     forall|i: int| #[trigger] wbit(bits, i) ==> wbit(both, i),
                     forall|i: int| #[trigger] wbit(both, i) == (wbit(sel[w as int], i) && wbit(xm[w as int], i)),
-                    forall|i: int| 0 <= i < tl.len() ==> #[trigger] self.fun_ok(tl[i], l as int, tight),
+                    self.idx_ok(lst@, fs),
+                    forall|i: int| 0 <= i < fs.len() ==> #[trigger] self.fun_ok(fs[i], l as int, tight),
                 decreases bits,
             {
                 proof {
@@ -487,7 +490,12 @@ impl Kern {
                     assert(self.rest[x as int] == self.tg.txt[x as int]);
                 }
                 bits = bits & (bits - 1);
-                let f = Fun { x: x as u16, inf: self.tg.info0[x], col: self.tg.col0[x], row: self.tg.row0[x] };
+                let ghost f = Fun {
+                    x: x as u16,
+                    inf: self.tg.info0[x as int],
+                    col: self.tg.col0[x as int],
+                    row: self.tg.row0[x as int],
+                };
                 proof {
                     assert(self.x_ok(x as int));
                     let (bas, gk, gr) = choose|bas: Seq<u16>, gk: Seq<u16>, gr: Seq<u16>| #[trigger] rank_witness(
@@ -504,17 +512,34 @@ impl Kern {
                     }
                     assert(self.fun_ok(f, l as int, tight));
                 }
-                tl.push(f);
+                let ghost lst0 = lst@;
+                let ghost fs0 = fs;
+                lst.push(x as u32);
+                proof {
+                    fs = fs.push(f);
+                    assert forall|i: int| 0 <= i < lst@.len() implies (#[trigger] lst@[i] as int) < self.tg.xl && fs[i].x
+                        as int == lst@[i] as int && fs[i].inf == self.tg.info0[lst@[i] as int] && fs[i].col
+                        == self.tg.col0[lst@[i] as int] && fs[i].row == self.tg.row0[lst@[i] as int] by {
+                        if i < lst0.len() {
+                            assert(lst@[i] == lst0[i] && fs[i] == fs0[i]);
+                        }
+                    }
+                    assert forall|i: int| 0 <= i < fs.len() implies #[trigger] self.fun_ok(fs[i], l as int, tight) by {
+                        if i < fs0.len() {
+                            assert(fs[i] == fs0[i]);
+                        }
+                    }
+                }
             }
             w = w + 1;
         }
-        tl
+        Ghost(fs)
     }
 
     /// The root test of term l: is there a pair (b, c), both nonzero, that passes the filters of the tight functionals
     /// tm and the slack-1 functionals sm that its first factor reaches?
     #[verifier::loop_isolation(false)]
-    fn root_term(&self, l: usize, tm: &M512, sm: &M512) -> (found: bool)
+    fn root_term(&self, l: usize, tm: &M512, sm: &M512, tl: &mut Vec<u32>, sl: &mut Vec<u32>) -> (found: bool)
         requires
             self.state_ok(),
             self.assigned == 0,
@@ -526,10 +551,10 @@ impl Kern {
         ensures
             !found ==> self.no_completion(),
     {
-        let tl = self.root_funs(l, tm, true);
-        let sl = self.root_funs(l, sm, false);
-        let ghost tls = tl@;
-        let ghost sls = sl@;
+        let gt = self.root_funs(l, tm, true, tl);
+        let gs = self.root_funs(l, sm, false, sl);
+        let ghost tls = gt@;
+        let ghost sls = gs@;
         proof {
             lemma_abit0(l as int);
             assert(self.funs_ok(tls, sls, l as int));
@@ -538,22 +563,24 @@ impl Kern {
         let mut bl = m_all();
         for i in 0..tl.len()
             invariant
-                tls == tl@,
+                self.idx_ok(tl@, tls),
                 forall|b: u16, c: u16| #[trigger] self.pair_ok(tls, sls, b, c) ==> mbit(c0, c as int) && mbit(
                     bl,
                     b as int,
                 ),
         {
             proof {
+                assert(self.tg.row0[tl[i as int] as int] == tls[i as int].row && self.tg.col0[tl[i as int] as int]
+                    == tls[i as int].col);
                 assert forall|b: u16, c: u16| #[trigger] self.pair_ok(tls, sls, b, c) implies mbit(
-                    tl[i as int].row,
+                    tls[i as int].row,
                     c as int,
-                ) && mbit(tl[i as int].col, b as int) by {
+                ) && mbit(tls[i as int].col, b as int) by {
                     assert(self.tight_ok(tls[i as int], b, c));
                 }
             }
-            m_and(&mut c0, &tl[i].row);
-            m_and(&mut bl, &tl[i].col);
+            m_and(&mut c0, &self.tg.row0[tl[i] as usize]);
+            m_and(&mut bl, &self.tg.col0[tl[i] as usize]);
         }
         m_clear0(&mut bl);
         m_clear0(&mut c0);
@@ -594,15 +621,16 @@ impl Kern {
                 let mut cb = c0;
                 for i in 0..tl.len()
                     invariant
-                        tls == tl@,
+                        self.idx_ok(tl@, tls),
                         b < 512,
                         forall|c: u16| #[trigger] self.pair_ok(tls, sls, b as u16, c) ==> mbit(cb, c as int),
                 {
                     proof {
                         assert(self.fun_ok(tls[i as int], l as int, true));
+                        assert(self.tg.info0[tl[i as int] as int] == tls[i as int].inf);
                     }
                     let x = info_pre_x(
-                        &tl[i].inf,
+                        &self.tg.info0[tl[i] as usize],
                         b as u16,
                         Ghost(self.res[tls[i as int].x as int]@),
                         Ghost(self.rest[tls[i as int].x as int]@),
@@ -621,20 +649,24 @@ impl Kern {
                 if !m_is_zero(&cb) {
                     for i in 0..sl.len()
                         invariant
-                            sls == sl@,
+                            self.idx_ok(sl@, sls),
                             b < 512,
                             forall|c: u16| #[trigger] self.pair_ok(tls, sls, b as u16, c) ==> mbit(cb, c as int),
                     {
-                        if !m_tst(&sl[i].col, b) {
+                        proof {
+                            assert(self.tg.row0[sl[i as int] as int] == sls[i as int].row
+                                && self.tg.col0[sl[i as int] as int] == sls[i as int].col);
+                        }
+                        if !m_tst(&self.tg.col0[sl[i] as usize], b) {
                             proof {
                                 assert forall|c: u16| #[trigger] self.pair_ok(tls, sls, b as u16, c) implies mbit(
-                                    sl[i as int].row,
+                                    sls[i as int].row,
                                     c as int,
                                 ) by {
                                     assert(slack_ok(sls[i as int], b as u16, c));
                                 }
                             }
-                            m_and(&mut cb, &sl[i].row);
+                            m_and(&mut cb, &self.tg.row0[sl[i] as usize]);
                         }
                     }
                     if !m_is_zero(&cb) {
@@ -675,9 +707,9 @@ impl Kern {
 
     /// ckern's root_alive: after load, does every term have a pair (b, c), both nonzero, that passes the filters of the
     /// tight and slack-1 functionals through its first factor?  false only when no completion is a decomposition.
-    /// Changes: the functionals of a term are copied into lists of Fun, tight then slack-1; the search for a pair stops
-    /// with a flag; the term test is a function of its own.
-    pub fn root_alive(&self) -> (alive: bool)
+    /// Changes: the two lists of functionals come from the caller (solve lends the kernel's tl and sl); the search for
+    /// a pair stops with a flag; the term test is a function of its own.
+    pub fn root_alive(&self, tl: &mut Vec<u32>, sl: &mut Vec<u32>) -> (alive: bool)
         requires
             self.state_ok(),
             self.assigned == 0,
@@ -733,7 +765,7 @@ impl Kern {
             decreases self.r - l,
         {
             if self.grp[l] as usize == l {
-                if !self.root_term(l, &tm, &sm) {
+                if !self.root_term(l, &tm, &sm, tl, sl) {
                     return false;
                 }
             }
@@ -784,8 +816,27 @@ impl Kern {
             }
             return 0;
         }
-        if !self.root_alive() {
+        // the root test borrows the kernel's lists tl and sl (ckern's root_alive uses them too)
+        let ghost s_load = *self;
+        let mut tl: Vec<u32> = Vec::new();
+        let mut sl: Vec<u32> = Vec::new();
+        std::mem::swap(&mut tl, &mut self.tl);
+        std::mem::swap(&mut sl, &mut self.sl);
+        proof {
+            s_load.lemma_same_data(self);
+        }
+        let alive = self.root_alive(&mut tl, &mut sl);
+        let ghost s_root = *self;
+        std::mem::swap(&mut tl, &mut self.tl);
+        std::mem::swap(&mut sl, &mut self.sl);
+        proof {
+            s_load.lemma_same_data(self);
+            s_load.lemma_cache_same(self);
+        }
+        if !alive {
             proof {
+                assert(s_root.no_completion());
+                assert(self.no_completion());
                 self.lemma_root_theorem(inst@);
             }
             return 1;
@@ -1005,17 +1056,34 @@ pub proof fn lemma_slot_eq(lv: int, q: int, lv2: int, q2: int, n: int)
     }
 }
 
-/// The number of terms in each group (ckern's gsz).
-fn group_sizes(grp: &Vec<u8>) -> (gsz: Vec<u8>)
+/// v to r zeros, in its own memory (ckern's bsel and csel are arrays of fixed size).
+fn zeros16(v: &mut Vec<u16>, r: usize)
+    ensures
+        final(v).len() == r,
+        forall|i: int| 0 <= i < r ==> #[trigger] final(v)[i] == 0,
+{
+    v.clear();
+    for l in 0..r
+        invariant
+            v.len() == l,
+            forall|i: int| 0 <= i < l ==> #[trigger] v[i] == 0,
+    {
+        v.push(0);
+    }
+}
+
+/// The number of terms in each group (ckern's gsz), into gsz.
+fn group_sizes(grp: &Vec<u8>, gsz: &mut Vec<u8>)
     requires
         grp.len() <= 32,
         forall|l: int| 0 <= l < grp.len() ==> #[trigger] grp[l] <= l,
     ensures
-        gsz.len() == grp.len(),
-        forall|g: int| 0 <= g < grp.len() ==> #[trigger] gsz[g] as int == ccount(grpf(grp@, g), grp.len() as int),
+        final(gsz).len() == grp.len(),
+        forall|g: int| 0 <= g < grp.len() ==> #[trigger] final(gsz)[g] as int == ccount(grpf(grp@, g), grp.len()
+            as int),
 {
     let r = grp.len();
-    let mut gsz: Vec<u8> = Vec::new();
+    gsz.clear();
     for l in 0..r
         invariant
             gsz.len() == l,
@@ -1041,7 +1109,6 @@ fn group_sizes(grp: &Vec<u8>) -> (gsz: Vec<u8>)
         let v = gsz[g];
         gsz.set(g, v + 1);
     }
-    gsz
 }
 
 /// res and rest to T(X), u to 0 (ckern's copy_from_slice and its loop over u).
@@ -1191,8 +1258,8 @@ fn add_term(u: &mut Vec<i16>, xs: &Vec<u16>, xl: usize)
     }
 }
 
-/// The first factors, their groups, and the counts u (ckern's loop over the terms in load).
-fn terms_of(inst: &Vec<u16>, u: &mut Vec<i16>, t: &Target) -> (out: (Vec<u16>, Vec<u8>))
+/// The first factors, their groups, and the counts u (ckern's loop over the terms in load), into a and grp.
+fn terms_of(inst: &Vec<u16>, u: &mut Vec<i16>, t: &Target, a: &mut Vec<u16>, grp: &mut Vec<u8>)
     requires
         t.target_ok(),
         old(u).len() == t.xl,
@@ -1200,17 +1267,17 @@ fn terms_of(inst: &Vec<u16>, u: &mut Vec<i16>, t: &Target) -> (out: (Vec<u16>, V
         inst.len() <= 32,
         forall|l: int| 0 <= l < inst.len() ==> 1 <= #[trigger] inst[l] < t.xl,
     ensures
-        out.0@ == inst@,
-        out.1.len() == inst.len(),
-        forall|l: int| 0 <= l < inst.len() ==> #[trigger] grp_ok(inst@, out.1@, l),
+        final(a)@ == inst@,
+        final(grp).len() == inst.len(),
+        forall|l: int| 0 <= l < inst.len() ==> #[trigger] grp_ok(inst@, final(grp)@, l),
         final(u).len() == t.xl,
         forall|x: int| 1 <= x < t.xl ==> #[trigger] final(u)[x] as int == ccount(reaches(inst@, 0u32, x as u16),
             inst.len() as int),
 {
     let xl = t.xl;
     let r = inst.len();
-    let mut a: Vec<u16> = Vec::new();
-    let mut grp: Vec<u8> = Vec::new();
+    a.clear();
+    grp.clear();
     for l in 0..r
         invariant
             xl == t.xl,
@@ -1227,7 +1294,7 @@ fn terms_of(inst: &Vec<u16>, u: &mut Vec<i16>, t: &Target) -> (out: (Vec<u16>, V
     {
         let al = inst[l];
         a.push(al);
-        let g = group_of(inst, &grp, l);
+        let g = group_of(inst, grp, l);
         let ghost grp0 = grp@;
         grp.push(g);
         proof {
@@ -1271,7 +1338,6 @@ fn terms_of(inst: &Vec<u16>, u: &mut Vec<i16>, t: &Target) -> (out: (Vec<u16>, V
     proof {
         assert(a@ =~= inst@);
     }
-    (a, grp)
 }
 
 } // verus!

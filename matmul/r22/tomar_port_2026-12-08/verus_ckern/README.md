@@ -213,7 +213,7 @@ Result 3 (found) and 4 (aborted) carry no claim.  For result 3, ckern's
 
 ### Changes from ckern
 
-`PLAN.md` lists 14 changes.  Each keeps ckern's results; the node counts
+`PLAN.md` lists 17 changes.  Each keeps ckern's results; the node counts
 below check this.  The main ones:
 
 - The symmetry check compares the image of each slice row by row.  New
@@ -224,36 +224,100 @@ below check this.  The main ones:
   `branch` (apply, search, unapply), `enter` and `leave` (the level
   bookkeeping of apply and unapply, in loops of their own).
 - `count` clamps its cap at 2^40 and tests "no c but 0" in place of "one
-  c"; `list` and `classify` return new vectors; hyp0 and xs_of take the dot
-  product bit by bit.
+  c"; `list` returns a new vector; hyp0 and xs_of take the dot product bit
+  by bit.
+- The kernel owns its target (ckern keeps a reference).  The changes of
+  the section "Closing the gap" below make up for this.
 
 ### Runs against ckern
 
 `examples/vs_ckern.rs` runs ckern (`../admis/ckern_lib.rs`) and the
 verified kernel on the same instances, with the symmetry on as the drivers
-run ckern (`runs/stage8_vs_ckern`):
+run ckern.  The verified kernel of 2026-12-12 01:17 (`runs/stage8_vs_ckern`)
+and the kernel after the section "Closing the gap" (`runs/gap_vs_ckern`):
 
-| Family | Instances | Nodes (both) | ckern | Verified kernel |
-|---|---|---|---|---|
-| `full_tensor_3k` (the 3x3 tensor) | 3,000 | 64,060 | 0.574 s | 0.607 s |
-| `class460_20k` (Tomar's class 460) | 20,000 | 189,937 | 0.505 s | 0.565 s |
-| `class460_all` (class 460, the first 4 jobs) | 306,094 | 4,083,291 | 11.487 s | 12.625 s |
+| Family | Instances | Nodes (both) | ckern | Verified, 01:17 | ckern | Verified, gap closed |
+|---|---|---|---|---|---|---|
+| `full_tensor_3k` (the 3x3 tensor) | 3,000 | 64,060 | 0.574 s | 0.607 s | 0.590 s | 0.600 s |
+| `class460_20k` (Tomar's class 460) | 20,000 | 189,937 | 0.505 s | 0.565 s | 0.520 s | 0.523 s |
+| `class460_all` (class 460, the first 4 jobs) | 306,094 | 4,083,291 | 11.487 s | 12.625 s | 12.099 s | 12.181 s |
 
 - Every instance has the same verdict and the same number of nodes.  The
   node totals are the gate's numbers for the runs with the root test first
   (`../leancal/runs/gate/gate.txt`); the drivers run ckern that way.
-- With the full tensor six times over, three interleaved pairs: ckern
-  3.384 to 3.398 s, the verified kernel 3.542 to 3.582 s, so 4 to 6% slower.
+- A system process used about 1.8 cores during the later runs.  Compare
+  the times of one run, not the times of different runs.
+- At 01:17, with the full tensor six times over, three interleaved pairs:
+  ckern 3.384 to 3.398 s, the verified kernel 3.542 to 3.582 s.
 - `#[inline(always)]` on the small hot functions (as ckern inlines) took
   the ratio from 1.20 to 1.05.  Earlier stages: no caches 1.9 times, caches
   without the inlining 1.2 times.
-- The proofs, the specifications and the ghost fields compile to nothing.
-  The time difference comes from the executable code.  There the kernels
-  differ by the changes above: new vectors at each node, functions split
-  for the proofs, copies in the root test.  I did not measure the cost of
-  each change.
 - With the symmetry off (`--nosym`) the two kernels also agree, on every
   instance (`runs/stage7_vs_ckern`).
+
+### Closing the gap (2026-12-12)
+
+Greg: "Yes, commit and push, then close the gap".  The proofs, the
+specifications and the ghost fields compile to nothing.  So the gap was in
+the executable code.  Profiles (`sample`, `examples/one_kern.rs`) showed
+two causes:
+
+- Memory allocation took 9% of the time on class 460 and 4% on the full
+  tensor.  `classify` made two vectors per call, the root test copied each
+  functional's Info and masks into new vectors, and `load` made five
+  vectors per instance.  ckern reuses its vectors.
+- The loops over the functionals of a term read the list through the
+  kernel, which owns its target.  After each store into memory, the
+  compiler read the list's address again.  ckern reads its target through
+  a shared reference and keeps the address in registers.
+
+Four changes, all verified (603 items, 0 errors):
+
+1. `classify` fills two lists given by reference.  `count` and `list` lend
+   it the kernel's lists `tl` and `sl` for one call.  `Kern::new` makes the
+   lists once.
+2. The root test lists the functionals of a term by index into the same
+   two lists, in place of copies.
+3. `load` fills the kernel's vectors in place.
+4. The loops of `apply`, `unapply`, `enter` and `leave` are four small
+   functions.  Each takes the list and the fields that it changes as
+   references of their own, as `flip` does.
+
+A first form of change 1 kept the lists in the kernel during the loops of
+`count`.  It removed the allocations, but the full tensor became 7%
+slower.  Variants built without the proofs then found the fast form.  The
+effort log records each variant.
+
+The verified kernel's time over ckern's time, the least of 3 interleaved
+rounds of 4 passes over each family (`examples/one_kern.rs`, raw rounds in
+`runs/gap_vs_ckern`):
+
+| Verified kernel | Full tensor | Class 460 (20k) |
+|---|---|---|
+| Before the changes (66fe12b) | 1.043 to 1.052 | 1.109 to 1.120 |
+| Changes 1 to 3 | 1.023 to 1.025 | 1.013 to 1.016 |
+| Changes 1 to 4 | 1.011 | 1.008 |
+
+- In these runs ckern is the copy in `../admis/ckern_lib.rs`, unchanged
+  since 2026-12-11.
+- On all of class 460 (306,094 instances), ckern took 12.10 s and the
+  verified kernel 12.18 s, 0.7% more.  Before the changes it was 9.9% more.
+- The changes add 256 verified lines (10,662 in all).  They took 38
+  minutes of my time (09:55 to 10:33), with 4 failed Verus runs and 8
+  variants built without the proofs.
+- Verus checks the 603 items in 6.5 s (19 s of CPU), the same over three
+  runs.
+- Negative controls: Verus rejected each of 8 bugs planted in the new code:
+  - a count that adds in `apply`;
+  - a wrong level in `enter`, a wrong slot in `leave`;
+  - swapped tight and slack lists in `classify`;
+  - a column mask for a row mask, and an inverted slack condition, in the
+    root test;
+  - two vectors not emptied in `load`.
+- One more control removed the slack filter from the root test, and Verus
+  accepted it.  This is correct: a missing filter lets more pairs pass, so
+  the test prunes less but never prunes wrongly.  The theorem claims only
+  that a "no completion" result is right.
 
 ### Effort
 
@@ -263,7 +327,8 @@ run ckern (`runs/stage8_vs_ckern`):
 
 - Lines are counted without blanks and comments: about 11 verified lines
   for each line of ckern, as the pilots estimated.
-- Verus checks the 592 items in 5.7 s (18 s of CPU).
+- Verus checks the 592 items in 5.7 s (18 s of CPU).  After the section
+  "Closing the gap": 603 items, 10,662 lines.
 - Each stage ran negative controls in a scratch copy; Verus rejected every
   one (a flipped filter, a skipped candidate, a leaf without `found`, a
   prune at count 1, an order test with a flipped comparison, the
