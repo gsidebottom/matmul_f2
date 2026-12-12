@@ -30,6 +30,14 @@ Derived material, all under matmul/r22/tomar_port_2026-12-08/:
   admis/runs/lines441.txt, and the reference counts quoted in the READMEs
       numbers and rows taken from his data files, used as gates.
 
+  classes/decode_lean_ip.py
+      a decoder of the class instances that his first repository holds as
+      Lean constants and binary tables.  It was written for this
+      repository from the formats that his Lean files define
+      (lean/E1/Check.lean, lean/RT/Defs.lean, lean/RT/Load.lean).  The
+      decoded instances are his data in his text format; they are not
+      stored here.
+
 The files under shim/ and enum/shim/ are stand-ins for system and vendor
 headers (AVX-512 intrinsics as plain loops, a stub of the HiGHS C API).
 They were written for this repository and hold none of his code.

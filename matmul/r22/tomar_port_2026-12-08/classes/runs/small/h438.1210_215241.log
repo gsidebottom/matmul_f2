@@ -1,0 +1,42 @@
+model: R 18, 63 labels, 20 elements, 39 of 2760 rows can bind, 7 of 8 group elements act (identity and repeats left out); loaded in 0.0 s
+  orbit 0: 2 labels, bound [1], elements 0..1, first vectors [4, 6]
+  orbit 1: 2 labels, bound [1], elements 2..3, first vectors [36, 44]
+  orbit 2: 2 labels, bound [1], elements 4..5, first vectors [38, 46]
+  orbit 3: 1 labels, bound [1], elements 6..6, first vectors [8]
+  orbit 4: 4 labels, bound [0], elements -..-, first vectors [164, 166, 168, 170]
+  orbit 5: 8 labels, bound [0], elements -..-, first vectors [256, 260, 266, 270]
+  orbit 6: 4 labels, bound [1], elements 7..10, first vectors [128, 130, 132, 134]
+  orbit 7: 1 labels, bound [1], elements 11..11, first vectors [2]
+  orbit 8: 8 labels, bound [1], elements 12..19, first vectors [288, 290, 292, 294]
+  orbit 9: 2 labels, bound [0], elements -..-, first vectors [12, 14]
+  orbit 10: 4 labels, bound [0], elements -..-, first vectors [32, 34, 40, 42]
+  orbit 11: 4 labels, bound [0], elements -..-, first vectors [160, 162, 172, 174]
+  orbit 12: 8 labels, bound [0], elements -..-, first vectors [296, 298, 300, 302]
+  orbit 13: 8 labels, bound [0], elements -..-, first vectors [258, 262, 264, 268]
+  orbit 14: 1 labels, bound [0], elements -..-, first vectors [10]
+  orbit 15: 4 labels, bound [0], elements -..-, first vectors [136, 138, 140, 142]
+top: 0 jobs, 0 in the range, 0 to run, 0 finished before; 0.0 s
+search: 1 nodes and 0 solutions in this run, 0.0 s wall on 4 threads
+jobs: 0 in all, 0 taken (0 finished in an earlier run), 0 finished now; seconds on their threads 0.0
+TOTAL with earlier runs: nodes 1, solutions 0, check value 0000000000000000
+completion search on every solution (with earlier runs): 0 refuted, 0 SATISFIABLE, 0 over the node limit; 0 nodes; 0 of this run with at most one node
+depth: nodes | children tried | rejected by count, canonicity, look-ahead, several rows | mean rows that can bind | mean live group elements
+   0:            1 |            20 |           17            1            2            0 |        39 |      7
+        0.00 real         0.00 user         0.00 sys
+             5406720  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 510  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                  15  involuntary context switches
+            51930546  instructions retired
+            17622467  cycles elapsed
+             4636984  peak memory footprint

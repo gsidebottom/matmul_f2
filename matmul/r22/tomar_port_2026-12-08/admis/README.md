@@ -13,6 +13,11 @@ of 2026-12-09).
 count of admissible sets in all three cases, and case II costs it 54
 CPU-hours.**
 
+Case II also ran in full without the line cap of his Theorem 5.1, with the
+completion search on every final set (2026-12-10): 289.3 CPU-hours,
+470,028,396 final sets, every one refuted, and among them exactly his
+75,177,701.  See "The full run without the line cap" below.
+
 - the rows of `kept_*.txt` (dimension, capacity, the nonzero matrices of
   the subspace as 9-bit integers) are K; the 511 hyperplanes are among
   them with capacity 22 - 3 rk, which is condition (b) of his Definition;
@@ -138,6 +143,19 @@ Three changes, each with the same sets:
 - A bound from several rows (`--dual`, best row first): half the nodes at
   twice the cost a node, 5% less time.  An option; a version that sorts
   the rows by saving cut the nodes 3.1 times and cost as much as it saved.
+- **A bound from two rows in the rank-one phase** (`--dual2`, added
+  2026-12-09 at night).  The slack of a node is the number of candidates
+  less the number of elements still needed.  A row that holds more
+  candidates than it has room for loses the difference, and the
+  look-ahead rejects a child when one row loses more than the slack.  The
+  two-row bound takes the row that loses most, adds the largest loss of
+  another row on the candidates outside the first row, and rejects the
+  child when the sum passes the slack.  It is tried only when twice the
+  first loss passes the slack.  On two jobs without the line cap it more
+  than halves the nodes (50.5e6 to 22.7e6 and 142.5e6 to 66.4e6) and
+  saves 14% of the time, with sets, final sets, check values, line-cap
+  counts and completions equal; the 16 benchmark jobs of the capped
+  search equal the full run job by job (`runs/two_row_bound_check.txt`).
 
 Gates of this source: case I again 6,975,195 nodes, 20,880 sets, 3,580
 final, the same check value (102 CPU-s, was 147); case I' 939,185 sets
@@ -161,7 +179,8 @@ program of ../leafreasons takes 2.38 ms, with the same node total).  The
 75,177,701 sets then cost about 27 CPU-hours with his program.
 
 Search and completion of case II: about 81 CPU-hours here.  Cases I and I'
-add less than one.
+add less than one.  The full run without the line cap, below, refuted all
+75,177,701 sets inside the search.
 
 ## Case II without the 441 line-cap rows
 
@@ -193,6 +212,98 @@ runs/lines441.txt` counts the final sets that respect the 441 rows; over
 the whole run that count must be 75,177,701.  The job log carries this
 count and the completion counts, so a run can stop and resume.
 
+### The full run without the line cap (2026-12-09 23:56 to 2026-12-10 21:03)
+
+`runs/nocap_full/` holds `run.sh`, the source of the binary (equal to
+`admis.rs` and `ckern_lib.rs` here), the job log and the run log.  The
+command, on 14 threads (10 performance and 4 efficiency cores):
+
+    admis search kept_C3eDc4d.txt --order 321 --kmin 14 --typecut --split 5 \
+        --complete --dual2 --count-rows runs/lines441.txt --job-stats nocap_full.jobs
+
+| | |
+|---|---|
+| jobs at depth 5 | 5,406, all finished |
+| nodes | 157,628,740,607 |
+| sets that respect the kept rows and the type condition | 2,896,155,411 |
+| final sets (they pass the root test) | 470,028,396 |
+| final sets that respect the 441 line rows | 75,177,701 |
+| completion search on the final sets | 470,028,396 refuted, 0 satisfiable, 0 over the node limit |
+| completion nodes | 11,177,262,594, or 23.8 a set |
+| wall time | 76,030 s (21 h 07 min) |
+| CPU time | 1,040,511 s user + 1,048 s system = 289.3 CPU-hours |
+| peak memory | 3.15 GB |
+
+**The gate passes** (`runs/nocap_gate.sh` reads the job log): every job
+is done once, the final sets that respect the 441 rows number 75,177,701,
+his count, and no final set is satisfiable or over the node limit.  The
+check value of those 75,177,701 sets, 7b8c9ae8ac2810ab, is the check value
+of gate 5, so this search and the search with the line cap found the same
+sets there.
+
+The three parts of the frontier:
+
+| jobs | thread-hours | nodes | final sets | of them respecting the 441 rows |
+|---|---|---|---|---|
+| 0-99 | 43.8 | 2.04e10 | 234,044,394 | 52,043,855 |
+| 100-499 | 66.0 | 3.84e10 | 109,529,323 | 13,001,352 |
+| 500-5,405 | 185.0 | 9.88e10 | 126,454,679 | 10,132,494 |
+
+1,743 of the jobs have no node; the longest job took 4.35 hours on its
+thread.  84.0% of the final sets break the line cap: 6.25 final sets for
+each of his.  The sizing had said at least 255 CPU-hours, likely about
+300.  During the last 45 minutes other jobs of this work took 4 to 8
+threads on the machine.
+
+What the gate covers: his count exists only for the final sets that
+respect the line cap, 16.0% of them.  For the other 394,850,695 sets the
+evidence is the verdict of the completion kernel, which is gated on his
+node counts on samples (../kernel/README.md).
+
+## On the GPU (`--gpu`, 2026-12-11)
+
+`admis search ... --gpu` searches the rank-one phase on the GPU of the
+Apple M4 Pro with Metal (`gpu_lib.rs`; the prototype and its measurements
+are in ../gpu/).  The CPU threads search the top of each job.  A node of
+the rank-one phase whose list of live group elements has at most 64
+elements (`--handoff-live`) is not searched below on the CPU: it goes to a
+queue of subproblems.  In 15 sampled jobs of the run without the line cap
+every node of the rank-one phase lies below such a node.  One thread feeds
+the GPU with batches of subproblems; the GPU returns every set it finds;
+the CPU threads do the work of a leaf on each set (root test, completion
+search, counted rows, check value), as they do without `--gpu`.  A job's
+line in the job log is written when its top, its subproblems and its sets
+are all done; it has the same fields as without `--gpu`.
+
+The GPU does what `dfs_tail` does: the candidates a child forbids, the count
+test, the look-ahead, the two-row bound (`--dual2`).  Canonicity is tested
+against the live group elements as permutations of the bits of the last
+word, from scratch for every child; admis's step-by-step test with first
+differences rejects the same children.  One SIMD group (32 GPU threads)
+takes one node; its lanes go over the node's rows, 32 consecutive rows at a
+time, and each row is read once for all the children of the node.
+
+Options: `--gpu-arena-mb N` (the rows of the nodes on the GPU, default
+12288), `--gpu-chunk N` (nodes in one dispatch, default 2^20),
+`--gpu-steal` (a CPU thread with nothing else to do searches a subproblem
+itself), `--jobs a,b,c` (only these jobs).  A batch that fails on the GPU
+(a node that does not fit in the arena) fails its jobs: they get no line in
+the job log, and a later run can do them; the run goes on.
+
+**Gates** (`runs/gpu_2026-12-11/`, `runs/gpu_gate.sh`): the job log of
+`--gpu` equals the job log of the run without the line cap, line by line in
+every field but the seconds, on 50 jobs: 4, 105, 515, 500-531, and 15 jobs
+sampled from the three parts of the frontier (2.15e9 nodes, 66 million
+sets).  The source here builds the binary of the last gates byte for byte.
+
+**Times**, while a 14-thread job used the CPU, `--gpu` with 3 CPU threads:
+jobs 500-531 in 575 s of wall time, 1,338 CPU-seconds and 197 s of GPU
+time, where the run without the GPU spent 10,164 thread-seconds; the 15
+sampled jobs in 1,973 s, 4,825 CPU-seconds and 214 s of GPU time, against
+14,638 thread-seconds.  The GPU searched about 100 ns a node; the runs
+waited for the three CPU threads and the work at the sets.  A measurement
+with all 14 cores on an idle machine is still to be made.
+
 ## The root test in two programs
 
 His root test was first added to ../leafreasons/leafreasons.rs
@@ -200,10 +311,29 @@ His root test was first added to ../leafreasons/leafreasons.rs
 the 939,185 sets of case I' it leaves 146,319.  admis.rs has its own copy
 (`--root-test`), which gives the same counts inside the search.
 
+## Cases I and I' with the completion search (2026-12-11)
+
+The last stage of the chain `../runs_after_nocap.sh` ran cases I and I'
+with `--complete` (`runs/small_cases_complete.sh`, records in
+`runs/small_cases/`).  It used 14 threads, from 13:38:43 to 13:45:13.
+Its binary is built from the sources of the GPU run (`runs/gpu_full/`).
+Without their code signatures, the two binaries differ only in their
+16-byte build ID.
+
+| case | nodes | sets that respect the kept rows | sets that pass the root test | refuted | satisfiable | completion nodes | CPU-s | wall s |
+|---|---|---|---|---|---|---|---|---|
+| I (k <= 12) | 6,975,195 | 20,880 | 3,580 | 3,580 | 0 | 231,648 | 67 | 21.5 |
+| I' (k = 13) | 217,399,436 | 939,185 | 146,319 | 146,319 | 0 | 3,144,573 | 991 | 368.8 |
+
+Both gates pass.  The sets that respect the kept rows are his leaves,
+and the sets that pass the root test are his profiles (Gates 2 and 3).
+The completion search refutes every one of them.  None passes the node
+limit.  Case I' spent most of its time with 2 or 3 of its 107 jobs of
+depth 3 left.  A deeper split (`--split 5`) would cut that tail.
+
 ## What this does not include
 
 Certificates and their checking: his proof records every discard of his
 search and checks it in Lean.  Each discard here has a small witness (a
-group element, a row, a count), but no such record is written yet.  The
-completion search was run on samples of the sets of case II, not on all
-of them.
+group element, a row, a count), but no such record is written yet.  A
+refutation by the completion search leaves no record either.

@@ -1,4 +1,8 @@
-# The class raises with ipenum and ckern: a first measurement (2026-12-09, night)
+# The class raises with ipenum and ckern
+
+A first measurement on 2026-12-09 at night, the 66 small classes on
+2026-12-10, and the full run of the 21 large classes from 2026-12-10 21:32
+to 2026-12-11 13:38 (the last section).
 
 The 21 class enumerations of his kernel proof (rank333-f2-kernel,
 inputs/e1g ip_classes: 18 plane classes and the line classes 485, 487,
@@ -39,26 +43,97 @@ against 5.4.  Scaled by his leaf count: about 11 CPU-hours for the
 enumeration of class 487.  With the completion search at 23 nodes a leaf
 the class comes to about 54 CPU-hours, not 199.
 
-## Estimate, to be replaced by runs
+## Estimate before the runs
 
 Line classes about 92 CPU-hours (487: 54, 490: 32, 485: 6), plane classes
 20 to 38: about 110 to 130 for the class raises.  None of this is a full
-run; the machine is on the rank-22 search.
+run; the machine is on the rank-22 search.  The full run (last section)
+measured 152.6 CPU-hours: 487 took 52.9, 490 48.4 and 485 16.5.
 
-## What these 21 classes do not cover (found 2026-12-10)
+## The 66 small classes (2026-12-10)
 
 The paper raises 111 classes: 88 by enumeration (its Table 2: 1 point, 3
 lines, 27 planes, 36 classes of dimension 4, 21 of dimension 5) and 23 by
-monotonicity.  The 21 classes here are the large ones: their node and
+monotonicity.  The 21 classes above are the large ones: their node and
 leaf sums equal the table's row for lines and all but 1,040,154 nodes and
 180,973 leaves of its row for planes, 6,180,960,325 of the leaves in all
-(99.7%).  The other 66 enumerations (9 planes, 36 of dimension 4, 21 of
-dimension 5) have 48,170,436 nodes and 16,528,928 leaves: a few
-CPU-minutes.  But there are no instance files for them here.  His first
-repository holds 57 of them as Lean constants only
-(`lean/E1/IP_e<c>.lean`, written by enum/e1consts.py from `c<c>/ipns`),
-among them 303 and 321, the "crowns" of the kernel proof.  They need a
-decoder or a generator from the table.
+(99.7%).  The other 66 enumerations are 9 planes, 36 classes of dimension
+4 and 21 of dimension 5.  In his run they have 48,170,436 nodes and
+16,528,928 leaves.
+
+### Their instances (`decode_lean_ip.py`)
+
+His repositories hold no instance files for the 66.  His first
+repository, rank333-f2, holds them as Lean constants:
+
+- the 57 classes of dimension 4 and 5: `lean/E1/IP_e<c>.lean` gives the
+  size R of a solution, the vector and the bound of every label, and the
+  group; `lean/RT/Tab_e<c>.lean` gives the rows;
+- the 9 planes: `lean/HCap/IP_h<c>.lean` gives R, the vectors and the
+  bounds; the rows and the group are two binary tables of his data
+  archive (`rank333-f2-v1.0-data-lean.tar.zst`, Zenodo record 23236154).
+
+An instance has one row for every subspace U with E < U < A, with the
+capacity that his class table gives U: 65 rows over 15 labels in
+dimension 5, 372 rows over 31 labels in dimension 4, 2,823 rows over 63
+labels for a plane.  The bound of a label is the capacity of its
+one-label row.
+
+`decode_lean_ip.py` writes an instance in his text format, with the Lean
+labels, which are in his order.  It checks what it reads:
+
+- the labels are the nonzero cosets of E, each once;
+- every row is a subspace that contains E;
+- the bound of a label is the capacity of its one-label row;
+- the group table is closed under composition and keeps the bounds and
+  the family of rows;
+- every file of the archive has the sha256 of his `data/lean/INDEX.tsv`;
+- for the 57 classes, the rows equal the slot tables of his archive bit
+  for bit: 14,757 slots (`runs/small/decode_66_small_classes.log`).
+
+**Gate of the decoder.**  His 21 large classes exist in both forms.  For
+each of them the decoded instance equals his text instance: the label
+vectors, the label bounds, every row with its dimension and capacity, and
+the group (`runs/small/decode_gate_21_large_classes.log`).  Class 460
+through ipenum gives 10,989,005 nodes, 2,037,189 solutions and the same
+check value from both instances
+(`runs/small/decode_gate_class460_ipenum.txt`).
+
+### The run (`run_small_classes.sh`, records in `runs/small/`)
+
+For each class: ipenum with his order and `--complete`, with a limit of
+1,000,000 nodes for the completion search inside; then the standalone
+kernel on the solutions over that limit, with a limit of 2e9.
+
+| dimension | classes | solutions | his leaves | enumeration nodes | completion nodes inside | over the limit inside | CPU-seconds |
+|---|---|---|---|---|---|---|---|
+| 5 | 21 | 349,120 | 349,120 | 1,357,024 | 663,499,754 | 60 | 1,438 |
+| 4 | 36 | 15,998,835 | 15,998,835 | 59,887,210 | 5,207,172,360 | 151 | 11,557 |
+| 3 | 9 | 180,973 | 180,973 | 3,073,452 | 3,860,202 | 0 | 16 |
+
+**All three gates pass** (`runs/small/gates.txt`): each sum of solutions
+equals his number of leaves, and every solution is refuted.  The kernel
+refuted all 211 solutions over the limit; none is completed and none
+passes 2e9 nodes.  `runs/small/results.txt` has one line for each class.
+
+The cost is 13,011 CPU-seconds, 3.61 CPU-hours, on 4 threads beside
+14-thread runs.  The cost is in the completion search, not in the
+enumeration:
+
+- in dimension 5 a solution needs 1,900 completion nodes on average;
+- classes 303 and 321 hold 10,376,051 of the solutions and 76% of the
+  CPU time (4,834 and 5,040 CPU-seconds).  In his route table
+  (`data/classes/routes.tsv` of rank333-f2) they are the two classes of
+  the tier `leaf-native`; the other 55 are of the tier `leaf`.
+
+Classes 422, 438 and 445 have no solution.
+
+What the gates show: three sums.  His leaf counts by class are not in his
+repositories, so the sums alone do not exclude two errors that cancel
+inside one dimension.  Class by class, the decoder is gated on the 21
+large classes only, and those use the format of the 9 planes.  For the
+format of the other 57 classes the evidence is the equality of his two
+copies of the rows, the checks listed above, and the two sums.
 
 ## Leaves that the completion search does not refute (`--hard-out FILE`)
 
@@ -74,3 +149,92 @@ node total of the same jobs without a limit.
 
 `make_orders.sh` prepares the rarest-first order of every class from a
 small sample and cross-checks the canonicity test with it.
+
+## The 21 large classes, the full run (`run_classes.sh`, records in `runs/full/`)
+
+The run started on 2026-12-10 at 21:32:07, after the point, and ended on
+2026-12-11 at 13:38:41.  It used 14 threads.  For each class,
+`run_classes.sh` does four steps:
+
+1. It runs a short pilot of up to three label orders and keeps the order
+   with the least CPU time a solution.
+2. It runs the whole class with that order and `--complete`, with a limit
+   of 1,000,000 nodes for the completion search inside.
+3. It gives the solutions over that limit to the standalone kernel, with
+   a limit of 2e9 nodes.
+4. It writes one line in `runs/full/results.txt`.
+
+The jobs are the nodes of depth 6 for the 18 plane classes and of depth 5
+for the three line classes 485, 487 and 490.
+
+**All 21 gates pass.**  In every class, the number of solutions equals his
+number of leaves (`runs/his_totals_per_class.txt`), and every solution is
+refuted.  Inside the runs, 56 solutions passed the node limit, and the
+kernel refuted all 56.  No solution is completed, and none passes 2e9
+nodes.  The 21 sums add up to 6,180,960,325, his number of leaves of the
+21 classes.
+
+| class | jobs | solutions = his leaves | refuted inside | over the limit, refuted by the kernel | completion nodes inside | thread-s | CPU-s | wall s | gate |
+|---|---|---|---|---|---|---|---|---|---|
+| 460 | 3,201 | 2,037,189 | 2,037,189 | 0 | 50,551,201 | 171 | 154 | 33 | ok |
+| 420 | 10,226 | 1,876,295 | 1,876,265 | 30 | 978,417,127 | 3,898 | 3,164 | 404 | ok |
+| 463 | 11,645 | 5,856,893 | 5,856,893 | 0 | 110,470,903 | 381 | 306 | 49 | ok |
+| 469 | 26,855 | 18,655,763 | 18,655,763 | 0 | 475,048,887 | 1,380 | 1,245 | 265 | ok |
+| 450 | 136,766 | 22,584,847 | 22,584,847 | 0 | 525,282,319 | 2,269 | 1,952 | 167 | ok |
+| 451 | 298,268 | 24,688,377 | 24,688,377 | 0 | 712,596,791 | 2,870 | 2,563 | 219 | ok |
+| 472 | 53,461 | 42,654,352 | 42,654,352 | 0 | 1,448,317,243 | 4,433 | 4,358 | 856 | ok |
+| 475 | 239,513 | 51,779,481 | 51,779,481 | 0 | 2,667,901,981 | 9,161 | 8,942 | 661 | ok |
+| 464 | 346,441 | 54,055,064 | 54,055,064 | 0 | 1,963,291,938 | 7,217 | 7,130 | 523 | ok |
+| 455 | 245,423 | 56,698,002 | 56,698,001 | 1 | 2,706,877,180 | 9,840 | 9,729 | 2,166 | ok |
+| 465 | 95,404 | 57,337,056 | 57,337,055 | 1 | 1,597,140,989 | 5,158 | 4,982 | 511 | ok |
+| 471 | 112,786 | 63,611,371 | 63,611,371 | 0 | 2,266,361,630 | 7,272 | 7,023 | 521 | ok |
+| 458 | 342,075 | 64,147,755 | 64,147,755 | 0 | 2,357,224,353 | 9,553 | 8,544 | 694 | ok |
+| 473 | 91,020 | 68,068,182 | 68,068,182 | 0 | 2,160,641,452 | 6,597 | 5,678 | 473 | ok |
+| 456 | 105,607 | 72,687,930 | 72,687,930 | 0 | 2,794,772,785 | 10,204 | 8,612 | 732 | ok |
+| 470 | 342,652 | 81,491,544 | 81,491,542 | 2 | 4,094,133,131 | 17,706 | 14,473 | 1,280 | ok |
+| 476 | 133,501 | 82,650,719 | 82,650,719 | 0 | 2,957,803,711 | 10,652 | 8,837 | 764 | ok |
+| 454 | 852,065 | 198,184,074 | 198,184,074 | 0 | 7,570,502,714 | 30,045 | 25,575 | 2,179 | ok |
+| 485 | 21,382 | 429,675,114 | 429,675,095 | 19 | 12,924,692,694 | 59,767 | 59,227 | 14,067 | ok |
+| 490 | 38,166 | 2,323,373,706 | 2,323,373,704 | 2 | 37,489,539,950 | 177,163 | 174,225 | 15,554 | ok |
+| 487 | 54,907 | 2,458,846,611 | 2,458,846,610 | 1 | 39,921,121,532 | 181,091 | 190,468 | 16,420 | ok |
+| all 21 | 3,561,364 | 6,180,960,325 | 6,180,960,269 | 56 | 127,772,690,511 | 556,828 | 547,185 | 58,537 | |
+
+"thread-s" is the sum of the seconds of the jobs on their threads.
+"CPU-s" is user plus system time from `/usr/bin/time`.  "wall s" is the
+elapsed time of the class run.  For class 487, CPU-s and wall s add the
+run of job 639 in parts (below), which ran beside the class run.
+
+**Cost: 549,378 CPU-seconds, 152.6 CPU-hours.**
+
+- The class runs took 547,185 CPU-seconds, the 43 pilots 1,504 and the
+  kernel on the 56 hard solutions 689.
+- About 9,600 CPU-seconds (2.7 CPU-hours) of the class run of 487 went
+  to its first run of job 639, which was stopped (below).
+- The three line classes took 423,920 CPU-seconds (117.8 CPU-hours, 77%).
+  They hold 5.21e9 of the 6.18e9 solutions.
+- The cost is in the completion search: 127.8e9 nodes inside, 20.7 a
+  solution.  A solution costs 89 microseconds on average.
+
+**Elapsed time: 16 h 07 min.**  On average 9.5 of the 14 cores were busy.
+In many classes, a few large jobs ran alone at the end: class 485 used
+4.2 cores on average, and class 455 used 4.5.  With all 14 cores busy,
+152.6 CPU-hours take about 11 hours.  A split that cuts large jobs again,
+as for job 639 below, removes these tails.
+
+**Job 639 of class 487** (`runs/full/j639/`, with its own README).  At
+13:05, class 487 had finished 54,906 of its 54,907 jobs.  Job 639 had run
+alone on one thread for about two and a half hours.  It was run again from
+its 6,050 nodes of depth 9, on 13 threads, in 24 minutes and 18,362
+CPU-seconds.  Before that run, the same cut gave exact counts on four
+finished jobs.  The parts have 138,077,035 solutions, all refuted.  With
+the other 54,906 jobs, this is his number of leaves.  One line with the
+sums of the parts went into `runs/full/c487.jobs`, with a 12th field that
+names its source.  Then the first run of job 639 was stopped, and
+`run_classes.sh` wrote the gate line of class 487 from the job log.
+
+**The job logs.**  `runs/full/cNNN.jobs` has one line for each job of
+class NNN, 188.8 MB for the 21 classes.  The repository stores them
+compressed with zstd, as `runs/full/cNNN.jobs.zst` (39.7 MB), and git
+ignores the plain files.  `run_classes.sh` and the gates read the plain
+files.  To write them again, run `zstd -d -k runs/full/c*.jobs.zst` in
+this folder.

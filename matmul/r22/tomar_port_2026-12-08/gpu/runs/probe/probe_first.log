@@ -1,0 +1,75 @@
+=== job 4 22:45:21
+model: 3781613 rows, 56448 group elements, order 321; loaded in 0.5 s
+top: 5406 jobs at depth 5, 1 taken; 17.8 s
+search: order 321, rank-one count 14..22, type condition: 12200806 nodes, 37.8 s wall on 1 threads
+sets: 830825 respect the kept rows and the type condition; 0 complete sets of an excluded type were dropped, and 57476 subtrees whose type was already excluded
+      830825 final; check value 2d6822d98ace1b40
+probe, rank-one phase by depth: nodes | share whose live list is the identity alone | mean live list | handoff nodes
+  probe  6:            11 |   0.00% |     8.00 |            0
+  probe  7:            95 |   0.00% |     7.05 |            0
+  probe  8:           620 |   0.00% |     6.49 |            0
+  probe  9:          3099 |   0.00% |     6.09 |            0
+  probe 10:         12770 |   0.00% |     5.68 |            0
+  probe 11:         46501 |   0.00% |     5.51 |            0
+  probe 12:        127074 |   0.00% |     5.32 |            0
+  probe 13:        363605 |   0.00% |     5.19 |            0
+  probe 14:        783843 |   0.00% |     5.21 |            0
+  probe 15:       1435903 |   0.00% |     5.31 |            0
+  probe 16:       1965313 |   0.00% |     5.53 |            0
+  probe 17:       2180924 |   0.00% |     5.84 |            0
+  probe 18:       1729267 |   0.00% |     6.31 |            0
+  probe 19:       1131116 |   0.00% |     6.78 |            0
+  probe 20:        796853 |   0.00% |     7.07 |            0
+  probe 21:        786356 |   0.00% |     7.21 |            0
+probe: 11363350 nodes of the rank-one phase above the leaves; 0 handoff nodes; 0 nodes at and below them (0.00%); 0 of the 830825 sets below them (0.00%)
+       38.65 real        38.18 user         0.16 sys
+=== job 105 22:46:00
+model: 3781613 rows, 56448 group elements, order 321; loaded in 0.5 s
+top: 5406 jobs at depth 5, 1 taken; 18.6 s
+search: order 321, rank-one count 14..22, type condition: 10406548 nodes, 50.9 s wall on 1 threads
+sets: 210367 respect the kept rows and the type condition; 0 complete sets of an excluded type were dropped, and 57476 subtrees whose type was already excluded
+      210367 final; check value eddc0cfbe7e476a3
+probe, rank-one phase by depth: nodes | share whose live list is the identity alone | mean live list | handoff nodes
+  probe  5:             1 |   0.00% |     4.00 |            0
+  probe  6:            16 |   0.00% |     4.00 |            0
+  probe  7:           138 |   0.00% |     4.00 |            0
+  probe  8:           868 |   0.00% |     4.00 |            0
+  probe  9:          4531 |   0.00% |     4.00 |            0
+  probe 10:         19104 |   0.00% |     4.00 |            0
+  probe 11:         68201 |   0.00% |     4.00 |            0
+  probe 12:        198262 |   0.00% |     4.00 |            0
+  probe 13:        514262 |   0.00% |     4.00 |            0
+  probe 14:       1119342 |   0.00% |     4.00 |            0
+  probe 15:       1887788 |   0.00% |     4.00 |            0
+  probe 16:       2346496 |   0.00% |     4.00 |            0
+  probe 17:       2024537 |   0.00% |     4.00 |            0
+  probe 18:       1133122 |   0.00% |     4.00 |            0
+  probe 19:        448457 |   0.00% |     4.00 |            0
+  probe 20:        220894 |   0.00% |     4.00 |            0
+  probe 21:        203537 |   0.00% |     4.00 |            0
+probe: 10189556 nodes of the rank-one phase above the leaves; 0 handoff nodes; 0 nodes at and below them (0.00%); 0 of the 210367 sets below them (0.00%)
+       51.45 real        51.08 user         0.32 sys
+=== job 515 22:46:52
+model: 3781613 rows, 56448 group elements, order 321; loaded in 0.5 s
+top: 5406 jobs at depth 5, 1 taken; 17.8 s
+search: order 321, rank-one count 14..22, type condition: 12051744 nodes, 79.0 s wall on 1 threads
+sets: 75819 respect the kept rows and the type condition; 0 complete sets of an excluded type were dropped, and 57522 subtrees whose type was already excluded
+      75819 final; check value 13023f100c791698
+probe, rank-one phase by depth: nodes | share whose live list is the identity alone | mean live list | handoff nodes
+  probe  7:            56 | 100.00% |     1.00 |           56
+  probe  8:           747 | 100.00% |     1.00 |           27
+  probe  9:          6456 | 100.00% |     1.00 |            0
+  probe 10:         39014 | 100.00% |     1.00 |            0
+  probe 11:        169743 | 100.00% |     1.00 |            0
+  probe 12:        553154 | 100.00% |     1.00 |            0
+  probe 13:       1331033 | 100.00% |     1.00 |            0
+  probe 14:       2352942 | 100.00% |     1.00 |            0
+  probe 15:       2905598 | 100.00% |     1.00 |            0
+  probe 16:       2434068 | 100.00% |     1.00 |            0
+  probe 17:       1344668 | 100.00% |     1.00 |            0
+  probe 18:        511597 | 100.00% |     1.00 |            0
+  probe 19:        164960 | 100.00% |     1.00 |            0
+  probe 20:         81041 | 100.00% |     1.00 |            0
+  probe 21:         74219 | 100.00% |     1.00 |            0
+probe: 11969296 nodes of the rank-one phase above the leaves; 83 handoff nodes; 11969296 nodes at and below them (100.00%); 75819 of the 75819 sets below them (100.00%)
+       79.52 real        79.28 user         0.20 sys

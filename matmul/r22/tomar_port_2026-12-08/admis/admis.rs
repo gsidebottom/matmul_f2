@@ -27,6 +27,12 @@ mod ck {
     include!("ckern_lib.rs");
 }
 
+// the rank-one phase on the GPU (--gpu; macOS, Metal): gpu_lib.rs, from ../gpu/tailgpu.rs
+#[cfg(target_os = "macos")]
+mod gpu {
+    include!("gpu_lib.rs");
+}
+
 type Mask = [u64; 8];
 const NE: usize = 511;
 
@@ -324,6 +330,18 @@ fn par_map<T: Send, F: Fn(usize) -> T + Sync>(n: usize, nthreads: usize, f: F) -
     slots.into_iter().map(|v| v.unwrap()).collect()
 }
 
+// a node of the rank-one phase that is searched apart from its job (--gpu): on the GPU, or later on a CPU thread
+struct SubTask {
+    job: usize,               // the job (index of the frontier)
+    depth: usize,
+    cand: u64,                // the candidates: bits of the last word
+    rows: Vec<(u64, u8)>,     // the rows that can still bind, with what is left of their capacity
+    live: Vec<(u32, u16)>,    // the live group elements, as admis keeps them
+    perms: Vec<[u8; 64]>,     // the same elements other than the identity, as permutations of the bits of the last word
+    set: Vec<u16>,            // the set at the node (positions)
+    k1: usize,
+}
+
 // Corollary 4.6 of the paper (his --typecut 95): the ranks sum to at least 28, and five types are excluded
 fn type_excluded(n2: i32, n3: i32) -> bool {
     let dl = n2 + 2 * n3 - 5;
@@ -427,6 +445,11 @@ struct Search<'a> {
     dual: bool,                 // the greedy bound over several rows
     sav: Vec<u8>,               // scratch: what each row of the child saves
     ord: Vec<u32>,              // scratch: the rows of the child by saving, largest first
+    gpu_mode: bool,             // hand the nodes of the rank-one phase with a short live list to subs_out
+    handoff_live: usize,        // ... when the live list has at most this many group elements
+    in_handoff: bool,           // searching a subproblem on the CPU: no second handoff below it
+    cur_job: usize,
+    subs_out: Vec<SubTask>,
 }
 
 impl<'a> Search<'a> {
@@ -456,7 +479,7 @@ impl<'a> Search<'a> {
         let mut live: Vec<Vec<(u32, u16)>> = (0..=R22).map(|_| Vec::new()).collect();
         live[0] = (0..md.ng).map(|g| (g as u32, INF)).collect();
         let forb: Vec<Vec<Mask>> = (0..=R22).map(|_| vec![[0u64; 8]; NE]).collect();
-        Search { md, kmin, kmax, rank1_mask, class_of, above, set: Vec::new(), fm: [0; 8], k1: 0, act, live, st: Stats::new(), out: Vec::new(), check_canon: 0, split: 0, jobs: Vec::new(), typecut: false, root: None, resid: None, keep_sets: true, tick: 0, deadline: None, forb, cand_at: vec![[0u64; 8]; R22 + 2], ckr: None, complete: false, extra: None, dual2: false, dual_rounds: 4, tail_on: md.class_rank[2] == 1 && md.class_start[2] >= 448, tact: (0..=R22 + 1).map(|_| Vec::new()).collect(), tforb: vec![[0u64; 64]; R22 + 2], dual: false, sav: Vec::new(), ord: Vec::new() }
+        Search { md, kmin, kmax, rank1_mask, class_of, above, set: Vec::new(), fm: [0; 8], k1: 0, act, live, st: Stats::new(), out: Vec::new(), check_canon: 0, split: 0, jobs: Vec::new(), typecut: false, root: None, resid: None, keep_sets: true, tick: 0, deadline: None, forb, cand_at: vec![[0u64; 8]; R22 + 2], ckr: None, complete: false, extra: None, dual2: false, dual_rounds: 4, tail_on: md.class_rank[2] == 1 && md.class_start[2] >= 448, tact: (0..=R22 + 1).map(|_| Vec::new()).collect(), tforb: vec![[0u64; 64]; R22 + 2], dual: false, sav: Vec::new(), ord: Vec::new(), gpu_mode: false, handoff_live: 64, in_handoff: false, cur_job: 0, subs_out: Vec::new() }
     }
     // is F0 + u canonical, given the live list of F0?  fills the live list of the child
     fn canon_child(&mut self, d: usize, u: usize) -> bool {
@@ -854,6 +877,12 @@ impl<'a> Search<'a> {
             self.jobs.push(self.set.clone());
             return;
         }
+        if self.gpu_mode && !self.in_handoff && self.live[d].len() <= self.handoff_live {
+            // everything below this node is searched apart (the node itself is counted here)
+            let t = self.make_subtask(d, cand);
+            self.subs_out.push(t);
+            return;
+        }
         let need2 = (R22 - d - 1) as u32;
         if need2 > 0 {
             let mut bits = cand;
@@ -1013,6 +1042,77 @@ impl<'a> Search<'a> {
             self.fm[7] &= !ubit;
             self.set.pop();
         }
+    }
+
+    // the node at depth d of the rank-one phase, with candidates cand, as a subproblem
+    fn make_subtask(&self, d: usize, cand: u64) -> SubTask {
+        let md = self.md;
+        let mut perms: Vec<[u8; 64]> = Vec::new();
+        for &(g, _) in self.live[d].iter() {
+            let mut pm = [63u8; 64];
+            let mut ident = true;
+            for b in 0..63usize {
+                if b < 14 {
+                    pm[b] = b as u8;
+                } else {
+                    let im = md.gperm[g as usize * 512 + 448 + b] as usize;
+                    assert!(im >= 462 && im < 511, "a group element moves a rank-one matrix out of its class");
+                    pm[b] = (im - 448) as u8;
+                    ident &= im == 448 + b;
+                }
+            }
+            if !ident {
+                perms.push(pm);
+            }
+        }
+        perms.sort_unstable();
+        perms.dedup();
+        SubTask { job: self.cur_job, depth: d, cand, rows: self.tact[d].clone(), live: self.live[d].clone(), perms, set: self.set.clone(), k1: self.k1 }
+    }
+
+    // a subproblem searched on this thread (its root was counted with the top of its job)
+    fn run_subtask(&mut self, t: &SubTask) {
+        let d = t.depth;
+        self.set.clear();
+        self.set.extend_from_slice(&t.set);
+        self.fm = mask_of(&self.set);
+        self.k1 = t.k1;
+        self.live[d].clear();
+        self.live[d].extend_from_slice(&t.live);
+        self.tact[d].clear();
+        self.tact[d].extend_from_slice(&t.rows);
+        self.st.nodes[d] = self.st.nodes[d].wrapping_sub(1);
+        self.st.act_sum[d] = self.st.act_sum[d].wrapping_sub(t.rows.len() as u64);
+        self.in_handoff = true;
+        self.dfs_tail(d, t.cand);
+        self.in_handoff = false;
+        // the levels of this set are not those of a job prefix: the next job is rebuilt from the root
+        self.set.clear();
+        self.fm = [0; 8];
+        self.k1 = 0;
+    }
+
+    // the sets that the GPU found below a subproblem: pre = the positions of the set below 462 (rank three and
+    // two), each word = its rank-one matrices (bits of the last word); the same work as at a leaf of the search
+    fn leaves_from_gpu(&mut self, pre: &[u16], words: &[u64]) {
+        let fm_pre = mask_of(pre);
+        for &x in words.iter() {
+            self.set.clear();
+            self.set.extend_from_slice(pre);
+            let mut bits = x;
+            while bits != 0 {
+                let b = bits.trailing_zeros() as u16;
+                bits &= bits - 1;
+                self.set.push(448 + b);
+            }
+            self.fm = fm_pre;
+            self.fm[7] |= x;
+            self.k1 = x.count_ones() as usize;
+            self.at_leaf();
+        }
+        self.set.clear();
+        self.fm = [0; 8];
+        self.k1 = 0;
     }
 
     // rebuild the state of a prefix (a job), then search below it.  The levels this prefix shares with the one
@@ -1475,6 +1575,414 @@ fn residual_table_rows(md: &Model, trows: &[Mask], tcap: &[u8], tdim: &[u8]) -> 
     (out_m, out_c)
 }
 
+// ---------------------------------------------------------------------------------------------------------
+// --gpu: the CPU threads search the top of each job; a node of the rank-one phase whose live list has at most
+// --handoff-live group elements goes to a queue of subproblems; one thread searches them on the GPU, in batches,
+// and puts the sets it finds in a queue of sets; the CPU threads do the work of a leaf on them (root test,
+// completion search, counted rows, check value).  With --gpu-steal a CPU thread that has nothing else to do
+// searches a subproblem itself.  A job's line in the job log is written when its top, its subproblems and its
+// sets are all done; it has the same fields as without --gpu (its seconds are CPU seconds on the job's top, its
+// sets and the subproblems searched on the CPU).
+
+struct GpuRun<'a> {
+    md: &'a Model,
+    kmin: usize,
+    kmax: usize,
+    check_canon: u64,
+    typecut: bool,
+    dual: bool,
+    dual_rounds: usize,
+    dual2: bool,
+    root: &'a Option<RootTest>,
+    fast_root: bool,
+    ck_t: &'a ck::Target,
+    ck_tb: &'a ck::Tables,
+    complete: bool,
+    extra: &'a Option<(Vec<Mask>, Vec<u8>)>,
+    resid: &'a Option<(Vec<Mask>, Vec<u8>)>,
+    keep: bool,
+    deadline: Option<(Instant, f64)>,
+    nthreads: usize,
+    all_jobs: &'a [Vec<u16>],
+    pick: &'a [usize],
+    job_log: &'a Option<std::sync::Mutex<fs::File>>,
+    arena_mb: usize,
+    chunk: usize,
+    steal: bool,
+    handoff_live: usize,
+}
+
+// the counts of a job, as differences of a thread's counters
+#[derive(Clone, Copy, Default)]
+struct Snap {
+    nodes: u64,
+    leaves: u64,
+    root_ok: u64,
+    finals: u64,
+    hash: u64,
+    fx: u64,
+    hx: u64,
+    cu: u64,
+    cs: u64,
+    ca: u64,
+    cn: u64,
+}
+
+fn snap(st: &Stats) -> Snap {
+    Snap { nodes: st.nodes.iter().fold(0u64, |a, &b| a.wrapping_add(b)), leaves: st.leaves, root_ok: st.root_ok, finals: st.finals, hash: st.hash,
+           fx: st.finals_extra, hx: st.hash_extra, cu: st.comp_unsat, cs: st.comp_sat, ca: st.comp_abort, cn: st.comp_nodes }
+}
+
+impl Snap {
+    fn add_diff(&mut self, a: &Snap, b: &Snap) {
+        self.nodes = self.nodes.wrapping_add(b.nodes.wrapping_sub(a.nodes));
+        self.leaves += b.leaves - a.leaves;
+        self.root_ok += b.root_ok - a.root_ok;
+        self.finals += b.finals - a.finals;
+        self.hash = self.hash.wrapping_add(b.hash.wrapping_sub(a.hash));
+        self.fx += b.fx - a.fx;
+        self.hx = self.hx.wrapping_add(b.hx.wrapping_sub(a.hx));
+        self.cu += b.cu - a.cu;
+        self.cs += b.cs - a.cs;
+        self.ca += b.ca - a.ca;
+        self.cn += b.cn - a.cn;
+    }
+}
+
+struct JobAcc {
+    s: Snap,
+    secs: f64,
+    pending: usize, // subproblems and batches of sets not done
+    top_done: bool,
+    failed: bool,   // a subproblem of the job failed on the GPU: the job gets no line in the job log
+}
+
+struct GState {
+    next: usize, // the next job to start (index into pick)
+    tops: usize, // tops being searched
+    subs: std::collections::VecDeque<SubTask>,
+    sub_rows: usize,
+    leaves: std::collections::VecDeque<(usize, std::sync::Arc<Vec<u16>>, Vec<u64>)>,
+    leaf_words: usize,
+    gpu_busy: bool,
+    gpu_done: bool,
+    acc: HashMap<usize, JobAcc>,
+    per: Vec<(usize, u64, u64, u64, f64, bool)>,
+    stolen: u64,
+    gpu_err: Option<String>,
+    failed_jobs: Vec<usize>,
+}
+
+// rows of subproblems in the queue before the tops of new jobs wait; sets in the queue before the GPU waits
+const GPU_SUB_ROWS_CAP: usize = 1 << 26;
+const GPU_LEAF_WORDS_CAP: usize = 1 << 26;
+
+fn past_deadline(d: Option<(Instant, f64)>) -> bool {
+    if let Some((t0, lim)) = d {
+        if t0.elapsed().as_secs_f64() > lim {
+            STOP.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
+    STOP.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+// a job whose parts are all done gets its line in the job log (unless a part failed on the GPU)
+fn finish_if_done(g: &mut GState, j: usize, log: &Option<std::sync::Mutex<fs::File>>) {
+    let done = match g.acc.get(&j) {
+        Some(a) => a.top_done && a.pending == 0,
+        None => false,
+    };
+    if !done {
+        return;
+    }
+    let a = g.acc.remove(&j).unwrap();
+    if a.failed {
+        g.failed_jobs.push(j);
+        return;
+    }
+    if let Some(lg) = log {
+        let mut f = lg.lock().unwrap();
+        // index nodes sets root-ok final check seconds done | final sets that respect the counted rows, their check | completions: refuted, satisfiable, over the limit, nodes
+        writeln!(f, "{} {} {} {} {} {:016x} {:.3} 1 {} {:016x} {} {} {} {}", j, a.s.nodes, a.s.leaves, a.s.root_ok, a.s.finals, a.s.hash, a.secs, a.s.fx, a.s.hx, a.s.cu, a.s.cs, a.s.ca, a.s.cn).unwrap();
+    }
+    g.per.push((j, a.s.nodes, a.s.leaves, a.s.finals, a.secs, true));
+}
+
+// wait for a change of the shared state (or half a second, to see the deadline)
+#[allow(dead_code)]
+fn wait_on<'a>(cv: &std::sync::Condvar, g: std::sync::MutexGuard<'a, GState>) -> std::sync::MutexGuard<'a, GState> {
+    cv.wait_timeout(g, std::time::Duration::from_millis(500)).unwrap().0
+}
+
+#[cfg(not(target_os = "macos"))]
+fn gpu_phase(_r: &GpuRun) -> Vec<(Stats, Vec<Vec<u16>>, Vec<(usize, u64, u64, u64, f64, bool)>)> {
+    panic!("--gpu needs macOS (Metal)");
+}
+
+#[cfg(target_os = "macos")]
+fn gpu_phase(r: &GpuRun) -> Vec<(Stats, Vec<Vec<u16>>, Vec<(usize, u64, u64, u64, f64, bool)>)> {
+    use std::sync::{Arc, Condvar, Mutex};
+    let sh = (Mutex::new(GState { next: 0, tops: 0, subs: std::collections::VecDeque::new(), sub_rows: 0, leaves: std::collections::VecDeque::new(), leaf_words: 0,
+                                  gpu_busy: false, gpu_done: false, acc: HashMap::new(), per: Vec::new(), stolen: 0, gpu_err: None, failed_jobs: Vec::new() }),
+              Condvar::new());
+    let tg0 = Instant::now();
+    let mut out: Vec<(Stats, Vec<Vec<u16>>, Vec<(usize, u64, u64, u64, f64, bool)>)> = Vec::new();
+    std::thread::scope(|sc| {
+        let mut hs = Vec::new();
+        for _ in 0..r.nthreads.max(1) {
+            let sh = &sh;
+            hs.push(sc.spawn(move || {
+                let mut s = Search::new(r.md, r.kmin, r.kmax);
+                s.check_canon = r.check_canon;
+                s.typecut = r.typecut;
+                s.dual = r.dual;
+                s.dual_rounds = r.dual_rounds;
+                s.dual2 = r.dual2;
+                s.root = r.root.as_ref();
+                if r.fast_root {
+                    s.ckr = Some(ck::Solver::new(r.ck_t, r.ck_tb));
+                }
+                s.complete = r.complete;
+                s.extra = r.extra.as_ref().map(|e| (&e.0, &e.1));
+                s.resid = r.resid.as_ref().map(|e| (&e.0, &e.1));
+                s.keep_sets = r.keep;
+                s.deadline = r.deadline;
+                s.gpu_mode = true;
+                s.handoff_live = r.handoff_live;
+                enum Work {
+                    Leaves(usize, Arc<Vec<u16>>, Vec<u64>),
+                    Top(usize),
+                    Sub(SubTask),
+                    Exit,
+                }
+                loop {
+                    let w = {
+                        let mut g = sh.0.lock().unwrap();
+                        loop {
+                            if past_deadline(r.deadline) {
+                                break Work::Exit;
+                            }
+                            if let Some((j, pre, words)) = g.leaves.pop_front() {
+                                g.leaf_words -= words.len();
+                                break Work::Leaves(j, pre, words);
+                            }
+                            if g.next < r.pick.len() && g.sub_rows < GPU_SUB_ROWS_CAP {
+                                let j = r.pick[g.next];
+                                g.next += 1;
+                                g.tops += 1;
+                                g.acc.insert(j, JobAcc { s: Snap::default(), secs: 0.0, pending: 0, top_done: false, failed: false });
+                                break Work::Top(j);
+                            }
+                            // a subproblem for this thread: with --gpu-steal while the GPU is busy, and always when the GPU has ended
+                            if !g.subs.is_empty() && ((r.steal && g.gpu_busy) || g.gpu_done) {
+                                let t = g.subs.pop_back().unwrap();
+                                g.sub_rows -= t.rows.len();
+                                g.stolen += 1;
+                                break Work::Sub(t);
+                            }
+                            if g.next >= r.pick.len() && g.tops == 0 && g.subs.is_empty() && !g.gpu_busy && g.leaves.is_empty() {
+                                break Work::Exit;
+                            }
+                            g = wait_on(&sh.1, g);
+                        }
+                    };
+                    match w {
+                        Work::Exit => break,
+                        Work::Top(j) => {
+                            let tj = Instant::now();
+                            let a = snap(&s.st);
+                            s.cur_job = j;
+                            s.run_job(&r.all_jobs[j]);
+                            let b = snap(&s.st);
+                            let subs = std::mem::take(&mut s.subs_out);
+                            let mut g = sh.0.lock().unwrap();
+                            g.tops -= 1;
+                            if !STOP.load(std::sync::atomic::Ordering::Relaxed) {
+                                let acc = g.acc.get_mut(&j).unwrap();
+                                acc.s.add_diff(&a, &b);
+                                acc.secs += tj.elapsed().as_secs_f64();
+                                acc.pending += subs.len();
+                                acc.top_done = true;
+                                for t in subs {
+                                    g.sub_rows += t.rows.len();
+                                    g.subs.push_back(t);
+                                }
+                                finish_if_done(&mut g, j, r.job_log);
+                            }
+                            sh.1.notify_all();
+                        }
+                        Work::Leaves(j, pre, words) => {
+                            let tj = Instant::now();
+                            let a = snap(&s.st);
+                            s.leaves_from_gpu(&pre, &words);
+                            let b = snap(&s.st);
+                            let mut g = sh.0.lock().unwrap();
+                            let acc = g.acc.get_mut(&j).unwrap();
+                            acc.s.add_diff(&a, &b);
+                            acc.secs += tj.elapsed().as_secs_f64();
+                            acc.pending -= 1;
+                            finish_if_done(&mut g, j, r.job_log);
+                            sh.1.notify_all();
+                        }
+                        Work::Sub(t) => {
+                            let tj = Instant::now();
+                            let a = snap(&s.st);
+                            s.run_subtask(&t);
+                            let b = snap(&s.st);
+                            let mut g = sh.0.lock().unwrap();
+                            if !STOP.load(std::sync::atomic::Ordering::Relaxed) {
+                                let acc = g.acc.get_mut(&t.job).unwrap();
+                                acc.s.add_diff(&a, &b);
+                                acc.secs += tj.elapsed().as_secs_f64();
+                                acc.pending -= 1;
+                                finish_if_done(&mut g, t.job, r.job_log);
+                            }
+                            sh.1.notify_all();
+                        }
+                    }
+                }
+                (s.st, s.out, Vec::new())
+            }));
+        }
+        // the GPU thread
+        let shr = &sh;
+        let gh = sc.spawn(move || {
+            gpu::raise_thread_priority();
+            let mut gst = Stats::new();
+            let (mut batches, mut nsubs, mut gpu_s, mut disp, mut retries, mut sets) = (0u64, 0u64, 0f64, 0u64, 0u64, 0u64);
+            let mut solver = match gpu::Solver::new(r.arena_mb, r.chunk) {
+                Ok(x) => x,
+                Err(e) => {
+                    let mut g = shr.0.lock().unwrap();
+                    g.gpu_err = Some(e);
+                    g.gpu_done = true;
+                    shr.1.notify_all();
+                    return gst;
+                }
+            };
+            loop {
+                let batch: Vec<SubTask> = {
+                    let mut g = shr.0.lock().unwrap();
+                    loop {
+                        if past_deadline(r.deadline) {
+                            break Vec::new();
+                        }
+                        if !g.subs.is_empty() {
+                            let mut b: Vec<SubTask> = Vec::new();
+                            let (mut rows, mut max_need) = (0usize, 0usize);
+                            while let Some(t) = g.subs.front() {
+                                let mn = max_need.max(R22 - t.depth);
+                                if !b.is_empty() && rows + t.rows.len() > solver.batch_rows(mn) {
+                                    break;
+                                }
+                                rows += t.rows.len();
+                                max_need = mn;
+                                let t = g.subs.pop_front().unwrap();
+                                g.sub_rows -= t.rows.len();
+                                b.push(t);
+                            }
+                            g.gpu_busy = true;
+                            break b;
+                        }
+                        if g.next >= r.pick.len() && g.tops == 0 {
+                            break Vec::new();
+                        }
+                        g = wait_on(&shr.1, g);
+                    }
+                };
+                if batch.is_empty() {
+                    break;
+                }
+                let gsubs: Vec<gpu::GSub> = batch.iter().map(|t| gpu::GSub { need: (R22 - t.depth) as u32, cand: t.cand, t0: mask_of(&t.set)[7] & !0x3FFFu64, rows: &t.rows, perms: &t.perms }).collect();
+                let pres: Vec<Arc<Vec<u16>>> = batch.iter().map(|t| Arc::new(t.set.iter().filter(|&&x| x < 462).cloned().collect())).collect();
+                let res = solver.solve(&gsubs, r.dual2, &mut |i: usize, words: &[u64]| {
+                    let mut g = shr.0.lock().unwrap();
+                    while g.leaf_words > GPU_LEAF_WORDS_CAP && !past_deadline(r.deadline) {
+                        g = wait_on(&shr.1, g);
+                    }
+                    let j = batch[i].job;
+                    g.acc.get_mut(&j).unwrap().pending += 1;
+                    g.leaf_words += words.len();
+                    g.leaves.push_back((j, pres[i].clone(), words.to_vec()));
+                    shr.1.notify_all();
+                }, &|| past_deadline(r.deadline));
+                let mut g = shr.0.lock().unwrap();
+                match res {
+                    Ok(b) => {
+                        batches += 1;
+                        nsubs += batch.len() as u64;
+                        gpu_s += b.gpu_s;
+                        disp += b.dispatches;
+                        retries += b.retries;
+                        for d in 0..24 {
+                            gst.nodes[d] += b.depth_nodes[d];
+                        }
+                        let mut jobs: Vec<usize> = Vec::new();
+                        for (i, t) in batch.iter().enumerate() {
+                            sets += b.sets[i];
+                            let acc = g.acc.get_mut(&t.job).unwrap();
+                            acc.s.nodes = acc.s.nodes.wrapping_add(b.nodes[i]);
+                            acc.pending -= 1;
+                            jobs.push(t.job);
+                        }
+                        jobs.sort_unstable();
+                        jobs.dedup();
+                        for j in jobs {
+                            finish_if_done(&mut g, j, r.job_log);
+                        }
+                    }
+                    Err(e) => {
+                        if !STOP.load(std::sync::atomic::Ordering::Relaxed) {
+                            // the sets of the batch already handed out cannot be taken back: the jobs of the batch
+                            // fail (no line in the job log; a later run without --gpu can do them), the run goes on
+                            eprintln!("gpu: a batch of {} subproblems failed: {}", batch.len(), e);
+                            g.gpu_err = Some(e);
+                            let mut jobs: Vec<usize> = Vec::new();
+                            for t in batch.iter() {
+                                let acc = g.acc.get_mut(&t.job).unwrap();
+                                acc.failed = true;
+                                acc.pending -= 1;
+                                jobs.push(t.job);
+                            }
+                            jobs.sort_unstable();
+                            jobs.dedup();
+                            for j in jobs {
+                                finish_if_done(&mut g, j, r.job_log);
+                            }
+                        }
+                    }
+                }
+                g.gpu_busy = false;
+                shr.1.notify_all();
+                if STOP.load(std::sync::atomic::Ordering::Relaxed) {
+                    break;
+                }
+            }
+            let mut g = shr.0.lock().unwrap();
+            g.gpu_done = true;
+            shr.1.notify_all();
+            eprintln!("gpu: {}; {} batches, {} subproblems, {} sets, {:.1} s on the GPU in {} dispatches ({} run again with fewer nodes)",
+                      solver.name, batches, nsubs, sets, gpu_s, disp, retries);
+            gst
+        });
+        for h in hs {
+            out.push(h.join().unwrap());
+        }
+        let gst = gh.join().unwrap();
+        out.push((gst, Vec::new(), Vec::new()));
+    });
+    let g = sh.0.lock().unwrap();
+    if let Some(e) = &g.gpu_err {
+        eprintln!("gpu: ERROR (the last of them) {}", e);
+    }
+    let mut fj = g.failed_jobs.clone();
+    fj.sort_unstable();
+    eprintln!("gpu phase: {:.1} s; {} subproblems searched on the CPU; {} jobs finished, {} failed on the GPU {:?}, {} not finished",
+              tg0.elapsed().as_secs_f64(), g.stolen, g.per.len(), fj.len(), fj, g.acc.len());
+    out[0].2 = g.per.clone();
+    out
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 3 {
@@ -1509,6 +2017,12 @@ fn main() {
     let mut dual_rounds = 4usize;
     let mut job_range: (usize, usize) = (0, usize::MAX);
     let mut job_file: Option<String> = None;
+    let mut gpu_on = false;
+    let mut gpu_arena_mb = 12288usize;
+    let mut gpu_chunk = 1usize << 20;
+    let mut gpu_steal = false;
+    let mut handoff_live = 64usize;
+    let mut job_list: Option<Vec<usize>> = None;
     let mut i = 3;
     let nthreads: usize = env::var("ADMIS_THREADS").ok().and_then(|v| v.parse().ok()).unwrap_or(10);
     while i < args.len() {
@@ -1541,6 +2055,12 @@ fn main() {
             "--dual-rounds" => { i += 1; dual_rounds = args[i].parse().unwrap(); }
             "--job-range" => { i += 1; let v: Vec<usize> = args[i].split(',').map(|t| t.parse().unwrap()).collect(); job_range = (v[0], v[1]); }
             "--job-stats" => { i += 1; job_file = Some(args[i].clone()); }
+            "--gpu" => gpu_on = true,
+            "--gpu-arena-mb" => { i += 1; gpu_arena_mb = args[i].parse().unwrap(); }
+            "--gpu-chunk" => { i += 1; gpu_chunk = args[i].parse().unwrap(); }
+            "--gpu-steal" => gpu_steal = true,
+            "--handoff-live" => { i += 1; handoff_live = args[i].parse().unwrap(); }
+            "--jobs" => { i += 1; job_list = Some(args[i].split(',').map(|t| t.parse().unwrap()).collect()); }
             s => {
                 if sets_file.is_none() {
                     sets_file = Some(s.to_string());
@@ -1704,6 +2224,10 @@ fn main() {
         let njobs_all = all_jobs.len();
         // a random sample of the jobs, or the first ones, or all
         let mut pick: Vec<usize> = (0..njobs_all).filter(|&j| j >= job_range.0 && j <= job_range.1).collect();
+        if let Some(list) = &job_list {
+            // only the jobs of the list (--jobs a,b,c)
+            pick.retain(|j| list.contains(j));
+        }
         if sample > 0 && sample < pick.len() {
             let njobs_all = pick.len();
             let mut x: u64 = seed.wrapping_mul(0x9E3779B97F4A7C15) | 1;
@@ -1768,7 +2292,13 @@ fn main() {
         let job_log: Option<std::sync::Mutex<fs::File>> = job_file.as_ref().map(|jf| std::sync::Mutex::new(fs::OpenOptions::new().create(true).append(true).open(jf).unwrap()));
         let next = std::sync::atomic::AtomicUsize::new(0);
         // per job: index, nodes, leaves, finals, seconds on its thread, finished
-        let results: Vec<(Stats, Vec<Vec<u16>>, Vec<(usize, u64, u64, u64, f64, bool)>)> = {
+        let results: Vec<(Stats, Vec<Vec<u16>>, Vec<(usize, u64, u64, u64, f64, bool)>)> = if gpu_on {
+            assert!(order == "321" && !no_tail, "--gpu needs --order 321 with the rank-one phase (rank one last)");
+            let run = GpuRun { md: &md, kmin, kmax, check_canon, typecut, dual, dual_rounds, dual2, root: &root, fast_root, ck_t: &ck_t, ck_tb: &ck_tb,
+                               complete, extra: &extra, resid: &resid, keep: out_file.is_some(), deadline: if time_limit > 0.0 { Some((t0, time_limit)) } else { None },
+                               nthreads, all_jobs: &all_jobs, pick: &pick, job_log: &job_log, arena_mb: gpu_arena_mb, chunk: gpu_chunk, steal: gpu_steal, handoff_live };
+            gpu_phase(&run)
+        } else {
             let mut res = Vec::new();
             std::thread::scope(|sc| {
                 let mut hs = Vec::new();

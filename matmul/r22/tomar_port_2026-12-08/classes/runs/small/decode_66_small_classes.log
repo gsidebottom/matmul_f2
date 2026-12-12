@@ -1,0 +1,66 @@
+e150: dim E 5 R 16 N 15 rows 65 group 8 label bounds {0: 1, 1: 3, 2: 9, 4: 2} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e159: dim E 5 R 17 N 15 rows 65 group 4 label bounds {1: 2, 2: 9, 3: 4} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e185: dim E 5 R 16 N 15 rows 65 group 1 label bounds {1: 3, 2: 8, 4: 4} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e202: dim E 5 R 17 N 15 rows 65 group 6 label bounds {2: 15} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e203: dim E 5 R 17 N 15 rows 65 group 16 label bounds {2: 15} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e204: dim E 5 R 17 N 15 rows 65 group 16 label bounds {1: 3, 2: 11, 5: 1} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e205: dim E 5 R 17 N 15 rows 65 group 12 label bounds {1: 1, 2: 14} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e206: dim E 5 R 16 N 15 rows 65 group 12 label bounds {1: 4, 2: 8, 4: 3} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e207: dim E 5 R 17 N 15 rows 65 group 4 label bounds {1: 1, 2: 11, 3: 2, 5: 1} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e212: dim E 5 R 17 N 15 rows 65 group 2 label bounds {2: 11, 3: 4} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e213: dim E 5 R 17 N 15 rows 65 group 1 label bounds {2: 10, 3: 5} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e218: dim E 5 R 17 N 15 rows 65 group 2 label bounds {2: 10, 3: 5} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e232: dim E 5 R 16 N 15 rows 65 group 8 label bounds {1: 1, 2: 12, 4: 2} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e234: dim E 5 R 16 N 15 rows 65 group 1 label bounds {1: 4, 2: 9, 4: 2} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e236: dim E 5 R 17 N 15 rows 65 group 1 label bounds {2: 9, 3: 6} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e237: dim E 5 R 17 N 15 rows 65 group 6 label bounds {2: 9, 3: 6} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e239: dim E 5 R 17 N 15 rows 65 group 4 label bounds {2: 15} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e242: dim E 5 R 17 N 15 rows 65 group 6 label bounds {1: 1, 2: 13, 3: 1} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e244: dim E 5 R 17 N 15 rows 65 group 6 label bounds {1: 3, 2: 8, 3: 3, 5: 1} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e245: dim E 5 R 17 N 15 rows 65 group 6 label bounds {1: 1, 2: 11, 3: 3} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e246: dim E 5 R 17 N 15 rows 65 group 2 label bounds {1: 1, 2: 13, 3: 1} (0 labels bounded lower by a larger row) | slots: 65 slots equal the row table, 32703 zero slots after them
+e267: dim E 4 R 16 N 31 rows 372 group 4 label bounds {1: 26, 2: 4, 4: 1} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e279: dim E 4 R 17 N 31 rows 372 group 16 label bounds {0: 6, 2: 25} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e281: dim E 4 R 16 N 31 rows 372 group 12 label bounds {1: 24, 2: 6, 4: 1} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e284: dim E 4 R 18 N 31 rows 372 group 16 label bounds {0: 4, 1: 17, 2: 8, 3: 2} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e291: dim E 4 R 17 N 31 rows 372 group 4 label bounds {0: 8, 1: 8, 2: 15} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e292: dim E 4 R 16 N 31 rows 372 group 2 label bounds {0: 2, 1: 24, 2: 4, 4: 1} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e295: dim E 4 R 17 N 31 rows 372 group 2 label bounds {0: 9, 1: 7, 2: 15} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e297: dim E 4 R 17 N 31 rows 372 group 2 label bounds {0: 3, 1: 4, 2: 22, 3: 2} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e303: dim E 4 R 18 N 31 rows 372 group 8 label bounds {0: 2, 1: 17, 2: 6, 3: 6} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e304: dim E 4 R 17 N 31 rows 372 group 4 label bounds {0: 10, 1: 6, 2: 15} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e311: dim E 4 R 17 N 31 rows 372 group 1 label bounds {0: 7, 1: 4, 2: 19, 3: 1} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e313: dim E 4 R 17 N 31 rows 372 group 4 label bounds {0: 7, 1: 4, 2: 20} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e321: dim E 4 R 18 N 31 rows 372 group 4 label bounds {0: 5, 1: 11, 2: 11, 3: 4} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e324: dim E 4 R 16 N 31 rows 372 group 2 label bounds {0: 4, 1: 20, 2: 6, 4: 1} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e334: dim E 4 R 17 N 31 rows 372 group 16 label bounds {0: 2, 1: 4, 2: 25} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e335: dim E 4 R 17 N 31 rows 372 group 4 label bounds {0: 4, 1: 5, 2: 22} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e336: dim E 4 R 16 N 31 rows 372 group 6 label bounds {1: 31} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e339: dim E 4 R 17 N 31 rows 372 group 2 label bounds {0: 5, 1: 5, 2: 21} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e343: dim E 4 R 17 N 31 rows 372 group 2 label bounds {0: 5, 1: 6, 2: 20} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e361: dim E 4 R 17 N 31 rows 372 group 2 label bounds {0: 15, 1: 4, 2: 12} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e378: dim E 4 R 18 N 31 rows 372 group 12 label bounds {0: 4, 1: 24, 3: 3} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e379: dim E 4 R 18 N 31 rows 372 group 12 label bounds {0: 9, 1: 14, 2: 2, 3: 6} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e382: dim E 4 R 18 N 31 rows 372 group 4 label bounds {0: 5, 1: 22, 3: 4} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e384: dim E 4 R 18 N 31 rows 372 group 3 label bounds {0: 6, 1: 12, 2: 9, 3: 4} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e386: dim E 4 R 18 N 31 rows 372 group 4 label bounds {0: 9, 1: 13, 2: 5, 3: 4} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e387: dim E 4 R 18 N 31 rows 372 group 2 label bounds {0: 10, 1: 9, 2: 5, 3: 7} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e390: dim E 4 R 18 N 31 rows 372 group 4 label bounds {0: 9, 1: 10, 2: 8, 3: 4} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e392: dim E 4 R 18 N 31 rows 372 group 8 label bounds {0: 7, 1: 18, 2: 4, 3: 2} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e394: dim E 4 R 18 N 31 rows 372 group 1 label bounds {0: 7, 1: 17, 2: 3, 3: 4} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e395: dim E 4 R 18 N 31 rows 372 group 1 label bounds {0: 10, 1: 13, 2: 5, 3: 3} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e401: dim E 4 R 18 N 31 rows 372 group 1 label bounds {0: 10, 1: 16, 2: 3, 3: 2} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e402: dim E 4 R 18 N 31 rows 372 group 1 label bounds {0: 9, 1: 15, 2: 4, 3: 3} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e404: dim E 4 R 18 N 31 rows 372 group 4 label bounds {0: 12, 1: 16, 2: 1, 3: 2} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e406: dim E 4 R 18 N 31 rows 372 group 8 label bounds {0: 14, 1: 15, 3: 2} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e407: dim E 4 R 18 N 31 rows 372 group 2 label bounds {0: 10, 1: 19, 2: 1, 3: 1} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+e408: dim E 4 R 18 N 31 rows 372 group 6 label bounds {0: 10, 1: 18, 3: 3} (0 labels bounded lower by a larger row) | slots: 372 slots equal the row table, 32396 zero slots after them
+h422: dim E 3 R 18 N 63 rows 2823 group 8 label bounds {0: 44, 1: 17, 2: 2} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them
+h435: dim E 3 R 18 N 63 rows 2823 group 24 label bounds {0: 30, 1: 30, 2: 3} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them
+h436: dim E 3 R 18 N 63 rows 2823 group 4 label bounds {0: 32, 1: 30, 3: 1} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them
+h438: dim E 3 R 18 N 63 rows 2823 group 8 label bounds {0: 43, 1: 20} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them
+h439: dim E 3 R 18 N 63 rows 2823 group 2 label bounds {0: 30, 1: 32, 3: 1} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them
+h441: dim E 3 R 18 N 63 rows 2823 group 2 label bounds {0: 29, 1: 31, 2: 2, 3: 1} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them
+h443: dim E 3 R 18 N 63 rows 2823 group 1 label bounds {0: 34, 1: 28, 3: 1} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them
+h445: dim E 3 R 18 N 63 rows 2823 group 4 label bounds {0: 45, 1: 18} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them
+h446: dim E 3 R 18 N 63 rows 2823 group 36 label bounds {0: 27, 1: 36} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them

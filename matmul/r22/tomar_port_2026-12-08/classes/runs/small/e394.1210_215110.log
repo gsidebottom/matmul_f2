@@ -1,0 +1,75 @@
+model: R 18, 31 labels, 35 elements, 170 of 341 rows can bind, 0 of 1 group elements act (identity and repeats left out); loaded in 0.0 s
+  orbit 0: 1 labels, bound [3], elements 0..2, first vectors [6]
+  orbit 1: 1 labels, bound [3], elements 3..5, first vectors [5]
+  orbit 2: 1 labels, bound [3], elements 6..8, first vectors [7]
+  orbit 3: 1 labels, bound [1], elements 9..9, first vectors [132]
+  orbit 4: 1 labels, bound [3], elements 10..12, first vectors [4]
+  orbit 5: 1 labels, bound [2], elements 13..14, first vectors [2]
+  orbit 6: 1 labels, bound [2], elements 15..16, first vectors [37]
+  orbit 7: 1 labels, bound [1], elements 17..17, first vectors [33]
+  orbit 8: 1 labels, bound [1], elements 18..18, first vectors [130]
+  orbit 9: 1 labels, bound [2], elements 19..20, first vectors [131]
+  orbit 10: 1 labels, bound [1], elements 21..21, first vectors [36]
+  orbit 11: 1 labels, bound [1], elements 22..22, first vectors [34]
+  orbit 12: 1 labels, bound [1], elements 23..23, first vectors [32]
+  orbit 13: 1 labels, bound [1], elements 24..24, first vectors [3]
+  orbit 14: 1 labels, bound [1], elements 25..25, first vectors [161]
+  orbit 15: 1 labels, bound [1], elements 26..26, first vectors [167]
+  orbit 16: 1 labels, bound [1], elements 27..27, first vectors [1]
+  orbit 17: 1 labels, bound [1], elements 28..28, first vectors [38]
+  orbit 18: 1 labels, bound [0], elements -..-, first vectors [162]
+  orbit 19: 1 labels, bound [1], elements 29..29, first vectors [129]
+  orbit 20: 1 labels, bound [0], elements -..-, first vectors [165]
+  orbit 21: 1 labels, bound [1], elements 30..30, first vectors [39]
+  orbit 22: 1 labels, bound [1], elements 31..31, first vectors [134]
+  orbit 23: 1 labels, bound [1], elements 32..32, first vectors [133]
+  orbit 24: 1 labels, bound [1], elements 33..33, first vectors [135]
+  orbit 25: 1 labels, bound [1], elements 34..34, first vectors [128]
+  orbit 26: 1 labels, bound [0], elements -..-, first vectors [164]
+  orbit 27: 1 labels, bound [0], elements -..-, first vectors [160]
+  orbit 28: 1 labels, bound [0], elements -..-, first vectors [163]
+  orbit 29: 1 labels, bound [0], elements -..-, first vectors [166]
+  orbit 30: 1 labels, bound [0], elements -..-, first vectors [35]
+top: 544 jobs, 544 in the range, 544 to run, 0 finished before; 0.0 s
+search: 1367721 nodes and 357141 solutions in this run, 59.9 s wall on 4 threads
+jobs: 544 in all, 544 taken (0 finished in an earlier run), 544 finished now; seconds on their threads 197.1
+TOTAL with earlier runs: nodes 1367721, solutions 357141, check value 85d03289e26eaffe
+completion search on every solution (with earlier runs): 357138 refuted, 0 SATISFIABLE, 3 over the node limit; 64207922 nodes; 124916 of this run with at most one node
+depth: nodes | children tried | rejected by count, canonicity, look-ahead, several rows | mean rows that can bind | mean live group elements
+   0:            1 |            24 |           16            0            3            0 |       170 |      0
+   1:            5 |           109 |           75            0           20            0 |       111 |      0
+   2:           14 |           296 |          196            0           40            0 |       100 |      0
+   3:           60 |          1167 |          840            0          136            0 |        68 |      0
+   4:          191 |          3471 |         2478            0          449            0 |        53 |      0
+   5:          544 |          9235 |         6573            0         1310            0 |        44 |      0
+   6:         1352 |         21732 |        15020            0         3944            0 |        40 |      0
+   7:         2768 |         42399 |        28043            0         8875            0 |        38 |      0
+   8:         5481 |         78438 |        50289            0        17838            0 |        36 |      0
+   9:        10311 |        136293 |        85698            0        32078            0 |        32 |      0
+  10:        18517 |        223082 |       134611            0        55771            0 |        29 |      0
+  11:        32700 |        353100 |       213284            0        83023            0 |        26 |      0
+  12:        56793 |        538544 |       322001            0       117360            0 |        22 |      0
+  13:        99183 |        797837 |       495232            0       150168            0 |        18 |      0
+  14:       152437 |       1013790 |       648311            0       183920            0 |        14 |      0
+  15:       181559 |        947777 |       617395            0       140367            0 |        10 |      0
+  16:       190015 |        650119 |       391470            0            0            0 |         4 |      0
+  17:       258649 |        357141 |            0            0            0            0 |         0 |      0
+  18:       357141 |             0 |            0            0            0            0 |         0 |      0
+       59.88 real       154.76 user         0.21 sys
+             4702208  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 472  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+               22184  involuntary context switches
+       1695411729533  instructions retired
+        527809023759  cycles elapsed
+             3948880  peak memory footprint

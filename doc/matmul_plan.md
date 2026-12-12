@@ -15,6 +15,371 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE ROUTE HAS RUN ONCE IN FULL, WITHOUT THE GPU: 450.6 CPU-H AND
+  ABOUT 38 H ON THE M4. THE 21 LARGE CLASSES: ALL 21 GATES PASS, HIS
+  6,180,960,325 LEAVES CLASS BY CLASS, EVERY ONE REFUTED, 152.6 CPU-H;
+  CASES I AND I' WITH COMPLETIONS: HIS 3,580 AND 146,319, EVERY ONE
+  REFUTED (2026-12-11, 14:00; matmul_f2 session)**: THE CHAIN
+  runs_after_nocap.sh (2026-12-10 21:04:34 to 2026-12-11 13:45:13, 14
+  threads): the point (21:32 done, earlier entry), then
+  classes/run_classes.sh (21:32:07 to 13:38:41), then
+  admis/runs/small_cases_complete.sh (13:38:43 to 13:45:13). THE 21
+  CLASSES (classes/README.md, last section; classes/runs/full/results.txt):
+  per class a pilot of up to 3 orders (least CPU a solution), the class
+  with --complete (limit 1e6 inside), ckern on the solutions over the
+  limit (limit 2e9). Gates: every class solutions = his leaves
+  (runs/his_totals_per_class.txt), all refuted, none completed; 56 over
+  the limit inside (420: 30, 485: 19, 470 and 490: 2, 455, 465 and 487:
+  1), all refuted by ckern; sum 6,180,960,325 = his. COST 549,378 CPU-s
+  = 152.6 CPU-h: class runs 547,185, pilots 1,504, ckern 689; line
+  classes 487 52.9, 490 48.4, 485 16.5 CPU-h (77%), 18 planes 34.2;
+  127.8e9 completion nodes inside, 20.7 a solution, 89 us a solution.
+  Estimates were 110-130 (2026-12-09) and 160-225 (2026-12-11 morning).
+  ELAPSED 16 h 07 min, 9.5 of 14 cores busy on average: tails of a few
+  big jobs (485: 4.2 cores on average, 455: 4.5); with all cores busy,
+  about 11 h. JOB 639 OF 487 (classes/runs/full/j639/, README there): at
+  13:05 54,906 of 54,907 jobs done, job 639 alone on one thread for
+  about 2.5 h, 2 to 4 h left (Greg's standing rule: relaunch tails
+  fanned). j639/ipenum_dump.rs (copy of classes/ipenum.rs with
+  --dump-job/--dump-depth/--dump-out) wrote its 6,050 nodes of depth 9
+  (785 nodes above); the class run's binary ran them with --prefixes on
+  13 threads, 13:14:01 to 13:38:00, 18,362 CPU-s: 138,077,035 solutions
+  = his total less the other jobs, all refuted, 437,208,200 nodes, check
+  value 9074c56ca0122c53. GATE OF THE METHOD first: jobs 637, 636, 649,
+  642 cut at depths 7 and 8 (636, 649 also 9), sums equal to the job
+  lines in nodes, solutions, check value, refuted, satisfiable, over,
+  completion nodes, 10 of 10 (j639/check_on_finished_jobs.txt; the check
+  value of a job is a wrapping sum over its leaves, so it adds). SPLICE:
+  j639/splice.sh appended one line with the sums (12th field
+  parts:j639/c487_j639.jobs) to c487.jobs, then TERM to the first run
+  (its CPU 172,106 s includes about 9,600 s on job 639);
+  run_classes.sh then wrote 487 GATE ok. CASES I AND I' (admis/README.md,
+  new section; admis/runs/small_cases/): binary built from the GPU run's
+  sources (equal to it but for LC_UUID and signature). Case I 6,975,195
+  nodes, 20,880 leaves, 3,580 pass the root test, all refuted, 67 CPU-s;
+  case I' 217,399,436 nodes, 939,185 leaves, 146,319 pass, all refuted,
+  991 CPU-s (tail: 2-3 of 107 jobs of depth 3; use --split 5 next time).
+  THE ROUTE MEASURED: case II without the line cap 289.3 + point 4.75 +
+  66 small classes 3.61 + 21 large classes 152.6 + cases I and I' 0.29 =
+  450.6 CPU-h (447.9 without the stopped first run of job 639); about 38
+  h wall (21.1 + 16.7; the small classes ran beside case II). Under
+  Greg's 500. Not a proof: no certificates, no checker; counts equal to
+  his are the evidence. NEXT: case II with the GPU
+  (admis/runs/gpu_full/, started by itself 13:45:22, 14 threads, GPU
+  device utilization 79%, first job lines equal to nocap_full);
+  gate.sh when it ends.
+- **THE RANK-ONE PHASE OF THE RANK-22 SEARCH RUNS ON THE GPU, INSIDE
+  ADMIS (`--gpu`): THE JOB LOG LINE FOR LINE ON 50 JOBS; THE GPU
+  SEARCHES ABOUT 100 NS A NODE (2026-12-11, 01:10; matmul_f2 session)**:
+  Greg, 2026-12-10 22:15: "Did you find a way to do some of it on the
+  GPU?" Answer: no, nothing ran on the GPU. Then: "Yes, prototype it."
+  and at 23:40 "Integrate the GPU search into admis". THE PART: admis
+  takes rank 3, 2, then rank 1; the rank-one phase (dfs_tail) holds
+  almost all nodes (job 4: all but 5 of 12.2e6), its candidates are bits
+  14..62 of one word, a row is a word with what is left of its capacity.
+  A SUBPROBLEM is a node of that phase whose live list (group elements
+  that can still make a completion non-canonical) has at most 64
+  elements; the list only shrinks along a path. In 15 sampled jobs every
+  node of the phase lies below one (gpu/runs/probe3). Canonicity below
+  it = no live element, as a permutation of the 64 bits, maps the
+  rank-one part to a smaller one (the live elements fix the rank-3/2
+  part, their first difference lies in the rank-one class); tested from
+  scratch for each child, it rejects the same children as admis's
+  first-difference test (gate). THE SPLIT (gpu/runs/split/summary.txt;
+  jobs 4, 105, 515, one thread): leaf work (root test, completions) 65%,
+  27%, 5% of a job; weighted by the three parts of the frontier the
+  search is about 80% of the stage (about 235 of 289 CPU-h), the leaf
+  work 20%. THE PROTOTYPE (gpu/: make_probe.py writes admis with a probe
+  that dumps subproblems with the nodes, sets and check value admis
+  counts below them; tailgpu.rs = a CPU reference and five Metal
+  versions): a thread a node reading the subproblem's rows (3,400 ns a
+  node, slower than a CPU thread); a list for every node (arena fills,
+  batches shrink); a region of the arena per level (gpu4: two kernels,
+  140 GB/s, reads a node's list once per child); gpu5: one SIMD group a
+  node, lanes over 32 consecutive rows, each row read once for all
+  children, four passes (forbidden candidates, look-ahead, two-row
+  bound, the children's rows by a prefix sum). Jobs 4 / 105 / 515: CPU
+  one thread 18.3 / 28.5 / 53.5 s, gpu5 0.94 / 1.15 / 1.93 s wall (0.58
+  / 0.74 / 1.50 s GPU); the stream test reads rows at 200-220 GB/s. GATE
+  of the prototype: 15 jobs (4, 105, 515, three random moderate jobs and
+  one big job per part), 3,387 subproblems, 367,264,967 nodes, 7,212,565
+  sets: nodes, sets and check values equal subproblem by subproblem. THE
+  INTEGRATION (admis/gpu_lib.rs, admis.rs): CPU threads search job tops
+  and hand subproblems to a queue; one thread feeds the GPU in batches;
+  the kernel also writes every set (the word t0 | X); CPU threads do the
+  leaf work on the sets; a job's line is written when its top,
+  subproblems and sets are done, same fields; --gpu-steal lets an idle
+  CPU thread search a subproblem; a failed GPU batch fails its jobs only
+  (no line, the run goes on). GATES (admis/runs/gpu_2026-12-11/,
+  gpu_gate.sh): every line equal to nocap_full.jobs but the seconds on
+  jobs 4, 105, 515, 500-531 (twice, with and without stealing, then with
+  the tuned build), and the 15 sampled jobs (2.15e9 nodes, 66.3e6 sets);
+  without --gpu the changed program gives job 515's line; with a 1 MB
+  arena three jobs fail and the run goes on. The source builds the
+  binary of the last gates byte for byte. TIMES, LOADED MACHINE (the
+  class chain on 14 threads), 3 CPU threads: jobs 500-531 575 s wall,
+  1,338 CPU-s, 197 s GPU against 10,164 thread-s without the GPU; the 15
+  jobs 1,973 s, 4,825 CPU-s, 214 s GPU against 14,638. The runs wait for
+  the three CPU threads at the sets (about 70 us a set). A 12 GB arena
+  and the user-interactive scheduling class for the GPU thread cut the
+  dispatches of jobs 500-531 from 103,350 to 17,736. ESTIMATE FOR THE
+  WHOLE STAGE, not measured: GPU 1.58e11 nodes x 100-150 ns = 4.4-6.6 h;
+  CPU 2.9e9 sets x 40-70 us = 32-56 CPU-h, about 2.5-4 h on 14 threads
+  in parallel: the stage in about 5-7 h of wall time and 35-60 CPU-h,
+  against 21.1 h and 289.3 CPU-h. TO DO: a measurement with all 14 cores
+  on an idle machine; a full run of the stage with --gpu would be its
+  gate (the 75,177,701 again), Greg's call.
+- **THE 66 SMALL CLASSES: ALL THREE GATES EXACT, EVERY SOLUTION REFUTED,
+  3.61 CPU-H; THE POINT WITH COMPLETIONS: GATE OK, 4.75 CPU-H; THE FIRST
+  FIVE LARGE CLASSES OK (2026-12-10, 22:00; matmul_f2 session)**: THE
+  SMALL CLASSES (classes/run_small_classes.sh, 20:23:51 to 21:52:48 on 4
+  threads beside 14-thread runs; classes/runs/small/: results.txt with
+  one line a class, gates.txt, job logs, logs). DIMENSION 5, 21 classes:
+  349,120 solutions = his leaves (Table 2); 349,060 refuted inside, 60
+  over 1e6 nodes, all 60 refuted by the standalone kernel; 1,357,024
+  enumeration nodes; 663,499,754 completion nodes inside, 1,900 a
+  solution; 1,437.7 CPU-s. DIMENSION 4, 36 classes: 15,998,835 solutions
+  = his leaves; 151 over the limit, all refuted by the kernel;
+  59,887,210 nodes; 5,207,172,360 completion nodes inside, 325 a
+  solution; 11,556.9 CPU-s. THE 9 SMALL PLANES: 180,973 solutions = his
+  leaves (his 969,245,867 for dimension 3 less the 18 large planes); all
+  refuted inside; 3,073,452 nodes; 16.3 CPU-s; classes 422, 438 and 445
+  have no solution at all. TOGETHER: 16,528,928 solutions = his
+  16,528,928 leaves; 64,317,686 nodes against his 48,170,436; 211 leaves
+  over 1e6 completion nodes, none over 2e9; 13,010.9 CPU-s = 3.61 CPU-h.
+  That is not the "few CPU-minutes" of the entries below, which counted
+  his enumeration nodes: the two crowns cost 76% of it (303: 7,351,222
+  solutions, 4,834 CPU-s; 321: 3,024,829 solutions, 5,040 CPU-s), and in
+  dimension 5 a solution needs 1,900 completion nodes. WHAT THESE GATES
+  SHOW: three sums. His leaf counts by class are not in his two
+  repositories, so the sums alone do not exclude two errors that cancel
+  inside one dimension. Class by class the decoder is gated only on the
+  21 large classes (the h-format); for the e-format the evidence is the
+  equality, bit for bit, of the row tables in his git clone with the
+  slot tables of his archive, the decoder's self-checks, and the two
+  sums. THE POINT (point/run_point_complete.sh, first stage of
+  runs_after_nocap.sh, 21:04:37 to 21:32:04 on 14 threads, beside the 4
+  threads of the small classes): GATE ok. 5,693 jobs; 1,430,515,064
+  nodes and check value bbe4c191a5e71136, both as in the enumeration run
+  of 2026-12-09; 7,409,768 solutions = his leaves, every one refuted
+  inside, 0 over the limit; 108,520,005 completion nodes, 14.6 a
+  solution, 57% of the solutions with at most one node; 17,079.0 s user
+  + 16.4 s system = 4.75 CPU-h (the enumeration alone: 3.79 on 10
+  threads of a quieter machine); 1,647.6 s of wall time; peak memory 309
+  MB. THE LARGE CLASSES (classes/run_classes.sh, started 21:32:07): 460,
+  420, 463, 469 and 450 have GATE ok at 21:53. Class 420: 1,876,295
+  solutions = his leaves, 30 of them over 1e6 nodes inside, all 30
+  refuted by the kernel under its limit of 2e9. The pilots chose the
+  rarest-first order for 420, 450 and 451 and his order for 460, 463 and
+  469. THE TEST CHAIN of the and_i_try session: that session stopped it
+  at 21:08 on my question. It was starved at background priority and
+  wrote to admis/runs/small_cases/, where the last stage of
+  runs_after_nocap.sh writes. Its case I was complete: 3,580 final sets,
+  all refuted, check value d6b74fda408b99b5 as in the earlier gates (245
+  CPU-s at background priority: not a cost figure). Its files are kept
+  as admis/runs/small_cases_test_at_background_priority_2026-12-10/.
+  BUDGET NOW, CPU-h: search 289.3, point 4.75, small classes 3.61: 297.7
+  measured. To come: the 21 large classes (estimate 110-130) and the two
+  small cases (under 1).
+- **THE RANK-22 RUN WITHOUT THE LINE CAP HAS ENDED: THE GATE PASSES,
+  75,177,701 EXACTLY; 470,028,396 FINAL SETS, ALL REFUTED; 289.3 CPU-H
+  (2026-12-10, 21:20; matmul_f2 session)**: The search of case II
+  without the 441 line rows, started 2026-12-09 23:56:10 by the
+  and_i_try session, ended 2026-12-10 21:03:20 with exit 0. Its records
+  are now here, admis/runs/nocap_full/: run.sh, the source of the binary
+  (= admis.rs and ckern_lib.rs of b620b8e, by sha256), the job log, the
+  run log, launches.txt; logic keeps the originals. THE GATE
+  (admis/runs/nocap_gate.sh on the job log): GATE ok. All 5,406 jobs
+  are done, each once. The final sets that respect the 441 rows number
+  75,177,701 = his admissible sets of case II; their check value
+  7b8c9ae8ac2810ab is that of the capped run of 2026-12-09 (gate 5 of
+  admis/README.md): the same sets, up to a collision of a 64-bit sum.
+  Satisfiable 0, over the node limit 0, final sets = refuted =
+  470,028,396. NUMBERS (run log): 157,628,740,607 nodes; 2,896,155,411
+  sets respect the kept rows and the type condition; 470,028,396 pass
+  the root test (check value 0acae5cfebfcd27f); 84.0% of them break the
+  line cap, 6.25 final sets for each of his; the completion search took
+  11,177,262,594 nodes, 23.8 a set; 295,465 subtrees were cut by an
+  excluded type. COST: 76,029.7 s of wall time (21 h 07 min) on 14
+  threads; 1,040,510.6 s user + 1,047.8 s system = 289.3 CPU-h, 13.7
+  cores busy; peak memory 3.15 GB. From 20:18 to the end, jobs of mine
+  took 4-8 threads beside it (the small classes, two script tests). BY
+  PART of the depth-5 frontier: jobs 0-99: 43.8 thread-h, 234,044,394
+  final sets, 52,043,855 of them respecting the cap; jobs 100-499: 66.0
+  thread-h, 109,529,323 and 13,001,352; the other 4,906 jobs: 185.0
+  thread-h, 126,454,679 and 10,132,494; 1,743 jobs have no node; the
+  longest job (59) took 4.35 h on its thread. AGAINST THE SIZING: "at
+  least 255, likely about 300" CPU-h on 2026-12-09 was right; the launch
+  entry's 260 was low; the ranges of this evening (320-360 at 20:05,
+  306-365 at 20:24, 294-356 at 20:30) were high, because the last jobs
+  were light: the 1,097 jobs that ended after 20:24 cost 28 thread-s a
+  job, against 81-271 for the blocks of 400 before. WHAT THE GATE
+  COVERS, as said before: his count exists only for the sets that
+  respect the line cap, 16.0% of the final sets; for the other
+  394,850,695 the evidence is the verdict of the completion kernel,
+  which is gated on node counts against his tsolve4 on samples
+  (kernel/README.md). No certificates, no checker. THE REMAINING RUNS
+  were started at 21:04:34 on 14 threads, detached: runs_after_nocap.sh
+  (launch record runs_after_nocap.launches.txt): the point, the 21 large
+  classes, the two small cases. The 66 small classes were still running
+  on 4 threads (29 done at 21:03). BUDGET NOW: search 289.3 measured;
+  estimates: point 4, large classes 110-130, small cases under 1; the
+  small classes are being measured (the first 29 took 0.67 CPU-h, and
+  class 303 alone is past 0.85).
+- **A SESSION OF ITS OWN; HIS DATA ARCHIVE DOWNLOADED; THE 66 SMALL
+  CLASSES DECODED FROM HIS LEAN CONSTANTS, THE DECODER GATED ON THE 21
+  LARGE CLASSES; THE RUN SCRIPTS TESTED (2026-12-10, 20:35; matmul_f2
+  session)**: This repository has its own session since 20:10; the
+  and_i_try session went back to SAT solving. STATE OF THE RANK-22 RUN
+  at 20:24 (job log in logic, admis/runs/nocap_full): 4,309 of 5,406
+  jobs, 1.541e11 nodes, 469,251,753 final sets, all refuted, 0
+  satisfiable, 0 over the limit; 75,026,288 respect the 441 line rows,
+  151,413 to come; 282.4 CPU-h. The finished blocks of 400 jobs (by
+  index) cost 80-408 thread-s a job (81-271 since job 1600): the 1,097
+  jobs left need 24-83 thread-h; end between about 22:15 and 02:30, at
+  306-365 CPU-h. admis/runs/nocap_gate.sh prints the sums of a job log
+  and GATE ok / FAIL (5,406 jobs done once each, 75,177,701, no set
+  satisfiable or over the limit, final sets = refuted). THE DOWNLOAD
+  (Greg in the and_i_try session: "Yes, you can download it."):
+  rank333-f2-v1.0-data-lean.tar.zst from Zenodo record 23236154,
+  1,079,814,347 bytes, into a new directory zenodo_23236154/ of the
+  rank333-f2 clone; sha256 7d947e09...6f036ba1 = the one in his
+  scripts/fetch_data.sh. Unpacked: only the 117 tables that the decoder
+  reads (57 slot_e<c>.bin, 30 h<c>_g_sl.bin, 30 h<c>_g_gp.bin; 82 MB of
+  6.7 GB). THE FORMATS, from his Lean files (lean/E1/Check.lean,
+  lean/RT/Defs.lean, lean/RT/Load.lean): VT = 9 bits a label (the
+  coset's representative, labels in his order o_tighta); UB = 128 bits a
+  label; GP = 896 bits a group element, 7 bits a label; a row-table
+  entry = [4] d, nine 9-bit vectors (d of a basis of U, 9 - d of a basis
+  of its annihilator), [5] capacity; a slot = 33 bytes little-endian,
+  264 bits: [127] label mask, [127] the mask reversed, [5] capacity, as
+  the handoff read it; the bits of the labels N..126 are set in every
+  mask. WHAT THE INSTANCES ARE: every subspace U with E < U < A is a
+  row, with its capacity from the class table: 65 rows and 15 labels for
+  dim E = 5, 372 and 31 for dim 4, 2,823 and 63 for a plane, 29,210 and
+  127 for a line; the label bounds are the one-label rows. THE e-CLASSES
+  NEED NO ARCHIVE: their row tables are inline in the git clone
+  (lean/RT/Tab_e<c>.lean); the archive's slot tables are a second copy,
+  and all 14,757 slots of the 57 classes equal slot(LB, LBR, entry) bit
+  for bit (what his E1/SL_e<c>.lean proves). The 9 small planes do need
+  it (rows and group). classes/decode_lean_ip.py writes his text format
+  (ipns, eb, o_tighta = the identity) and checks on the way: the labels
+  are the nonzero cosets of E, each once; Em, DOM, LB, LBR agree with VT
+  and the basis of E; every row is a subspace and UB is the capacity of
+  the one-label row; the group table is closed under composition and
+  keeps the bounds and the family of rows; every archive file has the
+  sha256 of data/lean/INDEX.tsv. GATE OF THE DECODER: for each of the 21
+  large classes the decoded instance EQUALS his text instance
+  (rank333-f2-kernel ip_classes: R, N, basis of E, label vectors through
+  o_tighta, all 2,823 or 29,210 rows with dimension and capacity, the
+  group as a set); class 460 through ipenum from both: 10,989,005 nodes,
+  2,037,189 solutions, check value 68f89886b999e8bd. Groups of the 57
+  e-classes have 1-16 elements, of the 9 small planes 1-36. THE RUN of
+  the 66 (classes/run_small_classes.sh; results in classes/runs/small/):
+  per class ipenum --complete with his order, the standalone kernel on
+  the leaves over 1e6 nodes, one result line; the gates are his leaf
+  counts by dimension (Table 2: 349,120 / 15,998,835; planes 969,245,867
+  less the 969,064,894 of the 18 large ones = 180,973). Started 20:23 on
+  4 threads beside the rank-22 run. FIRST NUMBERS: the completion search
+  is heavy in dimension 5: class 150 has 462 solutions and 4,010,028
+  completion nodes (8,680 a solution, 7 CPU-s), class 203 has 895
+  solutions, 9 of them over 1e6 nodes (kernel: 39 CPU-s); the "few
+  CPU-minutes" of the entry below counted his enumeration nodes only.
+  THE RUN SCRIPTS TESTED HERE, because the test chain of the and_i_try
+  session runs at background priority and was still in case I at 20:25:
+  run_classes.sh on class 460 with the limit at 40 nodes: GATE ok,
+  2,037,189 solutions, 1,784,856 refuted inside, 252,333 over the limit,
+  all 252,333 refuted by the kernel (140 CPU-s); pilot: his order 1.76
+  CPU-us a solution, the rarest-first order 4.50. run_point_complete.sh
+  on the last 93 jobs of the point: 863,888 solutions and 13,408,238
+  nodes, as the same jobs in the enumeration run of 2026-12-09; all
+  863,888 refuted inside, 0 over the limit, 32,834,837 completion nodes
+  (38 a solution); GATE FAIL, as it must be for a part; 351 CPU-s on 4
+  threads beside 18-22 other compute threads (the enumeration alone took
+  60 thread-s on a quieter machine). runs_after_nocap.sh now runs the
+  point, then the 21 classes, then the small cases: that test chain
+  still writes to admis/runs/small_cases/. The inputs of the point and
+  the classes are unpacked in inputs/e1g (sha256 of four files against
+  his IP_SHA256). The load average of the machine reads 100-300 during a
+  14-thread run: about 170 renderer processes of a browser queue behind
+  the compute threads.
+- **THE RANK-22 RUN AT 20:05: 4,090 OF 5,406 JOBS, 278 CPU-H, MY SIZING
+  WAS A THIRD TOO LOW; THE WORK GOES TO ITS OWN SESSION (2026-12-10,
+  20:10; and_i_try session)**: STATE (admis/runs/nocap_full in logic,
+  job log): 4,090 jobs finished, all 100 head jobs (43.8 thread-h), all
+  400 middle jobs (66.0), 3,590 of the 4,906 others (171.5); 1.517e11
+  nodes; 468,602,016 final sets, ALL refuted inside, 0 satisfiable, 0
+  over the node limit; 74,930,647 of them respect the 441 line rows, so
+  244,371 are still to come for the gate 75,177,701. CPU 278.1 h after
+  20 h 08 min (13.8 cores busy). THE SIZING WAS LOW: the 80-job sample
+  of the last part gave 146 CPU-h with the old code, 126 with --dual2;
+  it will be 205-245. Blocks of 400 jobs cost 86-395 thread-seconds a
+  job with no downward trend, so the 1,315 jobs left need 31-74
+  thread-h: the run ends between about 22:20 and 01:30, at 320-360
+  CPU-h, not 250-260. BUDGET OF THE ROUTE, all estimates: search
+  320-360, the point 4, the 21 large classes 110-130, the 66 small ones
+  minutes: 435-495 CPU-h. Under 500 only if the class estimate holds.
+  ERROR OF MINE: the entry below was written at 19:50, hours after the
+  answer it follows; I gave Greg "it should end between 17:00 and 19:00"
+  without looking at the clock or the job log, and dated the entry 10:45
+  (corrected). THE HANDOFF: Greg: "Yes, you can download it. I'd like to
+  create a new session for this work under matmul_f2 at the top level in
+  the side panel tree and transfer this work there, I want to go back to
+  Sat Solving in this session." The download he allows is
+  rank333-f2-v1.0-data-lean.tar.zst (1.08 GB, Zenodo record 23236154);
+  it is left to the new session, with his words. The run above and the
+  background test of the scripts were started by the and_i_try session
+  and keep running; the new session watches the run by the "exit" line
+  that run.sh appends to launches.txt. The notes of the and_i_try
+  project on this work and the general working notes were copied to the
+  new project's memory.
+- **PUBLIC ON GITHUB; THE RUNS AFTER THE RANK-22 SEARCH ARE SCRIPTED;
+  THE SMALL CLASSES NEED HIS DATA ARCHIVE (2026-12-10, 19:50; and_i_try
+  session)**: Greg: "Yes create the GitHub repository matmul_f2 under
+  gsidebottom and push main, make it public". DONE:
+  github.com/gsidebottom/matmul_f2, public, origin/main = b620b8e;
+  before the push: same author identity as the public and_i_try, no
+  secrets, no e-mail addresses, no binaries; no repository description
+  set. ORDERS (classes/make_orders.sh, at background priority,
+  classes/orders/): for each of the 21 large classes a sample of
+  solutions with his order, the order "labels that occur least often
+  first", and a short run with it that cross-checks the canonicity test
+  against the definition: 0 mismatches in all 21 (80,364 to 2,012,211
+  tests a class, every 200th checked). Samples are small where solutions
+  are rare (class 465: 120; 420: 1,674; 487: 1,822), so the pilot at the
+  start of each class run decides between his order and the new one, and
+  for 487 also the order from the larger sample of 2026-12-09. With the
+  new orders the depth-6 frontiers of some plane classes are large (454:
+  852,065 jobs). CLASS 420 (600 random jobs, limit 200,000 nodes,
+  background priority): 29,784 solutions, 19 over the limit, 18 of them
+  in one job (job 5: 3,317 solutions, 11.2e6 completion nodes); that job
+  did not end within the probe, so its hard leaves were not written. THE
+  SCRIPTS, all resumable, inputs unpacked from clones of his two
+  repositories into inputs/ (git-ignored):
+  admis/runs/small_cases_complete.sh (cases I and I' with root test and
+  completion search; gates 3,580 and 146,319, all refuted),
+  point/run_point_complete.sh (the point with the kernel inside; gate
+  7,409,768, all refuted), classes/run_classes.sh (per class: pilot of
+  the orders, the whole class with --complete and --hard-out, the
+  standalone kernel on the hard leaves with a limit of 2e9 nodes, one
+  result line with the gate: his number of leaves, all refuted), and
+  runs_after_nocap.sh, which runs the three in that order. Being tested
+  at background priority: the small cases for real, the class script on
+  class 460 with the limit at 40 nodes, the point script on its last 93
+  jobs. THE 66 SMALL CLASSES: their instances exist in his first
+  repository as Lean constants: lean/E1/IP_e<c>.lean for 57 classes and
+  lean/HCap/IP_h<c>.lean for 30 (the 21 large ones and 9 small planes)
+  give R, N, the label vectors (VT, 9 bits a label, in the order
+  o_tighta), the label bounds, the subspace E, and for the e-classes the
+  group as label permutations (GP, 7-bit fields). The ROWS are not in
+  the git clone: they are slot tables (slot_e<c>.bin, 57 files, 61.6 MB;
+  h<c>_g_sl.bin and h<c>_g_gp.bin for the h-classes) in the Zenodo
+  archive rank333-f2-v1.0-data-lean.tar.zst (1,079,814,347 bytes; record
+  23236154; data/lean/INDEX.tsv lists 5,441 files, 6.7 GB unpacked). A
+  decoder can be gated on the 21 large classes, where his text instances
+  (ipns) exist too. data/classes/routes.tsv lists the 111 raised classes
+  with their routes. The download needs Greg's permission (asked). No
+  generator of the instances from the table is in either repository.
 - **THE WORK MOVES TO THE matmul_f2 REPOSITORY (2026-12-10, 09:00;
   and_i_try session)**: Greg: "Can you factor the work we are doing on
   F_2 matrix multiplication out of logic into a new repo matmul_f2 that

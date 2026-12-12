@@ -1,0 +1,62 @@
+model: R 17, 31 labels, 28 elements, 132 of 341 rows can bind, 1 of 2 group elements act (identity and repeats left out); loaded in 0.0 s
+  orbit 0: 2 labels, bound [2], elements 0..3, first vectors [36, 44]
+  orbit 1: 1 labels, bound [2], elements 4..5, first vectors [4]
+  orbit 2: 1 labels, bound [2], elements 6..7, first vectors [14]
+  orbit 3: 1 labels, bound [2], elements 8..9, first vectors [6]
+  orbit 4: 1 labels, bound [2], elements 10..11, first vectors [10]
+  orbit 5: 2 labels, bound [2], elements 12..15, first vectors [136, 142]
+  orbit 6: 2 labels, bound [0], elements -..-, first vectors [164, 170]
+  orbit 7: 1 labels, bound [0], elements -..-, first vectors [2]
+  orbit 8: 2 labels, bound [2], elements 16..19, first vectors [130, 132]
+  orbit 9: 2 labels, bound [0], elements -..-, first vectors [166, 168]
+  orbit 10: 2 labels, bound [1], elements 20..21, first vectors [34, 42]
+  orbit 11: 2 labels, bound [1], elements 22..23, first vectors [162, 172]
+  orbit 12: 1 labels, bound [0], elements -..-, first vectors [12]
+  orbit 13: 2 labels, bound [2], elements 24..27, first vectors [128, 134]
+  orbit 14: 1 labels, bound [0], elements -..-, first vectors [8]
+  orbit 15: 2 labels, bound [0], elements -..-, first vectors [32, 40]
+  orbit 16: 2 labels, bound [0], elements -..-, first vectors [38, 46]
+  orbit 17: 2 labels, bound [0], elements -..-, first vectors [138, 140]
+  orbit 18: 2 labels, bound [0], elements -..-, first vectors [160, 174]
+top: 59 jobs, 59 in the range, 59 to run, 0 finished before; 0.0 s
+search: 3492 nodes and 223 solutions in this run, 0.0 s wall on 4 threads
+jobs: 59 in all, 59 taken (0 finished in an earlier run), 59 finished now; seconds on their threads 0.0
+TOTAL with earlier runs: nodes 3492, solutions 223, check value 8d641b3c871f8e65
+completion search on every solution (with earlier runs): 223 refuted, 0 SATISFIABLE, 0 over the node limit; 2035 nodes; 154 of this run with at most one node
+depth: nodes | children tried | rejected by count, canonicity, look-ahead, several rows | mean rows that can bind | mean live group elements
+   0:            1 |            16 |           10            1            4            0 |       132 |      1
+   1:            1 |            16 |            9            0            5            0 |       132 |      1
+   2:            2 |            30 |           18            1            2            0 |       127 |      1
+   3:            9 |           115 |           74            4           11            0 |        94 |      1
+   4:           26 |           306 |          208           10           29            0 |        87 |      0
+   5:           59 |           651 |          420           17           98            0 |        81 |      0
+   6:          116 |          1194 |          815           26          153            0 |        75 |      0
+   7:          200 |          1932 |         1299           62          272            0 |        72 |      0
+   8:          299 |          2712 |         1950           82          305            0 |        70 |      0
+   9:          375 |          3223 |         2142           79          627            0 |        68 |      0
+  10:          375 |          3062 |         1910           89          729            0 |        66 |      0
+  11:          334 |          2526 |         1241           91          849            0 |        59 |      0
+  12:          345 |          2102 |          961           86          693            0 |        41 |      0
+  13:          362 |          1670 |          891           43          345            0 |        28 |      0
+  14:          391 |          1245 |          493           20          556            0 |        17 |      0
+  15:          176 |           450 |          246            6            0            0 |        11 |      0
+  16:          198 |           230 |            0            7            0            0 |         0 |      0
+  17:          223 |             0 |            0            0            0            0 |         0 |      0
+        0.02 real         0.00 user         0.01 sys
+             3932160  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 419  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                  42  involuntary context switches
+           171327408  instructions retired
+            57617875  cycles elapsed
+             3162424  peak memory footprint

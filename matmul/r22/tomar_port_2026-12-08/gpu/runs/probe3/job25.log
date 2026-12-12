@@ -1,0 +1,66 @@
+model: 3781613 rows, 56448 group elements, order 321; loaded in 0.6 s
+top: 5406 jobs at depth 5, 1 taken; 29.0 s
+search: order 321, rank-one count 14..22, type condition: 26041891 nodes, 210.2 s wall on 1 threads
+jobs: 5406 at depth 5, 1 taken (0 finished in an earlier run), 1 finished; seconds on their threads 181.2
+sets: 417744 respect the kept rows and the type condition; 0 complete sets of an excluded type were dropped, and 57476 subtrees whose type was already excluded
+      417744 final; check value b5e51e232298077d
+depth: nodes | children tried | rejected by canonicity, count, look-ahead, case, several rows | mean active rows
+   0:           1 |          511 |        460           0           0         0           0 |   3781613
+   1:           2 |          608 |        499           0           0         0           0 |   3683787
+   2:          11 |         1775 |       1119           0           0         0           0 |   2497816
+   3:         119 |         9690 |       2860           0           0         0           0 |    749897
+   4:        1087 |        63097 |       6573          69           0         0           0 |    221542
+   5:        5406 |           49 |         11          16           0         0           0 |     92634
+   6:          22 |          746 |        104         332          22         0          14 |     13120
+   7:         274 |         7608 |        802        4102         122         0         368 |      5994
+   8:        2214 |        54032 |       4731       29420        3757         0        2564 |      3589
+   9:       13560 |       296304 |      21501      165044       27379         0       18713 |      2374
+  10:       63667 |      1263550 |      71490      764905       83548         0       98266 |      1711
+  11:      245341 |      4415964 |     186352     2624322      472910         0      426197 |      1247
+  12:      706183 |     11659698 |     379041     6782008     1761705         0      907793 |       979
+  13:     1829151 |     27071502 |     578902    16106543     4588155         0     2347792 |       705
+  14:     3450110 |     45390869 |     637760    27846307     8206999         0     3436948 |       524
+  15:     5262855 |     60591454 |     467946    38933634    11379686         0     3946554 |       374
+  16:     5863634 |     57365741 |     203669    38965374    11228583         0     2550489 |       252
+  17:     4417626 |     35791436 |      45384    25478122     6934918         0     1230648 |       160
+  18:     2102364 |     13321265 |       6649    10020208     2118366         0      364255 |        85
+  19:      811787 |      3600823 |       1537     2807813      348972         0           0 |        31
+  20:      442501 |      1175080 |       1857      766991           0         0           0 |         9
+  21:      406232 |       425154 |       7410           0           0         0           0 |         0
+  22:      417744 |            0 |          0           0           0         0           0 |         0
+probe, rank-one phase by depth: nodes | share whose live list has at most 64 elements | mean live list | handoff nodes
+  probe  6:            21 | 100.00% |     2.00 |           21
+  probe  7:           274 | 100.00% |     2.00 |           19
+  probe  8:          2214 | 100.00% |     2.00 |            0
+  probe  9:         13560 | 100.00% |     2.00 |            0
+  probe 10:         63667 | 100.00% |     2.00 |            0
+  probe 11:        245341 | 100.00% |     2.00 |            0
+  probe 12:        706183 | 100.00% |     2.00 |            0
+  probe 13:       1829151 | 100.00% |     2.00 |            0
+  probe 14:       3450110 | 100.00% |     2.00 |            0
+  probe 15:       5262855 | 100.00% |     2.00 |            0
+  probe 16:       5863634 | 100.00% |     2.00 |            0
+  probe 17:       4417626 | 100.00% |     2.00 |            0
+  probe 18:       2102364 | 100.00% |     2.00 |            0
+  probe 19:        811787 | 100.00% |     2.00 |            0
+  probe 20:        442501 | 100.00% |     2.00 |            0
+  probe 21:        406232 | 100.00% |     2.00 |            0
+probe: 25617520 nodes of the rank-one phase above the leaves; 40 handoff nodes; 25617520 nodes at and below them (100.00%); 417744 of the 417744 sets below them (100.00%)
+      210.83 real       180.03 user         0.44 sys
+           935936000  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               62991  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               59633  involuntary context switches
+       1760020614384  instructions retired
+        611842109600  cycles elapsed
+           935625760  peak memory footprint

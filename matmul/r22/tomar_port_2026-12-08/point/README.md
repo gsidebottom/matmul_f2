@@ -12,11 +12,14 @@ On this machine it costs 400 to 2,700 CPU-hours by the samples of
 (`inputs/e1g/ip_core.tar.zst` of rank333-f2-kernel, file `ip/ipns`:
 R 20, 255 labels = the nonzero cosets of S, 416,943 rows, the group as
 1,152 permutations of the labels).  **It finds 7,409,768 solutions, his
-number of leaves, in 3.8 CPU-hours.**
+number of leaves, in 3.8 CPU-hours.**  With the completion search on every
+solution the point costs 4.75 CPU-hours, and every solution is refuted
+(the full run of 2026-12-10, below).
 
 Build: `rustc --edition 2021 -O -C target-cpu=native ipenum.rs -o ipenum`.
 The binary of every run below is byte-identical to a fresh build of this
-source.
+source, except the full run with the kernel inside, which uses the ipenum
+of ../classes.
 
 ## The instance
 
@@ -93,7 +96,27 @@ over the node limit, 14.3 nodes a solution, 53% refuted at the root, 1.33
 ms a solution.  The 7,409,768 solutions then cost about 2.7 CPU-hours
 with that program.
 
-Enumeration and completion of the point: about 6.5 CPU-hours here.
+Enumeration and completion of the point: about 6.5 CPU-hours by these
+two programs.
+
+### The full run with the kernel inside (2026-12-10)
+
+`run_point_complete.sh` runs the enumeration of step 5 with the
+completion kernel of ../kernel inside (the ipenum of ../classes with
+`--complete --E 1`): every solution is refuted on the spot, and a
+solution over 1,000,000 completion nodes would go to the standalone
+kernel.  Records: `runs/full/`.
+
+- 5,693 jobs; 1,430,515,064 nodes and the check value bbe4c191a5e71136,
+  both as in the enumeration run of step 5;
+- **7,409,768 solutions, his number of leaves; every one is refuted, none
+  is completed, none passes the node limit** (`runs/full/results.txt`:
+  GATE ok);
+- 108,520,005 completion nodes, 14.6 a solution; 57% of the solutions
+  need at most one node;
+- 1,648 s on 14 threads (10 performance and 4 efficiency cores), 17,079 s
+  user and 16 s system time = **4.75 CPU-hours**, peak memory 309 MB.
+  A job of 4 threads ran beside it.
 
 ## A second instance: plane class 460
 
@@ -118,7 +141,7 @@ rows themselves.
 
 ## Not included
 
-Certificates for the discards, and the completion search on all
-solutions (a sample of 30,000).  The option `--dual` of the scratch copy
+Certificates for the discards and for the refutations of the
+solutions.  The option `--dual` of the scratch copy
 (a greedy bound over several rows) is not in this source: it was not
 needed and is not tested.

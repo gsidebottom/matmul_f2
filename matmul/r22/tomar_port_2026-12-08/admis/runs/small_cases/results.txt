@@ -1,0 +1,10 @@
+== caseI
+search: order 321, rank-one count 0..12: 6975195 nodes, 20.8 s wall on 14 threads
+sets: 20880 respect the kept rows; 0 complete sets of an excluded type were dropped, and 0 subtrees whose type was already excluded
+completion search on the sets that pass the root test: 3580 refuted, 0 SATISFIABLE, 0 over the node limit; 231648 nodes
+       21.54 real        66.43 user         0.66 sys
+== caseI13
+search: order 321, rank-one count 13..13: 217399436 nodes, 368.3 s wall on 14 threads
+sets: 939185 respect the kept rows; 0 complete sets of an excluded type were dropped, and 0 subtrees whose type was already excluded
+completion search on the sets that pass the root test: 146319 refuted, 0 SATISFIABLE, 0 over the node limit; 3144573 nodes
+      368.80 real       989.16 user         1.36 sys

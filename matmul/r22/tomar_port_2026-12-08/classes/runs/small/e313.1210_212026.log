@@ -1,0 +1,60 @@
+model: R 17, 31 labels, 44 elements, 284 of 341 rows can bind, 3 of 4 group elements act (identity and repeats left out); loaded in 0.0 s
+  orbit 0: 2 labels, bound [2], elements 0..3, first vectors [2, 32]
+  orbit 1: 1 labels, bound [2], elements 4..5, first vectors [102]
+  orbit 2: 1 labels, bound [2], elements 6..7, first vectors [50]
+  orbit 3: 1 labels, bound [2], elements 8..9, first vectors [16]
+  orbit 4: 2 labels, bound [2], elements 10..13, first vectors [4, 64]
+  orbit 5: 2 labels, bound [2], elements 14..17, first vectors [38, 98]
+  orbit 6: 4 labels, bound [2], elements 18..25, first vectors [6, 36, 66, 96]
+  orbit 7: 2 labels, bound [2], elements 26..29, first vectors [18, 48]
+  orbit 8: 1 labels, bound [2], elements 30..31, first vectors [34]
+  orbit 9: 4 labels, bound [2], elements 32..39, first vectors [22, 52, 82, 112]
+  orbit 10: 1 labels, bound [0], elements -..-, first vectors [84]
+  orbit 11: 2 labels, bound [1], elements 40..41, first vectors [54, 114]
+  orbit 12: 2 labels, bound [0], elements -..-, first vectors [86, 116]
+  orbit 13: 2 labels, bound [1], elements 42..43, first vectors [20, 80]
+  orbit 14: 1 labels, bound [0], elements -..-, first vectors [118]
+  orbit 15: 2 labels, bound [0], elements -..-, first vectors [70, 100]
+  orbit 16: 1 labels, bound [0], elements -..-, first vectors [68]
+top: 866 jobs, 866 in the range, 866 to run, 0 finished before; 0.0 s
+search: 199384 nodes and 29840 solutions in this run, 2.8 s wall on 4 threads
+jobs: 866 in all, 866 taken (0 finished in an earlier run), 866 finished now; seconds on their threads 8.8
+TOTAL with earlier runs: nodes 199384, solutions 29840, check value 291a6ea17ef33be2
+completion search on every solution (with earlier runs): 29840 refuted, 0 SATISFIABLE, 0 over the node limit; 3176272 nodes; 10148 of this run with at most one node
+depth: nodes | children tried | rejected by count, canonicity, look-ahead, several rows | mean rows that can bind | mean live group elements
+   0:            1 |            24 |           10            6            2            0 |       284 |      3
+   1:            6 |           123 |           54           28           10            0 |       225 |      3
+   2:           31 |           556 |          278           97           76            0 |       190 |      2
+   3:          105 |          1748 |          869          233          329            0 |       175 |      2
+   4:          317 |          4845 |         2496          497          986            0 |       159 |      2
+   5:          866 |         12156 |         6096          843         3169            0 |       143 |      1
+   6:         2048 |         26556 |        14030         1250         7037            0 |       129 |      1
+   7:         4239 |         51177 |        26325         1917        15350            0 |       119 |      1
+   8:         7585 |         85224 |        45328         2441        25492            0 |       109 |      0
+   9:        11963 |        124312 |        66649         3068        38244            0 |       100 |      0
+  10:        16351 |        156073 |        86382         3116        46160            0 |        90 |      0
+  11:        20415 |        173054 |        98522         3310        47474            0 |        77 |      0
+  12:        23748 |        172483 |       103165         2946        43734            0 |        61 |      0
+  13:        22638 |        139809 |        87066         2252        30590            0 |        45 |      0
+  14:        19901 |         96711 |        59208         1889        19198            0 |        25 |      0
+  15:        16416 |         52043 |        28092         1037            0            0 |         7 |      0
+  16:        22914 |         30695 |            0          855            0            0 |         0 |      0
+  17:        29840 |             0 |            0            0            0            0 |         0 |      0
+        2.82 real         7.28 user         0.04 sys
+             4636672  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 484  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                 859  involuntary context switches
+         88759796477  instructions retired
+         24759807412  cycles elapsed
+             3883344  peak memory footprint

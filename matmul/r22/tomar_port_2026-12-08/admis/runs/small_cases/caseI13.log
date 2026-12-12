@@ -1,0 +1,50 @@
+model: 3781613 rows, 56448 group elements, order 321; loaded in 0.5 s
+top: 107 jobs at depth 3, 107 taken; 1.1 s
+search: order 321, rank-one count 13..13: 217399436 nodes, 368.3 s wall on 14 threads
+jobs: 107 at depth 3, 107 taken (0 finished in an earlier run), 107 finished; seconds on their threads 994.2
+sets: 939185 respect the kept rows; 0 complete sets of an excluded type were dropped, and 0 subtrees whose type was already excluded
+completion search on the sets that pass the root test: 146319 refuted, 0 SATISFIABLE, 0 over the node limit; 3144573 nodes
+      146319 pass the root test
+      146319 final; check value a29fa21bf1247832
+depth: nodes | children tried | rejected by canonicity, count, look-ahead, case, several rows | mean active rows
+   0:           1 |          511 |        451           9           0        49           0 |   3781613
+   1:           2 |          608 |        475          25           0        98           0 |   3683787
+   2:          10 |         1725 |        950         180           0       488           0 |   2742841
+   3:         107 |         9070 |       1832        1377           0      5165           0 |    826206
+   4:         696 |        43972 |       2958        5882           0     32913           0 |    313148
+   5:        2219 |       121044 |       2882       12325           0    102004           0 |    151545
+   6:        3833 |       189141 |       2479       12766           0    169160           0 |     94564
+   7:        4736 |       211342 |       2065        7468           0    196669           0 |     63320
+   8:        5140 |       205084 |       2344           0           1    196814           0 |     42181
+   9:        5925 |       205840 |       6500       76340       16769         0           0 |     25580
+  10:      106231 |      2529716 |      24228     1261475      290691     49138           0 |      5535
+  11:      904184 |     17473699 |      97199    10177193     2461541      7919           0 |      2471
+  12:     4729847 |     78356301 |     267668    49625416    12359340       856           0 |      1379
+  13:    16103021 |    232957259 |     557455   156629794    39331310        40           0 |       862
+  14:    36438660 |    461557335 |     785095   327256305    79020355         0           0 |       574
+  15:    54495580 |    599793601 |     794679   445846235   100359306         0           0 |       390
+  16:    52793381 |    496591981 |     532812   385431167    78271598         0           0 |       261
+  17:    32356404 |    252695310 |     252701   202322821    37355450         0           0 |       163
+  18:    12764338 |     78691017 |      84367    64838149     9956783         0           0 |        87
+  19:     3811718 |     16948029 |      23420    14335769     1558143         0           0 |        34
+  20:     1030697 |      2687332 |       9878     1773933           0         0           0 |         8
+  21:      903521 |       945397 |       6212           0           0         0           0 |         0
+  22:      939185 |            0 |          0           0           0         0           0 |         0
+      368.80 real       989.16 user         1.36 sys
+          2980790272  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              277928  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               47463  involuntary context switches
+      10947337070448  instructions retired
+       3880721036904  cycles elapsed
+          2977762184  peak memory footprint

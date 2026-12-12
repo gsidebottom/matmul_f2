@@ -34,13 +34,20 @@ program is gated on exact counts from his proof.
 
 | Part of his proof | Program here | Result so far |
 |---|---|---|
-| Search at rank 22, cases I and I' | `admis` | his 3,580 and 146,319 admissible sets, in minutes |
+| Search at rank 22, cases I and I' | `admis` with `ckern` inside | his 3,580 and 146,319 admissible sets, every one refuted; 0.3 CPU-hours |
 | Search at rank 22, case II, with the line cap | `admis` | his 75,177,701 admissible sets, 54 CPU-hours |
-| Search at rank 22, case II, without the line cap | `admis` with `ckern` inside | running since 2026-12-09, about 250 CPU-hours expected |
-| The point (his Theorem 3.1) | `ipenum` | his 7,409,768 coset profiles, 3.8 CPU-hours |
+| Search at rank 22, case II, without the line cap | `admis` with `ckern` inside | 470,028,396 final sets, every one refuted, his 75,177,701 among them; 289.3 CPU-hours |
+| The same search with its rank-one phase on the GPU | `admis --gpu` (Metal) | on 50 jobs the job log of the run above, line for line; the GPU searches about 100 ns a node; not yet run in full |
+| The point (his Theorem 3.1) | `ipenum` with `ckern` inside | his 7,409,768 coset profiles, every one refuted; 4.75 CPU-hours |
 | Completion search at the leaves | `ckern` | his search tree, node for node, 7 to 12 times faster |
-| Class raises, 21 large classes | `ipenum` with `ckern` inside | one class done, the others estimated at 110 to 130 CPU-hours |
-| Class raises, 66 small classes | none yet | no instance files; a few CPU-minutes once they exist |
+| Class raises, 21 large classes | `ipenum` with `ckern` inside | his 6,180,960,325 leaves, class by class, every one refuted; 152.6 CPU-hours, 16 hours on the machine |
+| Class raises, 66 small classes | `decode_lean_ip.py`, then `ipenum` with `ckern` inside | his 16,528,928 leaves, as three sums by dimension, every one refuted; 3.6 CPU-hours |
+
+Each part of the route has run once in full, without the GPU: cases I
+and I', case II without the line cap, the point, and the 87 other class
+raises. Together they took 450.6 CPU-hours and about 38 hours on the
+machine (2026-12-09 23:56 to 2026-12-11 13:45). The run of case II with
+the GPU started on 2026-12-11 at 13:45.
 
 On the same machine his own search programs, without certificates, cost
 about 15,000 to 20,000 CPU-hours. That figure is extrapolated from
@@ -57,7 +64,7 @@ It is not a proof.
   his, and that the completion kernel gives his node count on every
   sampled instance.
 - In the run without the line cap, his count covers only the sets that
-  respect the line cap, about one fifth of the final sets.
+  respect the line cap, 16% of the final sets.
 - The mathematics of his paper and the table of Rudich and Rousseau are
   taken as given.
 
@@ -103,7 +110,14 @@ their own directory.
 The programs read Tomar's tables and instance files. Clone his two
 repositories and unpack what the READMEs name: the capacity rows of
 `rank333-f2/data/tables` and the instance files of
-`rank333-f2-kernel/inputs/e1g`.
+`rank333-f2-kernel/inputs/e1g`. The run scripts unpack them on first use.
+
+The 66 small classes have no instance files. `classes/decode_lean_ip.py`
+writes them from the Lean constants of `rank333-f2`. It also reads 75
+tables of his data archive, `rank333-f2-v1.0-data-lean.tar.zst` (1.08 GB,
+Zenodo record 23236154): the rows and the group of the 9 small plane
+classes, and a second copy of the rows of the other 57 classes, which it
+compares with the Lean constants.
 
 ## License and provenance
 

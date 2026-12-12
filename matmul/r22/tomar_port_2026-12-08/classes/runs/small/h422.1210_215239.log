@@ -1,0 +1,44 @@
+model: R 18, 63 labels, 21 elements, 38 of 2760 rows can bind, 7 of 8 group elements act (identity and repeats left out); loaded in 0.0 s
+  orbit 0: 1 labels, bound [1], elements 0..0, first vectors [2]
+  orbit 1: 2 labels, bound [2], elements 1..4, first vectors [32, 34]
+  orbit 2: 2 labels, bound [1], elements 5..6, first vectors [288, 292]
+  orbit 3: 2 labels, bound [1], elements 7..8, first vectors [16, 18]
+  orbit 4: 1 labels, bound [1], elements 9..9, first vectors [4]
+  orbit 5: 1 labels, bound [1], elements 10..10, first vectors [6]
+  orbit 6: 2 labels, bound [1], elements 11..12, first vectors [48, 50]
+  orbit 7: 8 labels, bound [1], elements 13..20, first vectors [128, 130, 144, 146]
+  orbit 8: 8 labels, bound [0], elements -..-, first vectors [384, 390, 402, 404]
+  orbit 9: 2 labels, bound [0], elements -..-, first vectors [52, 54]
+  orbit 10: 4 labels, bound [0], elements -..-, first vectors [256, 258, 260, 262]
+  orbit 11: 2 labels, bound [0], elements -..-, first vectors [36, 38]
+  orbit 12: 2 labels, bound [0], elements -..-, first vectors [20, 22]
+  orbit 13: 2 labels, bound [0], elements -..-, first vectors [290, 294]
+  orbit 14: 8 labels, bound [0], elements -..-, first vectors [132, 134, 148, 150]
+  orbit 15: 8 labels, bound [0], elements -..-, first vectors [386, 388, 400, 406]
+  orbit 16: 4 labels, bound [0], elements -..-, first vectors [272, 274, 276, 278]
+  orbit 17: 4 labels, bound [0], elements -..-, first vectors [304, 306, 308, 310]
+top: 0 jobs, 0 in the range, 0 to run, 0 finished before; 0.0 s
+search: 1 nodes and 0 solutions in this run, 0.0 s wall on 4 threads
+jobs: 0 in all, 0 taken (0 finished in an earlier run), 0 finished now; seconds on their threads 0.0
+TOTAL with earlier runs: nodes 1, solutions 0, check value 0000000000000000
+completion search on every solution (with earlier runs): 0 refuted, 0 SATISFIABLE, 0 over the node limit; 0 nodes; 0 of this run with at most one node
+depth: nodes | children tried | rejected by count, canonicity, look-ahead, several rows | mean rows that can bind | mean live group elements
+   0:            1 |            19 |           16            1            2            0 |        38 |      7
+        0.00 real         0.00 user         0.00 sys
+             5586944  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 521  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                  12  involuntary context switches
+            52296596  instructions retired
+            19504443  cycles elapsed
+             4817208  peak memory footprint

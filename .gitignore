@@ -11,4 +11,19 @@ __pycache__/
 # the binary it ran with beside its logs; the source of that binary is
 # recorded there too, the binary is not committed.
 target/
-admis_bin
+*_bin
+
+# Unpacked copies of Tomar's tables and instance files (from clones of his
+# two repositories); the run scripts unpack them on first use.
+matmul/r22/tomar_port_2026-12-08/inputs/
+
+# Subproblems dumped by the probe of gpu/ (binary, tens of MB; make_probe.py and
+# the scripts under gpu/runs/ write them again), and the probe's source, which
+# gpu/make_probe.py writes from admis/admis.rs.
+*.dump
+matmul/r22/tomar_port_2026-12-08/gpu/admis_probe.rs
+
+# The job logs of the 21 large classes (189 MB as text) are committed
+# compressed, as classes/runs/full/cNNN.jobs.zst.  run_classes.sh and the
+# gates read the plain files; `zstd -d -k` writes them again.
+matmul/r22/tomar_port_2026-12-08/classes/runs/full/c*.jobs

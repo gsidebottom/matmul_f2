@@ -1,0 +1,18 @@
+The search alone against the search with the root test and the completion search on every set, 2026-12-10 23:21-23:29
+(split_three_jobs.sh; admis_probe2_bin = ../admis/admis.rs with the probe of make_probe.py, which changes no decision).
+One thread each, the jobs run one after the other, while a 14-thread job (the class raises) used every core.
+
+job (part of the frontier)   search alone   with root test and completions   leaf work   share of the leaf work
+4 (0-99)                     26.5 s          75.8 s                           49.3 s      65%
+105 (100-499)                42.6 s          58.4 s                           15.8 s      27%
+515 (500-5405)               82.5 s          86.8 s                            4.3 s       5%
+
+The counts and check values with completions equal the job log of the run without the line cap
+(../../../admis/runs/nocap_full/nocap_full.jobs), for all three jobs.
+
+Leaf work per set: 59 us (job 4), 75 us (job 105), 57 us (job 515); 16% of the sets are final in the whole run.
+Weighted by the thread-hours of the three parts in the run (43.8, 66.0, 185.0), the search is about 80% of the
+stage (about 239 of 295 thread-hours) and the leaf work about 20% (about 56).  Three jobs only: an estimate.
+
+Round 2 of the script measured nothing: admis reads its job log at the start and skips the jobs that the log lists
+as finished, so the second round ran the top of the tree only.  The script was stopped by its PID.

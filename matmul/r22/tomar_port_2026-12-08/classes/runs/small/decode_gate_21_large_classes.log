@@ -1,0 +1,21 @@
+h460: dim E 3 R 19 N 63 rows 2823 group 48 label bounds {0: 18, 1: 31, 2: 14} (8 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h420: dim E 3 R 19 N 63 rows 2823 group 192 label bounds {0: 6, 1: 54, 2: 3} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h463: dim E 3 R 19 N 63 rows 2823 group 16 label bounds {0: 18, 1: 35, 2: 10} (2 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h469: dim E 3 R 19 N 63 rows 2823 group 6 label bounds {0: 18, 1: 36, 2: 9} (4 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h450: dim E 3 R 19 N 63 rows 2823 group 16 label bounds {0: 10, 1: 45, 2: 8} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h451: dim E 3 R 19 N 63 rows 2823 group 12 label bounds {0: 6, 1: 48, 2: 9} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h472: dim E 3 R 19 N 63 rows 2823 group 6 label bounds {0: 15, 1: 37, 2: 11} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h475: dim E 3 R 19 N 63 rows 2823 group 3 label bounds {0: 16, 1: 37, 2: 10} (1 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h464: dim E 3 R 19 N 63 rows 2823 group 4 label bounds {0: 13, 1: 37, 2: 12, 4: 1} (1 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h455: dim E 3 R 19 N 63 rows 2823 group 2 label bounds {0: 10, 1: 42, 2: 11} (2 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h465: dim E 3 R 19 N 63 rows 2823 group 6 label bounds {0: 15, 1: 32, 2: 16} (4 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h471: dim E 3 R 19 N 63 rows 2823 group 4 label bounds {0: 18, 1: 36, 2: 9} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h458: dim E 3 R 19 N 63 rows 2823 group 3 label bounds {0: 16, 1: 33, 2: 13, 4: 1} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h473: dim E 3 R 19 N 63 rows 2823 group 4 label bounds {0: 18, 1: 40, 2: 5} (2 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h456: dim E 3 R 19 N 63 rows 2823 group 2 label bounds {0: 20, 1: 36, 2: 7} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h470: dim E 3 R 19 N 63 rows 2823 group 2 label bounds {0: 20, 1: 32, 2: 10, 4: 1} (0 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h476: dim E 3 R 19 N 63 rows 2823 group 3 label bounds {0: 13, 1: 46, 2: 4} (1 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h454: dim E 3 R 19 N 63 rows 2823 group 1 label bounds {0: 15, 1: 37, 2: 11} (1 labels bounded lower by a larger row) | slots: 2823 slots, 13562 zero slots after them | text instance: EQUAL
+h485: dim E 2 R 20 N 127 rows 29210 group 24 label bounds {0: 68, 1: 50, 2: 8, 3: 1} (2 labels bounded lower by a larger row) | slots: 29210 slots, 0 zero slots after them | text instance: EQUAL
+h490: dim E 2 R 20 N 127 rows 29210 group 12 label bounds {0: 63, 1: 55, 2: 9} (0 labels bounded lower by a larger row) | slots: 29210 slots, 0 zero slots after them | text instance: EQUAL
+h487: dim E 2 R 20 N 127 rows 29210 group 16 label bounds {0: 53, 1: 71, 2: 3} (0 labels bounded lower by a larger row) | slots: 29210 slots, 0 zero slots after them | text instance: EQUAL

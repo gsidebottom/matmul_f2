@@ -1,0 +1,49 @@
+model: R 18, 31 labels, 33 elements, 128 of 341 rows can bind, 11 of 12 group elements act (identity and repeats left out); loaded in 0.0 s
+  orbit 0: 3 labels, bound [3], elements 0..8, first vectors [1, 2, 3]
+  orbit 1: 12 labels, bound [1], elements 9..20, first vectors [4, 5, 6, 7]
+  orbit 2: 6 labels, bound [1], elements 21..26, first vectors [256, 257, 260, 263]
+  orbit 3: 4 labels, bound [0], elements -..-, first vectors [288, 289, 290, 291]
+  orbit 4: 6 labels, bound [1], elements 27..32, first vectors [258, 259, 261, 262]
+top: 119 jobs, 119 in the range, 119 to run, 0 finished before; 0.0 s
+search: 28578 nodes and 2866 solutions in this run, 12.7 s wall on 4 threads
+jobs: 119 in all, 119 taken (0 finished in an earlier run), 119 finished now; seconds on their threads 22.1
+TOTAL with earlier runs: nodes 28578, solutions 2866, check value f3a3e32c6fa6a581
+completion search on every solution (with earlier runs): 2866 refuted, 0 SATISFIABLE, 0 over the node limit; 8315480 nodes; 757 of this run with at most one node
+depth: nodes | children tried | rejected by count, canonicity, look-ahead, several rows | mean rows that can bind | mean live group elements
+   0:            1 |            27 |           17            8            0            0 |       128 |     11
+   1:            2 |            50 |           32            7            2            0 |        74 |     11
+   2:            9 |           195 |          136           27           10            0 |        44 |      8
+   3:           22 |           437 |          308           42           35            0 |        31 |      5
+   4:           52 |           933 |          676           46           92            0 |        27 |      3
+   5:          119 |          1977 |         1428           99          214            0 |        27 |      2
+   6:          236 |          3626 |         2596          101          494            0 |        26 |      1
+   7:          435 |          6187 |         4350          163          861            0 |        26 |      1
+   8:          813 |         10535 |         7611          123         1411            0 |        25 |      1
+   9:         1390 |         16515 |        11657          192         2713            0 |        25 |      0
+  10:         1953 |         21387 |        14390          184         4452            0 |        26 |      0
+  11:         2361 |         23865 |        14914          242         6087            0 |        26 |      0
+  12:         2622 |         23714 |        15120          215         4743            0 |        24 |      0
+  13:         3636 |         28339 |        19251          223         4563            0 |        21 |      0
+  14:         4302 |         29196 |        21682          129         3493            0 |        20 |      0
+  15:         3892 |         22347 |        17997           95         2432            0 |        16 |      0
+  16:         1823 |          7887 |         5784           59            0            0 |         7 |      0
+  17:         2044 |          2953 |            0           87            0            0 |         0 |      0
+  18:         2866 |             0 |            0            0            0            0 |         0 |      0
+       12.71 real        19.26 user         0.03 sys
+             4505600  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 462  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                2731  involuntary context switches
+        188968900607  instructions retired
+         65487848895  cycles elapsed
+             3752272  peak memory footprint

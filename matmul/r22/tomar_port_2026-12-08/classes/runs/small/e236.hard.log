@@ -1,0 +1,21 @@
+target: 15 functionals, symmetry on; 9 instances of 17 terms
+instances 9: UNSAT 9 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; 55.54 s on 4 threads
+nodes 28007308 in all, 3111923.11 an instance; 0 instances (0.0%) with at most one node
+       55.54 real        51.18 user         0.06 sys
+             2867200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 353  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                7696  involuntary context switches
+        574376340498  instructions retired
+        172787415648  cycles elapsed
+             2162976  peak memory footprint

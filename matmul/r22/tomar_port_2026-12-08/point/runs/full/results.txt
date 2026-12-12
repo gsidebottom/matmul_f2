@@ -1,0 +1,1 @@
+point (all) jobs 5693 of 5693 nodes 1430514496 solutions 7409768 his 7409768 refuted-inside 7409768 over-the-limit 0 kernel-refuted 0 kernel-sat 0 kernel-over 0 completion-nodes-inside 108520005 thread-s 20980 GATE ok

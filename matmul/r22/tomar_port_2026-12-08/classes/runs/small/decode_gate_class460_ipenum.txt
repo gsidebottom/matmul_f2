@@ -1,0 +1,9 @@
+class 460 through ipenum, from his text instance and from the decoded instance (decode_lean_ip.py h460), 2026-12-10
+== his text instance (rank333-f2-kernel, ip/hcap/run/c460/ipns), his order o_tighta
+model: R 19, 63 labels, 51 elements, 1382 of 2760 rows can bind, 47 of 48 group elements act (identity and repeats left out); loaded in 0.0 s
+search: 10989005 nodes and 2037189 solutions in this run, 2.6 s wall on 2 threads
+TOTAL with earlier runs: nodes 10989005, solutions 2037189, check value 68f89886b999e8bd
+== the decoded instance, the identity order (the Lean labels are in his order)
+model: R 19, 63 labels, 51 elements, 1382 of 2760 rows can bind, 47 of 48 group elements act (identity and repeats left out); loaded in 0.0 s
+search: 10989005 nodes and 2037189 solutions in this run, 2.6 s wall on 2 threads
+TOTAL with earlier runs: nodes 10989005, solutions 2037189, check value 68f89886b999e8bd

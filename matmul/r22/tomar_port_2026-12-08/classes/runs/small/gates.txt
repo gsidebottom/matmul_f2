@@ -1,0 +1,3 @@
+dimension 5: 21 classes of 21, solutions 349120, his leaves 349120, classes not all refuted 0, completion nodes inside 663499754, CPU-s 1437.7, GATE ok
+dimension 4: 36 classes of 36, solutions 15998835, his leaves 15998835, classes not all refuted 0, completion nodes inside 5207172360, CPU-s 11556.9, GATE ok
+dimension 3: 9 classes of 9, solutions 180973, his leaves 180973, classes not all refuted 0, completion nodes inside 3860202, CPU-s 16.3, GATE ok

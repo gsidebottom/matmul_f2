@@ -1,0 +1,237 @@
+model: 3781613 rows, 56448 group elements, order 321; loaded in 0.6 s
+count-rows: 441 rows
+top: 5406 jobs at depth 5, 4 taken; 25.0 s
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 10 children, region top 125942 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 8 children, region top 125844 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 10 children, region top 122350 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 14 does not fit: 8 children, region top 114905 of 113594, 0 sets
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: one node of level 14 does not fit: 11 children, region top 130022 of 121706, 0 sets
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: one node of level 14 does not fit: 10 children, region top 125637 of 121706, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 14 does not fit: 9 children, region top 125355 of 121706, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 10 does not fit: 7 children, region top 84738 of 84258, 0 sets
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 11 children, region top 128679 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 10 children, region top 124141 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 14 does not fit: 9 children, region top 115513 of 113594, 0 sets
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 10 children, region top 125880 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 10 children, region top 128119 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 10 children, region top 122596 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 9 children, region top 122569 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 14 does not fit: 8 children, region top 114855 of 113594, 0 sets
+gpu: a batch of 1 subproblems failed: the subproblems of level 13 have more rows than half its region (5041 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 13 have more rows than half its region (5041 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 13 have more rows than half its region (5041 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 13 have more rows than half its region (5041 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 13 have more rows than half its region (5041 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 13 have more rows than half its region (5041 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 13 have more rows than half its region (5041 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 13 have more rows than half its region (5041 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 13 have more rows than half its region (5041 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 13 have more rows than half its region (5041 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 13 have more rows than half its region (5041 rows)
+gpu: a batch of 1 subproblems failed: one node of level 13 does not fit: 10 children, region top 123039 of 120984, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 13 does not fit: 12 children, region top 126357 of 120984, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 12 does not fit: 7 children, region top 112720 of 110902, 0 sets
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: one node of level 14 does not fit: 11 children, region top 128099 of 121706, 0 sets
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: one node of level 13 does not fit: 8 children, region top 114912 of 112344, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 14 does not fit: 9 children, region top 124241 of 121706, 0 sets
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: one node of level 14 does not fit: 11 children, region top 123806 of 121706, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 14 does not fit: 10 children, region top 126830 of 121706, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 13 does not fit: 6 children, region top 113382 of 112344, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 11 does not fit: 8 children, region top 94998 of 93620, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 13 does not fit: 7 children, region top 113279 of 112344, 0 sets
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 9 children, region top 123430 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 10 children, region top 127409 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 14 have more rows than half its region (4681 rows)
+gpu: a batch of 1 subproblems failed: one node of level 14 does not fit: 12 children, region top 128502 of 121706, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 14 does not fit: 12 children, region top 128977 of 121706, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 14 does not fit: 9 children, region top 122654 of 121706, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 12 does not fit: 7 children, region top 105144 of 102982, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 13 does not fit: 6 children, region top 112484 of 112344, 0 sets
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 10 children, region top 126971 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 9 children, region top 126734 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 9 children, region top 122505 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: the subproblems of level 15 have more rows than half its region (4369 rows)
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 10 children, region top 128660 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 11 children, region top 129263 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 9 children, region top 122952 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 15 does not fit: 8 children, region top 122697 of 122332, 0 sets
+gpu: a batch of 1 subproblems failed: one node of level 12 does not fit: 8 children, region top 96220 of 96118, 0 sets
+gpu: Apple M4 Pro; 39 batches, 102 subproblems, 302 sets, 0.3 s on the GPU in 1858 dispatches (43 run again with fewer nodes)
+gpu: ERROR (the last of them) one node of level 12 does not fit: 8 children, region top 96220 of 96118, 0 sets
+gpu phase: 1.2 s; 0 subproblems searched on the CPU; 1 jobs finished, 3 failed on the GPU [500, 501, 502], 0 not finished
+search: order 321, rank-one count 14..22, type condition: 31179 nodes, 26.2 s wall on 3 threads
+jobs: 5406 at depth 5, 4 taken (0 finished in an earlier run), 1 finished; seconds on their threads 0.0
+sets: 302 respect the kept rows and the type condition; 0 complete sets of an excluded type were dropped, and 57656 subtrees whose type was already excluded
+completion search on the sets that pass the root test: 29 refuted, 0 SATISFIABLE, 0 over the node limit; 292 nodes
+      29 pass the root test
+      29 final; check value fe015fb3689962ec
+      4 of the final sets respect the counted rows; check value 217a825d9c35e48a
+depth: nodes | children tried | rejected by canonicity, count, look-ahead, case, several rows | mean active rows
+   0:           1 |          511 |        460           0           0         0           0 |   3781613
+   1:           2 |          608 |        499           0           0         0           0 |   3683787
+   2:          11 |         1775 |       1119           0           0         0           0 |   2497816
+   3:         119 |         9690 |       2860           0           0         0           0 |    749897
+   4:        1087 |        63097 |       6573          69           0         0           0 |    221542
+   5:        5406 |          186 |          0           0           0         0           0 |     92634
+   6:           6 |          262 |          0          92           7         0           0 |     42638
+   7:         163 |          165 |          0          59           4         0           0 |      9356
+   8:         310 |           39 |          0          14           1         0           0 |      2629
+   9:         790 |            0 |          0           0           0         0           0 |       205
+  10:        1806 |            0 |          0           0           0         0           0 |         0
+  11:        3289 |            0 |          0           0           0         0           0 |         0
+  12:        4410 |            0 |          0           0           0         0           0 |         0
+  13:        4680 |            0 |          0           0           0         0           0 |         0
+  14:        3757 |            0 |          0           0           0         0           0 |         0
+  15:        2332 |            0 |          0           0           0         0           0 |         0
+  16:        1033 |            0 |          0           0           0         0           0 |         0
+  17:         470 |            0 |          0           0           0         0           0 |         0
+  18:         331 |            0 |          0           0           0         0           0 |         0
+  19:         293 |            0 |          0           0           0         0           0 |         0
+  20:         287 |            0 |          0           0           0         0           0 |         0
+  21:         294 |            0 |          0           0           0         0           0 |         0
+  22:         302 |            0 |          0           0           0         0           0 |         0
+       26.85 real        23.99 user         0.28 sys
+           943833088  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               84095  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  21  voluntary context switches
+               15438  involuntary context switches
+        262027361841  instructions retired
+         81959563884  cycles elapsed
+          1439040856  peak memory footprint

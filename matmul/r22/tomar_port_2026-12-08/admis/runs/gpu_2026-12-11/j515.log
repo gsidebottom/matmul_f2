@@ -1,0 +1,54 @@
+model: 3781613 rows, 56448 group elements, order 321; loaded in 0.6 s
+count-rows: 441 rows
+top: 5406 jobs at depth 5, 1 taken; 27.5 s
+gpu: Apple M4 Pro; 1 batches, 83 subproblems, 75819 sets, 1.7 s on the GPU in 809 dispatches (1 run again with fewer nodes)
+gpu phase: 3.5 s; 0 subproblems searched on the CPU; 1 jobs finished, 0 not finished
+search: order 321, rank-one count 14..22, type condition: 12051744 nodes, 31.0 s wall on 3 threads
+jobs: 5406 at depth 5, 1 taken (0 finished in an earlier run), 1 finished; seconds on their threads 3.8
+sets: 75819 respect the kept rows and the type condition; 0 complete sets of an excluded type were dropped, and 57522 subtrees whose type was already excluded
+completion search on the sets that pass the root test: 5878 refuted, 0 SATISFIABLE, 0 over the node limit; 94512 nodes
+      5878 pass the root test
+      5878 final; check value 71b7e0244513b40f
+      381 of the final sets respect the counted rows; check value 68134965b2a76bbb
+depth: nodes | children tried | rejected by canonicity, count, look-ahead, case, several rows | mean active rows
+   0:           1 |          511 |        460           0           0         0           0 |   3781613
+   1:           2 |          608 |        499           0           0         0           0 |   3683787
+   2:          11 |         1775 |       1119           0           0         0           0 |   2497816
+   3:         119 |         9690 |       2860           0           0         0           0 |    749897
+   4:        1087 |        63097 |       6573          69           0         0           0 |    221542
+   5:        5406 |           48 |          0           0           0         0           0 |     92634
+   6:           2 |           90 |          0          30           3         0           0 |     48747
+   7:          57 |           43 |          0          14           2         0           0 |     10686
+   8:         747 |            0 |          0           0           0         0           0 |       345
+   9:        6456 |            0 |          0           0           0         0           0 |         0
+  10:       39014 |            0 |          0           0           0         0           0 |         0
+  11:      169743 |            0 |          0           0           0         0           0 |         0
+  12:      553154 |            0 |          0           0           0         0           0 |         0
+  13:     1331033 |            0 |          0           0           0         0           0 |         0
+  14:     2352942 |            0 |          0           0           0         0           0 |         0
+  15:     2905598 |            0 |          0           0           0         0           0 |         0
+  16:     2434068 |            0 |          0           0           0         0           0 |         0
+  17:     1344668 |            0 |          0           0           0         0           0 |         0
+  18:      511597 |            0 |          0           0           0         0           0 |         0
+  19:      164960 |            0 |          0           0           0         0           0 |         0
+  20:       81041 |            0 |          0           0           0         0           0 |         0
+  21:       74219 |            0 |          0           0           0         0           0 |         0
+  22:       75819 |            0 |          0           0           0         0           0 |         0
+       31.59 real        27.60 user         0.29 sys
+           939999232  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               71008  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                8154  involuntary context switches
+        306870677488  instructions retired
+         92317223894  cycles elapsed
+          5621859648  peak memory footprint

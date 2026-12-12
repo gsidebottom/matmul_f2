@@ -1,0 +1,8 @@
+j105: exit 0; jobs 1 of 1 with equal lines, 0 differ, 0 missing, 0 not in the range, 0 twice; nodes 10399922, sets 210367, final 36619; GATE ok
+j515: exit 0; jobs 1 of 1 with equal lines, 0 differ, 0 missing, 0 not in the range, 0 twice; nodes 12045118, sets 75819, final 5878; GATE ok
+r500: exit 0; jobs 32 of 32 with equal lines, 0 differ, 0 missing, 0 not in the range, 0 twice; nodes 1460818054, sets 22101047, final 2951486; GATE ok
+cpu515: exit 0; jobs 1 of 1 with equal lines, 0 differ, 0 missing, 0 not in the range, 0 twice; nodes 12045118, sets 75819, final 5878; GATE ok
+r500s: exit 0; jobs 32 of 32 with equal lines, 0 differ, 0 missing, 0 not in the range, 0 twice; nodes 1460818054, sets 22101047, final 2951486; GATE ok
+r500t: exit 0; jobs 32 of 32 with equal lines, 0 differ, 0 missing, 0 not asked for, 0 twice; nodes 1460818054, sets 22101047, final 2951486; GATE ok
+s15: exit 0; jobs 15 of 15 with equal lines, 0 differ, 0 missing, 0 not asked for, 0 twice; nodes 2149562230, sets 66324161, final 12468142; GATE ok
+fail: exit 0; jobs 1 of 4 with equal lines, 0 differ, 3 missing, 0 not asked for, 0 twice; nodes 0, sets 0, final 0; GATE FAIL
