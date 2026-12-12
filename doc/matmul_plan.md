@@ -15,6 +15,30 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **VERUS PILOT ON CKERN: 78 OF ITS 942 LINES AND ONE PRUNING RULE
+  VERIFIED IN 16 MINUTES OF MY TIME; ABOUT 10 VERIFIED LINES PER LINE OF
+  CODE (2026-12-11, 22:40; matmul_f2 session)**: Greg: "Yes, start a
+  pilot that verifies ckern with Verus, to measure how much effort each
+  line takes." Folder matmul/r22/tomar_port_2026-12-08/verus_ckern
+  (README, effort_log.txt, build.sh; Verus 0.2026.11.22.1ce6a59 at
+  ~/tools/verus, --no-cheating). VERIFIED: the 512-bit set operations
+  (bits.rs); rank9 against an echelon-family witness; Info::pre_x (Res x
+  = b for b in the span of the column family); flip (the residual
+  update); the dimension lemma (an independent family below bit n has at
+  most n members, also with zero entries skipped); the tight rule on the
+  row side (rows of R combinations of u vectors c and rank u: every c in
+  the row space of R); positive controls (concrete instances meet the
+  preconditions of both lemmas). 134 items, 1.2 s of Verus, 1,336
+  verified lines without blanks and comments, 11 failed runs (bit
+  operations opaque outside bit-vector mode, trigger terms, shifts of 0,
+  compute_only needs spec functions). About 10 verified lines per line
+  of code; one rule took about 460 lines of mathematics. Three code
+  differences (rank9's break as a flag, flip through Vec::set, u16 shift
+  amounts): time them against ckern before any replacement. ESTIMATE for
+  all of ckern: 12,000 to 15,000 verified lines; the search-level proof
+  (dfs misses no completion, with the level caches and the symmetry) is
+  not measured: a second pilot on a reduced solver would measure it. Not
+  committed.
 - **ADMIS PRINTS AND CHECKS TWICE EVERY SCHEME THE COMPLETION SEARCH
   FINDS; LADERMAN TEST AND REGATE PASS, NO COST (2026-12-11, 22:10;
   matmul_f2 session, Greg's earlier "Yes, add the print after the GPU

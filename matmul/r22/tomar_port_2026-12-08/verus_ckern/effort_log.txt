@@ -1,0 +1,8 @@
+2026-12-11 22:21:49 pilot start
+2026-12-11 22:24:00 bits.rs done: m_and m_andn m_pop m_is_zero m_tst par16 verified (21 items, 0.6 s); 4 failed Verus runs on the way
+2026-12-11 22:28:23 linalg.rs done: rank9 verified against an echelon-family witness (55 items in all, 0.8 s); 3 failed Verus runs (trigger terms, xor of zero outside bit-vector mode)
+2026-12-11 22:29:22 resid.rs done: flip_rows + flip verified on the first run (63 items in all, 0.8 s); code changed: a row is copied, updated and written back (Vec::set) instead of updated through &mut
+2026-12-11 22:33:07 linalg.rs: pre_x verified with the reduction lemma lemma_comb_bit (77 items in all, 1.0 s); 4 failed Verus runs (zero case, trigger order, a ghost copy of the old selection)
+2026-12-11 22:35:49 dim.rs: dimension lemma (independent family of vectors below bit n has at most n members) verified on the first run (102 items in all, 1.9 s)
+2026-12-11 22:37:43 dim.rs generalized (zero entries) + tight.rs (tight rule, row side) verified on the first run; controls.rs: positive controls for both lemmas, 2 failed runs (compute_only needs spec functions, not let-bound values); 134 items in all, 1.1 s
+2026-12-11 22:38:53 correction, recounted from the transcript: bits.rs had 3 failed runs (not 4), pre_x 3 (not 4); 11 in all
