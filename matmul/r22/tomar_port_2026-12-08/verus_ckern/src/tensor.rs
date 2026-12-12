@@ -373,4 +373,17 @@ pub proof fn lemma_resid_step(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u16
     assert(t ^ (p ^ s) == (t ^ p) ^ s) by (bit_vector);
 }
 
+/// dotn is symmetric.
+pub proof fn lemma_dotn_comm(a: u16, xx: u16, n: int)
+    requires
+        0 <= n,
+    ensures
+        dotn(a, xx, n) == dotn(xx, a, n),
+    decreases n,
+{
+    if n > 0 {
+        lemma_dotn_comm(a, xx, n - 1);
+    }
+}
+
 } // verus!

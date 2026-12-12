@@ -44,6 +44,7 @@ pub proof fn lemma_flip_mask(b: u16, c: u16, y: u16)
 }
 
 /// r = r + b c^T on one residual (the inner loops of ckern's flip).
+#[inline(always)]
 pub fn flip_rows(r: &mut [u16; 9], b: u16, c: u16)
     ensures
         final(r)@ == add_outer(old(r)@, b, c),
@@ -69,6 +70,7 @@ pub open spec fn among(xs: Seq<u16>, n: int, x: int) -> bool {
 
 /// res[x] = res[x] + b c^T and rest[x] = rest[x] + c b^T for every x in xs (ckern's flip; there xs is the list
 /// of the functionals through the first factor of the term, in increasing order).
+#[inline(always)]
 pub fn flip(res: &mut Vec<[u16; 9]>, rest: &mut Vec<[u16; 9]>, xs: &Vec<u16>, b: u16, c: u16)
     requires
         old(res).len() == old(rest).len(),

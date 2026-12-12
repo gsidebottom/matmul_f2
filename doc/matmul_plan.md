@@ -15,6 +15,38 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **ALL OF CKERN VERIFIED WITH VERUS: THE VERIFIED KERNEL GIVES CKERN'S
+  VERDICTS AND NODE COUNTS ON THE GATE FAMILIES, 4 TO 12% SLOWER
+  (2026-12-12, 01:17; matmul_f2 session)**: Greg: "Yes, commit and push,
+  and verify all of ckern". Plan in verus_ckern/PLAN.md (stages 1-8),
+  README section "All of ckern". THEOREM (postcondition of Kern::solve):
+  results 0 (hyperplane count), 1 (root test), 2 (search) mean no b, c of
+  nonzero 9-bit vectors make (a, b, c) a decomposition of the target
+  (is_decomp32 on the 81 rows that Target::new forms from tt; r <= 32).
+  Proved from the definitions: Info and its masks, rank subadditivity
+  (count test), row rank = column rank, the tight rule on both sides,
+  c.x = 1, the slack-1 rule, the caches per level (ghost snapshots of the
+  residuals per level), the order of equal first factors (every
+  decomposition can be sorted), the GL3 symmetry at depth 0 (the action
+  maps decompositions to decompositions; run-time checks give the facts
+  the proof needs and turn the symmetry off if one fails). 592 items,
+  5.7 s of Verus; 10,406 verified lines (with both pilots) for ckern's
+  942, about 11 per line; 1 h 36 min of my time (23:41-01:17), about 45
+  failed runs. Negative controls in every stage, all rejected. RUNS
+  (examples/vs_ckern.rs, symmetry on): full_tensor_3k 3,000 instances,
+  64,060 nodes in both, ckern 0.574 s, verified 0.607 s; class460_20k
+  20,000 instances, 189,937 nodes in both (the gate's numbers), 0.505 s
+  against 0.565 s; class460_all 306,094 instances, 4,083,291 nodes in
+  both, 11.49 s against 12.63 s; every instance the same verdict and node
+  count; the full tensor x6 interleaved: 3.38-3.40 s against 3.54-3.58 s.
+  #[inline(always)] on the hot small functions took the ratio from 1.20
+  to 1.05. 14 code changes from ckern, listed in PLAN.md, none changes a
+  result. The proofs and the ghost fields compile to nothing; the time
+  difference comes from the executable code (new vectors at each node,
+  functions split for the proofs, copies in the root test). NOT VERIFIED:
+  sol and sol_ok (the check of a found scheme), the drivers (admis,
+  ipenum, classes). Committed and pushed 2026-12-12 on Greg's "Yes, commit
+  and push, then close the gap"; closing the gap is the next step.
 - **VERUS PILOT 2: A REDUCED SEARCH PROVED COMPLETE IN 7 MINUTES, 993
   VERIFIED LINES (2026-12-11, 23:15; matmul_f2 session)**: Greg: "Yes,
   commit and push, and start the second pilot". The search keeps ckern's

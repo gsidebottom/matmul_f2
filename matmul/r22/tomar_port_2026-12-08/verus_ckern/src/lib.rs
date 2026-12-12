@@ -11,6 +11,12 @@
 //! - [`tensor`] (pilot 2): the target, decompositions, contraction by a functional, residuals.
 //! - [`dimgen`] (pilot 2): the dimension lemma for any support, and rank subadditivity (the count test).
 //! - [`search`] (pilot 2): a reduced completion search with the count test, proved complete.
+//! - [`info`] (full ckern, stage 1): Info::compute, pre_y, masks_of.
+//! - [`kterm`] (full ckern, stage 2): terms up to 32, residuals over a set of assigned terms, the count test.
+//! - [`rank2`] (full ckern, stage 3): row rank = column rank.
+//! - [`rules`] (full ckern, stage 3): the rules of the candidate filters on the compressed lists.
+//! - [`filters`] (full ckern, stage 3): the filters pass the pair of every completion.
+//! - [`kern`] (full ckern, stage 4): the kernel's state, apply, unapply, the search.
 
 pub mod bits;
 pub mod linalg;
@@ -21,3 +27,16 @@ mod controls;
 pub mod tensor;
 pub mod dimgen;
 pub mod search;
+pub mod info;
+pub mod kterm;
+pub mod rank2;
+pub mod rules;
+pub mod filters;
+pub mod kern;
+pub mod cands;
+pub mod ksearch;
+pub mod target;
+pub mod kload;
+pub mod order;
+pub mod sym;
+pub mod symtab;

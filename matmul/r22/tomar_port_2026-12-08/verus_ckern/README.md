@@ -1,4 +1,4 @@
-# ckern with Verus: a pilot (2026-12-11)
+# ckern with Verus (2026-12-11 and 12)
 
 Greg asked on 2026-12-11: "start a pilot that verifies ckern with Verus,
 to measure how much effort each line takes."  ckern is the completion
@@ -165,3 +165,120 @@ admis and ipenum are larger, and they need more of Tomar's mathematics:
 the capacity lemma, the class tables and the type condition.  Their
 orderly generation under the group of order 56,448 is still the hardest
 proof, and neither pilot measures it.
+
+## All of ckern (2026-12-11 23:41 to 2026-12-12 01:17)
+
+Greg: "verify all of ckern".  The plan and the decisions are in
+`PLAN.md`.  The verified kernel is a complete search of its own: it runs,
+and on the gate's instances it gives ckern's verdicts and ckern's node
+counts.
+
+### The theorem
+
+The postcondition of `Kern::solve` (`kload.rs`):
+
+> Let T be a target and a_0 .. a_{r-1} first factors (r <= 32).  When
+> `solve` returns 0 (the hyperplane count), 1 (the root test) or 2 (the
+> search), no b and c of nonzero 9-bit vectors make (a, b, c) a
+> decomposition of T.
+
+- T is the 81 rows that `Target::new` forms from the 0/1 entries tt; the
+  postcondition `rows_of` states bit z of row 9 x + y is tt[81 x + 9 y + z].
+- A decomposition is `is_decomp32` (`kterm.rs`).  For every slice x and
+  row y of T, with sums over F2:
+
+$$T_{x,y} = \sum_{t:\ a_t[x] = 1,\ b_t[y] = 1} c_t .$$
+
+- The proof uses Tomar's rules (the count test, the tight rule on rows and
+  columns, c.x = 1, the slack-1 rule), the symmetry (b, c) -> (b S, S^-1 c)
+  at depth 0, and the order of terms with equal first factors.  Each rule
+  is proved from the definitions; none is assumed.
+
+Result 3 (found) and 4 (aborted) carry no claim.  For result 3, ckern's
+`sol_ok` checks the scheme at run time; that check is not verified here.
+
+### What is verified
+
+| Module | ckern code | Content |
+|---|---|---|
+| `info.rs` | `Info::compute`, `pre_y`, `masks_of` | the echelon families, kernels and masks; col(M) in the column mask, row(M) in the row mask |
+| `kterm.rs` | none | sums over up to 32 terms, residuals over a set of assigned terms, rank subadditivity (the count test) |
+| `rank2.rs`, `rules.rs`, `filters.rs` | none | row rank = column rank; the tight rule on both sides, c.x = 1 and b.y = 1, the slack-1 rule |
+| `kern.rs` | `Solver`, `apply`, `unapply`, the level store | the state, its invariant, the caches per level and their invariant (ghost snapshots of the residuals per level) |
+| `cands.rs` | `rank_of`, `ensure_info`, `classify`, `count`, `list` | every completion's pair passes the filters; a zero count means no completion; the list holds every completion's pair |
+| `order.rs` | none | swapping the pairs of terms with equal first factors keeps a decomposition, so every decomposition can be sorted |
+| `sym.rs`, `symtab.rs` | `Tables::new` (GL3, orbit_min), the symmetry check of `Target::new` | the action maps a decomposition to a decomposition; checks at run time give the facts the proof needs |
+| `ksearch.rs` | `dfs` | the search misses no sorted completion; at the root the symmetry and the sort give every completion |
+| `target.rs`, `kload.rs` | `Tables::new`, `Target::new`, `Solver::new`, `load`, `root_alive` | the tables, T(X) and its data, the hyperplane count, the root test, `solve` |
+
+### Changes from ckern
+
+`PLAN.md` lists 14 changes.  Each keeps ckern's results; the node counts
+below check this.  The main ones:
+
+- The symmetry check compares the image of each slice row by row.  New
+  checks turn the symmetry off unless every S keeps nonzero vectors
+  nonzero and every nonzero b has an S that takes it into orbit_min.  For
+  GL3 they always pass.
+- Some functions are split for the proofs: `dead_scan`, `choose_term`,
+  `branch` (apply, search, unapply), `enter` and `leave` (the level
+  bookkeeping of apply and unapply, in loops of their own).
+- `count` clamps its cap at 2^40 and tests "no c but 0" in place of "one
+  c"; `list` and `classify` return new vectors; hyp0 and xs_of take the dot
+  product bit by bit.
+
+### Runs against ckern
+
+`examples/vs_ckern.rs` runs ckern (`../admis/ckern_lib.rs`) and the
+verified kernel on the same instances, with the symmetry on as the drivers
+run ckern (`runs/stage8_vs_ckern`):
+
+| Family | Instances | Nodes (both) | ckern | Verified kernel |
+|---|---|---|---|---|
+| `full_tensor_3k` (the 3x3 tensor) | 3,000 | 64,060 | 0.574 s | 0.607 s |
+| `class460_20k` (Tomar's class 460) | 20,000 | 189,937 | 0.505 s | 0.565 s |
+| `class460_all` (class 460, the first 4 jobs) | 306,094 | 4,083,291 | 11.487 s | 12.625 s |
+
+- Every instance has the same verdict and the same number of nodes.  The
+  node totals are the gate's numbers for the runs with the root test first
+  (`../leancal/runs/gate/gate.txt`); the drivers run ckern that way.
+- With the full tensor six times over, three interleaved pairs: ckern
+  3.384 to 3.398 s, the verified kernel 3.542 to 3.582 s, so 4 to 6% slower.
+- `#[inline(always)]` on the small hot functions (as ckern inlines) took
+  the ratio from 1.20 to 1.05.  Earlier stages: no caches 1.9 times, caches
+  without the inlining 1.2 times.
+- The proofs, the specifications and the ghost fields compile to nothing.
+  The time difference comes from the executable code.  There the kernels
+  differ by the changes above: new vectors at each node, functions split
+  for the proofs, copies in the root test.  I did not measure the cost of
+  each change.
+- With the symmetry off (`--nosym`) the two kernels also agree, on every
+  instance (`runs/stage7_vs_ckern`).
+
+### Effort
+
+| | ckern lines | Verified lines | My time | Failed Verus runs |
+|---|---|---|---|---|
+| All of ckern, with both pilots | 942 | 10,406 | 1 h 36 min (stages 1 to 8) | about 45 |
+
+- Lines are counted without blanks and comments: about 11 verified lines
+  for each line of ckern, as the pilots estimated.
+- Verus checks the 592 items in 5.7 s (18 s of CPU).
+- Each stage ran negative controls in a scratch copy; Verus rejected every
+  one (a flipped filter, a skipped candidate, a leaf without `found`, a
+  prune at count 1, an order test with a flipped comparison, the
+  symmetry scan at every depth or on every term, no invariance check, no
+  clearing of a new level's valid bits, levels restored wrong, ranks read
+  from the wrong level).
+- The failed runs had the pilots' causes (triggers, loop isolation, bit
+  operations outside bit-vector mode), plus one resource limit (`load`,
+  split into functions) and two fragile steps (moved into lemmas of their
+  own).
+
+### Not verified
+
+- ckern's `sol` copy and `sol_ok` (the check of a found scheme).
+- The drivers: admis, ipenum and the classes, which make the instances and
+  join the results into rank >= 23.
+- vstd's specifications (for example of `count_ones` and
+  `trailing_zeros`) and the Verus toolchain are trusted.

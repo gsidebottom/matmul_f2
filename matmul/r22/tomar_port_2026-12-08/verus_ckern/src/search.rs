@@ -44,7 +44,7 @@ pub open spec fn store_ok(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u16>, r
     &&& forall|xx: int, y: int| 1 <= xx < 512 && 0 <= y < 9 ==> #[trigger] res[xx][y] < 512
 }
 
-proof fn lemma_nbits_add(m: u16, l: int, n: int)
+pub proof fn lemma_nbits_add(m: u16, l: int, n: int)
     requires
         0 <= l < 16,
         0 <= n <= 16,
@@ -62,7 +62,7 @@ proof fn lemma_nbits_add(m: u16, l: int, n: int)
     }
 }
 
-proof fn lemma_within_bits(x: u16, s: u16)
+pub proof fn lemma_within_bits(x: u16, s: u16)
     requires
         forall|l: int| 0 <= l < 16 && #[trigger] bit(x, l) ==> bit(s, l),
     ensures
@@ -130,7 +130,7 @@ proof fn lemma_count_sound(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u16>, 
 }
 
 /// dot(a, X), bit by bit.
-fn dot_exec(a: u16, xx: u16) -> (r: bool)
+pub fn dot_exec(a: u16, xx: u16) -> (r: bool)
     ensures
         r == dot(a, xx),
 {
@@ -228,7 +228,7 @@ fn flip_all(res: &mut Vec<[u16; 9]>, ad: u16, bb: u16, cc: u16)
     }
 }
 
-proof fn lemma_add_outer_twice(r: Seq<u16>, bb: u16, cc: u16)
+pub proof fn lemma_add_outer_twice(r: Seq<u16>, bb: u16, cc: u16)
     requires
         r.len() == 9,
     ensures

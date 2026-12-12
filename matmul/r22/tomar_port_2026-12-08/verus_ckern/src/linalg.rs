@@ -242,6 +242,7 @@ pub proof fn lemma_count_nz_zeros(v: Seq<u16>, n: int)
 
 /// The rank of the 9x9 matrix m over F2 (ckern's rank9), with the break of the inner loop written as a flag.
 #[verifier::loop_isolation(false)]
+#[inline(always)]
 pub fn rank9(m: &[u16; 9]) -> (rk: u8)
     requires
         forall|j: int| 0 <= j < 9 ==> m[j] < 512,
@@ -432,9 +433,11 @@ pub proof fn lemma_comb_bit(v: Seq<u16>, k: u16, n: int, i: int, p: int)
     }
 }
 
-/// x with comb(cols, x) = b, for b in the span of the echelon family cb (pivots ch, decreasing), whose entries
-/// are the combinations cc of cols (ckern's Info::pre_x; cols are the columns of a residual).
+/// x with comb(cols, x) = b when b is in the span of the echelon family cb (pivots ch, decreasing), whose entries
+/// are the combinations cc of cols (ckern's Info::pre_x; cols are the columns of a residual).  For b outside the
+/// span the result is some x: ckern also calls it there, and nothing depends on it.
 #[verifier::loop_isolation(false)]
+#[inline(always)]
 pub fn pre_x(cb: &[u16; 9], cc: &[u16; 9], ch: &[u8; 9], ncb: u8, b: u16, Ghost(cols): Ghost<Seq<u16>>) -> (x:
     u16)
     requires
@@ -442,13 +445,15 @@ pub fn pre_x(cb: &[u16; 9], cc: &[u16; 9], ch: &[u8; 9], ncb: u8, b: u16, Ghost(
         forall|i: int| 0 <= i < ncb ==> ch[i] < 9 && lead(#[trigger] cb[i], ch[i] as int),
         forall|i: int, j: int| 0 <= i < j < ncb ==> ch[i] > ch[j],
         forall|i: int| 0 <= i < ncb ==> #[trigger] cb[i] == comb(cols, cc[i], 9),
-        exists|sel: u16| b == comb(cb@, sel, ncb as int),
+        forall|i: int| 0 <= i < ncb ==> #[trigger] cc[i] < 512,
     ensures
-        comb(cols, x, 9) == b,
+        (exists|sel: u16| b == comb(cb@, sel, ncb as int)) ==> comb(cols, x, 9) == b,
+        x < 512,
 {
+    let ghost ok = exists|sel: u16| b == comb(cb@, sel, ncb as int);
     let mut a = b;
     let mut x = 0u16;
-    let ghost mut sel: u16 = choose|sel: u16| b == comb(cb@, sel, ncb as int);
+    let ghost mut sel: u16 = if ok { choose|sel: u16| b == comb(cb@, sel, ncb as int) } else { 0u16 };
     proof {
         lemma_comb_zero(cols, 9);
         assert(b ^ b == 0u16) by (bit_vector);
@@ -456,8 +461,9 @@ pub fn pre_x(cb: &[u16; 9], cc: &[u16; 9], ch: &[u8; 9], ncb: u8, b: u16, Ghost(
     for i in 0..ncb as usize
         invariant
             comb(cols, x, 9) == b ^ a,
-            a == comb(cb@, sel, ncb as int),
-            forall|j: int| 0 <= j < i ==> !#[trigger] bit(sel, j),
+            x < 512,
+            ok ==> a == comb(cb@, sel, ncb as int),
+            ok ==> forall|j: int| 0 <= j < i ==> !#[trigger] bit(sel, j),
     {
         let p = ch[i] as u16;
         let ghost ii = i as int;
@@ -465,16 +471,18 @@ pub fn pre_x(cb: &[u16; 9], cc: &[u16; 9], ch: &[u8; 9], ncb: u8, b: u16, Ghost(
             assert(0 <= ii < ncb);
             assert(lead(cb[ii], ch[ii] as int));
             assert(ch[ii] < 9);
-            // among the selected entries at or after i, only cb[i] has bit p
-            assert forall|j: int| 0 <= j < ncb && j != ii && #[trigger] bit(sel, j) implies !bit(cb[j], p as int) by {
-                assert(j > ii);
-                let hj = ch[j] as u16;
-                let v = cb[j];
-                assert((v >> hj) == 1u16 && hj < p && p < 16 ==> (v >> p) & 1u16 == 0u16) by (bit_vector);
+            if ok {
+                // among the selected entries at or after i, only cb[i] has bit p
+                assert forall|j: int| 0 <= j < ncb && j != ii && #[trigger] bit(sel, j) implies !bit(cb[j], p as int) by {
+                    assert(j > ii);
+                    let hj = ch[j] as u16;
+                    let v = cb[j];
+                    assert((v >> hj) == 1u16 && hj < p && p < 16 ==> (v >> p) & 1u16 == 0u16) by (bit_vector);
+                }
+                lemma_comb_bit(cb@, sel, ncb as int, ii, p as int);
+                let v = cb[ii];
+                assert((v >> p) == 1u16 ==> (v >> p) & 1u16 == 1u16) by (bit_vector);
             }
-            lemma_comb_bit(cb@, sel, ncb as int, ii, p as int);
-            let v = cb[ii];
-            assert((v >> p) == 1u16 ==> (v >> p) & 1u16 == 1u16) by (bit_vector);
             crate::resid::lemma_flip_mask(a, cb[ii], p);
             crate::resid::lemma_flip_mask(a, cc[ii], p);
         }
@@ -484,37 +492,42 @@ pub fn pre_x(cb: &[u16; 9], cc: &[u16; 9], ch: &[u8; 9], ncb: u8, b: u16, Ghost(
         a = a ^ (cb[i] & m);
         x = x ^ (cc[i] & m);
         proof {
-            let bi = 1u16 << (i as u16);
-            let sel_old = sel;
-            if bit(sel, ii) {
-                lemma_comb_xor(cb@, sel, bi, ncb as int);
-                lemma_comb_single(cb@, ii, ncb as int);
+            let ci = cc[ii];
+            assert(x_old < 512u16 && ci < 512u16 ==> (x_old ^ (ci & m)) < 512u16) by (bit_vector);
+            if (a_old >> p) & 1u16 == 1u16 {
                 lemma_comb_xor(cols, x_old, cc[ii], 9);
-                let c1 = comb(cols, x_old, 9);
                 let q = cb[ii];
                 assert((b ^ a_old) ^ q == b ^ (a_old ^ q)) by (bit_vector);
-                sel = sel_old ^ bi;
-                assert forall|j: int| 0 <= j < ii + 1 implies !#[trigger] bit(sel, j) by {
-                    let s0 = sel_old;
-                    let tj = j as u16;
-                    let ti = i as u16;
-                    assert(ti < 16 && tj < 16 ==> (((s0 ^ (1u16 << ti)) >> tj) & 1u16 == 1u16 <==> (((s0 >> tj)
-                        & 1u16 == 1u16) != (tj == ti)))) by (bit_vector);
-                    if j < ii {
-                        assert(!bit(sel_old, j));
+            } else {
+                assert(a_old ^ 0u16 == a_old && x_old ^ 0u16 == x_old) by (bit_vector);
+            }
+            if ok {
+                let bi = 1u16 << (i as u16);
+                let sel_old = sel;
+                if bit(sel, ii) {
+                    lemma_comb_xor(cb@, sel, bi, ncb as int);
+                    lemma_comb_single(cb@, ii, ncb as int);
+                    sel = sel_old ^ bi;
+                    assert forall|j: int| 0 <= j < ii + 1 implies !#[trigger] bit(sel, j) by {
+                        let s0 = sel_old;
+                        let tj = j as u16;
+                        let ti = i as u16;
+                        assert(ti < 16 && tj < 16 ==> (((s0 ^ (1u16 << ti)) >> tj) & 1u16 == 1u16 <==> (((s0 >> tj)
+                            & 1u16 == 1u16) != (tj == ti)))) by (bit_vector);
+                        if j < ii {
+                            assert(!bit(sel_old, j));
+                        }
                     }
                 }
-            } else {
-                assert(a_old ^ 0u16 == a_old) by (bit_vector);
-                assert(x_old ^ 0u16 == x_old) by (bit_vector);
             }
         }
     }
     proof {
-        lemma_comb_low_zero(cb@, sel, ncb as int);
-        assert(b ^ 0u16 == b) by (bit_vector);
+        if ok {
+            lemma_comb_low_zero(cb@, sel, ncb as int);
+            assert(b ^ 0u16 == b) by (bit_vector);
+        }
     }
     x
 }
-
 } // verus!

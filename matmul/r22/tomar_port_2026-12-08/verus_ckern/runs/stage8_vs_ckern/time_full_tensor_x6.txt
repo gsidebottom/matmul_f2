@@ -1,0 +1,6 @@
+nodes 384360 in 3.398 s
+nodes 384360 in 3.542 s
+nodes 384360 in 3.384 s
+nodes 384360 in 3.582 s
+nodes 384360 in 3.396 s
+nodes 384360 in 3.563 s

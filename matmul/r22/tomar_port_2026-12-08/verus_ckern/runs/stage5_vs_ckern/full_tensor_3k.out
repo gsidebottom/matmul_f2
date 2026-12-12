@@ -1,0 +1,7 @@
+symmetry: asked true, verified target true
+instances 3000 (distinct first factors 3000, with repeats 0, skipped 0), xl 512
+verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 3000, 0, 0], verified [0, 0, 3000, 0, 0]
+distinct: nodes ckern 64060 verified 64060; with repeats: nodes ckern 0 verified 0
+instances with another verdict or node count: 0
+instances with another verdict (UNSAT, SAT, abort): 0
+time: ckern 0.578 s, verified 0.719 s
