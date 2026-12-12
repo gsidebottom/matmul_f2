@@ -1,0 +1,125 @@
+parsing took 0.135ms
+parsing took 0.145ms
+parsing took 0.142ms
+parsing took 0.164ms
+linting took 0.0166ms
+attribute application took 0.00108ms
+typeclass inference of OfNat took 0.0268ms
+typeclass inference of OfNat took 0.0171ms
+typeclass inference of OfNat took 0.0162ms
+typeclass inference of OfNat took 0.0176ms
+typeclass inference of OfNat took 0.0148ms
+instantiate metavars took 0.00237ms
+instantiate metavars took 0.000209ms
+typeclass inference of Decidable took 0.0718ms
+typeclass inference of Decidable took 0.00283ms
+type checking took 59ms
+tactic execution of Lean.Parser.Tactic.decide took 0.163ms
+tactic execution of Lean.Parser.Tactic.tacticSeq1Indented took 0.0117ms
+tactic execution of Lean.Parser.Tactic.tacticSeq took 0.018ms
+instantiate metavars took 0.00296ms
+instantiate metavars took 0.000208ms
+instantiate metavars took 0.000125ms
+instantiate metavars took 0.000125ms
+instantiate metavars took 0.000125ms
+share common exprs took 0.011ms
+fix level params took 0.00404ms
+let-to-have transformation took 0.00296ms
+type checking took 0.0376ms
+attribute application took 0.00225ms
+attribute application took 0.000625ms
+process pre-definitions took 0.068ms
+linting took 0.0784ms
+elaboration took 0.633ms
+attribute application took 0.001ms
+typeclass inference of OfNat took 0.0725ms
+typeclass inference of OfNat took 0.0216ms
+typeclass inference of OfNat took 0.0177ms
+typeclass inference of OfNat took 0.0172ms
+typeclass inference of OfNat took 0.00267ms
+instantiate metavars took 0.00221ms
+instantiate metavars took 0.000167ms
+typeclass inference of Decidable took 0.051ms
+typeclass inference of Decidable took 0.00225ms
+type checking took 66.9ms
+tactic execution of Lean.Parser.Tactic.decide took 0.116ms
+tactic execution of Lean.Parser.Tactic.tacticSeq1Indented took 0.00975ms
+tactic execution of Lean.Parser.Tactic.tacticSeq took 0.0121ms
+instantiate metavars took 0.00242ms
+instantiate metavars took 0.000167ms
+instantiate metavars took 0.000125ms
+instantiate metavars took 0.000125ms
+instantiate metavars took 0.000125ms
+share common exprs took 0.0105ms
+fix level params took 0.00387ms
+let-to-have transformation took 0.00258ms
+type checking took 0.0334ms
+attribute application took 0.00154ms
+attribute application took 0.000459ms
+process pre-definitions took 0.0558ms
+linting took 0.0737ms
+elaboration took 0.646ms
+attribute application took 0.000875ms
+typeclass inference of OfNat took 0.0549ms
+typeclass inference of OfNat took 0.0195ms
+typeclass inference of OfNat took 0.0157ms
+typeclass inference of OfNat took 0.0161ms
+typeclass inference of OfNat took 0.0145ms
+instantiate metavars took 0.00208ms
+instantiate metavars took 0.000125ms
+typeclass inference of Decidable took 0.0483ms
+typeclass inference of Decidable took 0.00246ms
+type checking took 13.3s
+tactic execution of Lean.Parser.Tactic.decide took 0.126ms
+tactic execution of Lean.Parser.Tactic.tacticSeq1Indented took 0.0105ms
+tactic execution of Lean.Parser.Tactic.tacticSeq took 0.0114ms
+instantiate metavars took 0.00279ms
+instantiate metavars took 0.000209ms
+instantiate metavars took 0.000167ms
+instantiate metavars took 0.00025ms
+instantiate metavars took 8.3e-05ms
+share common exprs took 0.0142ms
+fix level params took 0.00442ms
+let-to-have transformation took 0.00325ms
+type checking took 0.0435ms
+attribute application took 0.00229ms
+attribute application took 0.0005ms
+process pre-definitions took 0.0653ms
+linting took 0.114ms
+elaboration took 0.622ms
+attribute application took 0.000959ms
+typeclass inference of OfNat took 0.0811ms
+typeclass inference of OfNat took 0.0217ms
+typeclass inference of OfNat took 0.0171ms
+typeclass inference of OfNat took 0.0175ms
+typeclass inference of OfNat took 0.0159ms
+instantiate metavars took 0.00225ms
+instantiate metavars took 0.000208ms
+typeclass inference of Decidable took 0.0588ms
+typeclass inference of Decidable took 0.00254ms
+type checking took 32.4s
+tactic execution of Lean.Parser.Tactic.decide took 0.132ms
+tactic execution of Lean.Parser.Tactic.tacticSeq1Indented took 0.00996ms
+tactic execution of Lean.Parser.Tactic.tacticSeq took 0.0134ms
+instantiate metavars took 0.00329ms
+instantiate metavars took 0.000208ms
+instantiate meparsing took 0.16ms
+parsing took 0.153ms
+      129.52 real       127.99 user         1.51 sys
+         11323817984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              726764  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                1728  involuntary context switches
+           330359297  instructions retired
+           110647168  cycles elapsed
+            10830424  peak memory footprint

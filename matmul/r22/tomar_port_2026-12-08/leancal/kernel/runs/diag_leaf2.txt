@@ -1,0 +1,42 @@
+# set_option diagnostics true (threshold 200) on the theorem of leaf 2 (41 nodes), the final code
+  [kernel] unfolded declarations (max: 35209, num: 38):
+    [kernel] Bool.casesOn ↦ 35209
+    [kernel] cond.match_1 ↦ 34904
+    [kernel] Bool.rec ↦ 34193
+    [kernel] cond ↦ 33355
+    [kernel] Nat.rec ↦ 31646
+    [kernel] Elim.aug ↦ 15248
+    [kernel] Elim.free ↦ 15248
+    [kernel] Elim.piv ↦ 10216
+    [kernel] Elim.rank ↦ 10036
+    [kernel] iter ↦ 4973
+    [kernel] oddSet ↦ 3704
+    [kernel] OfNat.ofNat ↦ 3107
+    [kernel] F18 ↦ 1903
+    [kernel] elim ↦ 1902
+    [kernel] applyMap ↦ 1480
+    [kernel] Gath.nt ↦ 1410
+    [kernel] or ↦ 1360
+    [kernel] Gath.c0 ↦ 1341
+    [kernel] Gath.bl ↦ 1330
+    [kernel] pop512 ↦ 1307
+    [kernel] colsOf ↦ 1280
+    [kernel] kmask ↦ 1244
+    [kernel] mapOf ↦ 1244
+    [kernel] Gath.tb ↦ 1190
+    [kernel] lgX ↦ 1135
+    [kernel] popX ↦ 1135
+    [kernel] Gath.ns ↦ 1028
+    [kernel] Gath.sd ↦ 1028
+    [kernel] tightSet ↦ 983
+    [kernel] lg ↦ 683
+    [kernel] infoOf ↦ 622
+    [kernel] rowsOf ↦ 622
+    [kernel] Nat.blt ↦ 481
+    [kernel] slackB ↦ 358
+    [kernel] and ↦ 301
+    [kernel] Bool.and.match_1 ↦ 301
+    [kernel] ALL ↦ 231
+    [kernel] KOut.killer ↦ 210
+type checking took 884ms
+	type checking 884ms

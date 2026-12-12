@@ -1,0 +1,54 @@
+/-
+Leancal/KNatRun.lean: the target of Leancal/Kern.lean in the layout of Leancal/KNat.lean, and the search of KNat over
+all instances.  Compiled code: the gate (leancal --knat) and the generator of the kernel tests use it.
+-/
+import Leancal.Kern
+import Leancal.KNat
+
+namespace Leancal.KNat
+open Leancal
+
+/-- the residual of one functional in the layout of KNat: row y at bit 18y, row z of the transpose at 162 + 18z -/
+def resOf (r : Res) : Nat :=
+  forUpTo 9 0 fun y acc =>
+    acc ||| ((rowOf r.r0 r.r1 y.toUInt64).toNat <<< (18 * y)) |||
+      ((rowOf r.t0 r.t1 y.toUInt64).toNat <<< (162 + 18 * y))
+
+def ofM512 (m : M512) : Nat :=
+  m.w0.toNat ||| (m.w1.toNat <<< 64) ||| (m.w2.toNat <<< 128) ||| (m.w3.toNat <<< 192) |||
+  (m.w4.toNat <<< 256) ||| (m.w5.toNat <<< 320) ||| (m.w6.toNat <<< 384) ||| (m.w7.toNat <<< 448)
+
+/-- n entries of 512 bits: entry j the set of v with v.(j << shift) odd -/
+def oddTable (n shift : Nat) : Nat :=
+  forUpTo n 0 fun j acc =>
+    let s := forUpTo 512 0 fun v s => if parityOdd (v &&& (j <<< shift)) then s ||| (1 <<< v) else s
+    acc ||| (s <<< (512 * j))
+
+def KTarget.ofTarget (tb : Tables) (t : Target) : KTarget :=
+  let xl := t.xl
+  let k := Nat.log2 xl
+  let mx8 := 2 ^ (8 * xl) - 1
+  let l8 := mx8 / 255
+  let res0 := forUpTo xl 0 fun x acc => acc ||| (resOf t.res0[x]! <<< (324 * x))
+  let xs8 := forUpTo xl 0 fun a acc => acc ||| (walsh a 8 k <<< (8 * xl * a))
+  -- xl k sym res0 rk0 info0 xs8 oddLo oddHi orbitMin mx8 l8 h8 c127 q55 q33 q0F q00FF qrep qtop
+  let t0 : KTarget := KTarget.mk xl k t.sym res0 0 0 xs8 (oddTable 32 0) (oddTable 16 5) (ofM512 tb.orbitMin)
+    mx8 l8 (128 * l8) (127 * l8) (mx8 / 3) (mx8 / 5) (mx8 / 17) (mx8 / 257) (mx8 / 65535) (8 * xl - 16)
+  let (rk0, info0) := forUpTo xl (0, 0) fun x (rk, inf) =>
+    let ec := elim (colsOf res0 x ||| IDAUG)
+    let er := elim (rowsOf res0 x ||| IDAUG)
+    (rk ||| (ec.rank <<< (8 * x)), inf ||| (infoOf t0 ec er <<< (2048 * x)))
+  { t0 with rk0 := rk0, info0 := info0 }
+
+/-- an instance in one number: first factor l at bit 9l -/
+def packInst (inst : Array Nat) : Nat :=
+  (inst.foldl (init := (0, 0)) fun (acc, l) a => (acc ||| (a <<< (9 * l)), l + 1)).1
+
+/-- the instances in order with one killer table, as with one thread in ckern.rs: what each search returns, and
+whether its hyperplane count failed -/
+def solveAllK (kt : KTarget) (insts : Array (Array Nat)) (maxnodes : Nat) : Array (KOut × Bool) :=
+  (insts.foldl (init := (KILL0, Array.emptyWithCapacity insts.size)) fun (killer, acc) inst =>
+    let (o, hp) := solveOne kt inst.size (packInst inst) maxnodes killer
+    (o.killer, acc.push (o, hp))).2
+
+end Leancal.KNat

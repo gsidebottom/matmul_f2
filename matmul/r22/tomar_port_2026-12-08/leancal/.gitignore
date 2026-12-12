@@ -8,3 +8,7 @@
 /inputs/q460.a
 /first2000.a
 /leaf0_16k.a
+/kernel/K460.lean
+/kernel/KLeaves_*.lean
+/kernel/KBase.lean
+/kernel/KPer_*.lean

@@ -10,8 +10,11 @@
   those of ckern, instance by instance (Table 1).
 - A theorem that `native_decide` proves gets the compiled speed. It checks the 20,000 leaves of plane class 460 in
   1.71 to 1.74 s, and the executable needs 1.63 to 1.67 s.
-- The Lean kernel (`decide`) is 2 to 5 million times slower than compiled Lean. It needs 8.2 GB of memory for a
-  leaf of one node (Table 5).
+- The Lean kernel (`decide`) runs this code 2 to 5 million times slower than compiled Lean. It needs 8.2 GB of
+  memory for a leaf of one node (Table 5).
+- A second version, `Leancal/KNat.lean`, is written for the kernel: one natural number for each set and each table.
+  The kernel checks leaf 0 with it in 4.4 ms, not in 21.3 s. On the first 100 leaves the kernel is 3,800 times
+  slower than compiled Lean and 11,800 times slower than ckern (Table 8). It passes the gate on families A and B.
 - The route of this repository costs 450.6 CPU-hours in Rust without the GPU. In compiled Lean under
   `native_decide`, it costs 1,500 to 1,750 CPU-hours, if the other searches of the route port with the same ratio.
 
@@ -37,11 +40,14 @@ Lean v4.33.0 and lake build the code. The code uses only the core library of Lea
 |---|---|
 | `Leancal/Kern.lean` | the search: the 512-bit sets, the packed residuals, the tables, the target, `load`, `root_alive`, `dfs` |
 | `Leancal/Run.lean` | the reading of a target and of instances from text, and the loop over the instances |
-| `Main.lean` | the executable `leancal`, with the options of ckern and `--root` and `--repeat` |
+| `Main.lean` | the executable `leancal`, with the options of ckern and `--root`, `--repeat` and `--knat` |
+| `Leancal/KNat.lean` | the search written for the kernel: every set, table and state in natural numbers |
+| `Leancal/KNatRun.lean` | the target of `Kern.lean` in the layout of `KNat.lean`, and the loop over the instances |
 | `NativeCheck.lean` | a theorem about the 20,000 leaves of class 460, proved with `native_decide` |
 | `ref/ckern_root.rs` | the reference for `--root`: it calls `../classes/ckern_lib.rs` as `../admis` does |
-| `kernel/` | the kernel test: `Gen460.lean`, `make_leaf.sh`, `make_two.sh`, `run_leaves.sh`, `watch.sh` and the logs |
+| `kernel/` | the kernel tests: `Gen460.lean`, `make_leaf.sh`, `make_two.sh` and `run_leaves.sh` for `Kern.lean`; `GenK460.lean`, `GenKLeaves.lean`, `make_kleaves.py` and `run_kleaves.sh` for `KNat.lean`; `watch.sh`; the logs |
 | `gate.sh`, `time_pass.sh`, `time_long.sh`, `summarize.sh` | the gate and the timing passes |
+| `knat_gate.sh` | the gate of `KNat.lean`, compiled, on families A and B |
 | `inputs/` | the target of class 460 and the instances of the families |
 | `runs/` | the records of the gate, of the timing passes and of the interpreter |
 
@@ -238,8 +244,94 @@ The kernel has three costs that compiled code does not have:
 - A `UInt64` operation unfolds through `BitVec` and `Fin` to an operation on `Nat`.
 - The kernel keeps the terms that it builds. Thus the memory grows with every write.
 
-A search for the kernel needs other data structures, for example bit sets as `Nat` and no arrays. I did not
-write one.
+A search for the kernel needs other data structures. The next section describes one.
+
+## A search for the kernel
+
+`Leancal/KNat.lean` (2026-12-12) is a second version of the search, for the kernel. The kernel computes natively,
+with GMP, on natural numbers: `Nat.add`, `Nat.sub`, `Nat.mul`, `Nat.div`, `Nat.land`, `Nat.lor`, `Nat.xor`, the two
+shifts, `Nat.beq`, `Nat.ble` and `Nat.pow`. Each of them takes one step on numbers of any size. Thus this version
+keeps every set, table and state in natural numbers.
+
+- A subset of F2^9 is one number of 512 bits. A table is one number, with its entries at a fixed distance in bits.
+- The residuals of all functionals are one number, with 324 bits for each functional. An assignment changes all of
+  them with one multiplication and one xor.
+- The search passes its state down the tree. Thus it never undoes an assignment.
+- The code calls the functions of `Nat` directly, not through the type classes of `+` and `&&&`. It branches with
+  `bif`, not with `if`. In a kernel loop of 20,000 steps, a step took 6.3 µs with `bif` and 12 µs with `if`. With
+  `if` and the type classes, a step took 32 µs (`kernel/calib/CalibIf.lean`).
+- A step of a loop is one step of `Nat.rec`. In two runs of `kernel/calib/CalibLoop.lean`, a step of a structural
+  recursion cost the kernel 7.9 to 8.7 µs. A step of `Nat.rec` with four operations cost 3.2 to 3.4 µs. Compiled
+  code runs a lazy copy of the loop (`implemented_by`), because the compiled `Nat.rec` builds all its steps first.
+- `Nat.log2` is not native in the kernel of Lean 4.33. Its definition takes one step of `Nat.rec` for each bit. The
+  search needs only the position of a single bit. It gets the position from a popcount, or it divides by the bit.
+
+The information about a functional differs in form from that of `Kern.lean`, but not in effect. For a tight
+functional, the search needs an x with Res x = b for each b in the column space. Any such x gives the same set {c in
+the row space : c.x = 1}. Two such x differ by a vector of the right kernel. `KNat.lean` takes x from a fully reduced
+basis. Thus x is a linear function of b, and 16 operations compute it.
+
+Table 6 gives the gate. `knat_gate.sh` runs `KNat.lean` compiled, as `leancal --knat`. Compiled, `KNat.lean` is
+slow: it takes 1.1 ms a node on family A, and leancal takes 8 µs. Compiled code keeps a number of 64 bits or more on
+the heap, and every operation on it allocates a new one.
+
+Table 6. The gate of `KNat.lean`, compiled, one thread.
+
+| family | instances | nodes | node files equal to ckern | time |
+|---|---|---|---|---|
+| A. class 460, 20,000 leaves | 20,000 | 203,610 | yes | 222 s |
+| B. full tensor, 3,000 sets | 3,000 | 64,060 | yes | 401 s |
+
+`kernel/GenK460.lean` writes the target of class 460 in this layout as Lean literals. `kernel/GenKLeaves.lean`
+writes one theorem for each leaf. The search in the theorem of leaf i starts with the killer table that leaves 0 to
+i-1 leave. The theorem says that the search gives the node count of ckern and the next killer table. The tables come
+from the compiled search as numbers. Each theorem checks its link of the chain.
+
+Table 7. `KNat.lean` in the kernel, on the first leaves of family A. The memory is the peak resident memory of the
+Lean process.
+
+| check | nodes | kernel time | memory |
+|---|---|---|---|
+| leaf 0, `Kern.lean` (Table 5) | 1 | 21.3 s | 8.2 GB |
+| leaf 0, with `Nat.log2` | 1 | 58 ms | 0.44 GB |
+| leaves 0 and 1 in one theorem, with `Nat.log2` | 1 + 1 | 0.95 s | 0.47 GB |
+| leaves 0 to 9 in one theorem, with `Nat.log2` | 851 | stopped at 297 s | 25 GB |
+| leaves 0 to 3, one theorem a leaf, with `Nat.log2` | 1, 1, 41, 118 | 59 ms, 67 ms, 13.3 s, 32.4 s | 10.8 GB in leaf 4 |
+| leaves 0 to 9, one theorem a leaf | 851 | 20.4 s | 2.0 GB |
+| leaves 0 to 99, one theorem a leaf | 4,379 | 102 s | 3.1 GB |
+
+- In the last two rows, leaf 0 takes 4.4 and 4.6 ms, and leaf 1 takes 5.4 and 5.5 ms.
+- `#print axioms` lists only `propext` for these theorems. A theorem with a wrong node count fails with the message
+  "decide proved that the proposition is false".
+- The kernel keeps every term that it reduces until the end of a theorem. Thus the memory of one theorem grows with
+  its work. One theorem for 10 leaves passed 24 GB, and `watch.sh` stopped it. With one theorem a leaf, the memory
+  stays at 3.1 GB or less.
+- Without `Nat.log2` the kernel is 12 to 15 times faster. `set_option diagnostics true` showed the cause: 29,881
+  steps of `Nat.rec` for 122 calls of `Nat.log2` (`kernel/runs/diag_leaves01_log2.txt`).
+- A leaf of at most one node takes 3.2 to 12.6 ms: the median over 30 such leaves is 7.1 ms. A leaf of 20 or more nodes
+  takes 15 to 41 ms a node, with the median 19.7 ms.
+
+Table 8. The first 100 leaves of family A (4,379 nodes), one thread.
+
+| program | time | kernel time / time |
+|---|---|---|
+| ckern | 8.7 ms | 11,800 |
+| leancal (`Kern.lean`), compiled | 26.8 to 27.2 ms | 3,800 |
+| `KNat.lean`, compiled | 3.97 to 3.99 s | 26 |
+| `KNat.lean` in the kernel | 102 s | 1 |
+
+ckern prints its time in steps of 0.01 s. Thus both programs ran the 100 leaves 100 times in one file. In three
+runs, ckern took 0.87 s each time, and leancal took 2.78 to 2.82 s. The leancal row is the least of 200 passes, and the
+compiled `KNat.lean` row is the least of 3 passes.
+
+The kernel process used 103 s of CPU time. Other sessions ran four processes during these runs. The ckern binary is
+the one that `gate.sh` built on 2026-12-11. A later version of `../kernel/ckern.rs` prints the schemes that it finds,
+and it has the same search.
+
+The diagnostics of leaf 2 (41 nodes) show where the kernel time goes (`kernel/runs/diag_leaf2.txt`). For each
+child, `update` computes the rank of the 32 functionals through the first factor of the term again. That is 1,902
+eliminations of nine rows, 46 a node. The counts of candidate pairs come next. An elimination of all functionals at
+once, in one number, can cut the first part.
 
 ## What this gives for a Lean proof of the route
 
@@ -252,9 +344,13 @@ measured ratios give:
   days on this Mac.
 - Tomar's certified run took 478,076 vCPU-hours [1]. The Lean route takes about 1/300 of that.
 - With the interpreter: about 190 times more, thus 290,000 to 330,000 CPU-hours.
-- With the kernel (`decide`): the route has more than 5 × 10^9 leaves. Case II has 470,028,396, and classes 490
-  and 487 have 2,323,373,706 and 2,458,846,611. The kernel needs 10 s or more for a leaf of one node. That is more
-  than 1.5 million CPU-years.
+- With the kernel (`decide`) and `Kern.lean`: the route has more than 5 × 10^9 leaves. Case II has 470,028,396, and
+  classes 490 and 487 have 2,323,373,706 and 2,458,846,611. This code needs 10 s or more for a leaf of one node.
+  That is more than 1.5 million CPU-years.
+- With the kernel and `KNat.lean`: 11,800 times ckern on the first 100 leaves (Table 8). For the whole route that is
+  450.6 × 11,800 = 5.3 million CPU-hours, about 610 CPU-years. That is 10 times Tomar's proof for the kernel, which
+  took about 530,000 vCPU-hours [4]. His kernel checks certificates that his searches write. It does not run the
+  searches.
 
 The estimate leaves out three things:
 
@@ -284,6 +380,12 @@ lake env lean $PWD/runs/interpreter/Interp2000.lean
 lake env lean --run kernel/Gen460.lean > kernel/Data460.lean
 kernel/make_leaf.sh 0 1 && kernel/watch.sh 24 1500 lake env lean kernel/Leaf0.lean
 kernel/make_two.sh && kernel/watch.sh 24 1500 lake env lean kernel/Leaves01.lean
+./knat_gate.sh runs/knat                      # KNat.lean, compiled: Table 6
+lake env lean --run kernel/GenK460.lean > kernel/K460.lean
+lake env lean --run kernel/GenKLeaves.lean 0 100 > kernel/KPer_0_100.lean
+kernel/watch.sh 24 3600 lake env lean kernel/KPer_0_100.lean            # Table 7, last row
+python3 kernel/make_kleaves.py 0 10 kernel/KLeaves_10.lean             # one theorem for 10 leaves
+kernel/run_kleaves.sh KLeaves_10
 ```
 
 `q460.a` has the sha256 0fd208176add9b821c074b5ad50583aedebcca5cdda82ed3a347919d21b45ac0. Tomar's enumeration
@@ -299,7 +401,9 @@ of the frontier of class 460.
 | `runs/time_long1` | Table 2, family C |
 | `runs/leaf0_repeat`, `runs/first2000` | leaf 0 solved 16,384 times, and the first 2,000 leaves, by both programs |
 | `runs/interpreter` | the first 2,000 leaves in the interpreter |
-| `kernel/runs` | Table 5: the outputs of the kernel checks; `leaf13045.out` and `run_leaves.log` are of an early version |
+| `kernel/runs` | Tables 5 and 7: the outputs of the kernel checks; `leaf13045.out` and `run_leaves.log` are of an early version; `KLeaves_*`, `KBase` and `KPer_0_10_log2` are of `KNat.lean` with `Nat.log2`; `KLeaves_100.out` is a check that I stopped after 43 s; `diag_*.txt` are the unfold counts of the kernel |
+| `runs/knat` | Table 6: the gate of `KNat.lean` |
+| `kernel/calib` | the loop costs of the kernel in the section "A search for the kernel" |
 
 The records of the earlier versions are in the history of this folder: commits 8a8aed9 and a1e6854.
 
@@ -318,3 +422,5 @@ gate of this version used the second one.
    625-635, 2021. [doi:10.1007/978-3-030-79876-5_37](https://doi.org/10.1007/978-3-030-79876-5_37)
 3. S. Ullrich and L. de Moura. "Counting Immutable Beans: Reference Counting Optimized for Purely Functional
    Programming." IFL 2019. [arXiv:1908.05647](https://arxiv.org/abs/1908.05647)
+4. T. S. Tomar. rank333-f2-kernel: the proof of [1] checked by the Lean kernel alone.
+   [github.com/tejasvi/rank333-f2-kernel](https://github.com/tejasvi/rank333-f2-kernel), README, "Compute".

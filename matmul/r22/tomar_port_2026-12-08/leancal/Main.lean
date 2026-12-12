@@ -8,6 +8,7 @@ usage: leancal [--target TENSORFILE | --E e1,e2,..] [--maxnodes N] [--nodes-out 
   --E the target is <3,3,3>.
   --root: the root test of ckern_lib.rs (root_alive) before the search, as admis does.
   --repeat K: solve the instances K times (for timing); the output is of the last pass.
+  --knat: the search of Leancal/KNat.lean (written for the kernel) in place of Leancal/Kern.lean; no root test.
 One thread.  The time of the search alone is printed in nanoseconds.
 -/
 import Leancal
@@ -61,6 +62,7 @@ structure Opts where
   plainScan : Bool := false
   root : Bool := false
   repeat_ : Nat := 1
+  knat : Bool := false
 
 partial def parseArgs (args : List String) (o : Opts) : Opts :=
   match args with
@@ -73,6 +75,7 @@ partial def parseArgs (args : List String) (o : Opts) : Opts :=
   | "--plain-scan" :: rest => parseArgs rest { o with plainScan := true }
   | "--root" :: rest => parseArgs rest { o with root := true }
   | "--repeat" :: n :: rest => parseArgs rest { o with repeat_ := n.toNat! }
+  | "--knat" :: rest => parseArgs rest { o with knat := true }
   | f :: rest => parseArgs rest { o with inst := some f }
   | [] => o
 
@@ -120,6 +123,38 @@ def main (args : List String) : IO UInt32 := do
   let s0 := Solver.new t
   let t1 ← IO.monoNanosNow
   IO.eprintln s!"target: {xl - 1} functionals, symmetry {if t.sym then "on" else "off"}; {insts.size} instances of {(insts[0]?.map (·.size)).getD 0} terms; set-up {(t1 - t0) / 1000000} ms"
+  if o.knat then
+    if o.root then
+      IO.eprintln "--knat has no root test"; return 1
+    let kt := KNat.KTarget.ofTarget tb t
+    let t2 ← IO.monoNanosNow
+    IO.eprintln s!"knat: layout of the target {(t2 - t1) / 1000000} ms"
+    let mut resK : Array (KNat.KOut × Bool) := #[]
+    let mut timesK : Array Nat := #[]
+    for _ in [0:o.repeat_] do
+      let a ← IO.monoNanosNow
+      resK := KNat.solveAllK kt insts o.maxnodes
+      let nodes := resK.foldl (init := 0) fun n r => n + r.1.nodes
+      let b ← IO.monoNanosNow
+      timesK := timesK.push (b - a)
+      IO.eprintln s!"pass: {nodes} nodes, {b - a} ns"
+    let verdict (r : KNat.KOut × Bool) : Nat := if r.1.flags == 1 then 1 else if r.1.flags == 2 then 2 else 0
+    let n := resK.size
+    let nun := (resK.filter (verdict · == 0)).size
+    let nsat := (resK.filter (verdict · == 1)).size
+    let nab := (resK.filter (verdict · == 2)).size
+    let nhp := (resK.filter (·.2)).size
+    let nodes := resK.foldl (init := 0) fun n r => n + r.1.nodes
+    let le1 := (resK.filter (·.1.nodes ≤ 1)).size
+    IO.println (s!"knat: instances {n}: UNSAT {nun} (hyperplane count {nhp}), SAT {nsat}, " ++
+      s!"over the node limit {nab}; search ns per pass {timesK}")
+    IO.println s!"nodes {nodes} in all; {le1} instances with at most one node"
+    if let some f := o.nodesOut then
+      let h ← IO.FS.Handle.mk f .write
+      for r in resK do
+        let v := if verdict r == 0 then "UNSAT" else if verdict r == 1 then "SAT" else "ABORT"
+        h.putStrLn s!"{v} {r.1.nodes}{if r.2 then " hp" else ""}"
+    return 0
   -- the search, timed
   let mut res : Array Outcome := #[]
   let mut times : Array Nat := #[]

@@ -1,0 +1,26 @@
+# set_option diagnostics true (threshold 20) on one theorem: leaves 0 and 1, the code with Nat.log2
+  [kernel] unfolded declarations (max: 29984, num: 22):
+    [kernel] Bool.rec ↦ 29984
+    [kernel] Nat.rec ↦ 29881
+    [kernel] Bool.casesOn ↦ 591
+    [kernel] cond.match_1 ↦ 560
+    [kernel] cond ↦ 540
+    [kernel] Nat.log2 ↦ 122
+    [kernel] applyMap ↦ 120
+    [kernel] oddSet ↦ 120
+    [kernel] Gath.bl ↦ 98
+    [kernel] Gath.c0 ↦ 98
+    [kernel] Gath.nt ↦ 98
+    [kernel] Gath.tb ↦ 98
+    [kernel] Gath.ns ↦ 96
+    [kernel] Gath.sd ↦ 96
+    [kernel] OfNat.ofNat ↦ 93
+    [kernel] iter ↦ 86
+    [kernel] xsOf ↦ 48
+    [kernel] instOfNatNat ↦ 43
+    [kernel] tightSet ↦ 39
+    [kernel] pop512 ↦ 29
+    [kernel] and ↦ 25
+    [kernel] Bool.and.match_1 ↦ 25
+type checking took 1.03s
+	type checking 1.03s

@@ -1,0 +1,18 @@
+type checking took 157ms
+type checking took 187ms
+type checking took 220ms
+type checking took 63.5ms
+cumulative profiling times:
+	attribute application 0.0145ms
+	elaboration 1.72ms
+	fix level params 0.0161ms
+	instantiate metavars 0.0186ms
+	let-to-have transformation 0.0095ms
+	linting 0.328ms
+	module linting 0.000542ms
+	parsing 0.388ms
+	process pre-definitions 0.205ms
+	share common exprs 0.038ms
+	tactic execution 0.606ms
+	type checking 628ms
+	typeclass inference 0.68ms

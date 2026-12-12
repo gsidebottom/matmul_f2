@@ -1,0 +1,40 @@
+type checking took 948ms
+'kleaves_unsat' depends on axioms: [propext]
+elaboration took 949ms
+cumulative profiling times:
+	attribute application 0.00767ms
+	compilation (IR) 0.0188ms
+	compilation (LCNF base) 0.262ms
+	compilation (LCNF impure) 0.124ms
+	compilation (LCNF mono) 0.219ms
+	elaboration 950ms
+	fix level params 0.00604ms
+	instantiate metavars 0.0114ms
+	let-to-have transformation 0.00558ms
+	linting 0.259ms
+	module linting 0.000583ms
+	parsing 0.369ms
+	process pre-definitions 0.134ms
+	share common exprs 0.0201ms
+	tactic execution 0.208ms
+	type checking 948ms
+	typeclass inference 0.182ms
+        1.51 real         1.43 user         0.07 sys
+           471793664  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               34509  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                 250  involuntary context switches
+           327713071  instructions retired
+           108538849  cycles elapsed
+            10912344  peak memory footprint
+watch: exit 0 after about 2 s, peak resident 449056 kB
