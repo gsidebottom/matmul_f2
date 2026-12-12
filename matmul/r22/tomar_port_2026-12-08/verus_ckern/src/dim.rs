@@ -9,6 +9,7 @@
 //! independence; so each takes a new leading bit below n.
 
 use vstd::prelude::*;
+#[cfg(verus_keep_ghost)]
 use vstd::std_specs::bits::{axiom_u16_leading_zeros, u16_leading_zeros};
 use crate::linalg::*;
 

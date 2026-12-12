@@ -8,6 +8,9 @@
 //! - [`dim`]: dimension over F2 (an independent family of n-bit vectors has at most n members).
 //! - [`tight`]: the rule of a tight functional, on the row side.
 //! - `controls`: concrete instances that meet the lemmas' preconditions.
+//! - [`tensor`] (pilot 2): the target, decompositions, contraction by a functional, residuals.
+//! - [`dimgen`] (pilot 2): the dimension lemma for any support, and rank subadditivity (the count test).
+//! - [`search`] (pilot 2): a reduced completion search with the count test, proved complete.
 
 pub mod bits;
 pub mod linalg;
@@ -15,3 +18,6 @@ pub mod resid;
 pub mod dim;
 pub mod tight;
 mod controls;
+pub mod tensor;
+pub mod dimgen;
+pub mod search;

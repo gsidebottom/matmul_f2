@@ -6,3 +6,6 @@
 2026-12-11 22:35:49 dim.rs: dimension lemma (independent family of vectors below bit n has at most n members) verified on the first run (102 items in all, 1.9 s)
 2026-12-11 22:37:43 dim.rs generalized (zero entries) + tight.rs (tight rule, row side) verified on the first run; controls.rs: positive controls for both lemmas, 2 failed runs (compute_only needs spec functions, not let-bound values); 134 items in all, 1.1 s
 2026-12-11 22:38:53 correction, recounted from the transcript: bits.rs had 3 failed runs (not 4), pre_x 3 (not 4); 11 in all
+2026-12-11 23:08:12 pilot 2 start: a reduced search (fixed term order, no caches, no symmetry, count test), proved complete
+2026-12-11 23:15:20 pilot 2: tensor.rs (contraction, residual lemmas), dimgen.rs (dimension for any support, rank subadditivity), search.rs (the reduced search, proved complete) verified: 206 items in all, 1.3 s; 5 failed runs (two triggers, loop measures, loop isolation, xor with 0 and entry 0 of the store); negative controls rejected: a false contraction, an unsound prune (rank >= u), a skipped candidate (c from 2)
+2026-12-11 23:16:40 pilot 2 runs: cargo test --release --offline passes 3 tests (two terms found and checked against the target; one term and two terms on one slice refuted at the root); ghost-only imports marked cfg(verus_keep_ghost) for the cargo build

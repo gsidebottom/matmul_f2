@@ -2,6 +2,7 @@
 //! `ckern_lib.rs` lines 2-36.
 
 use vstd::prelude::*;
+#[cfg(verus_keep_ghost)]
 use vstd::std_specs::bits::{axiom_u16_count_ones, axiom_u64_count_ones, axiom_u64_trailing_zeros, u64_trailing_zeros};
 
 verus! {

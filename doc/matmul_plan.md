@@ -15,6 +15,26 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **VERUS PILOT 2: A REDUCED SEARCH PROVED COMPLETE IN 7 MINUTES, 993
+  VERIFIED LINES (2026-12-11, 23:15; matmul_f2 session)**: Greg: "Yes,
+  commit and push, and start the second pilot". The search keeps ckern's
+  residuals and count test, without caches, choice of term, symmetry or
+  candidate filters (verus_ckern/src/search.rs): terms in order, every
+  pair (b, c) of nonzero 9-bit vectors. THEOREM (dfs at depth 0): false
+  means no b, c of nonzero 9-bit vectors complete the first factors a to
+  a decomposition of the target (81 rows; r <= 15, because the term
+  masks are u16). tensor.rs: decompositions, the contraction T(X), the
+  residuals; for a decomposition, the residual after d terms is the sum
+  of the terms from d on. dimgen.rs: the dimension lemma for masks with
+  any support, and rank subadditivity (the soundness of the count test).
+  206 items, 1.3 s; 5 failed runs. Negative controls rejected: a false
+  contraction, a prune at rank >= u, a branch that starts c at 2. cargo
+  test --release --offline (proofs erased): 3 runs pass (a 2-term target
+  found and checked against the target, two refutations at the root).
+  Estimate for all of ckern: one to three days of my time, 12,000 to
+  15,000 verified lines; admis and ipenum larger; the canonicity proof
+  unmeasured. Greg then: "Yes, commit and push, and verify all of
+  ckern".
 - **VERUS PILOT ON CKERN: 78 OF ITS 942 LINES AND ONE PRUNING RULE
   VERIFIED IN 16 MINUTES OF MY TIME; ABOUT 10 VERIFIED LINES PER LINE OF
   CODE (2026-12-11, 22:40; matmul_f2 session)**: Greg: "Yes, start a

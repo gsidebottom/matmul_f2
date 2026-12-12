@@ -8,6 +8,7 @@
 //! rest[x] for each bit z of c.
 
 use vstd::prelude::*;
+#[cfg(verus_keep_ghost)]
 use crate::linalg::bit;
 
 verus! {

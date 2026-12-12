@@ -7,6 +7,7 @@
 //! combination of the entries, and the number of nonzero entries.
 
 use vstd::prelude::*;
+#[cfg(verus_keep_ghost)]
 use vstd::std_specs::bits::{axiom_u16_leading_zeros, u16_leading_zeros};
 
 verus! {
