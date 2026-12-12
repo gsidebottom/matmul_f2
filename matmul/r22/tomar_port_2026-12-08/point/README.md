@@ -122,7 +122,9 @@ Since 2026-12-11, the ipenum of ../classes prints each scheme that its
 completion search finds, with two checks (../classes/README.md, section
 "Printing a found scheme").  Here a scheme would be a decomposition of
 the quotient by the point with 20 terms.  The run above came before the
-print, and it completed no solution.
+print, and it completed no solution.  Since 2026-12-12,
+../kernel/ckern.rs prints such schemes too.  It takes the solutions over
+the node limit, and the run above had none.
 
 ## A second instance: plane class 460
 

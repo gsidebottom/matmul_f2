@@ -1,0 +1,20 @@
+start 2026-12-12 11:56:42
+empty         ckern_bin      instructions 40861533 cycles 17725646 user 0.01
+la_drop22     ckern_bin      instructions 43841083 cycles 18512485 user 0.00
+class460_20k  ckern_bin      instructions 7305953891 cycles 2793108726 user 2.68
+empty         ckern_old_bin  instructions 32741414 cycles 15679712 user 0.00
+la_drop22     ckern_old_bin  instructions 34365547 cycles 16267495 user 0.00
+class460_20k  ckern_old_bin  instructions 7290314172 cycles 2794951928 user 2.63
+empty         ckern_bin      instructions 40992513 cycles 21389700 user 0.00
+la_drop22     ckern_bin      instructions 42367492 cycles 22548899 user 0.01
+class460_20k  ckern_bin      instructions 7304826684 cycles 2795069769 user 2.66
+empty         ckern_old_bin  instructions 32745432 cycles 18512478 user 0.00
+la_drop22     ckern_old_bin  instructions 34332164 cycles 16409532 user 0.00
+class460_20k  ckern_old_bin  instructions 7286677450 cycles 2791844407 user 2.66
+empty         ckern_bin      instructions 40606257 cycles 23016319 user 0.01
+la_drop22     ckern_bin      instructions 42379770 cycles 23307719 user 0.01
+class460_20k  ckern_bin      instructions 7301398401 cycles 2794631595 user 2.66
+empty         ckern_old_bin  instructions 33220985 cycles 17802480 user 0.00
+la_drop22     ckern_old_bin  instructions 34296747 cycles 19891748 user 0.00
+class460_20k  ckern_old_bin  instructions 7282157845 cycles 2784603997 user 2.68
+end 2026-12-12 11:56:59

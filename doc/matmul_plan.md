@@ -15,6 +15,42 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **CKERN PRINTS AND CHECKS TWICE EVERY SCHEME IT FINDS; LADERMAN AND
+  CONTROL TESTS AND THE REGATE ON ALL 22 HARD FILES OF THE ROUTE PASS,
+  NO COST (2026-12-12, 12:00; matmul_f2 side session, Greg: "Yes, add
+  the print to ckern.rs too")**: kernel/README.md, section "Printing a
+  found scheme"; records kernel/runs/scheme_print_2026-12-12/. CHANGE:
+  kernel/ckern.rs prints "SCHEME n line L terms R E e1,e2,..
+  kernel-check ok IsDecomp-mod-E-check ok: a:b:c .." (with --target:
+  "target FILE .. target-check ok") on stderr and with --schemes-out F
+  in F, at most 100 lines, then a count line; L = the instance's line,
+  a = its values as read (9-bit, not reduced mod E). Second checks:
+  is_decomp_mod (ipenum's) and the new is_decomp_target (the terms sum
+  to the XOR of the target file's lines "x y z"). Gate at every start:
+  ipenum's 5 cases plus 2 (Laderman against the 27 lines of <3,3,3>
+  accepted, one bit changed refused). TESTS (run_tests.sh, 22, new and
+  pre-print binaries): Tomar's 13 positive controls (lader.a as <3,3,3>
+  and with --E 0, pos0-pos11 with their targets: 1 scheme each, nodes
+  = runs/positive_controls_13.out) and ipenum's LA tests (R 23: 25
+  nodes; the 23 drop-one sets refuted, 4; <1> R 22: 32, also with odd
+  v as v xor 1; <1,2> R 21: 4,516,450; <1,2,4> R 20: 39): every scheme
+  printed, both checks ok, check_scheme_lines.py ok, node files of new
+  and old equal. REGATE (regate.sh): A, the four families of the
+  2026-12-09 gate on 10 threads: node files equal to that gate's,
+  against leafreasons no verdict or refuted node count differs; the 83
+  schemes of the cap-436 leaves printed and checked. B, leancal's three
+  families on 1 thread: node files equal to leancal's (class460_all by
+  sha256). C, the route's 22 hard files (56 + 211 solutions, flags of
+  the full runs, 1 thread): "instances" and "nodes" lines of both
+  binaries equal to the full runs (267 refuted, 662,262,647 nodes, no
+  scheme); the first run (E-cores, 4 at once, 90 min limit) stopped
+  after 10 files, PARTS=C did the other 12 on the P-cores in 4 min.
+  COST (cost_extra.sh and the regate logs): start +8M instructions (the
+  gate, ~2M cycles); class460_20k +0.2-0.3% instructions in 3 rounds,
+  cycles and user time overlapping; route files new/old instructions
+  1.000003-1.00033, cycles 0.996-1.005. SIDE FINDING: par_map's chunk
+  of 64 runs every hard file (at most 92 instances) on one thread; c485
+  took 506 s on one thread in the full run. Not committed.
 - **IPENUM PRINTS AND CHECKS TWICE EVERY SCHEME ITS COMPLETION SEARCH
   FINDS, MODULO E; LADERMAN TESTS WITH E OF DIMENSION 0 TO 3 AND THE
   REGATE PASS, NO COST (2026-12-11, 23:45; matmul_f2 side session,

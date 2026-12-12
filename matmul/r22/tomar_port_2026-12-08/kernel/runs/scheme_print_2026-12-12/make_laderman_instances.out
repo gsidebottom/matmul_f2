@@ -1,0 +1,7 @@
+la_r23.txt 1 lines of [23] values
+la_drop22.txt 23 lines of [22] values
+la_e1_r22.txt 1 lines of [22] values
+la_e1_r22_reps.txt 1 lines of [22] values
+  values of la_e1_r22_reps.txt that equal another value: [8, 24, 64, 192]
+la_e12_r21.txt 1 lines of [21] values
+la_e124_r20.txt 1 lines of [20] values

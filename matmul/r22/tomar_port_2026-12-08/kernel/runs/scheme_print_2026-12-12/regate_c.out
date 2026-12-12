@@ -1,0 +1,45 @@
+start 2026-12-12 11:51:59
+C c485 new: finished before, kept
+C c485 old: finished before, kept
+C c420 new: finished before, kept
+C c420 old: finished before, kept
+C c470 new: finished before, kept
+C c470 old: finished before, kept
+C c487 new: finished before, kept
+C c487 old: finished before, kept
+C c490 new: finished before, kept
+C c490 old: finished before, kept
+C c465 new: finished before, kept
+C c465 old: finished before, kept
+C c455 new: finished before, kept
+C c455 old: finished before, kept
+C e303 new: finished before, kept
+C e303 old: finished before, kept
+C e321 new: finished before, kept
+C e321 old: finished before, kept
+C e205 new: finished before, kept
+C e205 old: finished before, kept
+C c485 (E 20,10): instances 19: UNSAT 19 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 157515162 in all, 8290271.68 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C c420 (E 68,10,1): instances 30: UNSAT 30 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 47285792 in all, 1576193.07 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C c470 (E 259,84,10): instances 2: UNSAT 2 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 5375040 in all, 2687520.00 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C c487 (E 84,10): instances 1: UNSAT 1 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 2543214 in all, 2543214.00 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C c490 (E 275,10): instances 2: UNSAT 2 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 2226722 in all, 1113361.00 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C c465 (E 304,68,10): instances 1: UNSAT 1 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 1611721 in all, 1611721.00 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C c455 (E 129,20,10): instances 1: UNSAT 1 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 1289019 in all, 1289019.00 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e303 (E 160,84,10,1): instances 92: UNSAT 92 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 151543494 in all, 1647211.89 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e284 (E 68,20,10,1): instances 19: UNSAT 19 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 67201191 in all, 3536904.79 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e321 (E 306,160,10,1): instances 37: UNSAT 37 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 68319607 in all, 1846475.86 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e205 (E 276,176,68,10,1): instances 3: UNSAT 3 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 21556616 in all, 7185538.67 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e236 (E 262,136,96,20,1): instances 9: UNSAT 9 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 28007308 in all, 3111923.11 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e204 (E 274,176,68,10,1): instances 9: UNSAT 9 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 20493876 in all, 2277097.33 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e203 (E 272,176,68,10,1): instances 9: UNSAT 9 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 19387357 in all, 2154150.78 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e207 (E 258,160,84,10,1): instances 9: UNSAT 9 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 19578789 in all, 2175421.00 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e213 (E 276,132,96,10,1): instances 8: UNSAT 8 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 19685357 in all, 2460669.62 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e212 (E 274,132,96,10,1): instances 4: UNSAT 4 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 9011720 in all, 2252930.00 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e218 (E 310,132,96,10,1): instances 4: UNSAT 4 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 5945241 in all, 1486310.25 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e394 (E 289,68,20,10): instances 3: UNSAT 3 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 3564670 in all, 1188223.33 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e237 (E 266,136,96,20,1): instances 3: UNSAT 3 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 5464899 in all, 1821633.00 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e159 (E 160,68,20,10,1): instances 1: UNSAT 1 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 3288084 in all, 3288084.00 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C e245 (E 262,161,68,20,10): instances 1: UNSAT 1 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; nodes 1367768 in all, 1367768.00 an instance; 0 instances (0.0%) with at most one node | new as the full run; old as the full run; node files of new and old equal; 0 SCHEME lines
+C: runs different from the full run: 0
+end 2026-12-12 11:55:56

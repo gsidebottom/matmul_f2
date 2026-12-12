@@ -1,0 +1,16 @@
+start 2026-12-12 10:18:13
+A class485_line   50000 instances: UNSAT 50000 (423621 nodes), SAT 0, over the limit 0 | against leafreasons: verdicts differing 0, UNSAT node counts differing 0 | node file of the 2026-12-09 gate: new equal, old equal
+  new: 0 SCHEME lines; 
+A cap436_hard      1253 instances: UNSAT 1164 (8507184 nodes), SAT 83, over the limit 6 | against leafreasons: verdicts differing 0, UNSAT node counts differing 0 | node file of the 2026-12-09 gate: new equal, old equal
+  new: 83 SCHEME lines; schemes found 83, printed 83, second check failed on 0 of the printed
+A point           30000 instances: UNSAT 30000 (427757 nodes), SAT 0, over the limit 0 | against leafreasons: verdicts differing 0, UNSAT node counts differing 0 | node file of the 2026-12-09 gate: new equal, old equal
+  new: 0 SCHEME lines; 
+A full_tensor     30000 instances: UNSAT 30000 (623596 nodes), SAT 0, over the limit 0 | against leafreasons: verdicts differing 0, UNSAT node counts differing 0 | node file of the 2026-12-09 gate: new equal, old equal
+  new: 0 SCHEME lines; 
+  check of the schemes of cap436_hard from their text: schemes 83 ok 83
+B class460_20k: 20000 instances, 203610 nodes; node file kept by leancal: new equal, old equal; 0 SCHEME lines
+B full_tensor_3k: 3000 instances, 64060 nodes; node file kept by leancal: new equal, old equal; 0 SCHEME lines
+B class460_all: 306094 instances, 4284592 nodes; node file kept by leancal: new equal, old equal; 0 SCHEME lines
+xargs: sh: terminated with signal 15; aborting
+xargs: sh: terminated with signal 15; aborting
+xargs: 

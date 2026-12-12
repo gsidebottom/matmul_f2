@@ -385,5 +385,6 @@ the last five runs, a job of another session used one core
 
 `ckern_lib.rs` here is now the same file as `../admis/ckern_lib.rs`.
 `../kernel/ckern.rs`, the standalone kernel, takes the solutions over the
-node limit.  It does not print a scheme that it finds.  It counts it and
-checks it with its own test (`verify`).
+node limit.  Since 2026-12-12 it also prints each scheme that it finds,
+with two checks (../kernel/README.md, section "Printing a found
+scheme").

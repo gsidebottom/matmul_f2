@@ -85,6 +85,120 @@ So the kernel is 10 times faster and the plane caps are still too
 expensive for a 500-hour proof: 1.2e12 completion nodes.  The way out is
 fewer leaves or fewer nodes, not a faster node.
 
+## Printing a found scheme (2026-12-12, records in `runs/scheme_print_2026-12-12/`)
+
+ckern now prints each scheme that it finds and checks it twice, as
+../admis and ../classes/ipenum do (../classes/README.md, section
+"Printing a found scheme").  Before this change, ckern only counted a
+satisfiable instance and checked it with its own test (`verify`).  The
+route gives ckern the solutions over the node limit of ipenum, so ckern
+was the last program of the route without the print.
+
+**The line.**  For each scheme found, ckern writes one line on stderr.
+With `--schemes-out F`, it also appends the line to F.  Only the first
+100 schemes are printed.
+
+    SCHEME n line L terms R E e1,e2,.. kernel-check ok IsDecomp-mod-E-check ok: a:b:c ...
+    SCHEME n line L terms R target FILE kernel-check ok target-check ok: a:b:c ...
+
+- L is the number of the instance's line in the instance file, from 1.
+- Each factor is a 3 x 3 matrix as 9 characters, and character 3r+s is
+  entry (r, s).  The first factors a are the values of line L, in their
+  order.  With `--E`, they are 9-bit matrices, not reduced modulo E.
+  With `--target`, they are in the coordinates of the target.
+- kernel-check is `verify`, the kernel's own test in its coordinates.
+- The first form is for `--E`, and for the default target <3,3,3>,
+  where E = {0}.  Its second test is `is_decomp_mod`, the function of
+  ipenum: the definition `IsDecomp` of Tomar's Lean files, modulo E.
+- The second form is for `--target`.  Its second test is
+  `is_decomp_target`: the sum of the terms must equal the tensor of the
+  target file.  The test builds this tensor again from the lines of the
+  file.
+- If the search found a scheme, a last line on stderr gives three
+  counts: schemes found, schemes printed, and printed schemes that
+  failed the second test.
+
+**The gate.**  Before the search, ckern tests its two checks on
+Laderman's scheme reduced mod 2 (the lists LA, LB and LC of Tomar's
+lean/R22B/Corollaries.lean).  The 5 cases of ipenum test
+`is_decomp_mod`.  2 more cases test `is_decomp_target`: it must accept
+the scheme against the 27 lines of <3,3,3> and refuse the copy with one
+bit changed.  If a case fails, ckern stops.
+
+**The tests** (`run_tests.sh`, `run_tests.out`).  Each test ran the new
+binary and the binary built from `ckern.rs` before the print
+(`ckern_old_bin`).  In all 22 tests, the node files of the two (verdict
+and nodes for each instance) are equal.  The first 14 tests use
+Tomar's 13 positive controls (data/checks/controls of his first
+repository): Laderman's scheme and 12 quotients, each with a target
+file.  `make_laderman_instances.py` writes the instances of the other
+tests from the list LA.
+
+| test | instances | options | result | nodes |
+|---|---|---|---|---|
+| lader | his `lader.a` | (target <3,3,3>) | 1 scheme | 32 |
+| lader_e0 | his `lader.a` | `--E 0` | 1 scheme | 32 |
+| pos0 to pos11 | his `posK.a` | `--target posK.t` | 1 scheme each | 35, 923, 203, 43, 43, 54, 26, 312, 36, 59, 24, 87 |
+| la_r23 | LA | (target <3,3,3>) | 1 scheme | 25 |
+| la_drop22 | the 23 sets of 22 terms of LA | (target <3,3,3>) | 23 refuted, no scheme | 4 |
+| la_e1_r22 | LA without 1 | `--E 1` | 1 scheme | 32 |
+| la_e1_r22_reps | the same, each odd value v as v xor 1 | `--E 1` | 1 scheme | 32 |
+| la_e12_r21 | LA without 1 and 2 | `--E 1,2` | 1 scheme | 4,516,450 |
+| la_e124_r20 | LA without 1, 2 and 4 | `--E 1,2,4` | 1 scheme | 39 |
+
+The node counts of the controls are those of
+`runs/positive_controls_13.out`.  The counts of the tests with LA are
+those of ipenum's tests.  In `la_e1_r22_reps`, the values 8, 24, 64 and
+192 each come twice, because v xor 1 is another value of the line.  The
+quotient by <1> is the same, so the search is the same.
+
+Every scheme passed both tests.  `check_scheme_lines.py` checked each
+scheme a third time from its text.  It also found the first factors
+equal to the instance line.
+
+**The regate** (`regate.sh`, `regate.out`, `regate_c.out`).  The new
+binary and `ckern_old_bin` ran on three sets of instances with known
+results.
+
+- A: the four families of ckern's gate of 2026-12-09
+  (`runs/gate_four_families.out`), on 10 threads.  Both binaries wrote
+  the node files of that gate again.  Against leafreasons, no verdict
+  and no node count of a refuted instance differs.
+- In A, the leaves of the plane cap of class 436 have 83 schemes.  The
+  new binary printed all 83, and all passed both tests and
+  `check_scheme_lines.py`.
+- B: the three families of ../leancal/gate.sh, on 1 thread.  Both
+  binaries wrote the node files that leancal keeps in
+  ../leancal/runs/gate.  For all of class 460, the regate compares
+  their sha256.
+- C: the 22 files of solutions over the node limit of the route, with
+  the options of run_classes.sh and run_small_classes.sh, on 1 thread.
+  These are 56 solutions of plane classes and 211 of small classes.
+- In C, the lines "instances" and "nodes" of both binaries equal those
+  of the full runs: 267 refuted, 662,262,647 nodes, no scheme.
+- The first run (`regate.out`) had a time limit of 90 minutes.  It ran
+  on the efficiency cores, 4 runs at once, and stopped in C after 10
+  files.  A second run with `PARTS=C` (`regate_c.out`) did the other 12
+  files on the performance cores, 10 runs at once.
+
+**The cost** (the logs of the regate, and `cost_extra.sh` with
+`cost_extra.out`), from the instructions and cycles that
+`/usr/bin/time -l` gives.  The search did not change.  The new code
+runs at the start, when ckern reads an instance, and after a find.
+
+- At its start, the new binary retires about 8 million more
+  instructions: 40.6 to 41.0 million against 32.7 to 33.2 million on an
+  empty file.  This is the gate of the two checks, about 2 million
+  cycles.
+- On class460_20k of B (20,000 instances, 10 nodes each on average),
+  the new binary retires 0.2% to 0.3% more instructions in 3 rounds.
+  Its cycles and its user time are in the range of the old binary.
+- On the 22 route files, the new binary retires 1.000003 to 1.00033
+  times the instructions of the old binary.  It uses 0.996 to 1.005
+  times the cycles.  The two binaries ran side by side on each file.
+- On 10 threads (A), the instructions of the two binaries differ by at
+  most 0.3% either way.
+
 ## Not included
 
 Certificates: his gen7 writes a certificate for every leaf, which Lean

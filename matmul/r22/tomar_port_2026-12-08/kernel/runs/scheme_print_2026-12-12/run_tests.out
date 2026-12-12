@@ -1,0 +1,138 @@
+lader: exit new 0 old 0; node files equal: 1 x SAT 32
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in lader.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 23 E 0 kernel-check ok IsDecomp-mod-E-check ok: 010100000:001110000:100000010 001100000:100100000:
+  check: scheme 1 (line 1): 23 terms, E [0], the difference lies in E: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+lader_e0: exit new 0 old 0; node files equal: 1 x SAT 32
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in lader_e0.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 23 E 0 kernel-check ok IsDecomp-mod-E-check ok: 010100000:001110000:100000010 001100000:100100000:
+  check: scheme 1 (line 1): 23 terms, E [0], the difference lies in E: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+pos0: exit new 0 old 0; node files equal: 1 x SAT 35
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in pos0.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 21 target /Users/greg/projects/rank333-f2/data/checks/controls/pos0.t kernel-check ok target-check
+  check: scheme 1 (line 1): 21 terms, target pos0.t, the sum equals it: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+pos1: exit new 0 old 0; node files equal: 1 x SAT 923
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in pos1.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 18 target /Users/greg/projects/rank333-f2/data/checks/controls/pos1.t kernel-check ok target-check
+  check: scheme 1 (line 1): 18 terms, target pos1.t, the sum equals it: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+pos2: exit new 0 old 0; node files equal: 1 x SAT 203
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in pos2.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 21 target /Users/greg/projects/rank333-f2/data/checks/controls/pos2.t kernel-check ok target-check
+  check: scheme 1 (line 1): 21 terms, target pos2.t, the sum equals it: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+pos3: exit new 0 old 0; node files equal: 1 x SAT 43
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in pos3.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 22 target /Users/greg/projects/rank333-f2/data/checks/controls/pos3.t kernel-check ok target-check
+  check: scheme 1 (line 1): 22 terms, target pos3.t, the sum equals it: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+pos4: exit new 0 old 0; node files equal: 1 x SAT 43
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in pos4.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 22 target /Users/greg/projects/rank333-f2/data/checks/controls/pos4.t kernel-check ok target-check
+  check: scheme 1 (line 1): 22 terms, target pos4.t, the sum equals it: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+pos5: exit new 0 old 0; node files equal: 1 x SAT 54
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in pos5.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 20 target /Users/greg/projects/rank333-f2/data/checks/controls/pos5.t kernel-check ok target-check
+  check: scheme 1 (line 1): 20 terms, target pos5.t, the sum equals it: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+pos6: exit new 0 old 0; node files equal: 1 x SAT 26
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in pos6.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 21 target /Users/greg/projects/rank333-f2/data/checks/controls/pos6.t kernel-check ok target-check
+  check: scheme 1 (line 1): 21 terms, target pos6.t, the sum equals it: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+pos7: exit new 0 old 0; node files equal: 1 x SAT 312
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in pos7.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 21 target /Users/greg/projects/rank333-f2/data/checks/controls/pos7.t kernel-check ok target-check
+  check: scheme 1 (line 1): 21 terms, target pos7.t, the sum equals it: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+pos8: exit new 0 old 0; node files equal: 1 x SAT 36
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in pos8.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 20 target /Users/greg/projects/rank333-f2/data/checks/controls/pos8.t kernel-check ok target-check
+  check: scheme 1 (line 1): 20 terms, target pos8.t, the sum equals it: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+pos9: exit new 0 old 0; node files equal: 1 x SAT 59
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in pos9.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 22 target /Users/greg/projects/rank333-f2/data/checks/controls/pos9.t kernel-check ok target-check
+  check: scheme 1 (line 1): 22 terms, target pos9.t, the sum equals it: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+pos10: exit new 0 old 0; node files equal: 1 x SAT 24
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in pos10.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 18 target /Users/greg/projects/rank333-f2/data/checks/controls/pos10.t kernel-check ok target-chec
+  check: scheme 1 (line 1): 18 terms, target pos10.t, the sum equals it: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+pos11: exit new 0 old 0; node files equal: 1 x SAT 87
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in pos11.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 21 target /Users/greg/projects/rank333-f2/data/checks/controls/pos11.t kernel-check ok target-chec
+  check: scheme 1 (line 1): 21 terms, target pos11.t, the sum equals it: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+la_r23: exit new 0 old 0; node files equal: 1 x SAT 25
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.01 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in la_r23.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 23 E 0 kernel-check ok IsDecomp-mod-E-check ok: 111110011:000100000:100000000 100100000:100100000:
+  check: scheme 1 (line 1): 23 terms, E [0], the difference lies in E: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+la_drop22: exit new 0 old 0; node files equal: 19 x UNSAT 0, 4 x UNSAT 1
+  new: instances 23: UNSAT 23 (hyperplane count 19), SAT 0 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  old: instances 23: UNSAT 23 (hyperplane count 19), SAT 0 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  new: 0 SCHEME lines in the log, 0 in la_drop22.schemes; gate of the checks of found schemes (is_..; 
+la_e1_r22: exit new 0 old 0; node files equal: 1 x SAT 32
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in la_e1_r22.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 22 E 1 kernel-check ok IsDecomp-mod-E-check ok: 111110011:000100000:100000000 100100000:010000000:
+  check: scheme 1 (line 1): 22 terms, E [1], the difference lies in E: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+la_e1_r22_reps: exit new 0 old 0; node files equal: 1 x SAT 32
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in la_e1_r22_reps.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 22 E 1 kernel-check ok IsDecomp-mod-E-check ok: 011110011:000100000:100000000 000100000:010000000:
+  check: scheme 1 (line 1): 22 terms, E [1], the difference lies in E: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+la_e12_r21: exit new 0 old 0; node files equal: 1 x SAT 4516450
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 99.08 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 99.31 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in la_e12_r21.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 21 E 1,2 kernel-check ok IsDecomp-mod-E-check ok: 111110011:000100000:100000000 100100000:01000000
+  check: scheme 1 (line 1): 21 terms, E [1, 2], the difference lies in E: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+la_e124_r20: exit new 0 old 0; node files equal: 1 x SAT 39
+  new: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  old: instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 2 threads
+  new: 1 SCHEME lines in the log, 1 in la_e124_r20.schemes; gate of the checks of found schemes (is_..; schemes found 1, printed 1, second check failed on 0 of the printed
+  SCHEME 1 line 1 terms 20 E 1,2,4 kernel-check ok IsDecomp-mod-E-check ok: 111110011:100000000:100000000 100100000:110000
+  check: scheme 1 (line 1): 20 terms, E [1, 2, 4], the difference lies in E: ok ; first factors as the instance line: ok
+  check: schemes 1 ok 1
+DONE

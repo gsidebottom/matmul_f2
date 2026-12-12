@@ -17,11 +17,18 @@
 //    search: a functional changes only when a term through it is assigned; at the root they belong to the target.
 //
 // build: rustc --edition 2021 -O -C target-cpu=native ckern.rs -o ckern
-// usage: ckern [--target TENSORFILE | --E e1,e2,..] [--maxnodes N] [--nodes-out FILE] [--max N] INSTANCES
+// usage: ckern [--target TENSORFILE | --E e1,e2,..] [--maxnodes N] [--nodes-out FILE] [--schemes-out FILE]
+//              [--max N] INSTANCES
 //   INSTANCES: one line per instance, "v1 .. vR" or "tag: v1 .. vR"; with --E the values are 9-bit matrices
 //   and are reduced modulo E; with --target (lines "x y z") they are in the coordinates of the target.
 //   Without --target and --E the target is <3,3,3>.
 // threads: CKERN_THREADS (default 10)
+//
+// A satisfiable instance gives a scheme: the first factors of its line with the b and c that the search found.
+// ckern prints each scheme with two checks (report_scheme), on stderr and with --schemes-out also in a file.  The
+// first check is the kernel's own (verify), in its coordinates.  The second is independent of the kernel: with --E,
+// and without --target, IsDecomp of Tomar's Lean files modulo E (is_decomp_mod, E = {0} without --E); with --target,
+// the sum of the terms against the lines of the target file (is_decomp_target).
 
 use std::env;
 use std::fs;
@@ -905,6 +912,131 @@ impl<'a> Solver<'a> {
     }
 }
 
+// The schemes that the search finds.  In the runs of the route there must be none: a scheme would be a
+// decomposition of the target with R terms.  How many were found, how many of the printed ones failed the second
+// check, the file that --schemes-out names, and the most lines that report_scheme prints.
+static SCHEMES_FOUND: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static SCHEMES_FAILED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static SCHEME_FILE: std::sync::OnceLock<std::sync::Mutex<fs::File>> = std::sync::OnceLock::new();
+const SCHEMES_PRINTED_MAX: u64 = 100;
+
+// a 3x3 matrix over F2 as 9 characters: character 3r+s is entry (r, s), that is bit 3r+s of its code
+fn bits9(v: u16) -> String {
+    (0..9).map(|p| if (v >> p) & 1 == 1 { '1' } else { '0' }).collect()
+}
+
+// IsDecomp of Tomar's Lean files (lean/RootSound/Tensor.lean) taken modulo E, independent of the kernel and of its
+// coordinates.  IsDecomp says: for all i, j, j', k, k', i',  sum_s a_s(i,j) b_s(j',k) c_s(k',i') = [j = j' and
+// k = k' and i = i'] over F2, where entry (r, s) of a matrix is bit 3r+s of its code.  Modulo E the sum over i and
+// j is weighted by a matrix P with <P, e> = 0 for every e in E, where <P, a> = sum_{i,j} P(i,j) a(i,j):
+//   for every such P and all j', k, k', i':  sum_s <P, a_s> b_s(j',k) c_s(k',i') = [k = k'] P(i',j').
+// This holds exactly when sum_s a_s x b_s x c_s and <3,3,3> differ by a tensor whose first factors lie in E.
+// The matrices P are found by trying all 512.  With E = {0} every P counts; the 9 P with one entry give IsDecomp.
+// (The same function as in ../classes/ipenum.rs and, for E = {0}, is_decomp in ../admis/admis.rs.)
+fn is_decomp_mod(terms: &[(u16, u16, u16)], e: &[u16]) -> bool {
+    let ent = |m: u16, r: usize, s: usize| ((m >> (3 * r + s)) & 1) as u8;
+    let dot = |p: u16, a: u16| ((p & a).count_ones() & 1) as u8;
+    for p in 0..512u16 {
+        if e.iter().any(|&v| dot(p, v) == 1) {
+            continue;
+        }
+        for j2 in 0..3 {
+            for k in 0..3 {
+                for k2 in 0..3 {
+                    for i2 in 0..3 {
+                        let mut s = 0u8;
+                        for &(a, b, c) in terms {
+                            s ^= dot(p, a) & ent(b, j2, k) & ent(c, k2, i2);
+                        }
+                        let rhs = if k == k2 { ent(p, i2, j2) } else { 0 };
+                        if s != rhs {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    true
+}
+
+// the second check with --target, independent of the kernel: the sum of the terms a x b x c equals the target of the
+// file, where each line "x y z" adds the unit tensor e_x x e_y x e_z over F2 (as main reads the file).  The first
+// factors are in the coordinates of the target, as in the instance file.
+fn is_decomp_target(terms: &[(u16, u16, u16)], triples: &[(usize, usize, usize)]) -> bool {
+    let mut d = [0u8; 729];
+    for &(x, y, z) in triples {
+        d[x * 81 + y * 9 + z] ^= 1;
+    }
+    for &(a, b, c) in terms {
+        for x in 0..9 {
+            for y in 0..9 {
+                for z in 0..9 {
+                    d[x * 81 + y * 9 + z] ^= (((a >> x) & (b >> y) & (c >> z)) & 1) as u8;
+                }
+            }
+        }
+    }
+    d.iter().all(|&v| v == 0)
+}
+
+// the second check of a scheme: modulo E (E = {0} for <3,3,3> itself), or against the lines of a target file
+enum Check {
+    ModE(Vec<u16>),
+    Target(String, Vec<(usize, usize, usize)>),
+}
+
+// prints a scheme that the search found, on stderr and in the file of --schemes-out, at most SCHEMES_PRINTED_MAX of
+// them: "SCHEME n LABEL terms R E e1,e2,.. kernel-check ok IsDecomp-mod-E-check ok: a:b:c a:b:c ..." or, with
+// --target, "SCHEME n LABEL terms R target FILE kernel-check ok target-check ok: ...", with the factors in the form
+// of bits9.  The first factors a are those of the instance line.  kernel_ok is the kernel's own check (verify).
+fn report_scheme(label: &str, terms: &[(u16, u16, u16)], check: &Check, kernel_ok: bool) {
+    let n = SCHEMES_FOUND.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+    if n > SCHEMES_PRINTED_MAX {
+        return;
+    }
+    let (what, name, ok) = match check {
+        Check::ModE(e) => {
+            let es: Vec<String> = e.iter().map(|v| v.to_string()).collect();
+            (format!("E {}", es.join(",")), "IsDecomp-mod-E-check", is_decomp_mod(terms, e))
+        }
+        Check::Target(f, tr) => (format!("target {}", f), "target-check", is_decomp_target(terms, tr)),
+    };
+    if !ok {
+        SCHEMES_FAILED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    }
+    let mut line = format!("SCHEME {} {} terms {} {} kernel-check {} {} {}:", n, label, terms.len(), what,
+                           if kernel_ok { "ok" } else { "FAILED" }, name, if ok { "ok" } else { "FAILED" });
+    for &(a, b, c) in terms {
+        line.push_str(&format!(" {}:{}:{}", bits9(a), bits9(b), bits9(c)));
+    }
+    eprintln!("{}", line);
+    if let Some(f) = SCHEME_FILE.get() {
+        let mut f = f.lock().unwrap();
+        writeln!(f, "{}", line).unwrap();
+    }
+}
+
+// the gate of the two checks, run before the search.  Laderman's scheme reduced mod 2 is the lists LA, LB, LC of
+// Tomar's lean/R22B/Corollaries.lean (rank333-f2, Apache 2.0), where Lean proves laderman_isDecomp.  is_decomp_mod
+// must accept the scheme with E = {0} and refuse it with one bit changed.  Without its term whose first factor is the
+// matrix 1 (entry (0,0) alone) it must accept it modulo E = <1> and refuse it with E = {0} and with E = <2>.
+// is_decomp_target must accept the scheme against the 27 lines of <3,3,3> (x = 3i+j, y = 3j+k, z = 3k+i, the target
+// that main builds without --target and --E) and refuse the copy with one bit changed.
+fn gate_scheme_check() -> bool {
+    const LA: [u16; 23] = [415, 9, 16, 25, 24, 1, 193, 65, 192, 247, 128, 388, 260, 4, 384, 52, 36, 48, 2, 32, 8, 64, 256];
+    const LB: [u16; 23] = [16, 18, 379, 19, 3, 1, 37, 36, 5, 32, 253, 208, 144, 64, 192, 352, 288, 320, 8, 128, 4, 2, 256];
+    const LC: [u16; 23] = [8, 18, 2, 26, 24, 351, 324, 260, 320, 64, 4, 44, 36, 239, 40, 194, 130, 192, 1, 16, 128, 32, 256];
+    let lad: Vec<(u16, u16, u16)> = (0..23).map(|s| (LA[s], LB[s], LC[s])).collect();
+    let mut changed = lad.clone();
+    changed[0].1 ^= 1;
+    let short: Vec<(u16, u16, u16)> = lad.iter().filter(|t| t.0 != 1).cloned().collect();
+    let t333: Vec<(usize, usize, usize)> = (0..27).map(|n| (n / 9, n / 3 % 3, n % 3)).map(|(i, j, k)| (3 * i + j, 3 * j + k, 3 * k + i)).collect();
+    is_decomp_mod(&lad, &[0]) && !is_decomp_mod(&changed, &[0]) && short.len() == 22 && is_decomp_mod(&short, &[1])
+        && !is_decomp_mod(&short, &[0]) && !is_decomp_mod(&short, &[2])
+        && is_decomp_target(&lad, &t333) && !is_decomp_target(&changed, &t333)
+}
+
 fn parse_ints(line: &str) -> Vec<i64> {
     let body = match line.find(':') {
         Some(p) => &line[p + 1..],
@@ -950,6 +1082,7 @@ fn main() {
     let mut e_list: Option<Vec<u16>> = None;
     let mut inst_file: Option<String> = None;
     let mut nodes_out: Option<String> = None;
+    let mut schemes_out: Option<String> = None;
     let mut maxnodes: u64 = u64::MAX;
     let mut max_inst = usize::MAX;
     let mut nosym = false;
@@ -960,6 +1093,7 @@ fn main() {
             "--target" => { i += 1; target_file = Some(args[i].clone()); }
             "--E" => { i += 1; e_list = Some(args[i].split(',').map(|s| s.parse::<u16>().unwrap()).collect()); }
             "--nodes-out" => { i += 1; nodes_out = Some(args[i].clone()); }
+            "--schemes-out" => { i += 1; schemes_out = Some(args[i].clone()); }
             "--maxnodes" => { i += 1; maxnodes = args[i].parse().unwrap(); }
             "--max" => { i += 1; max_inst = args[i].parse().unwrap(); }
             "--nosym" => nosym = true,
@@ -970,18 +1104,29 @@ fn main() {
     }
     let inst_file = inst_file.expect("no instance file");
     let nthreads: usize = env::var("CKERN_THREADS").ok().and_then(|v| v.parse().ok()).unwrap_or(10);
+    if !gate_scheme_check() {
+        eprintln!("gate of the checks of found schemes: FAILED");
+        std::process::exit(1);
+    }
+    eprintln!("gate of the checks of found schemes (is_decomp_mod and is_decomp_target on Laderman's scheme, 7 cases): ok");
+    if let Some(f) = &schemes_out {
+        let fh = fs::OpenOptions::new().create(true).append(true).open(f).expect("cannot open the schemes file");
+        let _ = SCHEME_FILE.set(std::sync::Mutex::new(fh));
+    }
     let tb = Tables::new();
     // the target, and the map from the values of the instance file to its coordinates
     let mut tt = vec![0u8; 729];
     let mut lt: Vec<u16> = (0..512u16).collect();
     let mut dq = 9usize;
     let mut xl_target = 512usize;
+    let mut triples: Vec<(usize, usize, usize)> = Vec::new(); // the lines of the target file, for is_decomp_target
     if let Some(tf) = &target_file {
         let mut mx = 0usize;
         for line in fs::read_to_string(tf).expect("cannot read the target").lines() {
             let v = parse_ints(line);
             if v.len() == 3 {
                 tt[(v[0] as usize) * 81 + (v[1] as usize) * 9 + v[2] as usize] ^= 1;
+                triples.push((v[0] as usize, v[1] as usize, v[2] as usize));
             }
         }
         for x in 0..9 {
@@ -1054,7 +1199,9 @@ fn main() {
     // the instances
     let text = fs::read_to_string(&inst_file).expect("cannot read the instances");
     let mut insts: Vec<Vec<u16>> = Vec::new();
-    for line in text.lines() {
+    let mut origs: Vec<Vec<u16>> = Vec::new(); // the values of the line, for the print of a scheme
+    let mut lnos: Vec<usize> = Vec::new(); // the number of the line in the file, from 1
+    for (ln, line) in text.lines().enumerate() {
         let v = parse_ints(line);
         if v.is_empty() {
             continue;
@@ -1062,10 +1209,16 @@ fn main() {
         let a: Vec<u16> = v.iter().map(|&x| lt[(x as usize) & 511]).collect();
         assert!(a.iter().all(|&x| x != 0), "a first factor inside E");
         insts.push(a);
+        origs.push(v.iter().map(|&x| ((x as usize) & 511) as u16).collect());
+        lnos.push(ln + 1);
         if insts.len() >= max_inst {
             break;
         }
     }
+    let check = match &target_file {
+        Some(tf) => Check::Target(tf.clone(), triples),
+        None => Check::ModE(e_list.clone().unwrap_or_else(|| vec![0])),
+    };
     let mut or_a = 0usize;
     for p in insts.iter() {
         for &v in p {
@@ -1084,6 +1237,7 @@ fn main() {
         let tr = &t;
         let tbr = &tb;
         let ir = &insts;
+        let (or, lr, cr) = (&origs, &lnos, &check);
         let solvers: Vec<std::sync::Mutex<Solver>> = (0..nthreads.max(1)).map(|_| std::sync::Mutex::new(Solver::new(tr, tbr))).collect();
         let sr = &solvers;
         par_map(insts.len(), nthreads, 64, move |th, i| {
@@ -1096,6 +1250,11 @@ fn main() {
             }
             let verdict = if s.found { 1 } else if s.aborted { 2 } else { 0 };
             let ok = if s.found { s.verify() } else { true };
+            if s.found {
+                // term l of the solver is value l of the line (load keeps the order); b and c are not reduced
+                let terms: Vec<(u16, u16, u16)> = (0..s.r).map(|l| (or[i][l], s.bsel[l], s.csel[l])).collect();
+                report_scheme(&format!("line {}", lr[i]), &terms, cr, ok);
+            }
             (verdict, s.nodes, !pre, ok)
         })
     };
@@ -1110,6 +1269,11 @@ fn main() {
     let le1 = res.iter().filter(|r| r.1 <= 1).count();
     println!("instances {}: UNSAT {} (hyperplane count {}), SAT {} ({} not verified), over the node limit {}; {:.2} s on {} threads", n, nun, nhp, nsat, nbad, nab, el, nthreads);
     println!("nodes {} in all, {:.2} an instance; {} instances ({:.1}%) with at most one node", nodes, nodes as f64 / n.max(1) as f64, le1, 100.0 * le1 as f64 / n.max(1) as f64);
+    let nf = SCHEMES_FOUND.load(std::sync::atomic::Ordering::Relaxed);
+    if nf > 0 {
+        eprintln!("schemes found {}, printed {}, second check failed on {} of the printed", nf, nf.min(SCHEMES_PRINTED_MAX),
+                  SCHEMES_FAILED.load(std::sync::atomic::Ordering::Relaxed));
+    }
     if let Some(f) = nodes_out {
         let mut fo = std::io::BufWriter::new(fs::File::create(&f).unwrap());
         for r in res.iter() {
