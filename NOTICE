@@ -38,6 +38,12 @@ Derived material, all under matmul/r22/tomar_port_2026-12-08/:
       decoded instances are his data in his text format; they are not
       stored here.
 
+  admis/admis.rs (the lists LA, LB, LC in complete_sets) and
+  admis/runs/scheme_print_2026-12-11/laderman_sets.txt
+      Laderman's scheme reduced mod 2, in the encoding of his file
+      lean/R22B/Corollaries.lean (the lists LA, LB and LC), used as a
+      test of the check of found schemes.
+
 The files under shim/ and enum/shim/ are stand-ins for system and vendor
 headers (AVX-512 intrinsics as plain loops, a stub of the HiGHS C API).
 They were written for this repository and hold none of his code.

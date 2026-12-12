@@ -15,6 +15,36 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **ADMIS PRINTS AND CHECKS TWICE EVERY SCHEME THE COMPLETION SEARCH
+  FINDS; LADERMAN TEST AND REGATE PASS, NO COST (2026-12-11, 22:10;
+  matmul_f2 session, Greg's earlier "Yes, add the print after the GPU
+  run")**: admis/README.md, section "Printing a found scheme";
+  records admis/runs/scheme_print_2026-12-11/. CHANGE: the kernel copy
+  admis/ckern_lib.rs keeps the terms of a found scheme (Solver::sol,
+  filled where dfs sets found; sol_ok = its check against t.tt);
+  admis.rs prints "SCHEME n job J terms R kernel-check ok IsDecomp-check
+  ok: a:b:c ..." (factor = 9 characters, character 3r+s = entry (r,s))
+  on stderr and with --schemes-out F in F, at most 100 lines;
+  is_decomp = IsDecomp of lean/RootSound/Tensor.lean, independent of the
+  kernel; the current job is now set in the CPU loop and the GPU's
+  Leaves and Sub work; new mode `admis complete SETS [--maxnodes N]`
+  (gate: is_decomp accepts Laderman = LA/LB/LC of Tomar's
+  lean/R22B/Corollaries.lean and refuses a copy with one bit changed).
+  TEST (laderman_sets.txt): LA's 23 first factors complete in 25 nodes,
+  both checks ok, and check_scheme_lines.py confirms IsDecomp from the
+  printed text with first factors = LA; the 23 drop-one sets are all
+  refuted (19 hyperplane count, 4 root test). REGATE (regate_ab.sh, 2
+  threads, flags of nocap_full): job 515 CPU x4 and jobs 515 + 5357
+  with --gpu x2: all 8 lines equal nocap_full.jobs but the seconds; no
+  scheme, the schemes file empty. A/B against gpu_full/admis_bin,
+  interleaved: CPU user+sys 70.61 / 73.07 (new) against 72.68 / 73.00
+  (old); with the GPU 21.30 against 21.57; under 3% both ways = no cost.
+  Job 515 on its thread: 2.4 s with the GPU, 53-55 s without. NOT
+  TESTED: a find inside the search itself (none can exist at rank 22);
+  its path is the same report_scheme call as in `complete`.
+  classes/ckern_lib.rs is unchanged and now differs from the admis copy
+  by sol/sol_ok only. Nothing committed (each commit and push needs
+  Greg's go).
 - **CASE II WITH THE GPU IN FULL: GATE OK ON ALL 5,406 JOBS; 7 H 18 MIN,
   56.25 CPU-H AND 5.05 GPU-H, AGAINST 21 H 07 MIN AND 289.3 CPU-H
   WITHOUT THE GPU (2.89 TIMES LESS WALL TIME, 5.14 TIMES LESS CPU). THE

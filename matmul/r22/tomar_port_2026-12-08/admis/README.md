@@ -375,6 +375,83 @@ The completion search refutes every one of them.  None passes the node
 limit.  Case I' spent most of its time with 2 or 3 of its 107 jobs of
 depth 3 left.  A deeper split (`--split 5`) would cut that tail.
 
+## Printing a found scheme (2026-12-11, records in `runs/scheme_print_2026-12-11/`)
+
+Greg asked whether the search would construct a scheme with 22 terms if
+one existed.  It would: the completion search finds b and c for every term
+of a set that it completes.  Before this change, admis only counted such a
+set (field 12 of the job log).  Now it also prints the scheme and checks it
+twice.
+
+**The line.**  For each scheme found, admis writes one line on stderr.  With
+`--schemes-out F`, it also appends the line to F.
+
+    SCHEME n LABEL terms R kernel-check ok IsDecomp-check ok: a:b:c a:b:c ...
+
+- n counts the schemes found.  Only the first 100 are printed.
+- LABEL is `job J` in the search and `line L` in the mode `complete`.
+- Each term is a:b:c.  Each factor is a 3 x 3 matrix as 9 characters, and
+  character 3r+s is entry (r, s).
+- kernel-check is the kernel's own test (`Solver::sol_ok` in
+  `ckern_lib.rs`): the sum of the terms equals the target tensor in the
+  coordinates of the kernel.
+- IsDecomp-check is a second test, independent of the kernel (`is_decomp`
+  in `admis.rs`).  It is the definition `IsDecomp` of Tomar's Lean files
+  (lean/RootSound/Tensor.lean): for all i, j, j', k, k', i',
+
+      sum over s of a_s(i,j) b_s(j',k) c_s(k',i')  =  1 if j = j', k = k' and i = i', else 0   (over F2)
+
+The kernel copies the terms when it finds the scheme (`sol` in
+`ckern_lib.rs`).  The search and its job logs do not change, and the
+regate below checks this.
+
+**The mode `complete`.**  `admis complete SETS [--maxnodes N]
+[--schemes-out F]` runs the completion search on given sets of first
+factors, one set a line (9-bit codes in decimal).  It writes a verdict for
+each set.  First it gates `is_decomp`: the test must accept Laderman's
+scheme and refuse a copy of it with one bit changed.
+
+**The test** (`laderman_sets.txt`, `laderman_test.out`):
+
+- The gate of `is_decomp` passes.
+- Laderman's 23 first factors (the list LA of Tomar's
+  lean/R22B/Corollaries.lean) complete in 25 nodes, and the printed scheme
+  passes both checks.
+- `check_scheme_lines.py` reads the printed line and checks `IsDecomp` from
+  the text alone.  The check passes, and the first factors of the scheme
+  are Laderman's 23.
+- The 23 sets of 22 first factors that drop one of them are all refuted:
+  19 by a hyperplane count and 4 by the root test.
+
+**The regate** (`regate_ab.sh`; `regate_ab.launches.txt` and the files
+`*.jobs` and `*.log`).  The flags are those of `../nocap_full/run.sh`,
+on 2 threads.  Job 515 without the GPU (twice for each binary) and jobs
+515 and 5357 with the GPU give the lines of the run without the line cap
+(`../nocap_full/nocap_full.jobs`) in every field but the seconds.  No
+scheme was found, and the file of `--schemes-out` stayed empty.
+
+**The cost.**  The binary with the print and the binary of the GPU run
+(`../gpu_full/admis_bin`, built before the print) ran in turn.  The load
+average from other work was 1.5 to 2.5.  Each run has about 17 s of top
+before its jobs.
+
+| run | binary | CPU seconds (user + system) | seconds of job 515 |
+|---|---|---|---|
+| job 515 without the GPU, first pair | with the print | 70.61 | 52.90 |
+| | before the print | 72.68 | 54.42 |
+| job 515 without the GPU, second pair | with the print | 73.07 | 54.58 |
+| | before the print | 73.00 | 54.96 |
+| jobs 515 and 5357 with the GPU | with the print | 21.30 | 2.41 |
+| | before the print | 21.57 | 2.41 |
+
+The differences are under 3% and go both ways: the print costs nothing
+measurable.  With the GPU, job 515 took 2.4 s on its thread, against
+53 to 55 s without it.
+
+`../classes/ckern_lib.rs` is unchanged.  It now differs from
+`ckern_lib.rs` here only by the record of the solution (`sol` and
+`sol_ok`).
+
 ## What this does not include
 
 Certificates and their checking: his proof records every discard of his

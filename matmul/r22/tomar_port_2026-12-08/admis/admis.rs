@@ -15,6 +15,9 @@
 //   admis check  KEPT SETS [--order 321|123]      gates: his sets satisfy every row and are canonical; K is G-invariant
 //   admis nodes  KEPT SETS [--order ..]           for the prefixes of his sets: candidates and active rows by depth
 //   admis search KEPT [--order ..] [--kmin a --kmax b] [--out F] ...   the search (see below)
+//   admis complete SETS [--maxnodes N] [--schemes-out F]   the completion search on given sets of first factors,
+//                                                  one set a line; it prints every scheme it finds (report_scheme)
+// With --schemes-out F, search and complete also write each scheme they find to F (at most 100 lines).
 use std::collections::HashMap;
 use std::env;
 use std::fs;
@@ -351,6 +354,78 @@ const INF: u16 = u16::MAX;
 const R22: usize = 22;
 static STOP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+// The schemes that the completion search finds.  In the search at rank 22 there must be none: a found scheme would
+// be a decomposition of <3,3,3> with 22 terms.  How many were found, the file that --schemes-out names, and the
+// most lines that report_scheme prints.
+static SCHEMES_FOUND: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static SCHEME_FILE: std::sync::OnceLock<std::sync::Mutex<fs::File>> = std::sync::OnceLock::new();
+const SCHEMES_PRINTED_MAX: u64 = 100;
+
+// a 3x3 matrix over F2 as 9 characters: character 3r+s is entry (r, s), that is bit 3r+s of its code
+fn bits9(v: u16) -> String {
+    (0..9).map(|p| if (v >> p) & 1 == 1 { '1' } else { '0' }).collect()
+}
+
+// the tensor <3,3,3> in the coordinates of the completion kernel: x = 3i+j (first factor), y = 3j+k, z = 3k+i
+fn full_tt() -> Vec<u8> {
+    let mut tt = vec![0u8; 729];
+    for i3 in 0..3 {
+        for j in 0..3 {
+            for k in 0..3 {
+                tt[(3 * i3 + j) * 81 + (3 * j + k) * 9 + 3 * k + i3] = 1;
+            }
+        }
+    }
+    tt
+}
+
+// IsDecomp of Tomar's Lean files (lean/RootSound/Tensor.lean), entry by entry and independent of the kernel:
+// for all i, j, j', k, k', i':  sum_s a_s(i,j) b_s(j',k) c_s(k',i') = [j = j' and k = k' and i = i'] over F2,
+// where entry (r, s) of a matrix is bit 3r+s of its code
+fn is_decomp(terms: &[(u16, u16, u16)]) -> bool {
+    let e = |m: u16, r: usize, s: usize| ((m >> (3 * r + s)) & 1) as u8;
+    for i in 0..3 {
+        for j in 0..3 {
+            for j2 in 0..3 {
+                for k in 0..3 {
+                    for k2 in 0..3 {
+                        for i2 in 0..3 {
+                            let mut s = 0u8;
+                            for &(a, b, c) in terms {
+                                s ^= e(a, i, j) & e(b, j2, k) & e(c, k2, i2);
+                            }
+                            if s != (j == j2 && k == k2 && i == i2) as u8 {
+                                return false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    true
+}
+
+// prints a scheme that the completion search found, on stderr and in the file of --schemes-out, at most
+// SCHEMES_PRINTED_MAX of them: "SCHEME n LABEL terms R kernel-check ok IsDecomp-check ok: a:b:c a:b:c ..." with
+// the factors in the form of bits9.  kernel_ok is the kernel's own check of the scheme (Solver::sol_ok).
+fn report_scheme(label: &str, terms: &[(u16, u16, u16)], kernel_ok: bool) {
+    let n = SCHEMES_FOUND.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+    if n > SCHEMES_PRINTED_MAX {
+        return;
+    }
+    let mut line = format!("SCHEME {} {} terms {} kernel-check {} IsDecomp-check {}:", n, label, terms.len(),
+                           if kernel_ok { "ok" } else { "FAILED" }, if is_decomp(terms) { "ok" } else { "FAILED" });
+    for &(a, b, c) in terms {
+        line.push_str(&format!(" {}:{}:{}", bits9(a), bits9(b), bits9(c)));
+    }
+    eprintln!("{}", line);
+    if let Some(f) = SCHEME_FILE.get() {
+        let mut f = f.lock().unwrap();
+        writeln!(f, "{}", line).unwrap();
+    }
+}
+
 struct Stats {
     nodes: [u64; 24],     // nodes entered, by depth
     children: [u64; 24],  // children tried at nodes of this depth
@@ -557,6 +632,8 @@ impl<'a> Search<'a> {
                     self.st.comp_nodes += sv.nodes;
                     if sv.found {
                         self.st.comp_sat += 1;
+                        // a scheme with these first factors: print it and check it twice (report_scheme)
+                        report_scheme(&format!("job {}", self.cur_job), &sv.sol, sv.sol_ok());
                     } else if sv.aborted {
                         self.st.comp_abort += 1;
                     } else {
@@ -1814,6 +1891,7 @@ fn gpu_phase(r: &GpuRun) -> Vec<(Stats, Vec<Vec<u16>>, Vec<(usize, u64, u64, u64
                         Work::Leaves(j, pre, words) => {
                             let tj = Instant::now();
                             let a = snap(&s.st);
+                            s.cur_job = j;
                             s.leaves_from_gpu(&pre, &words);
                             let b = snap(&s.st);
                             let mut g = sh.0.lock().unwrap();
@@ -1827,6 +1905,7 @@ fn gpu_phase(r: &GpuRun) -> Vec<(Stats, Vec<Vec<u16>>, Vec<(usize, u64, u64, u64
                         Work::Sub(t) => {
                             let tj = Instant::now();
                             let a = snap(&s.st);
+                            s.cur_job = t.job;
                             s.run_subtask(&t);
                             let b = snap(&s.st);
                             let mut g = sh.0.lock().unwrap();
@@ -1983,10 +2062,70 @@ fn gpu_phase(r: &GpuRun) -> Vec<(Stats, Vec<Vec<u16>>, Vec<(usize, u64, u64, u64
     out
 }
 
+// mode complete: the completion search on given sets of first factors, one set a line (9-bit codes in decimal,
+// separated by spaces or commas; '#' starts a comment).  It prints a line for each set and every scheme it finds
+// (report_scheme).  Its gate comes first: is_decomp must accept Laderman's scheme and refuse a copy of it with one
+// bit changed.
+fn complete_sets(path: &str, maxnodes: u64) {
+    // Laderman's scheme reduced mod 2, in the convention of is_decomp: the lists LA, LB, LC of Tomar's
+    // lean/R22B/Corollaries.lean (rank333-f2, Apache 2.0), where Lean proves laderman_isDecomp
+    const LA: [u16; 23] = [415, 9, 16, 25, 24, 1, 193, 65, 192, 247, 128, 388, 260, 4, 384, 52, 36, 48, 2, 32, 8, 64, 256];
+    const LB: [u16; 23] = [16, 18, 379, 19, 3, 1, 37, 36, 5, 32, 253, 208, 144, 64, 192, 352, 288, 320, 8, 128, 4, 2, 256];
+    const LC: [u16; 23] = [8, 18, 2, 26, 24, 351, 324, 260, 320, 64, 4, 44, 36, 239, 40, 194, 130, 192, 1, 16, 128, 32, 256];
+    let lad: Vec<(u16, u16, u16)> = (0..23).map(|s| (LA[s], LB[s], LC[s])).collect();
+    let mut changed = lad.clone();
+    changed[0].1 ^= 1;
+    let (g_lad, g_changed) = (is_decomp(&lad), is_decomp(&changed));
+    println!("gate: is_decomp on Laderman's scheme {} (must be true), on a copy with one bit changed {} (must be false)", g_lad, g_changed);
+    if !g_lad || g_changed {
+        eprintln!("is_decomp fails its gate");
+        std::process::exit(1);
+    }
+    let tb = ck::Tables::new();
+    let t = ck::Target::new(full_tt(), 512, true, &tb);
+    let mut sv = ck::Solver::new(&t, &tb);
+    sv.maxnodes = maxnodes;
+    let text = fs::read_to_string(path).unwrap();
+    let (mut n, mut completed, mut by_count, mut by_root, mut by_search, mut over) = (0, 0, 0, 0, 0, 0);
+    for (ln, line) in text.lines().enumerate() {
+        let body = line.split('#').next().unwrap().trim();
+        if body.is_empty() {
+            continue;
+        }
+        let set: Vec<u16> = body.split(|ch: char| ch == ',' || ch.is_whitespace()).filter(|w| !w.is_empty()).map(|w| w.parse().unwrap()).collect();
+        assert!(set.iter().all(|&v| v >= 1 && v < 512), "line {}: a code outside 1..511", ln + 1);
+        n += 1;
+        let t0 = Instant::now();
+        let verdict = if !sv.load(&set) {
+            by_count += 1;
+            "refuted by a hyperplane count".to_string()
+        } else if !sv.root_alive() {
+            by_root += 1;
+            "refuted by the root test".to_string()
+        } else {
+            sv.dfs(0);
+            if sv.found {
+                completed += 1;
+                report_scheme(&format!("line {}", ln + 1), &sv.sol, sv.sol_ok());
+                format!("COMPLETED in {} nodes", sv.nodes)
+            } else if sv.aborted {
+                over += 1;
+                format!("over the node limit, {} nodes", sv.nodes)
+            } else {
+                by_search += 1;
+                format!("refuted by the completion search in {} nodes", sv.nodes)
+            }
+        };
+        println!("line {}: {} first factors: {}; {:.3} s", ln + 1, set.len(), verdict, t0.elapsed().as_secs_f64());
+    }
+    println!("sets: {}; completed {}; refuted by a hyperplane count {}, by the root test {}, by the completion search {}; over the node limit {}",
+             n, completed, by_count, by_root, by_search, over);
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 3 {
-        eprintln!("usage: admis check|nodes|search KEPT [SETS] [options]");
+        eprintln!("usage: admis check|nodes|search KEPT [SETS] [options]   or   admis complete SETS [--maxnodes N] [--schemes-out F]");
         return;
     }
     let mode = args[1].as_str();
@@ -2023,6 +2162,8 @@ fn main() {
     let mut gpu_steal = false;
     let mut handoff_live = 64usize;
     let mut job_list: Option<Vec<usize>> = None;
+    let mut schemes_out: Option<String> = None;
+    let mut maxnodes = u64::MAX;
     let mut i = 3;
     let nthreads: usize = env::var("ADMIS_THREADS").ok().and_then(|v| v.parse().ok()).unwrap_or(10);
     while i < args.len() {
@@ -2061,6 +2202,8 @@ fn main() {
             "--gpu-steal" => gpu_steal = true,
             "--handoff-live" => { i += 1; handoff_live = args[i].parse().unwrap(); }
             "--jobs" => { i += 1; job_list = Some(args[i].split(',').map(|t| t.parse().unwrap()).collect()); }
+            "--schemes-out" => { i += 1; schemes_out = Some(args[i].clone()); }
+            "--maxnodes" => { i += 1; maxnodes = args[i].parse().unwrap(); }
             s => {
                 if sets_file.is_none() {
                     sets_file = Some(s.to_string());
@@ -2068,6 +2211,15 @@ fn main() {
             }
         }
         i += 1;
+    }
+    if let Some(p) = schemes_out.as_ref() {
+        let f = fs::OpenOptions::new().create(true).append(true).open(p).unwrap();
+        let _ = SCHEME_FILE.set(std::sync::Mutex::new(f));
+    }
+    if mode == "complete" {
+        // here the second argument is the file of sets, not the kept rows
+        complete_sets(kept, maxnodes);
+        return;
     }
     let md = load_model(kept, &order);
     let nrows = md.rows.len();
@@ -2165,17 +2317,7 @@ fn main() {
         });
         // the kernel's tables and the full tensor, for the root test with sets (--fast-root)
         let ck_tb = ck::Tables::new();
-        let ck_t = {
-            let mut tt = vec![0u8; 729];
-            for i3 in 0..3 {
-                for j in 0..3 {
-                    for k in 0..3 {
-                        tt[(3 * i3 + j) * 81 + (3 * j + k) * 9 + 3 * k + i3] = 1;
-                    }
-                }
-            }
-            ck::Target::new(tt, 512, true, &ck_tb)
-        };
+        let ck_t = ck::Target::new(full_tt(), 512, true, &ck_tb);
         // the table subspaces the kept rows do not decide
         let resid: Option<(Vec<Mask>, Vec<u8>)> = table_file.as_ref().map(|tf| {
             let (trows, tcap, tdim) = load_table(tf, &md, 5);
@@ -2338,6 +2480,7 @@ fn main() {
                             let (n0, l0, r0, f0, h0) = (s.st.nodes.iter().sum::<u64>(), s.st.leaves, s.st.root_ok, s.st.finals, s.st.hash);
                             let (x0, hx0) = (s.st.finals_extra, s.st.hash_extra);
                             let (cu0, cs0, ca0, cn0) = (s.st.comp_unsat, s.st.comp_sat, s.st.comp_abort, s.st.comp_nodes);
+                            s.cur_job = pr[j];
                             s.run_job(&jr[pr[j]]);
                             let done = !STOP.load(std::sync::atomic::Ordering::Relaxed);
                             let rec = (pr[j], s.st.nodes.iter().sum::<u64>().wrapping_sub(n0), s.st.leaves - l0, s.st.finals - f0, tj.elapsed().as_secs_f64(), done);

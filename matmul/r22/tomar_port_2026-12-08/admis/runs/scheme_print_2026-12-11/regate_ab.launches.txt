@@ -1,0 +1,13 @@
+21:58:36 cpu515_new1: load { 2.02 2.36 2.45 }
+21:59:47 cpu515_new1: exit 0
+21:59:47 cpu515_old1: load { 1.49 2.13 2.36 }
+22:00:59 cpu515_old1: exit 0
+22:00:59 cpu515_new2: load { 2.04 2.17 2.35 }
+22:02:13 cpu515_new2: exit 0
+22:02:13 cpu515_old2: load { 2.41 2.24 2.36 }
+22:03:26 cpu515_old2: exit 0
+22:03:26 gpu_new: load { 2.48 2.28 2.36 }
+22:03:47 gpu_new: exit 0
+22:03:47 gpu_old: load { 2.37 2.28 2.36 }
+22:04:09 gpu_old: exit 0
+22:04:09 all done
