@@ -1,31 +1,31 @@
-interpretation of class460_20k._native.native_decide.decl_1_1 took 1.98s
+interpretation of class460_20k._native.native_decide.decl_1_1 took 1.72s
 'class460_20k' depends on axioms: [propext, Classical.choice, Quot.sound, class460_20k._native.native_decide.ax_1_1]
-elaboration took 1.98s
+elaboration took 1.72s
 cumulative profiling times:
-	attribute application 0.00867ms
-	compilation (IR) 0.036ms
-	compilation (LCNF base) 0.581ms
-	compilation (LCNF impure) 0.159ms
-	compilation (LCNF mono) 0.434ms
-	elaboration 1.98s
-	fix level params 0.00479ms
-	instantiate metavars 0.00475ms
-	interpretation 1.98s
-	let-to-have transformation 0.00654ms
-	linting 0.213ms
-	module linting 0.000791ms
-	parsing 0.169ms
-	process pre-definitions 0.0675ms
-	share common exprs 0.441ms
-	tactic execution 0.325ms
-	type checking 0.412ms
-	typeclass inference 0.823ms
-        2.12 real         2.04 user         0.07 sys
-           427753472  maximum resident set size
+	attribute application 0.00883ms
+	compilation (IR) 0.0379ms
+	compilation (LCNF base) 0.601ms
+	compilation (LCNF impure) 0.164ms
+	compilation (LCNF mono) 0.438ms
+	elaboration 1.73s
+	fix level params 0.00538ms
+	instantiate metavars 0.00504ms
+	interpretation 1.72s
+	let-to-have transformation 0.00737ms
+	linting 0.182ms
+	module linting 0.000709ms
+	parsing 0.153ms
+	process pre-definitions 0.0753ms
+	share common exprs 0.5ms
+	tactic execution 0.368ms
+	type checking 0.465ms
+	typeclass inference 0.844ms
+        1.87 real         1.79 user         0.07 sys
+           427819008  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               27230  page reclaims
+               27225  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -34,7 +34,7 @@ cumulative profiling times:
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 138  involuntary context switches
-         42957465145  instructions retired
-          8810491271  cycles elapsed
-            93361312  peak memory footprint
+                 135  involuntary context switches
+         37468198313  instructions retired
+          7555546801  cycles elapsed
+            93410416  peak memory footprint

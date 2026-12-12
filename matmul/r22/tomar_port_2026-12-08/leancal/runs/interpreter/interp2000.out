@@ -1,29 +1,29 @@
-interpretation of _private.runs.interpreter.Interp2000.0._eval took 73.6s
+interpretation of _private.runs.interpreter.Interp2000.0._eval took 75.1s
 true
 cumulative profiling times:
-	attribute application 0.00467ms
-	compilation (IR) 0.0449ms
-	compilation (LCNF base) 0.349ms
-	compilation (LCNF impure) 0.18ms
-	compilation (LCNF mono) 0.236ms
-	elaboration 2.15ms
-	fix level params 0.00379ms
-	instantiate metavars 0.00167ms
-	interpretation 73.6s
-	let-to-have transformation 0.00375ms
-	linting 0.146ms
+	attribute application 0.00462ms
+	compilation (IR) 0.04ms
+	compilation (LCNF base) 0.318ms
+	compilation (LCNF impure) 0.173ms
+	compilation (LCNF mono) 0.21ms
+	elaboration 1.98ms
+	fix level params 0.00363ms
+	instantiate metavars 0.00183ms
+	interpretation 75.1s
+	let-to-have transformation 0.00337ms
+	linting 0.137ms
 	module linting 0.000583ms
-	parsing 0.0454ms
-	process pre-definitions 0.0652ms
-	share common exprs 0.0358ms
-	type checking 0.051ms
-	typeclass inference 0.816ms
-       73.82 real        73.63 user         0.16 sys
-           413745152  maximum resident set size
+	parsing 0.0475ms
+	process pre-definitions 0.068ms
+	share common exprs 0.0352ms
+	type checking 0.0496ms
+	typeclass inference 0.719ms
+       75.27 real        75.09 user         0.15 sys
+           413712384  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               31594  page reclaims
+               31597  page reclaims
                    1  page faults
                    0  swaps
                    0  block input operations
@@ -31,8 +31,8 @@ cumulative profiling times:
                    0  messages sent
                    0  messages received
                    1  signals received
-                  20  voluntary context switches
-                 856  involuntary context switches
-            15770415  instructions retired
-             6454809  cycles elapsed
-             1016096  peak memory footprint
+                   2  voluntary context switches
+                1298  involuntary context switches
+            15812709  instructions retired
+             6726222  cycles elapsed
+              999712  peak memory footprint

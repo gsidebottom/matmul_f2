@@ -1,31 +1,31 @@
-interpretation of class460_20k._native.native_decide.decl_1_1 took 1.98s
+interpretation of class460_20k._native.native_decide.decl_1_1 took 1.71s
 'class460_20k' depends on axioms: [propext, Classical.choice, Quot.sound, class460_20k._native.native_decide.ax_1_1]
-elaboration took 1.98s
+elaboration took 1.71s
 cumulative profiling times:
-	attribute application 0.00883ms
-	compilation (IR) 0.0357ms
-	compilation (LCNF base) 0.576ms
-	compilation (LCNF impure) 0.158ms
-	compilation (LCNF mono) 0.432ms
-	elaboration 1.98s
-	fix level params 0.00525ms
-	instantiate metavars 0.00484ms
-	interpretation 1.98s
-	let-to-have transformation 0.00658ms
-	linting 0.181ms
-	module linting 0.000583ms
-	parsing 0.151ms
-	process pre-definitions 0.0794ms
-	share common exprs 0.432ms
-	tactic execution 0.332ms
-	type checking 0.418ms
-	typeclass inference 0.822ms
-        2.11 real         2.04 user         0.06 sys
-           427556864  maximum resident set size
+	attribute application 0.00975ms
+	compilation (IR) 0.0363ms
+	compilation (LCNF base) 0.586ms
+	compilation (LCNF impure) 0.163ms
+	compilation (LCNF mono) 0.437ms
+	elaboration 1.72s
+	fix level params 0.00517ms
+	instantiate metavars 0.00504ms
+	interpretation 1.71s
+	let-to-have transformation 0.00754ms
+	linting 0.23ms
+	module linting 0.000625ms
+	parsing 0.159ms
+	process pre-definitions 0.0766ms
+	share common exprs 0.461ms
+	tactic execution 0.426ms
+	type checking 0.459ms
+	typeclass inference 0.864ms
+        1.87 real         1.78 user         0.08 sys
+           427704320  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               27205  page reclaims
+               27214  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -34,7 +34,7 @@ cumulative profiling times:
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 136  involuntary context switches
-         42697602211  instructions retired
-          8778751749  cycles elapsed
-            93164680  peak memory footprint
+                 156  involuntary context switches
+         37486600274  instructions retired
+          7524843554  cycles elapsed
+            93328544  peak memory footprint

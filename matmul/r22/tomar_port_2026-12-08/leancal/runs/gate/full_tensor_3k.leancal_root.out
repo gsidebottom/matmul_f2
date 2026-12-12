@@ -1,4 +1,4 @@
 target: 511 functionals, symmetry on; 3000 instances of 22 terms; set-up 0 ms
-pass: 64060 nodes, 2417262708 ns
-instances 3000: UNSAT 3000 (hyperplane count 0, root test 0), SAT 0 (0 not verified), over the node limit 0; search ns per pass #[2417262708]
+pass: 64060 nodes, 2373932500 ns
+instances 3000: UNSAT 3000 (hyperplane count 0, root test 0), SAT 0 (0 not verified), over the node limit 0; search ns per pass #[2373932500]
 nodes 64060 in all; 0 instances with at most one node

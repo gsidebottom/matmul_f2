@@ -1,13 +1,13 @@
 target: 63 functionals, symmetry on; 2000 instances of 19 terms; set-up 0 ms
-pass: 50645 nodes, 450961333 ns
-instances 2000: UNSAT 2000 (hyperplane count 0, root test 0), SAT 0 (0 not verified), over the node limit 0; search ns per pass #[450961333]
+pass: 50645 nodes, 397368875 ns
+instances 2000: UNSAT 2000 (hyperplane count 0, root test 0), SAT 0 (0 not verified), over the node limit 0; search ns per pass #[397368875]
 nodes 50645 in all; 1256 instances with at most one node
-        0.46 real         0.46 user         0.00 sys
-             6193152  maximum resident set size
+        0.41 real         0.40 user         0.00 sys
+             6144000  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                 544  page reclaims
+                 541  page reclaims
                    7  page faults
                    0  swaps
                    0  block input operations
@@ -16,7 +16,7 @@ nodes 50645 in all; 1256 instances with at most one node
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                  17  involuntary context switches
-          9441850457  instructions retired
-          1928822620  cycles elapsed
-             4243888  peak memory footprint
+                  12  involuntary context switches
+          8329501600  instructions retired
+          1679829934  cycles elapsed
+             4227504  peak memory footprint

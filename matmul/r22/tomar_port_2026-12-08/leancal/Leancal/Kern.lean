@@ -85,6 +85,14 @@ def setBit (a : M512) (i : UInt64) : M512 :=
 /-- the set without the zero vector -/
 @[inline] def clr0 (a : M512) : M512 := { a with w0 := a.w0 &&& ~~~1 }
 
+/-- a ∩ b in the cell of a, when a is not shared.  With `and` inlined, in `acc.and arr[i]!` the compiler tries to
+reuse the cell of the array element, which the array still holds, and frees acc: every step allocates.  Here b is
+borrowed, so only a can give its cell. -/
+@[noinline] def andAcc (a : M512) (b : @& M512) : M512 := a.and b
+
+/-- a minus b in the cell of a, when a is not shared (see `andAcc`) -/
+@[noinline] def andnAcc (a : M512) (b : @& M512) : M512 := a.andn b
+
 end M512
 
 /-! ## A loop for the set-up code -/
@@ -198,7 +206,7 @@ def elimGo (hyp0 : Array M512) (w0 w1 : UInt64) (z : Nat) (a k : UInt32)
   | 0 => (bas, ker)
   | fuel + 1 =>
     if a == 0 then
-      let ker := ker.and hyp0[k.toNat]!
+      let ker := ker.andAcc hyp0[k.toNat]!
       if z + 1 < 9 then
         elimGo hyp0 w0 w1 (z + 1) (rowOf w0 w1 (z + 1).toUInt64).toUInt32 ((1 : UInt32) <<< (z + 1).toUInt32) bas ker fuel
       else (bas, ker)
@@ -473,7 +481,7 @@ def classify (t : Target) (tb : Tables) (s : Solver) (l : Nat) : Solver :=
 def andSets (sets : Array M512) (ls : Array Nat) (i : Nat) (acc : M512) (n : Nat) : M512 :=
   match n with
   | 0 => acc
-  | n + 1 => andSets sets ls (i + 1) (acc.and sets[ls[i]!]!) n
+  | n + 1 => andSets sets ls (i + 1) (acc.andAcc sets[ls[i]!]!) n
 termination_by structural n
 
 /-- for b: the c with c.x = 1 for every tight functional, where Res x = b -/
@@ -483,7 +491,7 @@ def tightGo (hyp0 : Array M512) (st : Store) (tl : Array Nat) (b : UInt32) (i : 
   | n + 1 =>
     let slot := tl[i]!
     let x := preGo st.iCB (9 * slot) b 0 st.iN[2 * slot]!.toNat
-    tightGo hyp0 st tl b (i + 1) (cb.andn hyp0[x.toNat]!) n
+    tightGo hyp0 st tl b (i + 1) (cb.andnAcc hyp0[x.toNat]!) n
 termination_by structural n
 
 /-- for c: the b with y.b = 1 for every tight functional, where y^T Res = c^T -/
@@ -493,7 +501,7 @@ def tightC (hyp0 : Array M512) (st : Store) (tl : Array Nat) (c : UInt32) (i : N
   | n + 1 =>
     let slot := tl[i]!
     let y := preGo st.iRB (9 * slot) c 0 st.iN[2 * slot + 1]!.toNat
-    tightC hyp0 st tl c (i + 1) (bc.andn hyp0[y.toNat]!) n
+    tightC hyp0 st tl c (i + 1) (bc.andnAcc hyp0[y.toNat]!) n
 termination_by structural n
 
 /-- a slack-1 functional: b in its column space, or c in its row space -/
@@ -502,7 +510,7 @@ def slackB (st : Store) (sl : Array Nat) (b : UInt64) (i : Nat) (cb : M512) (n :
   | 0 => cb
   | n + 1 =>
     let slot := sl[i]!
-    let cb := if st.colC[slot]!.tst b then cb else cb.and st.rowC[slot]!
+    let cb := if st.colC[slot]!.tst b then cb else cb.andAcc st.rowC[slot]!
     slackB st sl b (i + 1) cb n
 termination_by structural n
 
@@ -511,7 +519,7 @@ def slackC (st : Store) (sl : Array Nat) (c : UInt64) (i : Nat) (bc : M512) (n :
   | 0 => bc
   | n + 1 =>
     let slot := sl[i]!
-    let bc := if st.rowC[slot]!.tst c then bc else bc.and st.colC[slot]!
+    let bc := if st.rowC[slot]!.tst c then bc else bc.andAcc st.colC[slot]!
     slackC st sl c (i + 1) bc n
 termination_by structural n
 
@@ -556,7 +564,7 @@ functional is tight); exact when at most cap, some number above cap otherwise -/
 def countPairs (tb : Tables) (s : Solver) (cap : Nat) (sym : Bool) : Nat :=
   let c0 := andSets s.st.rowC s.tl 0 M512.all s.ntl
   let bl := (andSets s.st.colC s.tl 0 M512.all s.ntl).clr0
-  let bl := if sym then bl.and tb.orbitMin else bl
+  let bl := if sym then bl.andAcc tb.orbitMin else bl
   let nb := bl.pop
   if nb == 0 then 0 else
   let nc := c0.pop
@@ -599,7 +607,7 @@ termination_by structural fuel
 def listPairs (tb : Tables) (s : Solver) (sym : Bool) (size : Nat) : Array UInt32 :=
   let c0 := (andSets s.st.rowC s.tl 0 M512.all s.ntl).clr0
   let bl := (andSets s.st.colC s.tl 0 M512.all s.ntl).clr0
-  let bl := if sym then bl.and tb.orbitMin else bl
+  let bl := if sym then bl.andAcc tb.orbitMin else bl
   listGo tb s c0 bl 0 bl.w0 (Array.emptyWithCapacity size) 600
 
 /-! ### Assignments -/
