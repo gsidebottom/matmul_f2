@@ -1,0 +1,5 @@
+2026-12-11 06:58:50 waiting for the exit line in /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/runs_after_nocap.launches.txt (chain PID 14710); own PID 30866
+2026-12-11 13:45:22 chain ended: exit 0 2026-12-11 13:45:13
+2026-12-11 13:45:22 load: { 2.81 37.77 88.07 }; processes over 50% CPU:
+2026-12-11 13:45:22 starting /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/admis/runs/gpu_full/run.sh
+2026-12-11 21:03:25 /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/admis/runs/gpu_full/run.sh ended with exit 0

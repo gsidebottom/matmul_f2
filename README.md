@@ -1,30 +1,88 @@
 # matmul_f2
 
-Matrix multiplication over the field with two elements, F2. The work
-here is about one number: the rank of the tensor of 3x3 matrix
-multiplication over F2, written <3,3,3>.
+Tools that find bounds on the rank of matrix multiplication over the
+field with two elements, F2, and schemes that reach them, fast, on one
+desktop machine. The first target is the tensor of 3x3 matrix
+multiplication, written <3,3,3>. Its rank over F2 is 23: Laderman's
+scheme [1] has 23 multiplications, and Tomar proved that no scheme has
+fewer [2]. This work builds on his proof, his programs and his data.
 
 ## Background
 
-That rank is 23.
+The tensor <n,m,p> describes the product of an n x m matrix and an
+m x p matrix. Its rank over F2 is the least number of multiplications in
+a bilinear algorithm, a scheme, that computes this product over F2.
 
-- The upper bound is Laderman's algorithm of 1976, with 23 products.
-- The lower bound is due to Tejasvi Singh Tomar, "The rank of 3x3 matrix
-  multiplication over F2 is 23" (2026, arXiv:2610.11823). It rests on the
-  bound 22 of Rudich and Rousseau (arXiv:2610.01639).
-- Tomar's proof is a computer search whose certificates are checked in
-  Lean. His programs, data and proofs are in two repositories:
+- A scheme with r multiplications proves the upper bound r.
+- A lower bound needs a proof that no shorter scheme exists. Over F2
+  such a proof can be a finite search, but the searches are large.
+- The rank does not change when n, m and p are permuted. So <3,3,4>,
+  <3,4,3> and <4,3,3> have the same rank, and so do <3,4,4>, <4,3,4>
+  and <4,4,3>.
+
+The best bounds over F2 that we know of, in December 2026:
+
+| Shape, and its permutations | Lower bound | Upper bound |
+|---|---|---|
+| <3,3,3> | 23 [2] | 23 [1] |
+| <3,3,4> | 27 [5] | 29 [7] |
+| <3,4,4> | 32 [6] | 38 [7] |
+| <4,4,4> | 39 [6] | 47 [7] |
+
+- For <3,3,3>, the lower bound rose three times in 2026: to 20 (Wang
+  [4], an automated proof with a table of 496 classes of subspaces), to
+  22 (Rudich and Rousseau [3], who settle 359 of the 496 classes
+  exactly) and to 23 (Tomar [2], who builds on their table). The proofs
+  of [2] and [3] are checked in Lean.
+- Tomar's proof [2] is a computer search whose certificates are checked
+  in Lean. His programs, data and proofs are in two repositories,
   [rank333-f2](https://github.com/tejasvi/rank333-f2) and
-  [rank333-f2-kernel](https://github.com/tejasvi/rank333-f2-kernel).
-- His paper reports 478,076 vCPU-hours on 139 rented machines for the
-  proof with compiled checks. That figure covers the searches, their
-  certificates and the checks.
+  [rank333-f2-kernel](https://github.com/tejasvi/rank333-f2-kernel). His
+  paper reports 478,076 vCPU-hours on 139 rented machines for the proof
+  with compiled checks, and his run records give 20.95 hours. That
+  figure covers the searches, their certificates and the checks.
+- Tomar [5] proved 27 for <3,3,4> with two searches of half an hour each
+  on 180 vCPUs, and from it 31 for <3,4,4> and 35 for <4,4,4>. Wu and
+  Peng [6] raised the last two to 32 and 39 by a counting argument that
+  uses his table of 710 classes for <3,3,4>.
+- The upper bounds 29 and 38 come from schemes with integer
+  coefficients, which also hold over F2. The 47 for <4,4,4> is a scheme
+  over F2. Fawzi et al. [7] list all three.
+- Yang [8] and Tsyganov, Parkina, Samsonov and Rakhuba [9] prove lower
+  bounds for <n,2,m> and <3,2,m> over every field.
 
 ## Aim
 
-To reach the lower bound 23 again with about 500 CPU-hours on one desktop
-machine, an Apple M4 Pro with 10 performance cores and 4 efficiency
-cores. That is 1000 times less than the published figure.
+To build tools that find rank bounds and schemes over F2 fast, on one
+desktop machine: an Apple M4 Pro with 10 performance cores, 4 efficiency
+cores and a GPU.
+
+1. The first milestone is to run the searches of Tomar's proof of 23
+   again with about 500 CPU-hours, about a thousandth of the compute of
+   his published run. That run also wrote certificates and checked them
+   in Lean, which these programs do not do yet (see "What this is not").
+2. The next targets are the shapes in the table above whose rank is not
+   known: <3,3,4> (27 to 29), <3,4,4> (32 to 38) and <4,4,4> (39 to 47),
+   for lower bounds and for shorter schemes.
+
+The programs here use Tomar's mathematics, his tables and his exact
+counts, which serve as their gates. They would not exist without his
+work.
+
+## Toward other shapes
+
+- Rudich and Rousseau's table [3]: the class searches here could rebuild
+  its 496 bounds from the bottom up, gated on their 359 exact values.
+  That would give the bound 22 for <3,3,3> with these programs.
+- <3,3,4> and its permutations: the first factors are the same 511
+  nonzero 3 x 3 matrices as for <3,3,3>. Tomar's table of 710 classes
+  for <3,3,4> [5] takes the place of the table of 496 classes. The
+  completion search needs the other two factors in dimension 12 instead
+  of 9.
+- <4,4,4>: the first factors are the 65,535 nonzero 4 x 4 matrices.
+  These programs do not reach that size as they are.
+- Schemes: the searches here only refute. A search for shorter schemes,
+  for example by flips and reductions [10], is not here yet.
 
 ## What is here
 
@@ -37,21 +95,81 @@ program is gated on exact counts from his proof.
 | Search at rank 22, cases I and I' | `admis` with `ckern` inside | his 3,580 and 146,319 admissible sets, every one refuted; 0.3 CPU-hours |
 | Search at rank 22, case II, with the line cap | `admis` | his 75,177,701 admissible sets, 54 CPU-hours |
 | Search at rank 22, case II, without the line cap | `admis` with `ckern` inside | 470,028,396 final sets, every one refuted, his 75,177,701 among them; 289.3 CPU-hours |
-| The same search with its rank-one phase on the GPU | `admis --gpu` (Metal) | on 50 jobs the job log of the run above, line for line; the GPU searches about 100 ns a node; not yet run in full |
+| The same search with its rank-one phase on the GPU | `admis --gpu` (Metal) | the job log of the run above, line for line, on all 5,406 jobs; 56.25 CPU-hours and 5.05 GPU-hours, 7.3 hours on the machine instead of 21.1 |
 | The point (his Theorem 3.1) | `ipenum` with `ckern` inside | his 7,409,768 coset profiles, every one refuted; 4.75 CPU-hours |
 | Completion search at the leaves | `ckern` | his search tree, node for node, 7 to 12 times faster |
 | Class raises, 21 large classes | `ipenum` with `ckern` inside | his 6,180,960,325 leaves, class by class, every one refuted; 152.6 CPU-hours, 16 hours on the machine |
 | Class raises, 66 small classes | `decode_lean_ip.py`, then `ipenum` with `ckern` inside | his 16,528,928 leaves, as three sums by dimension, every one refuted; 3.6 CPU-hours |
 
-Each part of the route has run once in full, without the GPU: cases I
+Each part of the route has run once in full without the GPU: cases I
 and I', case II without the line cap, the point, and the 87 other class
-raises. Together they took 450.6 CPU-hours and about 38 hours on the
-machine (2026-12-09 23:56 to 2026-12-11 13:45). The run of case II with
-the GPU started on 2026-12-11 at 13:45.
+raises. Then case II ran again with the GPU.
 
-On the same machine his own search programs, without certificates, cost
-about 15,000 to 20,000 CPU-hours. That figure is extrapolated from
-samples, and his AVX-512 code runs here through plain-loop stand-ins.
+## Cost so far
+
+The runs used 14 threads on the M4 Pro, except the 66 small classes,
+which used 4. CPU-hours are user plus system time from `/usr/bin/time`.
+GPU-hours are the time on the GPU that `admis` measures. The records are
+in the `runs/` folders of `admis/`, `point/` and `classes/` under
+`matmul/r22/tomar_port_2026-12-08/`.
+
+| Part of the route | CPU-hours | GPU-hours | CPU + GPU hours | Elapsed | Ran (2026) |
+|---|---|---|---|---|---|
+| Search at rank 22, case II, without the line cap | 289.3 | 0 | 289.3 | 21 h 07 min | 12-09 23:56 to 12-10 21:03 |
+| Search at rank 22, cases I and I' | 0.29 | 0 | 0.29 | 6.5 min | 12-11 13:39 to 13:45 |
+| The point | 4.75 | 0 | 4.75 | 27.5 min | 12-10 21:05 to 21:32 |
+| Class raises, 21 large classes | 152.6 | 0 | 152.6 | 16 h 07 min | 12-10 21:32 to 12-11 13:39 |
+| Class raises, 66 small classes | 3.61 | 0 | 3.61 | 1 h 29 min | 12-10 20:24 to 21:53 |
+| **The route without the GPU** | **450.6** | **0** | **450.6** | **37 h 49 min** | 12-09 23:56 to 12-11 13:45 |
+| Search at rank 22, case II, with the GPU | 56.25 | 5.05 | 61.3 | 7 h 18 min | 12-11 13:45 to 21:03 |
+| **The route with case II on the GPU** | **217.5** | **5.05** | **222.6** | **about 24 h** | not run as one sequence |
+
+- The elapsed time of the route without the GPU is measured from the
+  first start to the last end. The small classes ran beside case II,
+  the point and the large classes, so they add no elapsed time.
+- The elapsed time of the route with the GPU is the sum of its parts:
+  7 h 18 min, 6.5 min, 27.5 min and 16 h 07 min.
+- With the GPU, case II took 2.9 times less elapsed time and 5.1 times
+  less CPU time. In the second half of that run the CPU was almost idle,
+  so the class raises can run beside it.
+- The 450.6 CPU-hours include about 2.7 CPU-hours for a run of job 639
+  of class 487 that was stopped and then run again in parts.
+- The route uses the search of case II without the line cap. The search
+  with the line cap (54 CPU-hours) is not part of it.
+
+### Compared with Tomar's numbers
+
+Tomar's published run used 478,076 vCPU-hours of rented capacity: 139
+cloud machines over 20.95 hours [2]. It paid for the searches, their
+certificates and the compiled check in Lean, and its records give no
+split by phase. To compare the searches alone, his programs were built
+and timed on this machine (`matmul/r22/tomar_port_2026-12-08/README.md`
+and `enum/README.md` there). Their cost by phase is estimated from
+samples:
+
+| Part of the route | His programs as written, on this machine (CPU-hours, estimated) | These programs (CPU-hours, measured) |
+|---|---|---|
+| Search at rank 22, case II | 7,500 to 9,400, with the line cap | 289.3 without the line cap; with the GPU 56.25, plus 5.05 GPU-hours |
+| Search at rank 22, cases I and I' | a few (case I alone: 0.18) | 0.29 |
+| The point | 400 to 2,700 | 4.75 |
+| Class raises, 21 large classes | 590 to 780 | 152.6 |
+| Class raises, 66 small classes | not estimated | 3.61 |
+| Line cap (his compiled proof) or plane caps (his kernel proof) | 14,500 to 26,000, or 1,400 to 2,000 | not needed |
+| **All** | **10,000 to 15,000 (kernel proof) or 23,000 to 39,000 (compiled proof)** | **450.6; with the GPU 217.5, plus 5.05 GPU-hours** |
+
+- His programs build here only with plain-loop stand-ins for AVX-512
+  instructions, so they run slower here than on the machines they were
+  written for. In the point, they ran 2.5 times slower than on his
+  AVX-512 machine.
+- The estimates are for his searches without certificates. His programs
+  also write certificates; these programs do not.
+- These programs use his mathematics, his tables and his counts. They
+  gain from the order of their searches, from a search without the line
+  cap, and from a faster completion search that walks his search tree
+  node for node.
+- His run took 20.95 hours on 139 machines. This route took 37 h 49 min
+  on one machine without the GPU, and its parts add up to about 24 hours
+  with the GPU.
 
 ## What this is not
 
@@ -126,3 +244,38 @@ Tomar's repositories, which carry the same license.
 
 The first commit is a copy from the `logic` repository at its commit
 865f0aa6 of 2026-12-09. The earlier history of this work is there.
+
+## References
+
+1. J. D. Laderman. "A noncommutative algorithm for multiplying 3x3
+   matrices using 23 multiplications." Bulletin of the American
+   Mathematical Society 82(1):126-128, 1976.
+   [doi:10.1090/S0002-9904-1976-13988-2](https://doi.org/10.1090/S0002-9904-1976-13988-2)
+2. T. S. Tomar. "The rank of 3x3 matrix multiplication over F2 is 23."
+   2026. [arXiv:2610.11823](https://arxiv.org/abs/2610.11823). Programs,
+   data and Lean proofs: [rank333-f2](https://github.com/tejasvi/rank333-f2),
+   [rank333-f2-kernel](https://github.com/tejasvi/rank333-f2-kernel) and
+   [doi:10.5281/zenodo.23236154](https://doi.org/10.5281/zenodo.23236154).
+3. I. Rudich and L.-M. Rousseau. "Lower Bound of 22 for 3x3 Matrix
+   Multiplication over the Integers." 2026.
+   [arXiv:2610.01639](https://arxiv.org/abs/2610.01639)
+4. C. Wang. "Automated Lower Bounds for Bilinear Complexity over Finite
+   Fields." 2026. [arXiv:2603.07280](https://arxiv.org/abs/2603.07280)
+5. T. S. Tomar. "The rank of 4x4 matrix multiplication over F2 is at
+   least 35." 2026.
+   [hexagonmath.org/2611.00372v2](https://hexagonmath.org/2611.00372v2)
+6. Wu and Peng. "Lower bounds of 32 and 39 for binary matrix
+   multiplication." 2026.
+   [hexagonmath.org/2612.00461v1](https://hexagonmath.org/2612.00461v1)
+7. A. Fawzi, M. Balog, A. Huang et al. "Discovering faster matrix
+   multiplication algorithms with reinforcement learning." Nature
+   610:47-53, 2022.
+   [doi:10.1038/s41586-022-05172-4](https://doi.org/10.1038/s41586-022-05172-4)
+8. J. Yang. "New lower bounds on tensor rank of (n,2,m) matrix
+   multiplication with GPT-6." 2026.
+   [arXiv:2609.14393](https://arxiv.org/abs/2609.14393)
+9. A. Tsyganov, U. Parkina, S. Samsonov and M. Rakhuba. "A lower bound
+   for <3,2,m> matrix multiplication." 2026.
+   [arXiv:2609.22054](https://arxiv.org/abs/2609.22054)
+10. M. Kauers and J. Moosbauer. "Flip Graphs for Matrix Multiplication."
+    2022. [arXiv:2212.01175](https://arxiv.org/abs/2212.01175)

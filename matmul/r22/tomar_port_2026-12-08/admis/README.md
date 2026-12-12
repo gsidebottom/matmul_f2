@@ -301,8 +301,52 @@ jobs 500-531 in 575 s of wall time, 1,338 CPU-seconds and 197 s of GPU
 time, where the run without the GPU spent 10,164 thread-seconds; the 15
 sampled jobs in 1,973 s, 4,825 CPU-seconds and 214 s of GPU time, against
 14,638 thread-seconds.  The GPU searched about 100 ns a node; the runs
-waited for the three CPU threads and the work at the sets.  A measurement
-with all 14 cores on an idle machine is still to be made.
+waited for the three CPU threads and the work at the sets.  The full run
+below is the measurement with all 14 cores.
+
+### The full run of case II with `--gpu` (2026-12-11, records in `runs/gpu_full/`)
+
+The run started on 2026-12-11 at 13:45:22, when the class run had ended,
+and it ended at 21:03:25.  It ran the command of the run without the line
+cap (`runs/nocap_full/run.sh`) with `--gpu` and 14 CPU threads.  Its
+binary was built from `admis.rs`, `gpu_lib.rs` and `ckern_lib.rs` of this
+folder as they are now (the sha256 sums are equal); copies of the three
+sources are in `runs/gpu_full/`.
+
+**The gate passes** (`runs/gpu_full/gate.sh`):
+
+- The 5,406 lines of its job log equal the lines of the run without the
+  GPU in every field but the seconds.
+- It has 470,028,396 final sets, every one refuted, and his 75,177,701
+  among them.  No completion is satisfiable, and none passes the node
+  limit.
+- The nodes of every depth and the two check values equal those of the
+  run without the GPU.  Only the columns of children tried and of
+  rejections differ, because with `--gpu` they count only the work on the
+  CPU.
+
+| | without the GPU | with the GPU | ratio |
+|---|---|---|---|
+| wall time | 76,030 s (21 h 07 min) | 26,284 s (7 h 18 min) | 2.89 |
+| CPU time, user + system | 1,041,558 s (289.3 CPU-h) | 202,487 s (56.25 CPU-h) | 5.14 |
+| GPU time | | 18,171 s (5.05 GPU-h) | |
+| seconds of the jobs on their threads | 1,061,610 | 205,518 | 5.17 |
+| CPU cores busy, on average | 13.7 | 7.7 | |
+
+- The GPU took 1,063,546 subproblems in 346 batches.  It returned
+  2,881,300,047 of the 2,896,155,411 sets; the CPU threads found the
+  others above the hand-off.  No subproblem was searched on the CPU, and
+  no batch failed.
+- The GPU ran 1,750,099 dispatches.  98,313 of them (5.6%) ran again with
+  fewer nodes, because their states, rows or sets did not fit.
+- The GPU was busy for 69% of the wall time.  At 13:48 the CPU threads
+  used 13.7 cores, and the GPU was 80% busy (`ioreg`).  After 20:50 they
+  used less than 0.2 cores, and the GPU was 94 to 97% busy.
+- Memory: 15.3 GB resident at most, 21.7 GB peak footprint.  The arena on
+  the GPU takes 12 GB of it.
+- Other load on the machine was not logged.  This session ran only short
+  commands and, from 20:56 to 20:58, a compression on the efficiency cores
+  at background priority.
 
 ## The root test in two programs
 

@@ -15,6 +15,43 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **CASE II WITH THE GPU IN FULL: GATE OK ON ALL 5,406 JOBS; 7 H 18 MIN,
+  56.25 CPU-H AND 5.05 GPU-H, AGAINST 21 H 07 MIN AND 289.3 CPU-H
+  WITHOUT THE GPU (2.89 TIMES LESS WALL TIME, 5.14 TIMES LESS CPU). THE
+  ROUTE WITH THE GPU: 217.5 CPU-H AND 5.05 GPU-H (2026-12-11, 21:30;
+  matmul_f2 session)**: admis/runs/gpu_full (README there;
+  admis/README.md, section "The full run of case II with `--gpu`").
+  run.sh = the command of nocap_full + --gpu, 14 threads, binary 4
+  (its three sources equal admis.rs, gpu_lib.rs and ckern_lib.rs now);
+  started by start_after_chain.sh at 13:45:22, exit 0 at 21:03:25.
+  GATE (gate.sh): nocap_gate.sh ok (5,406 jobs once; 470,028,396 final
+  sets, all refuted, 0 satisfiable, 0 over the limit; 75,177,701 respect
+  the 441 rows = his) AND all 5,406 lines equal to nocap_full.jobs in
+  every field but the seconds. The nodes of every depth (157,628,740,607
+  in all) and the check values 0acae5cfebfcd27f (final sets) and
+  7b8c9ae8ac2810ab (441 rows) are equal; only the columns of children
+  tried and of rejections differ (with --gpu they count the CPU's work
+  only). TIMES: real 26,283.71 s; user 201,908.69 + sys 578.18 =
+  202,486.87 CPU-s; GPU 18,170.6 s (69% of the wall); thread-s 205,517.7
+  (1,061,610 without the GPU); 7.7 cores busy on average (13.7 without
+  the GPU). GPU: 1,063,546 subproblems in 346 batches; 2,881,300,047 of
+  the 2,896,155,411 sets; 1,750,099 dispatches, 98,313 of them run again
+  with fewer nodes; 0 subproblems on the CPU, 0 failed. Memory: 15.3 GB
+  resident, 21.7 GB peak footprint (the GPU arena is 12 GB). The CPU was
+  busy at the start (13.7 cores at 13:48, GPU 80%) and nearly idle at the
+  end (under 0.2 cores after 20:50, GPU 94-97%). Other load was not
+  logged; this session ran a zstd compression on the E-cores at
+  background priority, 20:56-20:58. THE ROUTE WITH THE GPU: 0.29 (cases
+  I and I') + 56.25 (case II) + 4.75 (the point) + 3.61 (66 small
+  classes) + 152.6 (21 large classes) = 217.5 CPU-h, plus 5.05 GPU-h
+  (214.8 CPU-h without the stopped first run of job 639). NEXT for the
+  wall time: 217.5 CPU-h need at least 15.5 h on 14 cores; the class
+  raises (CPU only) can run beside the GPU run of case II and fill the
+  idle cores, and the tails of the classes need a deeper split (as job
+  639). Commit 64c3beb (2026-12-11 20:58, on Greg's go: the route
+  without the GPU, the class job logs as .zst) is not pushed; this run's
+  folder is not committed yet. Next by Greg's earlier yes: the print of
+  a found scheme in admis.
 - **THE ROUTE HAS RUN ONCE IN FULL, WITHOUT THE GPU: 450.6 CPU-H AND
   ABOUT 38 H ON THE M4. THE 21 LARGE CLASSES: ALL 21 GATES PASS, HIS
   6,180,960,325 LEAVES CLASS BY CLASS, EVERY ONE REFUTED, 152.6 CPU-H;
