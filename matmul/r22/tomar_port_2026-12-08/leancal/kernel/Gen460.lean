@@ -7,6 +7,7 @@ open Leancal
 
 def m512Lit (m : M512) : String :=
   s!"⟨{m.w0}, {m.w1}, {m.w2}, {m.w3}, {m.w4}, {m.w5}, {m.w6}, {m.w7}⟩"
+def resLit (r : Res) : String := s!"⟨{r.r0}, {r.r1}, {r.t0}, {r.t1}⟩"
 def listLit {α : Type} (f : α → String) (a : Array α) : String :=
   "⟨[" ++ ", ".intercalate (a.toList.map f) ++ "]⟩"
 def bytesLit (b : ByteArray) : String :=
@@ -31,10 +32,9 @@ def main : IO Unit := do
   IO.println ("def tables460 : Tables := { hyp0 := hyp0L, orbitMin := " ++ m512Lit tb.orbitMin ++ ", gl3 := #[] }\n")
   IO.println ("def info0L : Store :=\n" ++ storeLit t.info0 ++ "\n")
   IO.println ("def ttL : ByteArray := " ++ bytesLit t.tt ++ "\n")
-  IO.println ("def txL : Array UInt16 := " ++ listLit toString t.tx ++ "\n")
-  IO.println ("def txtL : Array UInt16 := " ++ listLit toString t.txt ++ "\n")
+  IO.println ("def res0L : Array Res := " ++ listLit resLit t.res0 ++ "\n")
   IO.println ("def xsOfL : Array (Array Nat) := " ++ listLit (listLit toString) t.xsOf ++ "\n")
   IO.println ("def xsMaskL : Array M512 := " ++ listLit m512Lit t.xsMask ++ "\n")
   IO.println ("def zerosL : ByteArray := " ++ bytesLit t.zeros ++ "\n")
-  IO.println ("def target460 : Target := { xl := " ++ toString t.xl ++ ", tt := ttL, tx := txL, txt := txtL, sym := " ++
+  IO.println ("def target460 : Target := { xl := " ++ toString t.xl ++ ", tt := ttL, res0 := res0L, sym := " ++
     toString t.sym ++ ", info0 := info0L, xsOf := xsOfL, xsMask := xsMaskL, zeros := zerosL }")

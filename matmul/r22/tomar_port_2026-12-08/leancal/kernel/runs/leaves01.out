@@ -1,28 +1,28 @@
-type checking took 31.3s
+type checking took 31.5s
 cumulative profiling times:
-	attribute application 0.00862ms
-	compilation (IR) 0.0588ms
-	compilation (LCNF base) 0.77ms
+	attribute application 0.00833ms
+	compilation (IR) 0.0552ms
+	compilation (LCNF base) 0.793ms
 	compilation (LCNF impure) 0.238ms
-	compilation (LCNF mono) 0.397ms
-	elaboration 3.87ms
-	fix level params 0.0128ms
-	instantiate metavars 0.0373ms
-	let-to-have transformation 0.0137ms
-	linting 0.417ms
-	module linting 0.000625ms
-	parsing 0.343ms
+	compilation (LCNF mono) 0.383ms
+	elaboration 4.13ms
+	fix level params 0.0137ms
+	instantiate metavars 0.0386ms
+	let-to-have transformation 0.0142ms
+	linting 0.479ms
+	module linting 0.000417ms
+	parsing 0.351ms
 	process pre-definitions 0.236ms
-	share common exprs 0.0622ms
-	tactic execution 0.226ms
-	type checking 31.3s
-	typeclass inference 3.82ms
-       32.27 real        31.69 user         0.90 sys
-         11443716096  maximum resident set size
+	share common exprs 0.0726ms
+	tactic execution 0.245ms
+	type checking 31.5s
+	typeclass inference 4ms
+       32.31 real        31.68 user         0.89 sys
+         11424120832  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-              704200  page reclaims
+              702990  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -30,9 +30,9 @@ cumulative profiling times:
                    0  messages sent
                    0  messages received
                    0  signals received
-                   1  voluntary context switches
-                1079  involuntary context switches
-           328597764  instructions retired
-           106536266  cycles elapsed
-            11141768  peak memory footprint
-watch: exit 0 after about 31 s, peak resident 11175280 kB
+                   2  voluntary context switches
+                 702  involuntary context switches
+           328432115  instructions retired
+           104953716  cycles elapsed
+            10994336  peak memory footprint
+watch: exit 0 after about 31 s, peak resident 11156176 kB

@@ -1,26 +1,26 @@
-ℹ [14/15] Built NativeCheck (2.2s)
-info: NativeCheck.lean:10:0: interpretation of class460_20k._native.native_decide.decl_1_1 took 2.1s
+ℹ [14/15] Built NativeCheck (2.1s)
+info: NativeCheck.lean:10:0: interpretation of class460_20k._native.native_decide.decl_1_1 took 1.94s
 info: NativeCheck.lean:14:0: 'class460_20k' depends on axioms: [propext, Classical.choice, Quot.sound, class460_20k._native.native_decide.ax_1_1]
-info: NativeCheck.lean:14:0: elaboration took 2.1s
+info: NativeCheck.lean:14:0: elaboration took 1.94s
 info: stderr:
 cumulative profiling times:
-	.olean serialization 5.35ms
-	attribute application 0.00883ms
-	compilation (IR) 0.0371ms
-	compilation (LCNF base) 0.58ms
-	compilation (LCNF impure) 0.159ms
-	compilation (LCNF mono) 0.433ms
-	elaboration 2.11s
-	fix level params 0.0055ms
-	instantiate metavars 0.00471ms
-	interpretation 2.1s
-	let-to-have transformation 0.007ms
-	linting 0.192ms
-	module linting 0.000709ms
-	parsing 0.157ms
-	process pre-definitions 0.0637ms
-	share common exprs 0.432ms
+	.olean serialization 4.35ms
+	attribute application 0.00888ms
+	compilation (IR) 0.0494ms
+	compilation (LCNF base) 0.621ms
+	compilation (LCNF impure) 0.201ms
+	compilation (LCNF mono) 0.452ms
+	elaboration 1.95s
+	fix level params 0.005ms
+	instantiate metavars 0.00542ms
+	interpretation 1.94s
+	let-to-have transformation 0.00688ms
+	linting 0.189ms
+	module linting 0.000625ms
+	parsing 0.18ms
+	process pre-definitions 0.0644ms
+	share common exprs 0.435ms
 	tactic execution 0.33ms
-	type checking 0.426ms
-	typeclass inference 0.837ms
+	type checking 0.42ms
+	typeclass inference 0.975ms
 Build completed successfully (15 jobs).

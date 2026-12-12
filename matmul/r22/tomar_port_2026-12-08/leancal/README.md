@@ -2,16 +2,18 @@
 
 ## Result
 
-- Compiled Lean 4 runs the completion search of `../kernel/ckern.rs` 4.5 to 5.4 times slower than the Rust
+- Compiled Lean 4 runs the completion search of `../kernel/ckern.rs` 4.0 to 4.3 times slower than the Rust
   program. Table 2 gives the times.
+- This version packs each residual matrix in 64-bit words. The version of commit 8a8aed9 kept the rows as
+  `UInt16` in an array and ran 4.6 to 5.3 times slower than Rust. The packing cut Lean's cycles by 11% to 23%.
 - The Lean program passes the gate on five families of instances. The verdicts and the node counts are equal to
   those of ckern, instance by instance (Table 1).
 - A theorem that `native_decide` proves gets the compiled speed. It checks the 20,000 leaves of plane class 460 in
-  2.16 to 2.20 s, and the executable needs 2.08 to 2.14 s.
+  1.98 to 2.02 s, and the executable needs 1.88 to 1.90 s.
 - The Lean kernel (`decide`) is 2 to 4 million times slower than compiled Lean. It needs 8.2 GB of memory for a
   leaf of one node (Table 4).
 - The route of this repository costs 450.6 CPU-hours in Rust without the GPU. In compiled Lean under
-  `native_decide`, it costs 2,000 to 2,400 CPU-hours, if the other searches of the route port with the same ratio.
+  `native_decide`, it costs 1,800 to 1,950 CPU-hours, if the other searches of the route port with the same ratio.
 
 ## Terms
 
@@ -33,7 +35,7 @@ Lean v4.33.0 and lake build the code. The code uses only the core library of Lea
 
 | file | content |
 |---|---|
-| `Leancal/Kern.lean` | the search: the 512-bit sets, the tables, the target, `load`, `root_alive`, `dfs` |
+| `Leancal/Kern.lean` | the search: the 512-bit sets, the packed residuals, the tables, the target, `load`, `root_alive`, `dfs` |
 | `Leancal/Run.lean` | the reading of a target and of instances from text, and the loop over the instances |
 | `Main.lean` | the executable `leancal`, with the options of ckern and `--root` and `--repeat` |
 | `NativeCheck.lean` | a theorem about the 20,000 leaves of class 460, proved with `native_decide` |
@@ -49,8 +51,9 @@ from one leaf to the next, as in ckern with one thread. The differences come fro
 
 1. A 512-bit set is a structure of eight `UInt64` words. Rust keeps `[u64; 8]` in place. Lean puts the structure
    on the heap, and it updates the structure in place when it holds the only reference to it [3].
-2. Lean has no unboxed arrays of `u16` or `u64`. Thus a residual matrix is nine `UInt16` in an `Array UInt16`. The
-   counts u(X), the levels and the validity flags are bytes in a `ByteArray`. Rust keeps the flags as bits.
+2. Lean has no unboxed arrays of `u16` or `u64`. Thus a residual matrix and its transpose are four `UInt64` words
+   in one structure for each functional. The section "Packed residuals" describes this packing. The counts u(X),
+   the levels and the validity flags are bytes in a `ByteArray`. Rust keeps the flags as bits.
 3. An entry of an echelon basis packs the vector, its combination and its pivot in one `UInt32`.
 4. The state of the search is a value. Every function takes the state and returns it. Lean updates the state in
    place when no other reference to it exists.
@@ -59,14 +62,43 @@ from one leaf to the next, as in ckern with one thread. The differences come fro
 
 The code has no proofs. A verified search needs a proof that a refuted leaf has no completion.
 
-A first version had one copy in the search loop. In `apply`, it wrote the new level of a functional and read the
-old level in one update of the state. The compiler did the write first and kept a second reference to the array
-for the read. Thus `ByteArray.set!` copied the array of levels at every functional. The compiler's IR showed the
-extra reference.
+An earlier version had one copy in the search loop. In `apply`, it wrote the new level of a functional and read
+the old level in one update of the state. The compiler did the write first and kept a second reference to the
+array for the read. Thus `ByteArray.set!` copied the array of levels at every functional. The compiler's IR showed
+the extra reference.
 
 Now the code reads the old level in a step of its own. A scan of the IR finds no other `set!` on an array with a
 second reference in the search. The fix saved 2% to 4% of the time on families A and C, and 7% to 9% on family B.
-All numbers below are for the fixed version, except where a section says otherwise.
+
+## Packed residuals
+
+The version of commit 8a8aed9 kept a residual matrix as nine `UInt16` in an `Array UInt16`, as ckern keeps
+`[u16; 9]`. A flip then took 18 reads and 18 writes of a boxed array. Each access tested the bounds, and each
+write also tested that no other reference existed. In that version the part with `apply` and `unapply` cost Lean
+12 to 18 times what it costs Rust.
+
+This version keeps the matrix Res(X) and its transpose in four `UInt64` words of a structure `Res`:
+
+- Row y of Res(X) is a 9-bit vector. The word `r0` holds rows 0 to 6 at bits 9y to 9y + 8, and `r1` holds rows 7
+  and 8. The words `t0` and `t1` hold the rows of the transpose in the same way.
+- The flip Res(X) += b c^T adds c to every row y with b_y = 1. Thus it XORs spread(b) × c into `r0` and `r1`.
+  Here spread(b) puts bit y of b at bit 9y. The product has no carries, because the copies of c lie 9 bits apart.
+- For rows 0 to 6, spread(b) is one multiplication and one mask: seven copies of b, 8 bits apart.
+- The rank and the two eliminations read the rows from the words with a shift and a mask.
+
+`Array.modify` updates the structure of a functional in place when the array holds the only reference. A first
+packed version inlined the flip into `Array.modify`. The compiler then read the fields of the old structure before
+`modify` cleared its slot in the array. The test for a unique reference always failed, and every flip allocated a
+new structure. Now `Res.flip` is a function call (`@[noinline]`). The call comes after the slot is cleared, and the
+structure is updated in place.
+
+The packing cut Lean's cycles by 11.6% on family A, 23% on family B and 10.7% on family C. The part with `apply`
+and `unapply` now costs Lean 4.9 to 6.8 times what it costs Rust (Table 3). Rust spends 4% to 7% of its time in
+that part. Thus the same packing in Rust can save at most that, and the ratio for a packed Rust is at most about
+4.3 to 4.5. I did not measure a packed Rust.
+
+`load` gives the search the residuals of the target again for every leaf, as ckern does. The search undoes every
+flip, so this step is not necessary. A version without it gave the same times, and I kept the step.
 
 ## The gate
 
@@ -85,31 +117,33 @@ Table 1. The gate.
 
 Family A is the benchmark of `../kernel/README.md`. Family C contains family A: the 20,000 leaves are the first
 lines of `q460.a`. The target of class 460 has 63 functionals and the symmetry of GL3. The target of family B is
-the full tensor, with 511 functionals and the symmetry. The first version also passed the five gates.
+the full tensor, with 511 functionals and the symmetry. The earlier versions also passed the five gates.
 
 ## The times
 
 Both programs ran on one thread on the Apple M4 Pro, on an otherwise idle machine. Each pass has three rounds,
-and each round runs the programs one after the other. A sampler wrote the four busiest processes every 2 s. In
-the passes of families A and B it saw no other process above half a core. In the pass of family C it saw
-RustRover at 1.0 to 1.4 cores for about 6 s. The rounds of a pass agree within 2%, and the two passes of families
-A and B agree within 1%.
+and each round runs the programs one after the other: ckern, the Lean version of commit 8a8aed9 and this version.
+A sampler wrote the four busiest processes every 2 s. In the passes of families A and B, other processes went
+above half a core in 5 samples, about 10 s in all. In the pass of family C they did so in 13 samples, about 26 s in
+all, at up to 3.2 cores. The ratio of the version of commit 8a8aed9 in that pass equals its ratio in an earlier
+quiet pass within 1%.
 
-The search times come from the programs. ckern prints them with two decimals. The cycles and the instructions
-come from `/usr/bin/time -l` and include the whole process. The ratios pair the runs of one round.
+The rounds of a pass agree within about 2%, and the two passes of families A and B agree within 1%. The search
+times come from the programs. ckern prints them with two decimals. The cycles and the instructions come from
+`/usr/bin/time -l` and include the whole process. The ratios pair the runs of one round.
 
 Table 2. Times on one thread. Families A and B: two passes of three rounds. Family C: one pass of three rounds.
 
-| family | ckern, s | leancal, s | Lean/Rust, search time | Lean/Rust, cycles |
-|---|---|---|---|---|
-| A. class 460, 20,000 leaves | 0.46 | 2.085 to 2.142 | 4.53 to 4.66 | 4.60 to 4.66 |
-| B. full tensor, 3,000 sets | 0.55 to 0.56 | 2.917 to 2.974 | 5.27 to 5.41 | 5.16 to 5.28 |
-| C. class 460, 306,094 leaves | 10.75 to 10.90 | 51.86 to 52.49 | 4.79 to 4.82 | 4.78 to 4.80 |
+| family | ckern, s | leancal, s | Lean/Rust, search time | Lean/Rust, cycles | 8a8aed9: Lean/Rust, cycles |
+|---|---|---|---|---|---|
+| A. class 460, 20,000 leaves | 0.47 | 1.885 to 1.897 | 4.01 to 4.04 | 4.05 to 4.08 | 4.58 to 4.63 |
+| B. full tensor, 3,000 sets | 0.57 | 2.278 to 2.343 | 4.00 to 4.11 | 3.98 to 4.07 | 5.21 to 5.28 |
+| C. class 460, 306,094 leaves | 11.04 to 11.09 | 47.27 to 47.37 | 4.26 to 4.29 | 4.29 to 4.30 | 4.78 to 4.83 |
 
-The `native_decide` theorem on family A takes 2.16 to 2.20 s. This time includes the reading of the 1.2 MB of
+The `native_decide` theorem on family A takes 1.98 to 2.02 s. This time includes the reading of the 1.2 MB of
 leaves and the set-up of the target.
 
-Lean runs 6.6 times as many instructions as Rust in families A and C, and 8.8 times in family B. It runs more
+Lean runs 5.6 and 5.8 times as many instructions as Rust in families A and C, and 6.6 times in family B. It runs more
 instructions a cycle, so the time ratio is smaller.
 
 ## Where the time goes
@@ -124,24 +158,18 @@ Table 3. The shares of the time, families C and B.
 
 | part | C: Rust | C: Lean | C: Lean/Rust | B: Rust | B: Lean | B: Lean/Rust |
 |---|---|---|---|---|---|---|
-| classify, with the ranks | 35% | 24% | 3.3 | 60% | 46.5% | 4.1 |
-| count and list, with x for Res x = b | 39% | 32% | 3.9 | 17% | 11.6% | 3.5 |
-| the information of a residual | 21% | 12.5% | 2.9 | 15% | 8.6% | 3.0 |
-| dfs, with apply and unapply | 4% | 10.4% | 12 | 7% | 23.9% | 18 |
-| allocation, freeing, reference counts | 0% | 17.3% | | 0% | 7.1% | |
-| copies, loading, other | 0.5% | 3.9% | | 1.4% | 2.3% | |
+| classify, with the ranks | 35% | 24% | 2.9 | 60% | 53% | 3.6 |
+| count and list, with x for Res x = b | 39% | 35% | 3.8 | 17% | 14% | 3.3 |
+| the information of a residual | 21% | 12% | 2.5 | 15% | 9.5% | 2.6 |
+| dfs, with apply and unapply | 4% | 4.7% | 4.9 | 7% | 11.6% | 6.8 |
+| allocation, freeing, reference counts | 0% | 20% | | 0% | 9.3% | |
+| copies, loading, other | 0.5% | 4.1% | | 1.4% | 2.2% | |
 
-Before the memory management, the parts of the search cost Lean 2.9 to 4.1 times what they cost Rust. The part
-with `apply` and `unapply` costs 12 to 18 times.
+Before the memory management, the parts of the search cost Lean 2.5 to 6.8 times what they cost Rust. The memory
+management is now the largest overhead: 20% of Lean's time on family C. Three quarters of it come from the 512-bit
+sets of the counts, which Lean allocates on the heap.
 
-For every functional that the term touches, `apply` changes nine rows of the residual and nine rows of its
-transpose. Rust does this in vector registers. Lean does it with 18 reads and 18 writes of a boxed array. Each access tests the bounds, and each write
-also tests that no other reference exists.
-
-A term with first factor a touches the functionals X with X(a) = 1: 256 in family B and 32 in families A and C. Thus family B has the highest ratio. A
-packed layout of the residuals can make the flips cheaper in Lean. I did not measure that.
-
-One experiment on the first version changed nothing. Lean computes `UInt64.log2` with a loop in its runtime, and
+One experiment on an earlier version changed nothing. Lean computes `UInt64.log2` with a loop in its runtime, and
 Rust uses one `clz` instruction. A smear and a popcount in place of `log2` gave 2.21 s in place of 2.18 s on
 family A. I kept `log2`.
 
@@ -155,13 +183,13 @@ theorem class460_20k : checkText (include_str "inputs/q460.t") (include_str "inp
 ```
 
 The library `Leancal` is precompiled (`precompileModules` in `lakefile.toml`). Thus `native_decide` calls the
-compiled search, and the theorem takes 2.16 to 2.20 s. The axioms of the theorem are `propext`,
+compiled search, and the theorem takes 1.98 to 2.02 s. The axioms of the theorem are `propext`,
 `Classical.choice`, `Quot.sound` and `class460_20k._native.native_decide.ax_1_1`. The last one is the axiom of
 `native_decide`.
 
-Without a compiled library, Lean evaluates the definitions with its interpreter. The interpreter took 81.3 s on
-the first 2,000 leaves of family A (`runs/interpreter`, 50,645 nodes). Compiled Lean took 0.515 to 0.520 s, and
-ckern 0.11 s (`runs/first2000`). Thus the interpreter is about 157 times slower than compiled Lean.
+Without a compiled library, Lean evaluates the definitions with its interpreter. The interpreter took 73.6 s on
+the first 2,000 leaves of family A (`runs/interpreter`, 50,645 nodes). Compiled Lean took 0.448 to 0.451 s, and
+ckern 0.11 s (`runs/first2000`). Thus the interpreter is about 163 times slower than compiled Lean.
 
 ## The kernel
 
@@ -174,14 +202,14 @@ Table 4. The kernel on leaves of family A.
 
 | statement | nodes | kernel time | peak memory | compiled Lean |
 |---|---|---|---|---|
-| leaf 0 is UNSAT | 1 | 21.0 s | 8.2 GB | 5.1 to 5.3 µs |
-| leaves 0 and 1 are UNSAT, one solver | 1 + 1 | 31.3 s | 11.4 GB | 10.3 to 10.7 µs |
-| leaf 13045 is UNSAT (first version) | 3 | I stopped it after 208 s | 36.9 GB | |
+| leaf 0 is UNSAT | 1 | 21.1 s | 8.2 GB | 5.1 to 5.3 µs |
+| leaves 0 and 1 are UNSAT, one solver | 1 + 1 | 31.5 s | 11.4 GB | 10.2 to 10.6 µs |
+| leaf 13045 is UNSAT (an earlier version) | 3 | I stopped it after 208 s | 36.9 GB | |
 
-The first version gave 20.7 s and 35.3 s for the first two rows. Thus the second leaf adds 10.3 to 14.6 s.
-Compiled Lean solves leaf 0 in 5.13 to 5.33 µs: `runs/leaf0_repeat` solves it 16,384 times. Thus the kernel is 2
-to 4 million times slower than compiled Lean on these leaves. Leaf 13045 grew to 36.9 GB in 3.5 minutes, and I
-stopped it.
+The earlier versions gave 20.7 to 21.0 s and 31.3 to 35.3 s for the first two rows. Thus the second leaf adds
+10.3 to 14.6 s. Compiled Lean solves leaf 0 in 5.11 to 5.28 µs: `runs/leaf0_repeat` solves it 16,384 times. Thus
+the kernel is 2 to 4 million times slower than compiled Lean on these leaves. Leaf 13045 grew to 36.9 GB in 3.5
+minutes, and I stopped it.
 
 The kernel has three costs that compiled code does not have:
 
@@ -199,11 +227,11 @@ The route of this repository costs 450.6 CPU-hours in Rust without the GPU, in 3
 (`../../../../README.md`, "Cost so far"). A Lean proof runs on the CPU, so the GPU run does not apply. The
 measured ratios give:
 
-- With `native_decide` and a precompiled library: 450.6 × 4.53 = 2,041 and 450.6 × 5.41 = 2,438, thus about
-  2,000 to 2,400 CPU-hours. The Rust runs used 11.9 cores on average. At that rate the Lean route takes 7 to 9
+- With `native_decide` and a precompiled library: 450.6 × 3.98 = 1,793 and 450.6 × 4.30 = 1,938, thus about
+  1,800 to 1,950 CPU-hours. The Rust runs used 11.9 cores on average. At that rate the Lean route takes 6 to 7
   days on this Mac.
-- Tomar's certified run took 478,076 vCPU-hours [1]. The Lean route takes about 1/200 of that.
-- With the interpreter: about 157 times more, thus 320,000 to 380,000 CPU-hours.
+- Tomar's certified run took 478,076 vCPU-hours [1]. The Lean route takes about 1/250 of that.
+- With the interpreter: about 163 times more, thus 290,000 to 320,000 CPU-hours.
 - With the kernel (`decide`): the route has more than 5 × 10^9 leaves. Case II has 470,028,396, and classes 490
   and 487 have 2,323,373,706 and 2,458,846,611. The kernel needs 10 s or more for a leaf of one node. That is more
   than 1.5 million CPU-years.
@@ -223,8 +251,11 @@ lake build                                    # the executable leancal and the l
 ./gate.sh runs/gate                           # builds bin/ckern and bin/ckern_root, then the gate of Table 1
 zstd -d -k inputs/q460.a.zst                  # family C, 306,094 leaves
 Q460_ALL=$PWD/inputs/q460.a ./gate.sh runs/gate
-./time_pass.sh runs/time_pass3                # families A and B, three rounds, with native_decide
-./time_long.sh runs/time_long2 $PWD/inputs/q460.a
+# the Lean version of commit 8a8aed9, for the last column of Table 2
+mkdir -p /tmp/leancal_8a8aed9 && git archive 8a8aed9 . | tar -x -C /tmp/leancal_8a8aed9
+(cd /tmp/leancal_8a8aed9 && lake build leancal)
+OLD=/tmp/leancal_8a8aed9/.lake/build/bin/leancal ./time_pass.sh runs/time_pass3
+OLD=/tmp/leancal_8a8aed9/.lake/build/bin/leancal ./time_long.sh runs/time_long2 $PWD/inputs/q460.a
 lake build NativeCheck                        # the theorem with native_decide
 yes "$(head -1 inputs/q460_20k.a)" | head -16384 > leaf0_16k.a
 .lake/build/bin/leancal --target inputs/q460.t leaf0_16k.a
@@ -244,7 +275,7 @@ of the frontier of class 460.
 | folder | content |
 |---|---|
 | `runs/gate` | Table 1: the summary `gate.txt`, the outputs, the node files of ckern; for family C the sha256 of the node file |
-| `runs/time_pass1`, `runs/time_pass2` | Table 2, families A and B: the outputs of `/usr/bin/time -l` and the sampler |
+| `runs/time_pass1`, `runs/time_pass2` | Table 2, families A and B: the outputs of `/usr/bin/time -l` and the sampler; `leancal_old` is commit 8a8aed9 |
 | `runs/time_long1` | Table 2, family C |
 | `runs/leaf0_repeat`, `runs/first2000` | leaf 0 solved 16,384 times, and the first 2,000 leaves, by both programs |
 | `runs/interpreter` | the first 2,000 leaves in the interpreter |

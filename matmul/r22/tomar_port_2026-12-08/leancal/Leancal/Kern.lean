@@ -7,7 +7,8 @@ chosen at every node, the candidate pairs are tried in the same order, and the n
 
 The code follows ckern.rs function by function.  The differences come from Lean:
 - A 512-bit set is a structure of eight `UInt64` words (`M512`).  Rust keeps `[u64; 8]` inline.
-- A 9-bit vector is a `UInt16`.  A residual matrix is nine of them in an `Array UInt16`.
+- A residual matrix and its transpose are four `UInt64` words (`Res`): nine 9-bit rows each, packed.  A flip is a
+  multiplication.  Rust keeps `[u16; 9]` and flips the rows one at a time.
 - The flags, the counts u(X) and the levels are bytes in a `ByteArray`.  Rust keeps bits in `u64` words for the flags.
 - The basis of a column space or a row space is one `UInt32` an entry: vector | combination << 9 | pivot << 18.
 - The search state is a value.  Every function takes it and returns it; Lean updates it in place when it is not shared.
@@ -96,6 +97,42 @@ end M512
 @[inline] def forUpTo {α : Type} (n : Nat) (init : α) (f : Nat → α → α) : α :=
   forUpToGo f n 0 init
 
+/-! ## A residual matrix and its transpose, packed
+
+Row y of Res(X) is a 9-bit vector over the c coordinates.  `r0` holds rows 0 .. 6 at bits 9y .. 9y + 8, and `r1`
+holds rows 7 and 8 at bits 0 .. 8 and 9 .. 17.  `t0` and `t1` hold the rows of the transpose in the same way.  The
+flip Res(X) += b c^T adds c to every row y with b_y = 1: that is spread(b) * c, and the product has no carries,
+because the copies of c lie 9 bits apart. -/
+
+structure Res where
+  r0 : UInt64
+  r1 : UInt64
+  t0 : UInt64
+  t1 : UInt64
+  deriving Inhabited
+
+/-- bit y of v (v < 512) at bit 9y, for y < 7: seven copies of v, 8 bits apart, and a mask -/
+@[inline] def spreadLo (v : UInt64) : UInt64 :=
+  ((v &&& (0x7F : UInt64)) * (0x0001010101010101 : UInt64)) &&& (0x0040201008040201 : UInt64)
+
+/-- bits 7 and 8 of v at bits 0 and 9 -/
+@[inline] def spreadHi (v : UInt64) : UInt64 :=
+  ((v >>> (7 : UInt64)) &&& (1 : UInt64)) ||| (((v >>> (8 : UInt64)) &&& (1 : UInt64)) <<< (9 : UInt64))
+
+/-- Res(X) += b c^T, and the transpose += c b^T.  Not inlined: inlined into `Array.modify`, its reads of r come
+before `modify` clears the slot of r, the test for a unique r fails, and every flip allocates a new `Res`. -/
+@[noinline] def Res.flip (r : Res) (b c : UInt64) : Res :=
+  ⟨r.r0 ^^^ spreadLo b * c, r.r1 ^^^ spreadHi b * c, r.t0 ^^^ spreadLo c * b, r.t1 ^^^ spreadHi c * b⟩
+
+/-- row y (y < 9) of nine rows packed in w0 and w1 -/
+@[inline] def rowOf (w0 w1 : UInt64) (y : UInt64) : UInt64 :=
+  if y < 7 then (w0 >>> ((9 : UInt64) * y)) &&& (0x1FF : UInt64)
+  else (w1 >>> ((9 : UInt64) * (y - 7))) &&& (0x1FF : UInt64)
+
+/-- nine rows, packed -/
+def packRows (rows : Nat → UInt64) : UInt64 × UInt64 :=
+  (forUpTo 7 0 fun y w => w ||| (rows y <<< (9 * y).toUInt64), rows 7 ||| (rows 8 <<< (9 : UInt64)))
+
 /-! ## The tables of ckern.rs (`Tables`) -/
 
 structure Tables where
@@ -152,10 +189,10 @@ def Store.new (nslots : Nat) : Store :=
     iRB := Array.replicate (9 * nslots) 0, colC := Array.replicate nslots M512.all,
     rowC := Array.replicate nslots M512.all }
 
-/-- Gaussian elimination on the nine vectors vs[base + z], z = 0..8 (the rows or the columns of a residual).
+/-- Gaussian elimination on the nine rows z = 0..8 packed in w0 and w1 (the rows or the columns of a residual).
 `bas[h]` = v | k << 16 for the basis vector v with pivot h, made by the combination k of the inputs; the inputs that
 reduce to zero give kernel vectors k, and `ker` is the intersection of the sets hyp0[k]. -/
-def elimGo (hyp0 : Array M512) (vs : Array UInt16) (base : Nat) (z : Nat) (a k : UInt32)
+def elimGo (hyp0 : Array M512) (w0 w1 : UInt64) (z : Nat) (a k : UInt32)
     (bas : Array UInt32) (ker : M512) (fuel : Nat) : Array UInt32 × M512 :=
   match fuel with
   | 0 => (bas, ker)
@@ -163,7 +200,7 @@ def elimGo (hyp0 : Array M512) (vs : Array UInt16) (base : Nat) (z : Nat) (a k :
     if a == 0 then
       let ker := ker.and hyp0[k.toNat]!
       if z + 1 < 9 then
-        elimGo hyp0 vs base (z + 1) (vs[base + z + 1]!).toUInt32 ((1 : UInt32) <<< (z + 1).toUInt32) bas ker fuel
+        elimGo hyp0 w0 w1 (z + 1) (rowOf w0 w1 (z + 1).toUInt64).toUInt32 ((1 : UInt32) <<< (z + 1).toUInt32) bas ker fuel
       else (bas, ker)
     else
       let h := a.log2.toNat
@@ -171,9 +208,9 @@ def elimGo (hyp0 : Array M512) (vs : Array UInt16) (base : Nat) (z : Nat) (a k :
       if e == 0 then
         let bas := bas.set! h (a ||| (k <<< 16))
         if z + 1 < 9 then
-          elimGo hyp0 vs base (z + 1) (vs[base + z + 1]!).toUInt32 ((1 : UInt32) <<< (z + 1).toUInt32) bas ker fuel
+          elimGo hyp0 w0 w1 (z + 1) (rowOf w0 w1 (z + 1).toUInt64).toUInt32 ((1 : UInt32) <<< (z + 1).toUInt32) bas ker fuel
         else (bas, ker)
-      else elimGo hyp0 vs base z (a ^^^ (e &&& (0xFFFF : UInt32))) (k ^^^ (e >>> 16)) bas ker fuel
+      else elimGo hyp0 w0 w1 z (a ^^^ (e &&& (0xFFFF : UInt32))) (k ^^^ (e >>> 16)) bas ker fuel
 termination_by structural fuel
 
 /-- the basis in descending pivot order into dst[off ..]: v | k << 9 | h << 18 -/
@@ -189,13 +226,13 @@ termination_by structural h
 def countNonzero (bas : Array UInt32) : Nat :=
   bas.foldl (init := 0) fun n e => if e == 0 then n else n + 1
 
-/-- compute the information of the residual with rows res[base ..] and columns rest[base ..] into slot `slot`
-(ckern.rs: `Info::compute` and `masks_of`) -/
-def Store.write (hyp0 : Array M512) (st : Store) (slot : Nat) (res rest : Array UInt16) (base : Nat) : Store :=
-  -- the columns: the column space with x for Res x = b; the right kernel gives the row space
-  let (bc, rowMask) := elimGo hyp0 rest base 0 (rest[base]!).toUInt32 1 (Array.replicate 9 0) M512.all 100
+/-- compute the information of the residual r into slot `slot` (ckern.rs: `Info::compute` and `masks_of`) -/
+def Store.write (hyp0 : Array M512) (st : Store) (slot : Nat) (r : Res) : Store :=
+  -- the columns (the rows of the transpose): the column space with x for Res x = b; the right kernel gives the
+  -- row space
+  let (bc, rowMask) := elimGo hyp0 r.t0 r.t1 0 (rowOf r.t0 r.t1 0).toUInt32 1 (Array.replicate 9 0) M512.all 100
   -- the rows: the row space with y for y^T Res = c^T; the left kernel gives the column space
-  let (br, colMask) := elimGo hyp0 res base 0 (res[base]!).toUInt32 1 (Array.replicate 9 0) M512.all 100
+  let (br, colMask) := elimGo hyp0 r.r0 r.r1 0 (rowOf r.r0 r.r1 0).toUInt32 1 (Array.replicate 9 0) M512.all 100
   let ncb := countNonzero bc
   let nrb := countNonzero br
   { iN := (st.iN.set! (2 * slot) ncb.toUInt8).set! (2 * slot + 1) nrb.toUInt8,
@@ -219,8 +256,7 @@ termination_by structural n
 structure Target where
   xl : Nat                   -- functionals 1 .. xl-1
   tt : ByteArray             -- x * 81 + y * 9 + z
-  tx : Array UInt16          -- 9 a functional: T(X), rows over c indexed by the b coordinate
-  txt : Array UInt16         -- 9 a functional: the transpose
+  res0 : Array Res           -- a functional: T(X) and its transpose, packed
   sym : Bool
   info0 : Store              -- xl slots: the information of T(X)
   xsOf : Array (Array Nat)   -- coset a -> the functionals X with X(a) = 1
@@ -270,13 +306,17 @@ def Target.new (tb : Tables) (tt : ByteArray) (xl : Nat) (wantSym : Bool) : Targ
       let col := forUpTo 9 (0 : UInt16) fun y col =>
         if (tx[9 * x + y]! >>> z.toUInt16) &&& 1 == 1 then col ||| ((1 : UInt16) <<< y.toUInt16) else col
       txt.set! (9 * x + z) col
+  let res0 := (Array.range xl).map fun x =>
+    let (r0, r1) := packRows fun y => (tx[9 * x + y]!).toUInt64
+    let (t0, t1) := packRows fun z => (txt[9 * x + z]!).toUInt64
+    ({ r0, r1, t0, t1 } : Res)
   let sym := wantSym && symCheck tb tt
   let info0 := forUpTo xl (Store.new xl) fun x st =>
-    if x == 0 then st else st.write tb.hyp0 x tx txt (9 * x)
+    if x == 0 then st else st.write tb.hyp0 x res0[x]!
   let xsOf := (Array.range xl).map fun a =>
     if a == 0 then #[] else (Array.range xl).filter fun x => x != 0 && parityOdd (a &&& x)
   let xsMask := xsOf.map fun xs => xs.foldl (init := M512.zero) fun m x => m.setBit x.toUInt64
-  { xl, tt, tx, txt, sym, info0, xsOf, xsMask, zeros := ⟨Array.replicate xl 0⟩ }
+  { xl, tt, res0, sym, info0, xsOf, xsMask, zeros := ⟨Array.replicate xl 0⟩ }
 
 /-! ## The search (`Solver` of ckern.rs) -/
 
@@ -288,8 +328,7 @@ structure Solver where
   a : Array Nat          -- the first factors
   grp : Array Nat        -- the first term with the same first factor
   gsz : Array Nat        -- group sizes
-  res : Array UInt16     -- 9 a functional: Res(X)
-  rest : Array UInt16    -- the transposes
+  res : Array Res        -- a functional: Res(X) and its transpose
   u : ByteArray          -- u(X): unassigned terms with X(a_l) = 1
   assigned : Nat         -- a bit per term
   bsel : Array Nat
@@ -330,7 +369,7 @@ def Solver.new (t : Target) : Solver :=
   let valid0 : ByteArray := forUpTo xl ⟨Array.replicate nslots 0⟩ fun x a =>
     if x == 0 then a else a.set! x 1
   { r := 0, a := Array.replicate MAXR 0, grp := Array.replicate MAXR 0, gsz := Array.replicate MAXR 0,
-    res := t.tx, rest := t.txt, u := ⟨Array.replicate xl 0⟩, assigned := 0,
+    res := t.res0, u := ⟨Array.replicate xl 0⟩, assigned := 0,
     bsel := Array.replicate MAXR 0, csel := Array.replicate MAXR 0,
     nodes := 0, maxnodes := 0, aborted := false, found := false,
     lvl := ⟨Array.replicate xl 0⟩, prev := ⟨Array.replicate nslots 0⟩,
@@ -363,7 +402,7 @@ termination_by structural n
 def Solver.load (t : Target) (s : Solver) (inst : Array Nat) : Solver × Bool :=
   let xl := t.xl
   let r := inst.size
-  let s := { s with r := r, res := t.tx, rest := t.txt,
+  let s := { s with r := r, res := t.res0,
                     u := t.zeros.copySlice 0 s.u 0 xl, lvl := t.zeros.copySlice 0 s.lvl 0 xl }
   let s := forUpTo r s fun l s =>
     let g := firstEqual inst l 0 l
@@ -376,28 +415,29 @@ def Solver.load (t : Target) (s : Solver) (inst : Array Nat) : Solver × Bool :=
 
 /-! ### Ranks and information, kept per level -/
 
-/-- the rank of the nine rows res[base ..]; the basis is kept in two words, 9 bits a pivot (pivots 0..6 in lo) -/
-def rankGo (res : Array UInt16) (base : Nat) (i : Nat) (v lo hi : UInt64) (rk : Nat) (fuel : Nat) : Nat :=
+/-- the rank of the nine rows packed in r0 and r1; the basis is kept in two words, 9 bits a pivot (pivots 0..6
+in lo) -/
+def rankGo (r0 r1 : UInt64) (i : Nat) (v lo hi : UInt64) (rk : Nat) (fuel : Nat) : Nat :=
   match fuel with
   | 0 => rk
   | fuel + 1 =>
     if v == 0 then
-      if i + 1 < 9 then rankGo res base (i + 1) (res[base + i + 1]!).toUInt64 lo hi rk fuel else rk
+      if i + 1 < 9 then rankGo r0 r1 (i + 1) (rowOf r0 r1 (i + 1).toUInt64) lo hi rk fuel else rk
     else
       let h := v.log2
       let bh := if h < 7 then (lo >>> (9 * h)) &&& 0x1FF else (hi >>> (9 * (h - 7))) &&& 0x1FF
       if bh == 0 then
         if h < 7 then
-          if i + 1 < 9 then rankGo res base (i + 1) (res[base + i + 1]!).toUInt64 (lo ||| (v <<< (9 * h))) hi (rk + 1) fuel
+          if i + 1 < 9 then rankGo r0 r1 (i + 1) (rowOf r0 r1 (i + 1).toUInt64) (lo ||| (v <<< (9 * h))) hi (rk + 1) fuel
           else rk + 1
         else
-          if i + 1 < 9 then rankGo res base (i + 1) (res[base + i + 1]!).toUInt64 lo (hi ||| (v <<< (9 * (h - 7)))) (rk + 1) fuel
+          if i + 1 < 9 then rankGo r0 r1 (i + 1) (rowOf r0 r1 (i + 1).toUInt64) lo (hi ||| (v <<< (9 * (h - 7)))) (rk + 1) fuel
           else rk + 1
-      else rankGo res base i (v ^^^ bh) lo hi rk fuel
+      else rankGo r0 r1 i (v ^^^ bh) lo hi rk fuel
 termination_by structural fuel
 
-@[inline] def rank9 (res : Array UInt16) (base : Nat) : Nat :=
-  rankGo res base 0 (res[base]!).toUInt64 0 0 0 100
+@[inline] def rank9 (r : Res) : Nat :=
+  rankGo r.r0 r.r1 0 (rowOf r.r0 r.r1 0) 0 0 0 100
 
 /-- the tight and the slack-1 functionals of a term, as slots of the level store (ckern.rs: classify) -/
 def classifyGo (t : Target) (tb : Tables) (xs : Array Nat) (i : Nat) (s : Solver) (n : Nat) : Solver :=
@@ -410,13 +450,13 @@ def classifyGo (t : Target) (tb : Tables) (xs : Array Nat) (i : Nat) (s : Solver
     let (s, rk) :=
       if s.rkV[slot]! != 0 then (s, s.rkC[slot]!.toNat)
       else
-        let rk := rank9 s.res (9 * x)
+        let rk := rank9 s.res[x]!
         ({ s with rkC := s.rkC.set! slot rk.toUInt8, rkV := s.rkV.set! slot 1 }, rk)
     let ux := s.u[x]!.toNat
     if ux == rk || ux == rk + 1 then
       -- ensure_info
       let s := if s.infV[slot]! != 0 then s
-        else { s with st := s.st.write tb.hyp0 slot s.res s.rest (9 * x), infV := s.infV.set! slot 1 }
+        else { s with st := s.st.write tb.hyp0 slot s.res[x]!, infV := s.infV.set! slot 1 }
       let s := if ux == rk then { s with tl := s.tl.set! s.ntl slot, ntl := s.ntl + 1 }
         else { s with sl := s.sl.set! s.nsl slot, nsl := s.nsl + 1 }
       classifyGo t tb xs (i + 1) s n
@@ -564,61 +604,37 @@ def listPairs (tb : Tables) (s : Solver) (sym : Bool) (size : Nat) : Array UInt3
 
 /-! ### Assignments -/
 
-/-- Res(X) += b c^T and the transpose, at base -/
-@[inline] def flipAt (res rest : Array UInt16) (base : Nat) (b c : UInt16) : Array UInt16 × Array UInt16 :=
-  let mb (y : UInt16) : UInt16 := c &&& (0 - ((b >>> y) &&& 1))
-  let mc (z : UInt16) : UInt16 := b &&& (0 - ((c >>> z) &&& 1))
-  let res := res.set! base (res[base]! ^^^ mb 0)
-  let res := res.set! (base + 1) (res[base + 1]! ^^^ mb 1)
-  let res := res.set! (base + 2) (res[base + 2]! ^^^ mb 2)
-  let res := res.set! (base + 3) (res[base + 3]! ^^^ mb 3)
-  let res := res.set! (base + 4) (res[base + 4]! ^^^ mb 4)
-  let res := res.set! (base + 5) (res[base + 5]! ^^^ mb 5)
-  let res := res.set! (base + 6) (res[base + 6]! ^^^ mb 6)
-  let res := res.set! (base + 7) (res[base + 7]! ^^^ mb 7)
-  let res := res.set! (base + 8) (res[base + 8]! ^^^ mb 8)
-  let rest := rest.set! base (rest[base]! ^^^ mc 0)
-  let rest := rest.set! (base + 1) (rest[base + 1]! ^^^ mc 1)
-  let rest := rest.set! (base + 2) (rest[base + 2]! ^^^ mc 2)
-  let rest := rest.set! (base + 3) (rest[base + 3]! ^^^ mc 3)
-  let rest := rest.set! (base + 4) (rest[base + 4]! ^^^ mc 4)
-  let rest := rest.set! (base + 5) (rest[base + 5]! ^^^ mc 5)
-  let rest := rest.set! (base + 6) (rest[base + 6]! ^^^ mc 6)
-  let rest := rest.set! (base + 7) (rest[base + 7]! ^^^ mc 7)
-  let rest := rest.set! (base + 8) (rest[base + 8]! ^^^ mc 8)
-  (res, rest)
-
-def applyGo (xl : Nat) (xs : Array Nat) (b c : UInt16) (child : Nat) (i : Nat) (s : Solver) (n : Nat) : Solver :=
+def applyGo (xl : Nat) (xs : Array Nat) (b c : UInt64) (child : Nat) (i : Nat) (s : Solver) (n : Nat) : Solver :=
   match n with
   | 0 => s
   | n + 1 =>
     let x := xs[i]!
-    let (res, rest) := flipAt s.res s.rest (9 * x) b c
+    let res := s.res.modify x (·.flip b c)
     -- the old level is read in a step of its own: in one update with the write of lvl, the compiler writes first,
     -- keeps a second reference for the read, and so copies lvl at every functional
     let old := s.lvl[x]!
-    let s := { s with res, rest, u := s.u.set! x (s.u[x]! - 1), prev := s.prev.set! (child * xl + x) old }
+    let s := { s with res, u := s.u.set! x (s.u[x]! - 1), prev := s.prev.set! (child * xl + x) old }
     let s := { s with lvl := s.lvl.set! x child.toUInt8 }
     applyGo xl xs b c child (i + 1) s n
 termination_by structural n
 
-def unapplyGo (xl : Nat) (xs : Array Nat) (b c : UInt16) (child : Nat) (i : Nat) (s : Solver) (n : Nat) : Solver :=
+def unapplyGo (xl : Nat) (xs : Array Nat) (b c : UInt64) (child : Nat) (i : Nat) (s : Solver) (n : Nat) : Solver :=
   match n with
   | 0 => s
   | n + 1 =>
     let x := xs[i]!
-    let (res, rest) := flipAt s.res s.rest (9 * x) b c
-    let s := { s with res, rest, u := s.u.set! x (s.u[x]! + 1), lvl := s.lvl.set! x s.prev[child * xl + x]! }
+    let res := s.res.modify x (·.flip b c)
+    let s := { s with res, u := s.u.set! x (s.u[x]! + 1), lvl := s.lvl.set! x s.prev[child * xl + x]! }
     unapplyGo xl xs b c child (i + 1) s n
 termination_by structural n
 
-def apply (t : Target) (s : Solver) (l : Nat) (b c : UInt16) (child : Nat) : Solver :=
+def apply (t : Target) (s : Solver) (l : Nat) (b c : UInt64) (child : Nat) : Solver :=
   let xs := t.xsOf[s.a[l]!]!
   let s := applyGo t.xl xs b c child 0 s xs.size
   { s with rkV := t.zeros.copySlice 0 s.rkV (child * t.xl) t.xl,
            infV := t.zeros.copySlice 0 s.infV (child * t.xl) t.xl }
 
-def unapply (t : Target) (s : Solver) (l : Nat) (b c : UInt16) (child : Nat) : Solver :=
+def unapply (t : Target) (s : Solver) (l : Nat) (b c : UInt64) (child : Nat) : Solver :=
   let xs := t.xsOf[s.a[l]!]!
   unapplyGo t.xl xs b c child 0 s xs.size
 
@@ -627,10 +643,10 @@ def unapply (t : Target) (s : Solver) (l : Nat) (b c : UInt16) (child : Nat) : S
 @[inline] def isAssigned (s : Solver) (l : Nat) : Bool := (s.assigned >>> l) &&& 1 == 1
 
 /-- is every residual zero? -/
-def allZero (res : Array UInt16) (i : Nat) (n : Nat) : Bool :=
+def allZero (res : Array Res) (i : Nat) (n : Nat) : Bool :=
   match n with
   | 0 => true
-  | n + 1 => if res[i]! != 0 then false else allZero res (i + 1) n
+  | n + 1 => let r := res[i]!; if r.r0 != 0 || r.r1 != 0 then false else allZero res (i + 1) n
 termination_by structural n
 
 /-- is some term alone in its group? -/
@@ -719,7 +735,7 @@ def dfs (t : Target) (tb : Tables) (fuel : Nat) (s : Solver) (depth : Nat) : Sol
   if s.nodes > s.maxnodes then { s with aborted := true } else
   let r := s.r
   if s.assigned == (1 <<< r) - 1 then
-    if allZero s.res 9 (9 * (t.xl - 1)) then { s with found := true } else s
+    if allZero s.res 1 (t.xl - 1) then { s with found := true } else s
   else
   -- his scan takes the first term with the fewest candidates and stops at a term with none.  A node with such a
   -- term is dead whichever term shows it, so that is tested first, cheaply (a count with cap 0 ends at the first
@@ -751,10 +767,10 @@ def dfs (t : Target) (tb : Tables) (fuel : Nat) (s : Solver) (depth : Nat) : Sol
     let b := (p >>> 9).toNat
     let c := (p &&& 511).toNat
     if inGroup && badInGroup s l (512 * b + c) 0 r then s else
-    let s := apply t s l b.toUInt16 c.toUInt16 (depth + 1)
+    let s := apply t s l b.toUInt64 c.toUInt64 (depth + 1)
     let s := { s with bsel := s.bsel.set! l b, csel := s.csel.set! l c }
     let s := dfs t tb fuel s (depth + 1)
-    unapply t s l b.toUInt16 c.toUInt16 (depth + 1)
+    unapply t s l b.toUInt64 c.toUInt64 (depth + 1)
   { s with assigned := s.assigned ^^^ (1 <<< l) }  -- bit l is set
 termination_by structural fuel
 

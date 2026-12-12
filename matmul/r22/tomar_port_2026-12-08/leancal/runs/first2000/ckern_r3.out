@@ -16,6 +16,6 @@ nodes 50645 in all, 25.32 an instance; 1256 instances (62.8%) with at most one n
                    0  signals received
                    0  voluntary context switches
                    8  involuntary context switches
-          1689663014  instructions retired
-           487150149  cycles elapsed
+          1689602242  instructions retired
+           485928198  cycles elapsed
              2310456  peak memory footprint

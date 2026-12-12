@@ -1,31 +1,31 @@
-interpretation of class460_20k._native.native_decide.decl_1_1 took 2.18s
+interpretation of class460_20k._native.native_decide.decl_1_1 took 1.99s
 'class460_20k' depends on axioms: [propext, Classical.choice, Quot.sound, class460_20k._native.native_decide.ax_1_1]
-elaboration took 2.18s
+elaboration took 2s
 cumulative profiling times:
-	attribute application 0.00862ms
-	compilation (IR) 0.0358ms
+	attribute application 0.00879ms
+	compilation (IR) 0.036ms
 	compilation (LCNF base) 0.577ms
-	compilation (LCNF impure) 0.165ms
-	compilation (LCNF mono) 0.433ms
-	elaboration 2.18s
-	fix level params 0.00483ms
-	instantiate metavars 0.00463ms
-	interpretation 2.18s
-	let-to-have transformation 0.00658ms
-	linting 0.183ms
-	module linting 0.000583ms
-	parsing 0.161ms
-	process pre-definitions 0.07ms
-	share common exprs 0.438ms
-	tactic execution 0.327ms
-	type checking 0.43ms
-	typeclass inference 0.821ms
-        2.32 real         2.24 user         0.07 sys
-           427687936  maximum resident set size
+	compilation (LCNF impure) 0.158ms
+	compilation (LCNF mono) 0.432ms
+	elaboration 2s
+	fix level params 0.00492ms
+	instantiate metavars 0.00438ms
+	interpretation 1.99s
+	let-to-have transformation 0.00663ms
+	linting 0.176ms
+	module linting 0.000667ms
+	parsing 0.158ms
+	process pre-definitions 0.0632ms
+	share common exprs 0.436ms
+	tactic execution 0.324ms
+	type checking 0.418ms
+	typeclass inference 0.815ms
+        2.14 real         2.06 user         0.07 sys
+           427769856  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               27213  page reclaims
+               27218  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -34,7 +34,7 @@ cumulative profiling times:
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 130  involuntary context switches
-         49907534101  instructions retired
-          9855033071  cycles elapsed
-            93312160  peak memory footprint
+                 134  involuntary context switches
+         42980079888  instructions retired
+          8871751764  cycles elapsed
+            93361264  peak memory footprint
