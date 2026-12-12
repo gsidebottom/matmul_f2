@@ -1,0 +1,1 @@
+timeout 300 rustc --edition 2021 -O -C target-cpu=native ipenum.rs -o   2.83s user 0.12s system 261% cpu 1.127 total

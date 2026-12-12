@@ -448,9 +448,10 @@ The differences are under 3% and go both ways: the print costs nothing
 measurable.  With the GPU, job 515 took 2.4 s on its thread, against
 53 to 55 s without it.
 
-`../classes/ckern_lib.rs` is unchanged.  It now differs from
-`ckern_lib.rs` here only by the record of the solution (`sol` and
-`sol_ok`).
+Later on 2026-12-11, ipenum got the same print, and
+`../classes/ckern_lib.rs` got the record of the solution (`sol` and
+`sol_ok`).  The two copies of `ckern_lib.rs` are now the same file
+(../classes/README.md, section "Printing a found scheme").
 
 ## What this does not include
 

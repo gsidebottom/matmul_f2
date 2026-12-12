@@ -1,0 +1,50 @@
+model: R 22, 18 labels, 22 elements, 0 of 0 rows can bind, 0 of 0 group elements act (identity and repeats left out); loaded in 0.0 s
+  orbit 0: 1 labels, bound [1], elements 0..0, first vectors [2]
+  orbit 1: 1 labels, bound [1], elements 1..1, first vectors [4]
+  orbit 2: 1 labels, bound [2], elements 2..3, first vectors [8]
+  orbit 3: 1 labels, bound [1], elements 4..4, first vectors [16]
+  orbit 4: 1 labels, bound [2], elements 5..6, first vectors [24]
+  orbit 5: 1 labels, bound [1], elements 7..7, first vectors [32]
+  orbit 6: 1 labels, bound [1], elements 8..8, first vectors [36]
+  orbit 7: 1 labels, bound [1], elements 9..9, first vectors [48]
+  orbit 8: 1 labels, bound [1], elements 10..10, first vectors [52]
+  orbit 9: 1 labels, bound [2], elements 11..12, first vectors [64]
+  orbit 10: 1 labels, bound [1], elements 13..13, first vectors [128]
+  orbit 11: 1 labels, bound [2], elements 14..15, first vectors [192]
+  orbit 12: 1 labels, bound [1], elements 16..16, first vectors [246]
+  orbit 13: 1 labels, bound [1], elements 17..17, first vectors [256]
+  orbit 14: 1 labels, bound [1], elements 18..18, first vectors [260]
+  orbit 15: 1 labels, bound [1], elements 19..19, first vectors [384]
+  orbit 16: 1 labels, bound [1], elements 20..20, first vectors [388]
+  orbit 17: 1 labels, bound [1], elements 21..21, first vectors [414]
+gate of the check of found schemes (is_decomp_mod on Laderman's scheme, 5 cases): ok
+top: 1 jobs, 1 in the range, 1 to run, 0 finished before; 0.0 s
+SCHEME 1 job 0 terms 22 E 1 kernel-check ok IsDecomp-mod-E-check ok: 010000000:000100000:100000000 001000000:000000100:111110101 000100000:010000000:000010000 000100000:001001000:000000010 000010000:100110110:010000000 000110000:100000000:010000000 000110000:000001000:000000110 000001000:000000001:000000010 001001000:000010010:010010000 000011000:000000110:000110000 001011000:000010110:010110000 000000100:001000000:000000001 000000100:010010000:000001000 000000010:100101101:001000000 000000110:100000000:001000000 000000110:000010000:000101000 011011110:000010000:000100000 000000001:000000010:000001000 001000001:000001001:001000001 000000011:000000101:000000101 001000011:000001101:001000101 011110011:000001000:000000100
+search: 23 nodes and 1 solutions in this run, 0.0 s wall on 2 threads
+jobs: 1 in all, 1 taken (0 finished in an earlier run), 1 finished now; seconds on their threads 0.0
+TOTAL with earlier runs: nodes 23, solutions 1, check value a80d8fb1fdbc1f9b
+completion search on every solution (with earlier runs): 0 refuted, 1 SATISFIABLE, 0 over the node limit; 53 nodes; 0 of this run with at most one node
+depth: nodes | children tried | rejected by count, canonicity, look-ahead, several rows | mean rows that can bind | mean live group elements
+   0:            1 |            18 |           17            0            0            0 |         0 |      0
+   1:            1 |            17 |           16            0            0            0 |         0 |      0
+   2:            1 |            16 |           15            0            0            0 |         0 |      0
+   3:            1 |            16 |           15            0            0            0 |         0 |      0
+   4:            1 |            15 |           14            0            0            0 |         0 |      0
+   5:            1 |            14 |           13            0            0            0 |         0 |      0
+   6:            1 |            14 |           13            0            0            0 |         0 |      0
+   7:            1 |            13 |           12            0            0            0 |         0 |      0
+   8:            1 |            12 |           11            0            0            0 |         0 |      0
+   9:            1 |            11 |           10            0            0            0 |         0 |      0
+  10:            1 |            10 |            9            0            0            0 |         0 |      0
+  11:            1 |             9 |            8            0            0            0 |         0 |      0
+  12:            1 |             9 |            8            0            0            0 |         0 |      0
+  13:            1 |             8 |            7            0            0            0 |         0 |      0
+  14:            1 |             7 |            6            0            0            0 |         0 |      0
+  15:            1 |             7 |            6            0            0            0 |         0 |      0
+  16:            1 |             6 |            5            0            0            0 |         0 |      0
+  17:            1 |             5 |            4            0            0            0 |         0 |      0
+  18:            1 |             4 |            3            0            0            0 |         0 |      0
+  19:            1 |             3 |            2            0            0            0 |         0 |      0
+  20:            1 |             2 |            1            0            0            0 |         0 |      0
+  21:            1 |             1 |            0            0            0            0 |         0 |      0
+  22:            1 |             0 |            0            0            0            0 |         0 |      0

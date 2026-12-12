@@ -1,0 +1,25 @@
+c460_new1  jobs   3201 (all finished: True), solutions   2037189, completed 0, over the node limit 0, hard lines 0 (in the full run's file: True); lines unlike the full run: 0  ok
+c460_old1  jobs   3201 (all finished: True), solutions   2037189, completed 0, over the node limit 0, hard lines 0 (in the full run's file: True); lines unlike the full run: 0  ok
+c460_new2  jobs   3201 (all finished: True), solutions   2037189, completed 0, over the node limit 0, hard lines 0 (in the full run's file: True); lines unlike the full run: 0  ok
+c460_old2  jobs   3201 (all finished: True), solutions   2037189, completed 0, over the node limit 0, hard lines 0 (in the full run's file: True); lines unlike the full run: 0  ok
+c420_new   jobs      3 (all finished: True), solutions     10068, completed 0, over the node limit 3, hard lines 3 (in the full run's file: True); lines unlike the full run: 0  ok
+c420_old   jobs      3 (all finished: True), solutions     10068, completed 0, over the node limit 3, hard lines 3 (in the full run's file: True); lines unlike the full run: 0  ok
+e159_new   jobs    113 (all finished: True), solutions       986, completed 0, over the node limit 1, hard lines 1 (in the full run's file: True); lines unlike the full run: 0  ok
+e159_old   jobs    113 (all finished: True), solutions       986, completed 0, over the node limit 1, hard lines 1 (in the full run's file: True); lines unlike the full run: 0  ok
+point_new  jobs    100 (all finished: True), solutions     10553, completed 0, over the node limit 0, hard lines 0 (in the full run's file: True); lines unlike the full run: 0  ok
+point_old  jobs    100 (all finished: True), solutions     10553, completed 0, over the node limit 0, hard lines 0 (in the full run's file: True); lines unlike the full run: 0  ok
+hard files of c420: new and old equal
+hard files of e159: new and old equal
+runs unlike the full run or with a completion: 0
+
+From /usr/bin/time -l: CPU seconds (user + sys), wall seconds, instructions retired, cycles elapsed
+  c460_new1    142.25  wall   30.01  instructions 1.970957e+12  cycles 5.546120e+11
+  c460_old1    143.72  wall   30.41  instructions 1.970975e+12  cycles 5.594790e+11
+  c460_new2    143.32  wall   30.43  instructions 1.970906e+12  cycles 5.572536e+11
+  c460_old2    147.44  wall   30.68  instructions 1.970978e+12  cycles 5.639502e+11
+  c420_new      30.65  wall   13.52  instructions 3.837374e+11  cycles 1.208649e+11
+  c420_old      31.05  wall   13.73  instructions 3.837373e+11  cycles 1.223129e+11
+  e159_new      18.43  wall   15.24  instructions 2.445104e+11  cycles 7.298882e+10
+  e159_old      18.02  wall   15.16  instructions 2.445187e+11  cycles 7.139944e+10
+  point_new    116.27  wall   17.74  instructions 1.202618e+12  cycles 4.184374e+11
+  point_old    117.46  wall   17.77  instructions 1.202678e+12  cycles 4.125457e+11

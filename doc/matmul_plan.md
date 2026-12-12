@@ -15,6 +15,44 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **IPENUM PRINTS AND CHECKS TWICE EVERY SCHEME ITS COMPLETION SEARCH
+  FINDS, MODULO E; LADERMAN TESTS WITH E OF DIMENSION 0 TO 3 AND THE
+  REGATE PASS, NO COST (2026-12-11, 23:45; matmul_f2 side session,
+  Greg: "Add the scheme print to ipenum too")**: classes/README.md,
+  section "Printing a found scheme"; records
+  classes/runs/scheme_print_2026-12-11/. CHANGE: classes/ckern_lib.rs
+  is now the same file as admis/ckern_lib.rs (Solver::sol, sol_ok);
+  classes/ipenum.rs prints "SCHEME n LABEL terms R E e1,e2,..
+  kernel-check ok IsDecomp-mod-E-check ok: a:b:c ..." (LABEL `job J`
+  or `top`; a = the matrices of the solution, b and c from the kernel)
+  on stderr and with --schemes-out F in F, at most 100 lines.
+  is_decomp_mod = IsDecomp of lean/RootSound/Tensor.lean weighted by
+  every P with <P,e> = 0 on E (all 512 tried): sum_s <P,a_s>
+  b_s(j',k) c_s(k',i') = [k = k'] P(i',j'), which holds exactly when
+  the terms and <3,3,3> differ by a tensor with first factors in E;
+  E = {0} gives IsDecomp. A gate before every --complete search
+  (Laderman LA/LB/LC: accept with {0}, refuse one bit changed, accept
+  without the a = 1 term modulo <1>, refuse that with {0} and <2>).
+  TEST (make_laderman_ips.py, run_laderman_test.sh): IPs from LA with
+  one solution each: E = {0} R 23 (labels top and job 0, 25 nodes),
+  R 22 (the 23 drop-one sets, all refuted, 4 nodes), <1> R 22 (32; as
+  cosets of <1>, 53), <1,2> R 21 (4,516,450 nodes, 19.7 s), <1,2,4>
+  R 20 (39): every expected scheme printed, both checks ok;
+  check_scheme_lines.py (sum + <3,3,3>, each (y,z) fiber in E by
+  elimination; first factors = the IP's solution) ok on all 6; old and
+  new binaries equal in every count. A first test modulo <161,68,10>
+  (class 460's E, holding none of LA: 23 terms against the class's 19)
+  did not finish in 2 min and was replaced. REGATE (regate_ab.sh,
+  compare_jobs.py, 10 threads, flags of the full runs): class 460
+  whole (twice each), class 420 jobs 6756-6758 (3 hard), small class
+  e159 whole (1 hard), point jobs 0-99: all 10 runs give the full
+  runs' job lines in every field but the seconds; hard files equal and
+  inside the full runs' files; no scheme, schemes file empty. A/B:
+  instructions equal within 0.01%, CPU within 3% both ways (class 460:
+  142.25 / 143.32 new against 143.72 / 147.44 old). NOT DONE:
+  kernel/ckern.rs, the standalone kernel that takes the hard
+  solutions, still only counts a find and checks it (verify). Nothing
+  committed.
 - **ALL OF CKERN VERIFIED WITH VERUS: THE VERIFIED KERNEL GIVES CKERN'S
   VERDICTS AND NODE COUNTS ON THE GATE FAMILIES, 4 TO 12% SLOWER
   (2026-12-12, 01:17; matmul_f2 session)**: Greg: "Yes, commit and push,

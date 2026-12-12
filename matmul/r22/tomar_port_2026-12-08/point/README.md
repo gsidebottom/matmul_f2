@@ -118,6 +118,12 @@ kernel.  Records: `runs/full/`.
   user and 16 s system time = **4.75 CPU-hours**, peak memory 309 MB.
   A job of 4 threads ran beside it.
 
+Since 2026-12-11, the ipenum of ../classes prints each scheme that its
+completion search finds, with two checks (../classes/README.md, section
+"Printing a found scheme").  Here a scheme would be a decomposition of
+the quotient by the point with 20 terms.  The run above came before the
+print, and it completed no solution.
+
 ## A second instance: plane class 460
 
 The IP of class 460 (`ip/hcap/run/c460/ipns`: R 19, 63 labels, labels

@@ -38,8 +38,11 @@ Derived material, all under matmul/r22/tomar_port_2026-12-08/:
       decoded instances are his data in his text format; they are not
       stored here.
 
-  admis/admis.rs (the lists LA, LB, LC in complete_sets) and
-  admis/runs/scheme_print_2026-12-11/laderman_sets.txt
+  admis/admis.rs (the lists LA, LB, LC in complete_sets),
+  admis/runs/scheme_print_2026-12-11/laderman_sets.txt,
+  classes/ipenum.rs (the lists LA, LB, LC in gate_scheme_check), and
+  classes/runs/scheme_print_2026-12-11/make_laderman_ips.py with the
+  files lad_*.ip that it writes there
       Laderman's scheme reduced mod 2, in the encoding of his file
       lean/R22B/Corollaries.lean (the lists LA, LB and LC), used as a
       test of the check of found schemes.

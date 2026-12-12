@@ -1,0 +1,32 @@
+an earlier start at 23:32:12 (THREADS=4 taskpolicy -b, beside a timed run of another session) was stopped at 23:36:12 after c460_new1 (exit 0, 3 min 52 s on the efficiency cores); the other session then reported the machine free
+start 2026-12-11 23:36:30: THREADS=10 ./regate_ab.sh
+23:36:30 c460_new1: threads 10, load { 7.24 6.70 4.64 }
+  597  30.9 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+23:37:00 c460_new1: exit 0
+23:37:00 c460_old1: threads 10, load { 7.18 6.77 4.73 }
+23:37:30 c460_old1: exit 0
+23:37:30 c460_new2: threads 10, load { 6.77 6.76 4.82 }
+23:38:01 c460_new2: exit 0
+23:38:01 c460_old2: threads 10, load { 6.73 6.78 4.89 }
+  597  32.3 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+23:38:31 c460_old2: exit 0
+23:38:31 c420_new: threads 10, load { 5.98 6.63 4.90 }
+23:38:45 c420_new: exit 0
+23:38:45 c420_old: threads 10, load { 5.44 6.49 4.87 }
+76297 100.1 /Users/greg/.elan/toolchains/leanprover--lean4---v4.33.0/bin/lean
+23:38:59 c420_old: exit 0
+23:38:59 e159_new: threads 10, load { 5.26 6.40 4.87 }
+76381  99.4 /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/leancal/bin/ckern
+23:39:14 e159_new: exit 0
+23:39:14 e159_old: threads 10, load { 5.15 6.33 4.87 }
+76400 100.0 /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/leancal/.lake/build/bin/leancal
+  597  34.8 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+23:39:29 e159_old: exit 0
+23:39:29 point_new: threads 10, load { 4.59 6.15 4.83 }
+76400 100.0 /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/leancal/.lake/build/bin/leancal
+  597  31.1 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+23:39:47 point_new: exit 0
+23:39:47 point_old: threads 10, load { 5.46 6.25 4.90 }
+76400  99.0 /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/leancal/.lake/build/bin/leancal
+23:40:05 point_old: exit 0
+23:40:05 all done

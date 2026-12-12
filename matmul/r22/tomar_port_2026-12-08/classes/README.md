@@ -238,3 +238,152 @@ compressed with zstd, as `runs/full/cNNN.jobs.zst` (39.7 MB), and git
 ignores the plain files.  `run_classes.sh` and the gates read the plain
 files.  To write them again, run `zstd -d -k runs/full/c*.jobs.zst` in
 this folder.
+
+## Printing a found scheme (2026-12-11, records in `runs/scheme_print_2026-12-11/`)
+
+With `--complete`, ipenum gives every solution of the IP to the
+completion search.  Before this change, it only counted a solution that
+the search completed (field 9 of the job log) and wrote it to the file
+of `--hard-out`.  Now it also prints the scheme and checks it twice, as
+admis does (../admis/README.md, section "Printing a found scheme").
+
+**What a scheme is here.**  The target of the completion search is
+<3,3,3> with the first factor taken modulo E.  E is the subspace that
+the matrices of `--E` span.  A scheme is a decomposition of this quotient
+whose first factors are the R matrices of the solution.  With `--E 0`,
+E = {0} and the target is <3,3,3> itself.
+
+In the runs of the point and the classes, a found scheme would show that
+the quotient has a decomposition with R terms.  Then the bound of that
+class would not rise.  Those runs completed no solution.
+
+**The line.**  For each scheme found, ipenum writes one line on stderr.
+With `--schemes-out F`, it also appends the line to F.
+
+    SCHEME n LABEL terms R E e1,e2,... kernel-check ok IsDecomp-mod-E-check ok: a:b:c a:b:c ...
+
+- n counts the schemes found.  Only the first 100 are printed.
+- LABEL is `job J` for a job.  It is `top` for a solution that the top
+  of the search finds before the jobs, as with `--split 0`.
+- E lists the matrices of `--E` as 9-bit codes in decimal.
+- Each term is a:b:c.  Each factor is a 3 x 3 matrix as 9 characters,
+  and character 3r+s is entry (r, s).  The first factors a are the
+  matrices of the solution, as the IP lists them.
+- kernel-check is the kernel's own test (`Solver::sol_ok` in
+  `ckern_lib.rs`): the sum of the terms equals the target of the kernel,
+  in the coordinates of the kernel.
+- IsDecomp-mod-E-check is a second test (`is_decomp_mod` in
+  `ipenum.rs`).  It does not use the kernel or its coordinates.  It is
+  the definition `IsDecomp` of Tomar's Lean files
+  (lean/RootSound/Tensor.lean) taken modulo E.  Each equation of
+  `IsDecomp` is weighted by a matrix P and summed over (i, j).  P must
+  satisfy <P, e> = 0 for each e in E, where <P, a> is the sum of
+  P(i,j) a(i,j) over F2.  For every such P and all j', k, k', i':
+
+      sum over s of <P, a_s> b_s(j',k) c_s(k',i')  =  P(i',j') if k = k', else 0   (over F2)
+
+  These equations hold exactly when the sum of the terms and <3,3,3>
+  differ by a tensor whose first factors lie in E.  The test tries all
+  512 matrices P.  With E = {0}, every P counts, and the 9 matrices P with
+  one entry give `IsDecomp` itself.
+
+**The gate of the check.**  Before a search with `--complete`, ipenum
+tests `is_decomp_mod` on Laderman's scheme reduced mod 2 (the lists LA,
+LB and LC of Tomar's lean/R22B/Corollaries.lean).  The test must accept
+the scheme with E = {0} and refuse a copy with one bit changed.  The test
+must also accept the scheme without its term whose first factor is the
+matrix 1, modulo <1>.  It must refuse that shorter scheme with E = {0}
+and with E = <2>.  If one of the five cases fails, ipenum stops.
+Otherwise the log gets the line "gate of the check of found schemes ...:
+ok".
+
+**The test** (`make_laderman_ips.py`, `run_laderman_test.sh`,
+`laderman_test.out`).  `make_laderman_ips.py` writes IPs from Laderman's
+first factors.  Each label has the cap of its multiplicity, and there is
+no group.  When R is the sum of the caps, the one solution is the list
+of first factors.  Each test ran the new binary and the binary built
+from `ipenum.rs` before the print (`ipenum_old_bin`), on 2 threads.
+
+| test | IP | E | R | solutions | completed | completion nodes |
+|---|---|---|---|---|---|---|
+| 1 | `lad_r23.ip`, `--split 0` | {0} | 23 | 1 | 1, label `top` | 25 |
+| 2 | `lad_r23.ip` | {0} | 23 | 1 | 1, label `job 0` | 25 |
+| 3 | `lad_r22.ip` | {0} | 22 | 23 | 0 | 4 |
+| 4 | `lad_e1_r22.ip` | <1> | 22 | 1 | 1 | 32 |
+| 5 | `lad_e1_r22_cosets.ip` | <1> | 22 | 1 | 1 | 53 |
+| 6 | `lad_e12_r21.ip` | <1, 2> | 21 | 1 | 1 | 4,516,450 |
+| 7 | `lad_e124_r20.ip` | <1, 2, 4> | 20 | 1 | 1 | 39 |
+
+Tests 2 to 7 used `--split 5`.  The IP of test 5 has the first factors
+as cosets of <1>, as in the IP of the point.  Each coset is given by its
+representative with entry (0,0) = 0.  The cap is 2 where two first
+factors share a coset.
+
+- In tests 1, 2 and 4 to 7, the new binary printed one scheme.  Both
+  checks passed.  The schemes file of each test holds the same line.
+- `check_scheme_lines.py` checks each printed line from the text alone,
+  a third way.  It forms the sum of the terms plus <3,3,3> over F2.  For
+  every (y, z), Gaussian elimination shows that the vector over x lies
+  in E.  The first factors of each scheme are the solution of its IP.
+  All six schemes pass.
+- Test 3 holds the 23 sets that drop one of Laderman's first factors.
+  All 23 are refuted, and no scheme is printed.
+- The old and new binaries gave the same nodes, solutions, check value,
+  completion counts and completion nodes in every test.
+- Test 6 took 19.7 s, the others under 0.1 s.  A first version of the
+  test used the subspace <161, 68, 10> of class 460, which holds none of
+  Laderman's first factors.  Its 23 terms are 4 more than the 19 of the
+  class.  The completion search did not finish in 2 minutes, and the test
+  was stopped and replaced by tests 6 and 7.
+
+**The regate** (`regate_ab.sh`, `compare_jobs.py`; records
+`regate_ab.launches.txt`, `compare_jobs.out` and the files `*.jobs`,
+`*.hard` and `*.log`).  The flags are those of the full runs
+(`run_classes.sh`, `run_small_classes.sh` and
+`../point/run_point_complete.sh`), on 10 threads.  The runs:
+
+- class 460 in full, twice with each binary: 3,201 jobs and 2,037,189
+  solutions, his number of leaves;
+- class 420, jobs 6756 to 6758: 10,068 solutions, 3 of them over the
+  node limit;
+- the small class e159 in full: 113 jobs and 986 solutions, 1 of them
+  over the node limit;
+- the point, jobs 0 to 99: 10,553 solutions.
+
+In all 10 runs, each job line equals the line of the same job in the
+full run, in every field but the seconds.  No solution was completed,
+and the file of `--schemes-out` stayed empty.  The solutions over the
+node limit are the same for both binaries.  Each of them is a line of
+the hard file of the full run.  `compare_jobs.py` reads the job logs of
+the full class runs from their copies `runs/full/c*.jobs.zst`, with
+zstd, as git keeps only those.
+
+A first start on the 4 efficiency cores, beside a timed run of another
+session, was stopped after its first run.  The regate then ran again
+from the start, when the machine was free.
+
+**The cost.**  The binary with the print and the binary before the print
+ran in turn.
+
+| run | binary | CPU seconds (user + system) | instructions retired | cycles |
+|---|---|---|---|---|
+| class 460, first pair | with the print | 142.25 | 1.97096e12 | 5.546e11 |
+| | before the print | 143.72 | 1.97098e12 | 5.595e11 |
+| class 460, second pair | with the print | 143.32 | 1.97091e12 | 5.573e11 |
+| | before the print | 147.44 | 1.97098e12 | 5.640e11 |
+| class 420, 3 jobs | with the print | 30.65 | 3.83737e11 | 1.209e11 |
+| | before the print | 31.05 | 3.83737e11 | 1.223e11 |
+| small class e159 | with the print | 18.43 | 2.44510e11 | 7.299e10 |
+| | before the print | 18.02 | 2.44519e11 | 7.140e10 |
+| the point, jobs 0 to 99 | with the print | 116.27 | 1.20262e12 | 4.184e11 |
+| | before the print | 117.46 | 1.20268e12 | 4.125e11 |
+
+The instructions agree within 0.01%.  The CPU times differ by less than
+3%, in both directions.  So the print costs nothing measurable.  During
+the last five runs, a job of another session used one core
+(`regate_ab.launches.txt`).
+
+`ckern_lib.rs` here is now the same file as `../admis/ckern_lib.rs`.
+`../kernel/ckern.rs`, the standalone kernel, takes the solutions over the
+node limit.  It does not print a scheme that it finds.  It counts it and
+checks it with its own test (`verify`).

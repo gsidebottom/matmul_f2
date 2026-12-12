@@ -19,8 +19,14 @@
 // usage: ipenum search IPFILE [--order FILE | --orbit-order a,b,..] [--split D] [--prefixes FRONTIERFILE]
 //                [--job-range a,b] [--sample N --seed S] [--shuffle] [--job-stats FILE] [--out FILE]
 //                [--check-canon N] [--time-limit SECONDS]
+//                [--complete --E e1,e2,.. [--maxnodes N] [--hard-out FILE] [--schemes-out FILE]]
 //        ipenum info IPFILE [--order ..]
 // threads: IPENUM_THREADS (default 10)
+//
+// With --complete every solution goes to the completion kernel.  Its target is <3,3,3> with the first factor taken
+// modulo E, the span of the --E matrices (--E 0 gives E = {0}: the tensor itself).  A solution that the kernel
+// completes gives a scheme: a decomposition of that quotient whose first factors are the matrices of the solution.
+// ipenum prints each scheme with two checks (report_scheme), on stderr and with --schemes-out also in a file.
 
 use std::collections::HashMap;
 use std::env;
@@ -41,6 +47,90 @@ const W: usize = 4;
 type Mask = [u64; W];
 const NONE: u16 = u16::MAX;
 static STOP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+// The schemes that the completion search finds.  In the runs of the point and the classes there must be none: a
+// found scheme would be a decomposition of the quotient with R terms, and the class would not be raised.  How many
+// were found, the file that --schemes-out names, and the most lines that report_scheme prints.
+static SCHEMES_FOUND: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static SCHEME_FILE: std::sync::OnceLock<std::sync::Mutex<fs::File>> = std::sync::OnceLock::new();
+const SCHEMES_PRINTED_MAX: u64 = 100;
+
+// a 3x3 matrix over F2 as 9 characters: character 3r+s is entry (r, s), that is bit 3r+s of its code
+fn bits9(v: u16) -> String {
+    (0..9).map(|p| if (v >> p) & 1 == 1 { '1' } else { '0' }).collect()
+}
+
+// IsDecomp of Tomar's Lean files (lean/RootSound/Tensor.lean) taken modulo E, independent of the kernel and of its
+// coordinates.  IsDecomp says: for all i, j, j', k, k', i',  sum_s a_s(i,j) b_s(j',k) c_s(k',i') = [j = j' and
+// k = k' and i = i'] over F2, where entry (r, s) of a matrix is bit 3r+s of its code.  Modulo E the sum over i and
+// j is weighted by a matrix P with <P, e> = 0 for every e in E, where <P, a> = sum_{i,j} P(i,j) a(i,j):
+//   for every such P and all j', k, k', i':  sum_s <P, a_s> b_s(j',k) c_s(k',i') = [k = k'] P(i',j').
+// This holds exactly when sum_s a_s x b_s x c_s and <3,3,3> differ by a tensor whose first factors lie in E.
+// The matrices P are found by trying all 512.  With E = {0} every P counts; the 9 P with one entry give IsDecomp.
+fn is_decomp_mod(terms: &[(u16, u16, u16)], e: &[u16]) -> bool {
+    let ent = |m: u16, r: usize, s: usize| ((m >> (3 * r + s)) & 1) as u8;
+    let dot = |p: u16, a: u16| ((p & a).count_ones() & 1) as u8;
+    for p in 0..512u16 {
+        if e.iter().any(|&v| dot(p, v) == 1) {
+            continue;
+        }
+        for j2 in 0..3 {
+            for k in 0..3 {
+                for k2 in 0..3 {
+                    for i2 in 0..3 {
+                        let mut s = 0u8;
+                        for &(a, b, c) in terms {
+                            s ^= dot(p, a) & ent(b, j2, k) & ent(c, k2, i2);
+                        }
+                        let rhs = if k == k2 { ent(p, i2, j2) } else { 0 };
+                        if s != rhs {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    true
+}
+
+// prints a scheme that the completion search found, on stderr and in the file of --schemes-out, at most
+// SCHEMES_PRINTED_MAX of them: "SCHEME n LABEL terms R E e1,e2,.. kernel-check ok IsDecomp-mod-E-check ok: a:b:c
+// a:b:c ..." with the factors in the form of bits9.  The first factors a are the matrices of the solution.
+// kernel_ok is the kernel's own check of its decomposition, in its coordinates (Solver::sol_ok).
+fn report_scheme(label: &str, terms: &[(u16, u16, u16)], e: &[u16], kernel_ok: bool) {
+    let n = SCHEMES_FOUND.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+    if n > SCHEMES_PRINTED_MAX {
+        return;
+    }
+    let es: Vec<String> = e.iter().map(|v| v.to_string()).collect();
+    let mut line = format!("SCHEME {} {} terms {} E {} kernel-check {} IsDecomp-mod-E-check {}:", n, label, terms.len(), es.join(","),
+                           if kernel_ok { "ok" } else { "FAILED" }, if is_decomp_mod(terms, e) { "ok" } else { "FAILED" });
+    for &(a, b, c) in terms {
+        line.push_str(&format!(" {}:{}:{}", bits9(a), bits9(b), bits9(c)));
+    }
+    eprintln!("{}", line);
+    if let Some(f) = SCHEME_FILE.get() {
+        let mut f = f.lock().unwrap();
+        writeln!(f, "{}", line).unwrap();
+    }
+}
+
+// the gate of is_decomp_mod, run before a search with --complete.  Laderman's scheme reduced mod 2 is the lists LA,
+// LB, LC of Tomar's lean/R22B/Corollaries.lean (rank333-f2, Apache 2.0), where Lean proves laderman_isDecomp.  The
+// check must accept the scheme with E = {0} and refuse it with one bit changed.  Without its term whose first factor
+// is the matrix 1 (entry (0,0) alone) it must accept it modulo E = <1> and refuse it with E = {0} and with E = <2>.
+fn gate_scheme_check() -> bool {
+    const LA: [u16; 23] = [415, 9, 16, 25, 24, 1, 193, 65, 192, 247, 128, 388, 260, 4, 384, 52, 36, 48, 2, 32, 8, 64, 256];
+    const LB: [u16; 23] = [16, 18, 379, 19, 3, 1, 37, 36, 5, 32, 253, 208, 144, 64, 192, 352, 288, 320, 8, 128, 4, 2, 256];
+    const LC: [u16; 23] = [8, 18, 2, 26, 24, 351, 324, 260, 320, 64, 4, 44, 36, 239, 40, 194, 130, 192, 1, 16, 128, 32, 256];
+    let lad: Vec<(u16, u16, u16)> = (0..23).map(|s| (LA[s], LB[s], LC[s])).collect();
+    let mut changed = lad.clone();
+    changed[0].1 ^= 1;
+    let short: Vec<(u16, u16, u16)> = lad.iter().filter(|t| t.0 != 1).cloned().collect();
+    is_decomp_mod(&lad, &[0]) && !is_decomp_mod(&changed, &[0]) && short.len() == 22 && is_decomp_mod(&short, &[1])
+        && !is_decomp_mod(&short, &[0]) && !is_decomp_mod(&short, &[2])
+}
 
 #[inline(always)]
 fn m_set(m: &mut Mask, i: usize) {
@@ -383,6 +473,8 @@ struct Search<'a> {
     dual: bool,                 // the greedy bound over several rows
     sav: Vec<u8>,               // scratch: what each row of the child saves
     ord: Vec<u32>,              // scratch: the rows of the child by saving, largest first
+    ev: Vec<u16>,               // the matrices of --E, which span E: for the check of a found scheme
+    cur_job: usize,             // the job being searched, for the line of a found scheme (usize::MAX: the top)
 }
 
 impl<'a> Search<'a> {
@@ -395,7 +487,7 @@ impl<'a> Search<'a> {
         let forb: Vec<Vec<Mask>> = (0..=r).map(|_| vec![[0u64; W]; md.nx]).collect();
         let mut pool_at = vec![[0u64; W]; r + 2];
         pool_at[0] = md.pool0;
-        Search { md, set: Vec::new(), fm: [0; W], act, live, forb, pool_at, st: Stats::new(), out: Vec::new(), keep_sets: false, check_canon: 0, split: 0, jobs: Vec::new(), tick: 0, deadline: None, out_every: 1, ckr: None, lt: None, inst: Vec::new(), hard: Vec::new(), dual: false, sav: Vec::new(), ord: Vec::new() }
+        Search { md, set: Vec::new(), fm: [0; W], act, live, forb, pool_at, st: Stats::new(), out: Vec::new(), keep_sets: false, check_canon: 0, split: 0, jobs: Vec::new(), tick: 0, deadline: None, out_every: 1, ckr: None, lt: None, inst: Vec::new(), hard: Vec::new(), dual: false, sav: Vec::new(), ord: Vec::new(), ev: Vec::new(), cur_job: usize::MAX }
     }
 
     // is F0 + u canonical, given the live list of F0?  fills the live list of the child.
@@ -477,6 +569,12 @@ impl<'a> Search<'a> {
             if sv.found {
                 self.st.comp_sat += 1;
                 is_hard = true;
+                // a decomposition of the target with the first factors of this solution: print it and check it twice
+                // (report_scheme).  The kernel keeps the terms in the order of its instance, which is that of the set.
+                let terms: Vec<(u16, u16, u16)> = self.set.iter().zip(sv.sol.iter())
+                    .map(|(&x, &(_, b, c))| ((md.vecs[md.elab[x as usize] as usize] & 511) as u16, b, c)).collect();
+                let label = if self.cur_job == usize::MAX { "top".to_string() } else { format!("job {}", self.cur_job) };
+                report_scheme(&label, &terms, &self.ev, sv.sol_ok());
             } else if sv.aborted {
                 self.st.comp_abort += 1;
                 is_hard = true;
@@ -776,6 +874,7 @@ fn main() {
     let mut job_file: Option<String> = None;
     let mut out_file: Option<String> = None;
     let mut hard_file: Option<String> = None;
+    let mut schemes_out: Option<String> = None;
     let mut check_canon = 0u64;
     let mut time_limit = 0.0f64;
     let mut i = 3;
@@ -797,12 +896,18 @@ fn main() {
             "--job-stats" => { i += 1; job_file = Some(args[i].clone()); }
             "--out" => { i += 1; out_file = Some(args[i].clone()); }
             "--hard-out" => { i += 1; hard_file = Some(args[i].clone()); }
+            "--schemes-out" => { i += 1; schemes_out = Some(args[i].clone()); }
             "--check-canon" => { i += 1; check_canon = args[i].parse().unwrap(); }
             "--time-limit" => { i += 1; time_limit = args[i].parse().unwrap(); }
             x => panic!("unknown option {}", x),
         }
         i += 1;
     }
+    if let Some(p) = schemes_out.as_ref() {
+        let f = fs::OpenOptions::new().create(true).append(true).open(p).unwrap();
+        let _ = SCHEME_FILE.set(std::sync::Mutex::new(f));
+    }
+    let ev_all: Vec<u16> = e_list.clone().unwrap_or_default();
     let t_load = Instant::now();
     let md = load_model(&ipfile, &order_file, &orbit_order);
     eprintln!("model: R {}, {} labels, {} elements, {} of {} rows can bind, {} of {} group elements act (identity and repeats left out); loaded in {:.1} s", md.r, md.nl, md.nx, md.rows.len(), md.rows_in_file, md.ng, md.ng_file, t_load.elapsed().as_secs_f64());
@@ -881,6 +986,11 @@ fn main() {
     };
     if complete {
         assert!(e_list.is_some(), "--complete needs --E, the basis of the subspace");
+        if !gate_scheme_check() {
+            eprintln!("the check of found schemes (is_decomp_mod) fails its gate on Laderman's scheme");
+            std::process::exit(1);
+        }
+        eprintln!("gate of the check of found schemes (is_decomp_mod on Laderman's scheme, 5 cases): ok");
     }
     let t0 = Instant::now();
     // the jobs: prefixes from a frontier file of lineenum ("index v1,v2,.."), or the nodes of depth --split
@@ -925,6 +1035,7 @@ fn main() {
         top.check_canon = check_canon;
         top.dual = dual;
         top.out_every = out_every;
+        top.ev = ev_all.clone();
         if complete {
             let mut sv = ck::Solver::new(&ck_t, &ck_tb);
             sv.maxnodes = maxnodes;
@@ -1025,11 +1136,13 @@ fn main() {
                 let (mdr, jr, pr, nr, logr, namer) = (&md, &all_jobs, &pick, &next, &job_log, &job_names);
                 let hardr = &hard_log;
                 let (cktr, cktbr, ltr) = (&ck_t, &ck_tb, &lt);
+                let evr = &ev_all;
                 hs.push(sc.spawn(move || {
                     let mut s = Search::new(mdr);
                     s.check_canon = check_canon;
                     s.dual = dual;
                     s.out_every = out_every;
+                    s.ev = evr.clone();
                     if complete {
                         let mut sv = ck::Solver::new(cktr, cktbr);
                         sv.maxnodes = maxnodes;
@@ -1051,6 +1164,7 @@ fn main() {
                         let (n0, l0, h0) = (s.st.total_nodes(), s.st.leaves, s.st.hash);
                         let (cu0, cs0, ca0, cn0) = (s.st.comp_unsat, s.st.comp_sat, s.st.comp_abort, s.st.comp_nodes);
                         let pre = &jr[pr[j]];
+                        s.cur_job = pr[j];
                         let is_node = if pre.len() == 1 && pre[0] == NONE { false } else { s.run_job(pre, strict) };
                         if !is_node {
                             not_nodes += 1;

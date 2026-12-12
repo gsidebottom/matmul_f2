@@ -1,0 +1,54 @@
+model: R 22, 23 labels, 23 elements, 0 of 0 rows can bind, 0 of 0 group elements act (identity and repeats left out); loaded in 0.0 s
+  orbit 0: 1 labels, bound [1], elements 0..0, first vectors [415]
+  orbit 1: 1 labels, bound [1], elements 1..1, first vectors [9]
+  orbit 2: 1 labels, bound [1], elements 2..2, first vectors [16]
+  orbit 3: 1 labels, bound [1], elements 3..3, first vectors [25]
+  orbit 4: 1 labels, bound [1], elements 4..4, first vectors [24]
+  orbit 5: 1 labels, bound [1], elements 5..5, first vectors [1]
+  orbit 6: 1 labels, bound [1], elements 6..6, first vectors [193]
+  orbit 7: 1 labels, bound [1], elements 7..7, first vectors [65]
+  orbit 8: 1 labels, bound [1], elements 8..8, first vectors [192]
+  orbit 9: 1 labels, bound [1], elements 9..9, first vectors [247]
+  orbit 10: 1 labels, bound [1], elements 10..10, first vectors [128]
+  orbit 11: 1 labels, bound [1], elements 11..11, first vectors [388]
+  orbit 12: 1 labels, bound [1], elements 12..12, first vectors [260]
+  orbit 13: 1 labels, bound [1], elements 13..13, first vectors [4]
+  orbit 14: 1 labels, bound [1], elements 14..14, first vectors [384]
+  orbit 15: 1 labels, bound [1], elements 15..15, first vectors [52]
+  orbit 16: 1 labels, bound [1], elements 16..16, first vectors [36]
+  orbit 17: 1 labels, bound [1], elements 17..17, first vectors [48]
+  orbit 18: 1 labels, bound [1], elements 18..18, first vectors [2]
+  orbit 19: 1 labels, bound [1], elements 19..19, first vectors [32]
+  orbit 20: 1 labels, bound [1], elements 20..20, first vectors [8]
+  orbit 21: 1 labels, bound [1], elements 21..21, first vectors [64]
+  orbit 22: 1 labels, bound [1], elements 22..22, first vectors [256]
+gate of the check of found schemes (is_decomp_mod on Laderman's scheme, 5 cases): ok
+top: 6 jobs, 6 in the range, 6 to run, 0 finished before; 0.0 s
+search: 276 nodes and 23 solutions in this run, 0.0 s wall on 2 threads
+jobs: 6 in all, 6 taken (0 finished in an earlier run), 6 finished now; seconds on their threads 0.0
+TOTAL with earlier runs: nodes 276, solutions 23, check value af60d4e893aed325
+completion search on every solution (with earlier runs): 23 refuted, 0 SATISFIABLE, 0 over the node limit; 4 nodes; 23 of this run with at most one node
+depth: nodes | children tried | rejected by count, canonicity, look-ahead, several rows | mean rows that can bind | mean live group elements
+   0:            1 |            23 |           21            0            0            0 |         0 |      0
+   1:            2 |            43 |           40            0            0            0 |         0 |      0
+   2:            3 |            61 |           57            0            0            0 |         0 |      0
+   3:            4 |            77 |           72            0            0            0 |         0 |      0
+   4:            5 |            91 |           85            0            0            0 |         0 |      0
+   5:            6 |           103 |           96            0            0            0 |         0 |      0
+   6:            7 |           113 |          105            0            0            0 |         0 |      0
+   7:            8 |           121 |          112            0            0            0 |         0 |      0
+   8:            9 |           127 |          117            0            0            0 |         0 |      0
+   9:           10 |           131 |          120            0            0            0 |         0 |      0
+  10:           11 |           133 |          121            0            0            0 |         0 |      0
+  11:           12 |           133 |          120            0            0            0 |         0 |      0
+  12:           13 |           131 |          117            0            0            0 |         0 |      0
+  13:           14 |           127 |          112            0            0            0 |         0 |      0
+  14:           15 |           121 |          105            0            0            0 |         0 |      0
+  15:           16 |           113 |           96            0            0            0 |         0 |      0
+  16:           17 |           103 |           85            0            0            0 |         0 |      0
+  17:           18 |            91 |           72            0            0            0 |         0 |      0
+  18:           19 |            77 |           57            0            0            0 |         0 |      0
+  19:           20 |            61 |           40            0            0            0 |         0 |      0
+  20:           21 |            43 |           21            0            0            0 |         0 |      0
+  21:           22 |            23 |            0            0            0            0 |         0 |      0
+  22:           23 |             0 |            0            0            0            0 |         0 |      0

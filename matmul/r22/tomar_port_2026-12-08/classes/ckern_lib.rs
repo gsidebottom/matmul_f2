@@ -400,6 +400,8 @@ pub struct Solver<'a> {
     pub maxnodes: u64,
     pub aborted: bool,
     pub found: bool,
+    // the terms (a, b, c) of the decomposition that the search found, copied when it is found; empty otherwise
+    pub sol: Vec<(u16, u16, u16)>,
     // per level of the search and functional: rank, info and the two sets; a functional's current state is kept
     // at the level of the last assignment through it (level 0: the target)
     lvl: Vec<u8>,
@@ -440,6 +442,7 @@ impl<'a> Solver<'a> {
             maxnodes: u64::MAX,
             aborted: false,
             found: false,
+            sol: Vec::new(),
             lvl: vec![0; xl],
             prev: vec![0; nlev * xl],
             nw,
@@ -502,6 +505,7 @@ impl<'a> Solver<'a> {
         self.nodes = 0;
         self.aborted = false;
         self.found = false;
+        self.sol.clear();
         for x in 1..xl {
             if t.info0[x].rk as i16 > self.u[x] {
                 return false;
@@ -745,6 +749,10 @@ impl<'a> Solver<'a> {
                 }
             }
             self.found = true;
+            self.sol.clear();
+            for l in 0..r {
+                self.sol.push((self.a[l], self.bsel[l], self.csel[l]));
+            }
             return;
         }
         // his scan takes the first term with the fewest candidates and stops at a term with none.  A node with
@@ -954,6 +962,32 @@ impl<'a> Solver<'a> {
             }
         }
         let _ = par16(0);
+        true
+    }
+
+    // is the decomposition found (sol) a decomposition of the target?  The kernel's own check, in its coordinates.
+    pub fn sol_ok(&self) -> bool {
+        if self.sol.is_empty() {
+            return false;
+        }
+        let t = self.t;
+        let mut nx = 0;
+        while (1usize << nx) < t.xl {
+            nx += 1;
+        }
+        for x in 0..nx {
+            for y in 0..9 {
+                for z in 0..9 {
+                    let mut s = 0u16;
+                    for &(a, b, c) in self.sol.iter() {
+                        s ^= ((a >> x) & 1) & ((b >> y) & 1) & ((c >> z) & 1);
+                    }
+                    if s as u8 != t.tt[x * 81 + y * 9 + z] {
+                        return false;
+                    }
+                }
+            }
+        }
         true
     }
 }
