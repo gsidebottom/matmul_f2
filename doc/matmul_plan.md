@@ -15,6 +15,36 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **CKERN SHARES THE INSTANCES OF A FILE AMONG ITS THREADS: THE 22 HARD
+  FILES OF THE ROUTE TAKE 415 S OF WALL TIME, NOT 1,787; SAME NODE FILES
+  EVERYWHERE (2026-12-12, 14:43; matmul_f2 side session, Greg: "Yes,
+  make ckern share small files across all threads")**: kernel/README.md,
+  section "One instance at a time"; records
+  kernel/runs/share_threads_2026-12-12/. CHANGE: par_map in
+  kernel/ckern.rs hands out one instance at a time (was 64, so a file of
+  at most 64 instances ran on one thread: 21 of the 22 hard files of the
+  route; e303, 92, on two). TESTS AND REGATE (run.sh, run.out; old
+  binary = 2cb9670): T, the 22 tests of the scheme print on 14 threads:
+  node files and SCHEME lines as before, check_scheme_lines.py ok. A,
+  the four families of the 2026-12-09 gate on 10 threads, 3 rounds of
+  both binaries: node files equal to that gate's, the 83 schemes of
+  cap436_hard printed in every run. B, leancal's three families on 1
+  thread: node files equal to leancal's. C, the 22 hard files on 14
+  threads one after another, as in the route: "instances" and "nodes"
+  lines as the full runs, node files as with 1 thread. WALL TIME: the 22
+  files 1,787 s -> 415 s; the 7 plane files 689 -> 233 s (a new run of
+  the route 7.6 min shorter), the 15 small 1,098 -> 182 s; c485 506 ->
+  183 s (its largest instance has 35% of the nodes, about 177 s alone);
+  files of one instance unchanged; A: cap436_hard 3.5 -> 2.6 s,
+  class485_line 0.70-0.91 -> 0.45-0.47 s. COST: on 1 thread none
+  (class460_20k 7.292-7.295e9 instructions against 7.293-7.296e9, 0.48
+  s); on A user times within 3%, instructions within 0.5%; a file that
+  ran on one thread uses more CPU time: same-day A/B on c420 and e321 on
+  14 threads, instructions equal within 0.05%, cycles +5-7% and +15-16%,
+  user time +17-19% and +31% (likely the E-cores and the lower clock
+  with all cores busy, not measured one by one); the 22 files take 1,869
+  s of user and system time, against 1,818 s in the full runs; at most
+  about 0.16 CPU-h more.
 - **CKERN PRINTS AND CHECKS TWICE EVERY SCHEME IT FINDS; LADERMAN AND
   CONTROL TESTS AND THE REGATE ON ALL 22 HARD FILES OF THE ROUTE PASS,
   NO COST (2026-12-12, 12:00; matmul_f2 side session, Greg: "Yes, add
@@ -49,8 +79,10 @@ the substitution game), stays in logic.*
   gate, ~2M cycles); class460_20k +0.2-0.3% instructions in 3 rounds,
   cycles and user time overlapping; route files new/old instructions
   1.000003-1.00033, cycles 0.996-1.005. SIDE FINDING: par_map's chunk
-  of 64 runs every hard file (at most 92 instances) on one thread; c485
-  took 506 s on one thread in the full run. Not committed.
+  of 64 runs a hard file of at most 64 instances on one thread (21 of
+  the 22; e303, 92, ran on two); c485 took 506 s on one thread in the
+  full run (fixed: one instance at a time, entry above). Committed and
+  pushed as 2cb9670.
 - **THE VERIFIED KERNEL IS WITHIN 1% OF CKERN: GAP CLOSED, ALL
   VERIFIED, SAME NODES (2026-12-12, 10:33; matmul_f2 session)**: Greg:
   "Yes, commit and push, then close the gap" (and asked whether the Verus

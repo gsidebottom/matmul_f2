@@ -1,0 +1,24 @@
+gate of the checks of found schemes (is_decomp_mod and is_decomp_target on Laderman's scheme, 7 cases): ok
+target: 127 functionals, symmetry on; 1 instances of 21 terms
+SCHEME 1 line 1 terms 21 target /Users/greg/projects/rank333-f2/data/checks/controls/pos6.t kernel-check ok target-check ok: 010100000:100100000:100000000 001100000:100100000:110000000 111000100:100100000:001000000 000001100:000000001:000000111 001001000:000000100:010000000 110000000:100000000:101000000 110000000:000010000:000111000 001000000:100100100:111000000 001000000:010010010:000111000 101000000:010010000:000110000 100100000:001000000:000000010 010010000:000001000:000000010 000110000:000100000:010000000 001001000:010000010:000010000 110000100:001001001:000000111 100000100:001001000:000000110 110000000:001000001:000000111 001001000:000000001:000000101 001000100:010010000:000011000 100101100:010010000:000010000 111111000:000010000:000010000
+instances 1: UNSAT 0 (hyperplane count 0), SAT 1 (0 not verified), over the node limit 0; 0.00 s on 14 threads
+nodes 26 in all, 26.00 an instance; 0 instances (0.0%) with at most one node
+schemes found 1, printed 1, second check failed on 0 of the printed
+        0.00 real         0.00 user         0.00 sys
+            18464768  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1314  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                  22  involuntary context switches
+            46402711  instructions retired
+            14974428  cycles elapsed
+            17776976  peak memory footprint

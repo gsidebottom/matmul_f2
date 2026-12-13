@@ -1,0 +1,1 @@
+rustc --edition 2021 -O -C target-cpu=native $S/ckern_prev.rs -o   1.41s user 0.10s system 189% cpu 0.796 total

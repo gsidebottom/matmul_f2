@@ -1,0 +1,84 @@
+start 2026-12-12 14:29:38
+T lader: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T lader_e0: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T pos0: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T pos1: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T pos2: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T pos3: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T pos4: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T pos5: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T pos6: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T pos7: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T pos8: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T pos9: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T pos10: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T pos11: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T la_r23: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T la_drop22: exit 0; node file as in the test before: equal; SCHEME lines 0 (before 0); gate lines ok 1; check of the text: none
+T la_e1_r22: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T la_e1_r22_reps: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T la_e12_r21: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+T la_e124_r20: exit 0; node file as in the test before: equal; SCHEME lines 1 (before 1); gate lines ok 1; check of the text: schemes 1 ok 1
+A r1 new class485_line: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.45 user 1.81 sys 0.00 instructions 23641727701 cycles 7224453517
+A r1 new cap436_hard: node file of the 2026-12-09 gate equal; 83 SCHEME lines; real 2.62 user 25.61 sys 0.02 instructions 537047061265 cycles 98716521994
+A r1 new point: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.31 user 2.93 sys 0.00 instructions 38489596920 cycles 11251462629
+A r1 new full_tensor: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.62 user 6.09 sys 0.00 instructions 76847213215 cycles 23489867590
+A r1 prev class485_line: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.91 user 1.83 sys 0.00 instructions 23655561162 cycles 7139174823
+A r1 prev cap436_hard: node file of the 2026-12-09 gate equal; 83 SCHEME lines; real 3.50 user 25.89 sys 0.02 instructions 536871895838 cycles 100136412645
+A r1 prev point: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.31 user 2.89 sys 0.00 instructions 38532815229 cycles 11162038636
+A r1 prev full_tensor: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.63 user 6.08 sys 0.00 instructions 77059904715 cycles 23471939837
+A r2 prev class485_line: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.70 user 1.81 sys 0.00 instructions 23664995731 cycles 7216800321
+A r2 prev cap436_hard: node file of the 2026-12-09 gate equal; 83 SCHEME lines; real 3.49 user 26.12 sys 0.02 instructions 536889593991 cycles 100713527382
+A r2 prev point: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.31 user 2.89 sys 0.00 instructions 38492969128 cycles 11180784462
+A r2 prev full_tensor: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.63 user 6.13 sys 0.00 instructions 77094045926 cycles 23541128352
+A r2 new class485_line: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.47 user 1.84 sys 0.00 instructions 23640075128 cycles 7239044526
+A r2 new cap436_hard: node file of the 2026-12-09 gate equal; 83 SCHEME lines; real 2.64 user 25.81 sys 0.01 instructions 537097637518 cycles 99387811675
+A r2 new point: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.31 user 2.92 sys 0.00 instructions 38461244717 cycles 11209003183
+A r2 new full_tensor: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.62 user 6.07 sys 0.00 instructions 76976060262 cycles 23426890860
+A r3 new class485_line: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.47 user 1.86 sys 0.00 instructions 23646629157 cycles 7237737621
+A r3 new cap436_hard: node file of the 2026-12-09 gate equal; 83 SCHEME lines; real 2.64 user 25.80 sys 0.02 instructions 537165626833 cycles 99308929025
+A r3 new point: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.30 user 2.88 sys 0.00 instructions 38420130019 cycles 11121448484
+A r3 new full_tensor: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.62 user 6.06 sys 0.00 instructions 76768710054 cycles 23384435210
+A r3 prev class485_line: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.72 user 1.82 sys 0.00 instructions 23664679082 cycles 7179270904
+A r3 prev cap436_hard: node file of the 2026-12-09 gate equal; 83 SCHEME lines; real 3.46 user 25.97 sys 0.01 instructions 536867842736 cycles 100526828823
+A r3 prev point: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.31 user 2.89 sys 0.00 instructions 38517165592 cycles 11156282069
+A r3 prev full_tensor: node file of the 2026-12-09 gate equal; 0 SCHEME lines; real 0.63 user 6.09 sys 0.00 instructions 77099397940 cycles 23497761986
+B r1 new class460_20k: node file kept by leancal equal; real 0.48 user 0.48 sys 0.00 instructions 7292930022 cycles 1981082396
+B r1 prev class460_20k: node file kept by leancal equal; real 0.48 user 0.48 sys 0.00 instructions 7295870183 cycles 1983362190
+B r2 prev class460_20k: node file kept by leancal equal; real 0.48 user 0.48 sys 0.00 instructions 7292601284 cycles 1981406181
+B r2 new class460_20k: node file kept by leancal equal; real 0.48 user 0.48 sys 0.00 instructions 7295159594 cycles 1984755895
+B r3 new class460_20k: node file kept by leancal equal; real 0.48 user 0.48 sys 0.00 instructions 7292161350 cycles 1983333540
+B r3 prev class460_20k: node file kept by leancal equal; real 0.48 user 0.48 sys 0.00 instructions 7292886760 cycles 1982006711
+B r1 new full_tensor_3k: node file kept by leancal equal; real 0.57 user 0.57 sys 0.00 instructions 7848199788 cycles 2384613086
+B r1 new class460_all: node file kept by leancal equal; real 11.21 user 11.16 sys 0.04 instructions 176918709577 cycles 46088612774
+C C_c485: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 182.65 user 553.87 sys 1.19 instructions 5306256694921 cycles 2151263306809; full run: real 506.20 user 505.52
+C C_c420: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 23.09 user 163.93 sys 0.47 instructions 1658394297935 cycles 593822741990; full run: real 146.48 user 146.19
+C C_c470: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 6.47 user 12.55 sys 0.02 instructions 132498367610 cycles 50061198498; full run: real 12.70 user 12.69
+C C_c487: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 8.50 user 8.48 sys 0.02 instructions 77264461968 cycles 34405566215; full run: real 8.31 user 8.30
+C C_c490: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 4.90 user 7.93 sys 0.01 instructions 72383181443 cycles 31831441778; full run: real 7.68 user 7.67
+C C_c465: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 3.73 user 3.71 sys 0.01 instructions 47373668518 cycles 15087669080; full run: real 4.27 user 4.25
+C C_c455: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 3.62 user 3.61 sys 0.01 instructions 39633235760 cycles 14716814574; full run: real 3.71 user 3.69
+C C_e303: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 28.51 user 363.05 sys 0.68 instructions 3226146950282 cycles 1282588077607; full run: real 267.70 user 371.41
+C C_e284: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 36.49 user 303.07 sys 0.43 instructions 3619772162555 cycles 1071094722740; full run: real 325.09 user 299.86
+C C_e321: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 20.78 user 180.11 sys 0.30 instructions 1704889559661 cycles 641213527949; full run: real 152.48 user 147.88
+C C_e205: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 38.38 user 42.78 sys 0.11 instructions 668988292305 cycles 172300272214; full run: real 63.81 user 54.93
+C C_e236: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 8.66 user 46.34 sys 0.04 instructions 574335669582 cycles 181444394176; full run: real 55.54 user 51.18
+C C_e204: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 7.03 user 35.76 sys 0.03 instructions 435811152320 cycles 139984903984; full run: real 46.13 user 39.77
+C C_e203: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 6.43 user 33.91 sys 0.04 instructions 435255465190 cycles 132163927451; full run: real 50.54 user 39.03
+C C_e207: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 6.67 user 33.76 sys 0.04 instructions 432650873850 cycles 131790129500; full run: real 41.88 user 38.07
+C C_e213: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 6.35 user 29.10 sys 0.02 instructions 355470767064 cycles 114254632251; full run: real 35.95 user 33.18
+C C_e212: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 5.32 user 13.59 sys 0.02 instructions 175915871351 cycles 53900845273; full run: real 17.97 user 16.57
+C C_e218: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 3.71 user 9.07 sys 0.02 instructions 124553761828 cycles 36069640685; full run: real 11.98 user 11.10
+C C_e394: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 2.61 user 6.83 sys 0.01 instructions 81458289697 cycles 26883583483; full run: real 8.78 user 8.15
+C C_e237: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 4.07 user 6.30 sys 0.01 instructions 83320699542 cycles 25114977662; full run: real 8.30 user 7.71
+C C_e159: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 5.38 user 5.36 sys 0.01 instructions 72188318605 cycles 21707736239; full run: real 9.37 user 6.78
+C C_e245: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 1.97 user 1.96 sys 0.00 instructions 24901931400 cycles 7944768063; full run: real 2.53 user 2.38
+C C2_c420.prev: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 140.06 user 139.74 sys 0.28 instructions 1657651733024 cycles 565361893324; full run: real 146.48 user 146.19
+C C2_c420.new: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 22.91 user 166.73 sys 0.30 instructions 1657900954605 cycles 603659037037; full run: real 146.48 user 146.19
+C C2_e321.prev: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 137.61 user 137.35 sys 0.25 instructions 1704501119230 cycles 554072480540; full run: real 152.48 user 147.88
+C C2_e321.new: as the full run; node file as with one thread: equal; 0 SCHEME lines; real 22.37 user 179.37 sys 0.28 instructions 1704814345025 cycles 636718678619; full run: real 152.48 user 147.88
+./run.sh: line 145: 60123 Terminated: 15          ( while kill -0 $$ 2> /dev/null; do
+    echo "$(date +%H:%M:%S) load $(uptime | sed 's/.*averages: //') | $(ps -Ao pcpu,comm -r | grep -v ckern | sed -n '2,4p' | awk '{printf "%s %s; ", $1, $2}')"; sleep 30;
+done ) > load.log 2>&1
+end 2026-12-12 14:42:59
+exit 0

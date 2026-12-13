@@ -199,6 +199,107 @@ runs at the start, when ckern reads an instance, and after a find.
 - On 10 threads (A), the instructions of the two binaries differ by at
   most 0.3% either way.
 
+## One instance at a time (2026-12-12, records in `runs/share_threads_2026-12-12/`)
+
+Until 2026-12-12, a free thread of ckern took the next 64 instances of
+its file.  So a file of at most 64 instances ran on one thread.  The
+route has 22 files of solutions over the node limit (`*.hard.uniq` in
+`../classes/runs/full` and `../classes/runs/small`), with 1 to 92
+instances.  In the full runs, 21 of them ran on one thread.  The file
+of class e303 has 92 instances and ran on two.
+
+Now a free thread takes the next instance (`par_map`).  The cost of an
+instance varies widely: in c485, one instance of 19 has 35% of the
+nodes.  So with 64 at a time, one thread can get most of the work of a
+file.  The atomic add that hands out an instance costs far less than
+the cheapest instance.
+
+**The tests and the regate** (`run.sh`, output in `run.out`) all pass.
+The binary before the change is that of commit 2cb9670.
+
+- T: the 22 tests of the scheme print
+  (`../scheme_print_2026-12-12/run_tests.sh`), on 14 threads.  The node
+  files and the SCHEME lines are as before, and `check_scheme_lines.py`
+  accepts every scheme.
+- A: the four families of the gate on 10 threads, both binaries, in 3
+  rounds.  Every node file equals that of the gate of 2026-12-09.  Each
+  run prints the 83 schemes of cap436_hard.
+- B: the three families of leancal's gate on one thread.  The node
+  files equal those that leancal keeps.
+- C: the 22 route files on 14 threads, one after another, as in the
+  route.  The lines "instances" and "nodes" equal those of the full
+  runs, and the node files equal those of one thread.
+
+`load.log` samples the load every 30 s.  No other compute job ran,
+except two one-thread runs of leancal from 14:42.  They ran beside the
+last run (`C2_e321.new`), whose times match those of `C_e321`.
+
+**Wall time.**  On the 22 files, the kernel now takes 415 s, against
+1,787 s in the full runs.
+
+- The 7 files of plane classes take 233 s, against 689 s.  They ran one
+  after another inside the 16 h 07 min of the full run of the plane
+  classes (`../classes/README.md`).  A new run of the route would thus
+  take 7.6 minutes less.
+- The 15 files of small classes take 182 s, against 1,098 s.  In the
+  full runs they had 4 threads, beside the runs of the plane classes.
+- c485 now takes 183 s.  Its largest instance alone takes about 177 s
+  on one thread (35% of 506 s).
+- A file of one instance gains nothing.
+
+| file | instances | largest instance, share of the nodes | threads in the full run | full run, wall s | full run, user s | now (14 threads), wall s | now, user s |
+|---|---|---|---|---|---|---|---|
+| c485 | 19 | 35% | 14 | 506 | 506 | 183 | 554 |
+| e284 | 19 | 8% | 4 | 325 | 300 | 36 | 303 |
+| e303 | 92 | 6% | 4 | 268 | 371 | 29 | 363 |
+| e321 | 37 | 9% | 4 | 152 | 148 | 21 | 180 |
+| c420 | 30 | 14% | 14 | 146 | 146 | 23 | 164 |
+| e205 | 3 | 86% | 4 | 64 | 55 | 38 | 43 |
+| e236 | 9 | 18% | 4 | 56 | 51 | 9 | 46 |
+| e203 | 9 | 17% | 4 | 51 | 39 | 6 | 34 |
+| e204 | 9 | 19% | 4 | 46 | 40 | 7 | 36 |
+| e207 | 9 | 20% | 4 | 42 | 38 | 7 | 34 |
+| e213 | 8 | 23% | 4 | 36 | 33 | 6 | 29 |
+| e212 | 4 | 40% | 4 | 18 | 17 | 5 | 14 |
+| c470 | 2 | 53% | 14 | 13 | 13 | 6 | 13 |
+| e218 | 4 | 37% | 4 | 12 | 11 | 4 | 9 |
+| e159 | 1 | 100% | 4 | 9 | 7 | 5 | 5 |
+| e394 | 3 | 36% | 4 | 9 | 8 | 3 | 7 |
+| c487 | 1 | 100% | 14 | 8 | 8 | 8 | 8 |
+| e237 | 3 | 60% | 4 | 8 | 8 | 4 | 6 |
+| c490 | 2 | 53% | 14 | 8 | 8 | 5 | 8 |
+| c465 | 1 | 100% | 14 | 4 | 4 | 4 | 4 |
+| c455 | 1 | 100% | 14 | 4 | 4 | 4 | 4 |
+| e245 | 1 | 100% | 4 | 3 | 2 | 2 | 2 |
+| all 22 | 267 | | | 1,787 | 1,816 | 415 | 1,865 |
+
+The share of the largest instance is by nodes, from the node files of
+`../scheme_print_2026-12-12`.  The times of the full runs are in their
+logs (`*.hard.log`).
+
+**The cost**, from the user time and the instructions and cycles that
+`/usr/bin/time -l` gives:
+
+- On one thread, nothing changes.  On class460_20k (B, 3 rounds each),
+  the new binary retires 7.292 to 7.295 billion instructions, against
+  7.293 to 7.296 billion.  Both take 0.48 s.
+- Where both binaries spread a file over 10 threads (A), their user
+  times differ by at most 3% either way.  Their instructions differ by
+  less than 0.5%.  The wall times are lower: 2.6 s against 3.5 s on
+  cap436_hard, 0.45 to 0.47 s against 0.70 to 0.91 s on class485_line.
+- A file that ran on one thread now uses more CPU time.  On the same
+  day, both binaries ran c420 and e321 on 14 threads (`C2_*`).  The
+  instructions are equal within 0.05%.
+- On c420 the new binary uses 5% to 7% more cycles and 17% to 19% more
+  user time.  On e321 it uses 15% to 16% more cycles and 31% more user
+  time.
+- Two likely causes, not measured one by one: one thread alone runs on
+  a performance core at its highest clock.  Fourteen threads also use
+  the 4 efficiency cores, and all cores busy run at a lower clock.
+- Over the 22 files, user and system time is 1,869 s, against 1,818 s
+  in the full runs.  At the ratios of c420 and e321, the extra cost is
+  at most about 0.16 CPU-hours.
+
 ## Not included
 
 Certificates: his gen7 writes a certificate for every leaf, which Lean

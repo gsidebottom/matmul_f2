@@ -22,7 +22,7 @@
 //   INSTANCES: one line per instance, "v1 .. vR" or "tag: v1 .. vR"; with --E the values are 9-bit matrices
 //   and are reduced modulo E; with --target (lines "x y z") they are in the coordinates of the target.
 //   Without --target and --E the target is <3,3,3>.
-// threads: CKERN_THREADS (default 10)
+// threads: CKERN_THREADS (default 10); the threads take the instances one at a time (par_map)
 //
 // A satisfiable instance gives a scheme: the first factors of its line with the b and c that the search found.
 // ckern prints each scheme with two checks (report_scheme), on stderr and with --schemes-out also in a file.  The
@@ -1045,8 +1045,11 @@ fn parse_ints(line: &str) -> Vec<i64> {
     body.split(|c: char| c.is_whitespace() || c == ',').filter(|t| !t.is_empty()).filter_map(|t| t.parse::<i64>().ok()).collect()
 }
 
-fn par_map<T: Send, F: Fn(usize, usize) -> T + Sync>(n: usize, nthreads: usize, chunk: usize, f: F) -> Vec<T> {
-    // f(thread, index); results in index order
+fn par_map<T: Send, F: Fn(usize, usize) -> T + Sync>(n: usize, nthreads: usize, f: F) -> Vec<T> {
+    // f(thread, index); results in index order.  A free thread takes the next instance, one at a time.  Until
+    // 2026-12-12 it took 64, so a file of at most 64 instances ran on one thread (the files of solutions over the
+    // node limit of the route have 1 to 92).  The cost of an instance varies widely: in one such file, one instance
+    // of 19 has 35% of the nodes.  An atomic add for each instance costs far less than the cheapest instance.
     let next = std::sync::atomic::AtomicUsize::new(0);
     let mut parts: Vec<Vec<(usize, T)>> = Vec::new();
     std::thread::scope(|sc| {
@@ -1056,13 +1059,11 @@ fn par_map<T: Send, F: Fn(usize, usize) -> T + Sync>(n: usize, nthreads: usize, 
             hs.push(sc.spawn(move || {
                 let mut out: Vec<(usize, T)> = Vec::new();
                 loop {
-                    let s = nr.fetch_add(chunk, std::sync::atomic::Ordering::Relaxed);
-                    if s >= n {
+                    let i = nr.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    if i >= n {
                         break;
                     }
-                    for i in s..(s + chunk).min(n) {
-                        out.push((i, fr(th, i)));
-                    }
+                    out.push((i, fr(th, i)));
                 }
                 out
             }));
@@ -1240,7 +1241,7 @@ fn main() {
         let (or, lr, cr) = (&origs, &lnos, &check);
         let solvers: Vec<std::sync::Mutex<Solver>> = (0..nthreads.max(1)).map(|_| std::sync::Mutex::new(Solver::new(tr, tbr))).collect();
         let sr = &solvers;
-        par_map(insts.len(), nthreads, 64, move |th, i| {
+        par_map(insts.len(), nthreads, move |th, i| {
             let mut s = sr[th].lock().unwrap();
             s.maxnodes = maxnodes;
             s.fast_dead = !plain_scan;

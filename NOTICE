@@ -50,7 +50,8 @@ Derived material, all under matmul/r22/tomar_port_2026-12-08/:
       lean/R22B/Corollaries.lean (the lists LA, LB and LC), used as a
       test of the check of found schemes.
 
-  kernel/runs/scheme_print_2026-12-12/lader*.* and pos*.*
+  kernel/runs/scheme_print_2026-12-12/lader*.* and pos*.*, and
+  kernel/runs/share_threads_2026-12-12/T_lader*.* and T_pos*.*
       the logs, node files and printed schemes of ckern on his 13
       positive controls (data/checks/controls).  The control files are
       read from a clone of his first repository; they are not copied.

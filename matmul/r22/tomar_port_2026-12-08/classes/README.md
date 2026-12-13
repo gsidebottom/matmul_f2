@@ -221,6 +221,11 @@ In many classes, a few large jobs ran alone at the end: class 485 used
 152.6 CPU-hours take about 11 hours.  A split that cuts large jobs again,
 as for job 639 below, removes these tails.
 
+The kernel ran each hard file of these classes on one thread, 689 s of
+the elapsed time in all.  Since 2026-12-12 it shares the instances of a
+file among its threads, and the 7 files take 233 s on 14 threads
+(../kernel/README.md, section "One instance at a time").
+
 **Job 639 of class 487** (`runs/full/j639/`, with its own README).  At
 13:05, class 487 had finished 54,906 of its 54,907 jobs.  Job 639 had run
 alone on one thread for about two and a half hours.  It was run again from
