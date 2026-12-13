@@ -46,3 +46,4 @@ pub mod ip_spec;
 pub mod ip_seq;
 pub mod ip_search;
 pub mod ip_canon;
+pub mod ip_build;

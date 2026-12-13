@@ -494,8 +494,8 @@ The crate now has 11,256 verified lines, without blanks and comments.
 
 Greg: "Start step 3: verify the ipenum programs with Verus".  The route
 runs one ipenum, `../classes/ipenum.rs`, for the point and for both sets
-of class raises.  `PLAN_ipenum.md` has 8 stages.  Stages 1 to 3 are
-done: the search itself is verified.
+of class raises.  `PLAN_ipenum.md` has 8 stages.  Stages 1 to 4 are
+done: the search and the build of its model are verified.
 
 **The theorem so far** (`IpSearch::dfs`, `src/ip_search.rs`).  Every
 solution of the IP that extends the prefix, and that is canonical for
@@ -533,8 +533,72 @@ the listed group elements, reaches a leaf.
 - On class 460, the gate, both give 10,989,005 nodes and 2,037,189
   solutions, Tomar's number of leaves.
 - In these runs, a copy of ipenum's `load_model` builds the model.
-  Stage 4 verifies that part.
+  Stage 4 verifies that part (next section).
 
 **Effort:** stages 1 to 3 took 21:00 to 21:40 of my time, with 14 failed
 Verus runs.  The `ip_*.rs` modules have 3,031 verified lines, and the
 crate has 14,292.
+
+### Stage 4: the model from the IP file (2026-12-12)
+
+`src/ip_build.rs` builds the model of the search from the IP file, as
+ipenum's `load_model` does.  The driver still reads the file.  It splits
+each line into numbers and passes every row on, rows of one label
+included.  The verified function `build` does the rest.
+
+- The bound of each label: the least of R and of the capacities of the
+  rows that hold the label.
+- The elements: the copies of the labels, in the order of the run.
+- The rows that can bind, over the elements.
+- The group on the elements, `gsuf`, `above` and `pool0`.
+
+**The theorem.**  The feasible sequences of the model are exactly the
+elements of the solutions over the labels.
+- A solution over the labels takes c[l] copies of each label l, R in
+  all.  Each row of the file holds at most its capacity of them.
+- The elements of such a solution are the first c[l] copies of each
+  label l, in increasing order.
+
+`theorem_lfeasible` proves that these elements are a feasible sequence.
+`theorem_efeasible` proves the converse: each feasible sequence holds the
+elements of the solution that counts its copies.  Every row of the file
+counts.  This includes the rows of one label and the rows that the model
+leaves out.
+
+**What the build refuses.**  It returns None, and the driver stops, on
+the inputs on which ipenum also stops.
+- More than 256 copies.
+- A negative capacity in a row of more than one label.
+- An order that does not list each label once.
+- A group element that changes the bound of a label.
+
+It also refuses inputs that ipenum does not check.
+- A label out of range, or twice in one row.
+- A group element that is not a permutation of the labels.
+- A negative capacity in a row of one label.  ipenum reads it as 0, so
+  its solutions would differ from those over the labels.
+
+No IP of the route has any of these.  The build keeps each group element
+once, as ipenum does.  The proof does not need this: each kept element
+is the lift of a permutation of the file.
+
+**Negative controls** (`runs/ipenum_stage4/controls.py`).  Verus
+rejected 16 planted bugs.  One of them drops a row that can bind.  Another reads a negative capacity as 0.  The
+17th control keeps the repeated group elements.  It verifies, as
+planned.
+
+**Runs** (`runs/ipenum_stage4`).  The build accepts all 88 IPs of the
+route, with the orders of the route's runs.  Its model equals that of
+ipenum's `load_model` in every field (`compare_models.log`).
+
+The point's IP has 417,198 rows.  Its model has 252 elements, 415,988
+rows that can bind and 1,151 group elements.  The build takes 0.02 s.
+
+With the verified build, the search and ipenum give the same nodes and
+solutions on the 66 small classes and on class 460
+(`compare_with_group.log`).  They also agree on the small classes
+without their group (`compare_without_group.log`).
+
+**Effort:** stage 4 took 23:21 to 23:50 of my time, with 4 failed Verus
+runs.  `ip_build.rs` has 1,747 verified lines.  The `ip_*.rs` modules
+have 4,778, and the crate has 16,040.

@@ -15,6 +15,35 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **STEP 3, STAGE 4: IPENUM'S MODEL BUILT BY VERIFIED CODE FROM THE IP
+  FILE; ITS FEASIBLE SEQUENCES ARE EXACTLY THE SOLUTIONS OVER THE LABELS
+  (2026-12-12, 23:50; matmul_f2 session)**: Greg: "Yes, commit and
+  push, then go on with stage 4" (stages 1 to 3 pushed as 71af320).
+  verus_ckern/src/ip_build.rs: `build` does ipenum's load_model after
+  the parse (bounds of the labels, copies in the run's order, rows that
+  can bind, the group lifted to the copies, gsuf, above, pool0).
+  theorem_lfeasible: the elements of every solution over the labels
+  (every row of the file within its capacity) are a feasible sequence;
+  theorem_efeasible: every feasible sequence is the elements of the
+  solution that counts its copies (rows of one label and rows that
+  cannot bind included). The build refuses what ipenum refuses, and a
+  label out of range or twice in a row, a group element that is not a
+  permutation, a negative capacity in a row of one label (ipenum reads
+  0); none in the route. The dedup of the group is not part of the
+  proof (a control that keeps repeats verifies). 789 items; 1,747
+  verified lines (ip modules 4,778, crate 16,040); 17 controls: 16
+  rejected, 1 accepted as planned. RUNS (verus_ckern/runs/ipenum_stage4,
+  examples/ipenum_v.rs now uses the verified build; --check-model keeps
+  the copy of load_model to compare): all 88 IPs of the route with the
+  route's orders give a model equal to ipenum's in every field (point:
+  417,198 rows, 252 elements, 415,988 rows that can bind, 1,151 group
+  elements, built in 0.02 s); the search equals ipenum on 67 of 67
+  with the group (class 460: 10,989,005 nodes, 2,037,189 solutions)
+  and on 66 of 66 small classes without it (class 303: 167,269,565
+  nodes, 58,389,929 solutions). 23:21 to 23:50, 4 failed Verus runs.
+  Next: stage 5, the leaves (instance mod E, Kern::solve, the hard
+  list). Committed and pushed 2026-12-13 on Greg's "Yes, commit and
+  push, then go on with stage 5".
 - **STEP 3 STARTED: IPENUM'S SEARCH VERIFIED WITH VERUS, CANONICITY
   TEST INCLUDED; SAME NODES AND SOLUTIONS AS IPENUM ON THE 66 SMALL
   CLASSES AND ON CLASS 460 (2026-12-12, 21:40; matmul_f2 session)**:

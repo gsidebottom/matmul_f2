@@ -1,10 +1,15 @@
 // ipenum_v: the verified search of src/ip_search.rs on an IP file in Tomar's format, for runs against
-// ../classes/ipenum.rs.  The model is built here with ipenum's load_model (copied: the elements, the rows that can
-// bind, the group on the elements); stage 4 of PLAN_ipenum.md verifies that part.  The search has ipenum's canonicity
-// test (stage 3), so its counts must equal ipenum's on the same IP.
-// usage: ipenum_v IPFILE [--order FILE]
-// output: the nodes and leaves of the search, and its time.
+// ../classes/ipenum.rs.  The model comes from the verified build of src/ip_build.rs (stage 4 of PLAN_ipenum.md);
+// this driver only reads the file and the order of the labels.  The search has ipenum's canonicity test (stage 3),
+// so its counts must equal ipenum's on the same IP and order.
+//
+// With --check-model the driver also builds the model with a copy of ipenum's load_model (the driver's model
+// before stage 4) and compares the two models, field by field.
+//
+// usage: ipenum_v IPFILE [--order FILE | --orbit-order a,b,...] [--check-model] [--build-only]
+// output: the size of the model and the time of the build, then the nodes and leaves of the search and its time.
 use ckern_verified::ip_bits::M256;
+use ckern_verified::ip_build::{build, IpFile};
 use ckern_verified::ip_canon::IpCanon;
 use ckern_verified::ip_search::IpSearch;
 use ckern_verified::ip_spec::{IpModel, NONE};
@@ -21,8 +26,9 @@ fn m_set(m: &mut M256, i: usize) {
     m[i >> 6] |= 1u64 << (i & 63);
 }
 
-// ipenum's load_model (../classes/ipenum.rs), with masks of 256 elements
-fn load_model(path: &str, order_file: &Option<String>) -> IpModel {
+// The file as ipenum reads it (Tomar's format): "R r N nl", the vectors of the labels, rows "C id cap n l1 .. ln",
+// then "G ng" and ng permutations of the labels.  Every row is kept, one-label rows included.
+fn read_ip(path: &str) -> IpFile {
     let txt = fs::read_to_string(path).expect("cannot read the IP file");
     let mut it = txt.lines();
     let head: Vec<&str> = it.next().unwrap().split_whitespace().collect();
@@ -31,20 +37,23 @@ fn load_model(path: &str, order_file: &Option<String>) -> IpModel {
     let nl: usize = head[3].parse().unwrap();
     let vecs: Vec<u32> = parse_ints(it.next().unwrap());
     assert_eq!(vecs.len(), nl);
-    let mut ub: Vec<i64> = vec![r as i64; nl];
-    let mut raw_rows: Vec<(Vec<u16>, i64)> = Vec::new();
+    let mut rows: Vec<Vec<u16>> = Vec::new();
+    let mut caps: Vec<i64> = Vec::new();
     let mut perms: Vec<Vec<u16>> = Vec::new();
     while let Some(line) = it.next() {
         if line.starts_with("C ") {
             let v: Vec<i64> = parse_ints(&line[2..]);
             let (cap, n) = (v[1], v[2] as usize);
             assert_eq!(v.len(), 3 + n);
-            if n == 1 {
-                let l = v[3] as usize;
-                ub[l] = ub[l].min(cap.max(0));
-            } else {
-                raw_rows.push((v[3..].iter().map(|&x| x as u16).collect(), cap));
-            }
+            let ls: Vec<u16> = v[3..]
+                .iter()
+                .map(|&x| {
+                    assert!((0..=u16::MAX as i64).contains(&x), "a label out of range");
+                    x as u16
+                })
+                .collect();
+            rows.push(ls);
+            caps.push(cap);
         } else if line.starts_with("G ") {
             let ng_file: usize = line[2..].trim().parse().unwrap();
             for _ in 0..ng_file {
@@ -57,6 +66,64 @@ fn load_model(path: &str, order_file: &Option<String>) -> IpModel {
             panic!("unknown line in the IP file");
         }
     }
+    IpFile { r, nl, rows, caps, perms }
+}
+
+// ipenum's order of the labels: the order file, or the orbits in the order given (ipenum's --orbit-order: the
+// orbit of a label is the set of its images under the listed group elements), or 0 .. nl - 1.
+fn label_order(ip: &IpFile, order_file: &Option<String>, orbit_order: &Option<Vec<usize>>) -> Vec<usize> {
+    let nl = ip.nl;
+    if let Some(f) = order_file {
+        let o: Vec<usize> = parse_ints(&fs::read_to_string(f).expect("cannot read the order file"));
+        assert_eq!(o.len(), nl, "the order file must list every label");
+        return o;
+    }
+    if let Some(oo) = orbit_order {
+        let mut orbit_of = vec![usize::MAX; nl];
+        let mut orbits: Vec<Vec<usize>> = Vec::new();
+        for l in 0..nl {
+            if orbit_of[l] == usize::MAX {
+                let mut orb: Vec<usize> = ip.perms.iter().map(|p| p[l] as usize).collect();
+                orb.push(l);
+                orb.sort_unstable();
+                orb.dedup();
+                for &x in orb.iter() {
+                    orbit_of[x] = orbits.len();
+                }
+                orbits.push(orb);
+            }
+        }
+        let mut o = Vec::new();
+        let mut used = vec![false; orbits.len()];
+        for &i in oo.iter() {
+            assert!(i < orbits.len() && !used[i], "bad --orbit-order");
+            used[i] = true;
+            o.extend(orbits[i].iter().cloned());
+        }
+        for i in 0..orbits.len() {
+            if !used[i] {
+                o.extend(orbits[i].iter().cloned());
+            }
+        }
+        return o;
+    }
+    (0..nl).collect()
+}
+
+// ipenum's load_model (../classes/ipenum.rs) after the parse, with masks of 256 elements: the driver's model
+// before stage 4, kept to check the verified build.
+fn load_model_copy(ip: &IpFile, order: &[usize]) -> IpModel {
+    let (r, nl) = (ip.r, ip.nl);
+    let mut ub: Vec<i64> = vec![r as i64; nl];
+    let mut raw_rows: Vec<(Vec<u16>, i64)> = Vec::new();
+    for (ls, &cap) in ip.rows.iter().zip(ip.caps.iter()) {
+        if ls.len() == 1 {
+            let l = ls[0] as usize;
+            ub[l] = ub[l].min(cap.max(0));
+        } else {
+            raw_rows.push((ls.clone(), cap));
+        }
+    }
     for (ls, cap) in raw_rows.iter() {
         assert!(*cap >= 0, "a row with a negative capacity: the IP has no solution");
         for &l in ls.iter() {
@@ -64,13 +131,6 @@ fn load_model(path: &str, order_file: &Option<String>) -> IpModel {
         }
     }
     let ub: Vec<u8> = ub.iter().map(|&x| x.min(255) as u8).collect();
-    let order: Vec<usize> = if let Some(f) = order_file {
-        let o: Vec<usize> = parse_ints(&fs::read_to_string(f).expect("cannot read the order file"));
-        assert_eq!(o.len(), nl, "the order file must list every label");
-        o
-    } else {
-        (0..nl).collect()
-    };
     let mut elab: Vec<u16> = Vec::new();
     let mut first: M256 = [0; 4];
     let mut next: Vec<u16> = Vec::new();
@@ -109,7 +169,7 @@ fn load_model(path: &str, order_file: &Option<String>) -> IpModel {
     let mut seen: HashMap<Vec<u16>, ()> = HashMap::new();
     let mut gperm: Vec<u16> = Vec::new();
     let mut ng = 0usize;
-    for p in perms.iter() {
+    for p in ip.perms.iter() {
         let mut q: Vec<u16> = vec![0; nx];
         let mut ident = true;
         for e in 0..nx {
@@ -151,25 +211,110 @@ fn load_model(path: &str, order_file: &Option<String>) -> IpModel {
     IpModel { r, nx, first, next, rows, cap, ng, gperm, gsuf, above, pool0 }
 }
 
+// The first field in which the two models differ, or None.
+fn model_diff(a: &IpModel, b: &IpModel) -> Option<&'static str> {
+    if a.r != b.r {
+        return Some("r");
+    }
+    if a.nx != b.nx {
+        return Some("nx");
+    }
+    if a.first != b.first {
+        return Some("first");
+    }
+    if a.next != b.next {
+        return Some("next");
+    }
+    if a.rows != b.rows {
+        return Some("rows");
+    }
+    if a.cap != b.cap {
+        return Some("cap");
+    }
+    if a.ng != b.ng {
+        return Some("ng");
+    }
+    if a.gperm != b.gperm {
+        return Some("gperm");
+    }
+    if a.gsuf != b.gsuf {
+        return Some("gsuf");
+    }
+    if a.above != b.above {
+        return Some("above");
+    }
+    if a.pool0 != b.pool0 {
+        return Some("pool0");
+    }
+    None
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
-    let mut order: Option<String> = None;
-    let mut ip: Option<String> = None;
+    let mut order_file: Option<String> = None;
+    let mut orbit_order: Option<Vec<usize>> = None;
+    let mut ip_path: Option<String> = None;
+    let mut check_model = false;
+    let mut build_only = false;
     let mut i = 1;
     while i < args.len() {
-        if args[i] == "--order" {
-            i += 1;
-            order = Some(args[i].clone());
-        } else {
-            ip = Some(args[i].clone());
+        match args[i].as_str() {
+            "--order" => {
+                i += 1;
+                order_file = Some(args[i].clone());
+            }
+            "--orbit-order" => {
+                i += 1;
+                orbit_order = Some(parse_ints(&args[i]));
+            }
+            "--check-model" => check_model = true,
+            "--build-only" => build_only = true,
+            _ => ip_path = Some(args[i].clone()),
         }
         i += 1;
     }
-    let md = load_model(&ip.expect("no IP file"), &order);
-    println!("model: r {}, {} elements, {} rows that can bind, {} group elements", md.r, md.nx, md.rows.len(), md.ng);
     let t0 = Instant::now();
+    let ip = read_ip(&ip_path.expect("no IP file"));
+    let order = label_order(&ip, &order_file, &orbit_order);
+    let t_read = t0.elapsed().as_secs_f64();
+    let t1 = Instant::now();
+    let built = match build(&ip, &order) {
+        Some(b) => b,
+        None => {
+            println!("verified build: refused (the file breaks a rule of the build)");
+            std::process::exit(2);
+        }
+    };
+    let t_build = t1.elapsed().as_secs_f64();
+    let md = built.md;
+    println!(
+        "model: r {}, {} labels, {} rows in the file, {} elements, {} rows that can bind, {} group elements; read {:.3} s, verified build {:.3} s",
+        md.r,
+        ip.nl,
+        ip.rows.len(),
+        md.nx,
+        md.rows.len(),
+        md.ng,
+        t_read,
+        t_build
+    );
+    if check_model {
+        let t2 = Instant::now();
+        let mc = load_model_copy(&ip, &order);
+        match model_diff(&md, &mc) {
+            None => println!("model check: equal to ipenum's load_model in every field ({:.3} s)", t2.elapsed().as_secs_f64()),
+            Some(f) => {
+                println!("model check: DIFFERENT in {}", f);
+                std::process::exit(3);
+            }
+        }
+    }
+    if build_only {
+        return;
+    }
+    let t3 = Instant::now();
     let mut s = IpSearch::new(&md);
     let mut cn = IpCanon::new(&md);
     s.dfs(&md, &mut cn, 0);
-    println!("verified search: nodes {} leaves {} in {:.3} s", s.nodes, s.nleaves, t0.elapsed().as_secs_f64());
+    println!("verified search: nodes {} leaves {} in {:.3} s", s.nodes, s.nleaves, t3.elapsed().as_secs_f64());
 }

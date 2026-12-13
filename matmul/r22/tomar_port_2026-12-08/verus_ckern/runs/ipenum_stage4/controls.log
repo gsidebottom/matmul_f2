@@ -1,0 +1,18 @@
+rows_first_copy_only exit 1 verification results:: 788 verified, 1 errors error lines 2
+next_always_next exit 1 verification results:: 788 verified, 1 errors error lines 2
+lift_ignores_copy_number exit 1 verification results:: 788 verified, 1 errors error lines 2
+kept_cap_plus_one exit 1 verification results:: 788 verified, 1 errors error lines 2
+gsuf_none exit 1 verification results:: 788 verified, 1 errors error lines 2
+ub_one_less exit 1 verification results:: 788 verified, 1 errors error lines 2
+order_not_all_seen exit 1 verification results:: 788 verified, 1 errors error lines 2
+perm_not_one_to_one exit 1 verification results:: 788 verified, 1 errors error lines 2
+perm_bounds_unchecked exit 1 verification results:: 788 verified, 1 errors error lines 2
+label_twice_in_row exit 1 verification results:: 788 verified, 1 errors error lines 2
+kept_at_equality exit 1 verification results:: 788 verified, 1 errors error lines 2
+negative_cap_accepted exit 1 verification results:: 788 verified, 1 errors error lines 2
+one_label_negative_cap_clamped exit 1 verification results:: 788 verified, 1 errors error lines 2
+binding_row_dropped exit 1 verification results:: 788 verified, 1 errors error lines 3
+converse_without_down_step exit 1 verification results:: 788 verified, 1 errors error lines 2
+theorem_without_index_step exit 1 verification results:: 788 verified, 1 errors error lines 2
+EXPECT_ACCEPT_repeats_kept exit 0 verification results:: 789 verified, 0 errors error lines 0
+DONE

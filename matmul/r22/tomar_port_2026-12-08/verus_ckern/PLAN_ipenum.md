@@ -56,7 +56,7 @@ For an IP and a group, after the search:
 | 1 | Sets of 256 elements (`M256`, as ipenum's build without `--cfg wide`): membership, the counts of members (popcount = number of members), and a strictly increasing sequence inside a set has at most its popcount of terms.  The IP over elements: sorted sequences, the first-copy rule, row counts, feasibility. | done 2026-12-12 21:14 (ip_bits.rs, ip_spec.rs, ip_seq.rs): `lemma_count_ones` (vstd's count_ones = the number of set bits), `i_pop` = the number of elements, `lemma_scount_le`; 691 items |
 | 2 | The search without the group: candidates (first copies and the next copy of the last element), `forb`, the pool, the count test, the rows that can still bind and the look-ahead; `dfs` proved complete, with leaves recorded in a ghost set. | done 2026-12-12 21:25 (ip_search.rs): 714 items; 7 negative controls rejected; `examples/ipenum_v.rs` against ipenum on the small classes with their group removed (G 0): equal nodes and solutions, up to 167,269,565 nodes (class 303) |
 | 3 | The canonicity test: the order of sets (smallest element of the symmetric difference), `first_diff`, the live list and `gsuf`, `canon_child`; no canonical feasible sequence is pruned. | done 2026-12-12 21:40 (ip_canon.rs, `dfs` in ip_search.rs): 741 items; 9 negative controls rejected; equal nodes and solutions with ipenum on the 66 small classes with their group, and on class 460: 10,989,005 nodes and 2,037,189 solutions, Tomar's leaves |
-| 4 | The model from the parsed IP: elements, the kept rows, the bounds of the labels, the group on elements, `gsuf`, `above`, `pool0`; feasibility over elements equals feasibility over labels (every row of the file, one-label rows included). | |
+| 4 | The model from the parsed IP: elements, the kept rows, the bounds of the labels, the group on elements, `gsuf`, `above`, `pool0`; feasibility over elements equals feasibility over labels (every row of the file, one-label rows included). | done 2026-12-12 23:50 (ip_build.rs): `build`, `theorem_lfeasible` (the elements of each solution over the labels are feasible) and `theorem_efeasible` (each feasible sequence is the elements of a solution over the labels); 789 items; 16 negative controls rejected, 1 accepted as planned (repeated group elements kept); the verified build accepts the 88 IPs of the route and equals ipenum's model in every field |
 | 5 | The leaves: the instance through the map mod E, the verified kernel (`Kern::solve`), the hard list. | |
 | 6 | Jobs: the split at depth D and the replay of a prefix (`run_job`) rebuild the node's state. | |
 | 7 | The theorem of ipenum in `top.rs`: the orbit argument, and premise 2 for parts 2 to 4. | |
@@ -70,8 +70,13 @@ For an IP and a group, after the search:
   (`W = 8`) can follow with the same proofs.
 - `--dual` is left out: the route never used it.
 - The driver stays outside the proof: reading the files, the threads,
-  the job files, the statistics and the time limits.  Stage 6 proves the
-  parts that a driver must call: the split and the replay.
+  the job files, the statistics and the time limits.  The driver splits
+  each line of the IP file into numbers; the verified build does the
+  rest of ipenum's `load_model` (stage 4).  Stage 6 proves the parts
+  that a driver must call: the split and the replay.
+- The build refuses a negative capacity in a row of one label (ipenum
+  reads it as 0).  Without this rule the solutions over the elements and
+  over the labels would differ.  No IP of the route has one.
 - The candidates, their order and every test stay as in ipenum, so the
   solution counts and node counts can be compared exactly.
 
