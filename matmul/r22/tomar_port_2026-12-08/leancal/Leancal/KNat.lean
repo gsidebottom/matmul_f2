@@ -11,6 +11,8 @@ builds a table of earlier results at every step.  So this version
 - calls the `Nat` functions directly (`a +ₙ b` is `Nat.add a b`) and branches with `bif` (`cond`);
 - loops with `iter`, one `Nat.rec` step a step;
 - keeps the residuals of all functionals in one number, so an assignment is one multiplication and one xor;
+- eliminates the residuals of all functionals at once, in that number (`elimAll`), so a child takes two
+  eliminations of nine steps, not one elimination for each functional that the assignment changes;
 - passes the state of the search down the tree, so no assignment is undone.
 
 The search tree is that of Kern.lean and ckern.rs: the same term at every node, the same candidate pairs in the same
@@ -136,6 +138,14 @@ structure KTarget where
   q00FF : Nat
   qrep : Nat
   qtop : Nat      -- 8 xl - 16
+  -- lane X of a number is its bits 324X .. 324X + 323, for X < xl (see `elimAll`)
+  lone : Nat      -- 1 in each lane
+  lf18 : Nat      -- F18 in each lane
+  lm18 : Nat      -- M18 in each lane
+  lm162 : Nat     -- M162 in each lane
+  lidaug : Nat    -- IDAUG in each lane
+  lguard : Nat    -- bit 162 of each lane
+  l15 : Nat       -- 15 in each lane
 
 /-- the functionals X with a.X odd: bit 8X -/
 def xsOf (t : KTarget) (a : Nat) : Nat := (t.xs8 >>ₙ (a *ₙ (8 *ₙ t.xl))) &ₙ t.mx8
@@ -176,11 +186,61 @@ def elim (aug : Nat) : Elim :=
       next (j +ₙ 1) ⟨e.aug ^ₙ ((p ^ₙ lb) *ₙ row), e.free ^ₙ lb, e.piv |ₙ (1 <<ₙ h), e.rank +ₙ 1⟩)
     (fun _ e => e) 0 ⟨aug, F18, 0, 0⟩
 
+/-! ## The eliminations of all functionals at once
+
+Lane X of a number is its bits 324X .. 324X + 323, as in the residuals.  Lane X holds the nine augmented rows of the
+residual of functional X at bits 0 .. 161, as in `elim`.  `elimAll` runs `elim` on all lanes at once, in nine steps
+of about twenty operations on the whole number.  Each lane takes the pivot that `elim` takes, so each lane ends with
+the rows of `elim`.  Bits 162 .. 323 of a lane are zero: a product below fills at most bits 0 .. 305, and a guard bit
+at 162 stops a borrow. -/
+
+/-- the result of an elimination: all lanes, or one lane at bit 0 -/
+structure EAll where
+  aug : Nat    -- the nine rows of each lane: a 9-bit vector and, in bits 9 .. 17, its combination of the input rows
+  free : Nat   -- bit 18y of lane X: row y of lane X is not a pivot row
+  sels : Nat   -- bit 18y + h of lane X: row y of lane X is the pivot row of column h
+
+/-- `elim` on all lanes.  In column h, lb has in each lane the bit 18y of the first free row y with bit h, or no bit:
+x - 1 changes the lowest bit of each lane, which the guard bit makes nonzero.  The pivot row of each lane goes to row
+8 of a product, and from there to the rows that have bit h. -/
+def elimAll (t : KTarget) (aug : Nat) : EAll :=
+  iter (σ := Nat) (β := EAll → EAll) 9 (fun next j e =>
+      let h := 8 -ₙ j
+      let p := (e.aug >>ₙ h) &ₙ t.lf18
+      let x := (p &ₙ e.free) |ₙ t.lguard
+      let lb := (x ^ₙ (x &ₙ (x -ₙ t.lone))) &ₙ t.lf18
+      let pv := (((e.aug &ₙ (lb *ₙ M18)) *ₙ F18) >>ₙ 144) &ₙ t.lm18
+      next (j +ₙ 1) ⟨e.aug ^ₙ (((p ^ₙ lb) *ₙ M18) &ₙ (pv *ₙ F18)), e.free ^ₙ lb, e.sels |ₙ (lb <<ₙ h)⟩)
+    (fun _ e => e) 0 ⟨aug, t.lf18, 0⟩
+
+/-- 2^316 - 1: 2^(324X) = 2^(8X) modulo this number -/
+def M316 : Nat := Nat.pow 2 316 -ₙ 1
+/-- lanes 0 .. 31 -/
+def LOW32 : Nat := Nat.pow 2 10368 -ₙ 1
+
+/-- the rank of each lane at bit 8X.  Bit 144 of the product sums the nine bits of the pivot rows of the lane.  The
+remainder modulo 2^316 - 1 moves lane X from bit 324X to bit 8X, for 32 lanes at a time (at most 16 times: xl <= 512).
+-/
+def rank8 (t : KTarget) (free : Nat) : Nat :=
+  iter (σ := Nat) (β := Nat → Nat → Nat) 16 (fun next sh r acc =>
+      bif r ==ₙ 0 then acc else
+      next (sh +ₙ 256) (r >>ₙ 10368) (acc |ₙ (Nat.mod (r &ₙ LOW32) M316 <<ₙ sh)))
+    (fun _ _ acc => acc) 0 ((((t.lf18 ^ₙ free) *ₙ F18) >>ₙ 144) &ₙ t.l15) 0
+
+/-- lane X, for sh = 324X -/
+def laneOf (e : EAll) (sh : Nat) : EAll :=
+  ⟨(e.aug >>ₙ sh) &ₙ M162, (e.free >>ₙ sh) &ₙ F18, (e.sels >>ₙ sh) &ₙ M162⟩
+
+/-- the lane of a single elimination (for the compiled set-up of the target): the pivot bit of a pivot row is its
+only bit in a pivot column -/
+def Elim.toLane (e : Elim) : EAll :=
+  ⟨e.aug, e.free, e.aug &ₙ ((e.piv *ₙ F18) &ₙ ((F18 ^ₙ e.free) *ₙ 511))⟩
+
 /-- the map v -> x of a fully reduced basis, as sels | combos << 162: row y of `sels` holds the pivot bit of pivot
 row y, and row y of `combos` its combination -/
-def mapOf (e : Elim) : Nat :=
+def mapOf (e : EAll) : Nat :=
   let pr := (F18 ^ₙ e.free) *ₙ 511
-  (e.aug &ₙ ((e.piv *ₙ F18) &ₙ pr)) |ₙ (((e.aug >>ₙ 9) &ₙ pr) <<ₙ 162)
+  e.sels |ₙ (((e.aug >>ₙ 9) &ₙ pr) <<ₙ 162)
 
 /-- x = the sum of the combinations of the pivot rows whose pivot bit v has: for v in the span, the vectors of the
 rows give v -/
@@ -194,7 +254,7 @@ def applyMap (mp v : Nat) : Nat :=
   m &ₙ 511
 
 /-- the vectors orthogonal to the kernel combinations of the free rows: the intersection of the sets {v : v.k = 0} -/
-def kmask (t : KTarget) (e : Elim) : Nat :=
+def kmask (t : KTarget) (e : EAll) : Nat :=
   iter (σ := Nat) (β := Nat → Nat) 9 (fun next m acc =>
       bif m ==ₙ 0 then acc else
       let lb := m ^ₙ (m &ₙ (m -ₙ 1))
@@ -205,8 +265,20 @@ def kmask (t : KTarget) (e : Elim) : Nat :=
 /-- the information about a residual from the eliminations of its columns (ec) and of its rows (er): bits 0 .. 511
 the column space, 512 .. 1023 the row space, 1024 .. 1347 the map b -> x with Res x = b, 1348 .. 1671 the map c -> y
 with y^T Res = c^T -/
-def infoOf (t : KTarget) (ec er : Elim) : Nat :=
+def infoOf (t : KTarget) (ec er : EAll) : Nat :=
   kmask t er |ₙ (kmask t ec <<ₙ 512) |ₙ (mapOf ec <<ₙ 1024) |ₙ (mapOf er <<ₙ 1348)
+
+/-- the new information of the functionals of the mask (bit 8X), from the eliminations of all lanes -/
+def infoLanes (t : KTarget) (ec er : EAll) : Nat → Nat → Nat :=
+  iter (σ := Nat) (β := Nat → Nat) 512 (fun next m info =>
+      bif m ==ₙ 0 then info else
+      let lb := m ^ₙ (m &ₙ (m -ₙ 1))
+      let x := lgX t lb
+      let sl := 324 *ₙ x
+      let sh := x <<ₙ 11
+      let nw := infoOf t (laneOf ec sl) (laneOf er sl)
+      next (m ^ₙ lb) (info ^ₙ ((((info >>ₙ sh) &ₙ M2048) ^ₙ nw) <<ₙ sh)))
+    (fun _ info => info)
 
 /-! ## A node of the search -/
 
@@ -224,31 +296,19 @@ def mkNode (t : KTarget) (res u rk info : Nat) : KNode :=
   ⟨res, u, rk, info, (t.h8 ^ₙ ((e +ₙ t.c127) &ₙ t.h8)) >>ₙ 7,
     (t.h8 ^ₙ ((e1 +ₙ t.c127) &ₙ t.h8)) >>ₙ 7⟩
 
-/-- after an assignment through a, for the functionals of the mask: the new ranks, and the new information of those
-that are tight or slack -/
-def update (t : KTarget) (res u : Nat) : Nat → Nat → Nat → Nat × Nat :=
-  iter (σ := Nat) (β := Nat → Nat → Nat × Nat) 512 (fun next m rk info =>
-      bif m ==ₙ 0 then (rk, info) else
-      let lb := m ^ₙ (m &ₙ (m -ₙ 1))
-      let x := lgX t lb
-      let ec := elim (colsOf res x |ₙ IDAUG)
-      let r := ec.rank
-      let rk := rk ^ₙ ((((rk /ₙ lb) &ₙ 255) ^ₙ r) *ₙ lb)
-      let ux := (u /ₙ lb) &ₙ 255
-      bif (ux ==ₙ r) || (ux ==ₙ r +ₙ 1) then
-        let sh := x <<ₙ 11
-        let nw := infoOf t ec (elim (rowsOf res x |ₙ IDAUG))
-        next (m ^ₙ lb) rk (info ^ₙ ((((info >>ₙ sh) &ₙ M2048) ^ₙ nw) <<ₙ sh))
-      else next (m ^ₙ lb) rk info)
-    (fun _ rk info => (rk, info))
-
-/-- the node after the assignment (b, c) to a term with first factor a -/
+/-- the node after the assignment (b, c) to a term with first factor a.  The residuals of the functionals X with a.X
+odd change.  One elimination of the columns of all lanes gives their new ranks.  If some of them are tight or slack,
+one elimination of the rows of all lanes gives, with the first, their new information. -/
 def child (t : KTarget) (nd : KNode) (a b c : Nat) : KNode :=
   let res := nd.res ^ₙ (pat b c *ₙ walsh a 324 t.k)
   let xs := xsOf t a
   let u := nd.u -ₙ xs
-  let p := update t res u xs nd.rk nd.info
-  mkNode t res u p.1 p.2
+  let ec := elimAll t (((res >>ₙ 162) &ₙ t.lm162) |ₙ t.lidaug)
+  let rk := nd.rk ^ₙ ((nd.rk ^ₙ rank8 t ec.free) &ₙ (xs *ₙ 255))
+  let nd1 := mkNode t res u rk nd.info
+  let need := xs &ₙ (nd1.tight |ₙ nd1.slack)
+  bif need ==ₙ 0 then nd1 else
+  ⟨res, u, rk, infoLanes t ec (elimAll t ((res &ₙ t.lm162) |ₙ t.lidaug)) need nd.info, nd1.tight, nd1.slack⟩
 
 /-! ## Candidate pairs -/
 

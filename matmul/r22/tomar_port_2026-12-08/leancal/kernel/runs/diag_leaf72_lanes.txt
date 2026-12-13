@@ -1,0 +1,32 @@
+# set_option diagnostics true (threshold 500) on the theorem of leaf 72 (53 nodes), with one elimination for all lanes (elimAll)
+  [kernel] unfolded declarations (max: 48001, num: 28):
+    [kernel] Bool.casesOn ↦ 48001
+    [kernel] cond.match_1 ↦ 47691
+    [kernel] cond ↦ 47517
+    [kernel] Bool.rec ↦ 46283
+    [kernel] Nat.rec ↦ 44617
+    [kernel] oddSet ↦ 24810
+    [kernel] applyMap ↦ 21754
+    [kernel] iter ↦ 7486
+    [kernel] pop512 ↦ 5343
+    [kernel] tightSet ↦ 3776
+    [kernel] lg ↦ 3540
+    [kernel] EAll.aug ↦ 2584
+    [kernel] EAll.free ↦ 2584
+    [kernel] EAll.sels ↦ 2584
+    [kernel] OfNat.ofNat ↦ 1889
+    [kernel] Nat.blt ↦ 1776
+    [kernel] slackB ↦ 1640
+    [kernel] kmask ↦ 1544
+    [kernel] laneOf ↦ 1544
+    [kernel] mapOf ↦ 1544
+    [kernel] lgX ↦ 1433
+    [kernel] popX ↦ 1433
+    [kernel] Gath.nt ↦ 871
+    [kernel] Gath.bl ↦ 859
+    [kernel] Gath.c0 ↦ 858
+    [kernel] Gath.tb ↦ 836
+    [kernel] infoOf ↦ 772
+    [kernel] KOut.killer ↦ 524
+type checking took 1.48s
+type checking took 0.0421ms

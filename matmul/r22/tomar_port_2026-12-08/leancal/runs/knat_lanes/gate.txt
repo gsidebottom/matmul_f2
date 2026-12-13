@@ -1,0 +1,2 @@
+class460_20k:    20000 instances, 203610 nodes (ckern), node files equal: ok
+full_tensor_3k:     3000 instances, 64060 nodes (ckern), node files equal: ok

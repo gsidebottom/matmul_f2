@@ -1,0 +1,5 @@
+# 2026-12-12: lake env lean on the theorems of leaves 0 and 1 (lake env lean --run kernel/GenKLeaves.lean 0 2),
+# KNat.lean with elimAll, followed by #print axioms kleaf_0 and #print axioms kleaf_1
+'kleaf_0' depends on axioms: [propext]
+'kleaf_1' depends on axioms: [propext]
+exit 0

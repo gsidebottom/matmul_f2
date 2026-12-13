@@ -129,6 +129,8 @@ def main (args : List String) : IO UInt32 := do
     let kt := KNat.KTarget.ofTarget tb t
     let t2 ← IO.monoNanosNow
     IO.eprintln s!"knat: layout of the target {(t2 - t1) / 1000000} ms"
+    if !KNat.lanesCheck kt then
+      IO.eprintln "knat: the eliminations of all lanes differ from those of one lane at a time"; return 1
     let mut resK : Array (KNat.KOut × Bool) := #[]
     let mut timesK : Array Nat := #[]
     for _ in [0:o.repeat_] do

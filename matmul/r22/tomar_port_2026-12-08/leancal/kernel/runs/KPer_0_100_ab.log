@@ -1,0 +1,9 @@
+new 1 start 14:46:45; other busy: 
+new 1 end 14:47:30; watch: exit 0 after about 41 s, peak resident 2293296 kB
+old 1 start 14:47:30; other busy: 
+old 1 end 14:49:16; watch: exit 0 after about 99 s, peak resident 3007280 kB
+new 2 start 14:49:16; other busy: 
+new 2 end 14:50:01; watch: exit 0 after about 41 s, peak resident 2336400 kB
+old 2 start 14:50:01; other busy: 
+old 2 end 14:51:46; watch: exit 0 after about 98 s, peak resident 3062624 kB
+AB_DONE

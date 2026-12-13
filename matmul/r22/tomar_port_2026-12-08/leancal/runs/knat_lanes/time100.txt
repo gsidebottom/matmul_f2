@@ -1,0 +1,6 @@
+# leancal --knat --repeat 3 on the first 100 leaves of family A (4,379 nodes), two rounds that alternate this version
+# (new, elimAll) and the first version of KNat.lean (old, commit 2af64fa); nodes:time of each pass
+new 1: 4379:2.643 s  4379:2.637 s  4379:2.639 s  
+old 1: 4379:4.072 s  4379:4.114 s  4379:4.077 s  
+new 2: 4379:2.633 s  4379:2.634 s  4379:2.641 s  
+old 2: 4379:4.075 s  4379:4.066 s  4379:4.037 s  
