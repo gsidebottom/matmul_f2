@@ -127,7 +127,7 @@ bit changed.  If a case fails, ckern stops.
 
 **The tests** (`run_tests.sh`, `run_tests.out`).  Each test ran the new
 binary and the binary built from `ckern.rs` before the print
-(`ckern_old_bin`).  In all 22 tests, the node files of the two (verdict
+(`ckern_old_bin`).  In all 20 tests, the node files of the two (verdict
 and nodes for each instance) are equal.  The first 14 tests use
 Tomar's 13 positive controls (data/checks/controls of his first
 repository): Laderman's scheme and 12 quotients, each with a target
@@ -217,7 +217,7 @@ the cheapest instance.
 **The tests and the regate** (`run.sh`, output in `run.out`) all pass.
 The binary before the change is that of commit 2cb9670.
 
-- T: the 22 tests of the scheme print
+- T: the 20 tests of the scheme print
   (`../scheme_print_2026-12-12/run_tests.sh`), on 14 threads.  The node
   files and the SCHEME lines are as before, and `check_scheme_lines.py`
   accepts every scheme.

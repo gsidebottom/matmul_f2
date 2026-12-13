@@ -4,7 +4,7 @@
 #   ckern_bin       ../../ckern.rs after the change
 #   ckern_prev_bin  ckern.rs of commit 2cb9670 (64 at a time; sources.sha256 has both sources)
 # Every run is timed by /usr/bin/time -l.  Usage: PARTS=TABC ./run.sh > run.out 2>&1
-#  T. the 22 tests of ../scheme_print_2026-12-12 (run_tests.sh there), the new binary on 14 threads: the node files
+#  T. the 20 tests of ../scheme_print_2026-12-12 (run_tests.sh there), the new binary on 14 threads: the node files
 #     must equal those of the tests there (2 threads), with as many SCHEME lines, and check_scheme_lines.py must
 #     accept every scheme printed.
 #  A. the four families of ckern's gate on 10 threads, new and prev in 3 rounds (new first in rounds 1 and 3, prev

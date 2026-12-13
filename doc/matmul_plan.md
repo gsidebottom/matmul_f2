@@ -53,7 +53,7 @@ the substitution game), stays in logic.*
   kernel/ckern.rs hands out one instance at a time (was 64, so a file of
   at most 64 instances ran on one thread: 21 of the 22 hard files of the
   route; e303, 92, on two). TESTS AND REGATE (run.sh, run.out; old
-  binary = 2cb9670): T, the 22 tests of the scheme print on 14 threads:
+  binary = 2cb9670): T, the 20 tests of the scheme print on 14 threads:
   node files and SCHEME lines as before, check_scheme_lines.py ok. A,
   the four families of the 2026-12-09 gate on 10 threads, 3 rounds of
   both binaries: node files equal to that gate's, the 83 schemes of
