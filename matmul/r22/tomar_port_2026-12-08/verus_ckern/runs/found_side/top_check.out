@@ -1,0 +1,3 @@
+check_mm3: ckern's <3,3,3> true; with one entry changed: refused 729 of 729
+refute_all_mm3: 23 sets of 22 of Laderman's first factors: true; Laderman's 23 first factors: false
+solve on Laderman's first factors: verdict 3 (3 = found), 25 nodes; the scheme passes the check of the 729 entries: true

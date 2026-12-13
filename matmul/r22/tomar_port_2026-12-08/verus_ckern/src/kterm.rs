@@ -89,6 +89,98 @@ pub open spec fn is_decomp32(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u16>
     &&& forall|x: int, y: int| 0 <= x < 9 && 0 <= y < 9 ==> #[trigger] trow(ts, x, y) == tsum(sterm(a, b, c, x, y), 0, r)
 }
 
+/// The contribution of term t to row y of T(X), over all terms.
+pub open spec fn fterm(a: Seq<u16>, b: Seq<u16>, c: Seq<u16>, xx: u16, y: int) -> spec_fn(int) -> u16 {
+    |t: int| if dot(a[t], xx) && bit(b[t], y) { c[t] } else { 0u16 }
+}
+
+/// The r terms (a, b, c), b and c nonzero 9-bit vectors, give T(X) for every functional X in [1, xl).
+pub open spec fn decomp_on(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u16>, r: int, xl: int) -> bool {
+    &&& b.len() == r
+    &&& c.len() == r
+    &&& forall|t: int| 0 <= t < r ==> 1 <= #[trigger] b[t] < 512 && 1 <= c[t] < 512
+    &&& forall|xx: u16, y: int| 1 <= xx < xl && 0 <= y < 9 ==> #[trigger] tx(ts, xx, y) == tsum(fterm(a, b, c, xx, y), 0, r)
+}
+
+/// The unit vector of slice i.
+pub open spec fn unit16(i: int) -> u16 {
+    1u16 << (i as u16)
+}
+
+/// Every slice whose unit vector is not a functional of the search (not below xl) is zero.
+pub open spec fn outer_slices_zero(ts: Seq<u16>, xl: int) -> bool {
+    forall|i: int, y: int| 0 <= i < 9 && 0 <= y < 9 && xl <= unit16(i) as int ==> #[trigger] trow(ts, i, y) == 0u16
+}
+
+/// With 512 functionals every unit vector is one of them.
+pub proof fn lemma_outer_slices_zero_512(ts: Seq<u16>)
+    ensures
+        outer_slices_zero(ts, 512),
+{
+    assert forall|i: int, y: int| 0 <= i < 9 && 0 <= y < 9 && 512 <= unit16(i) as int implies #[trigger] trow(ts, i, y)
+        == 0u16 by {
+        let iu = i as u16;
+        assert(iu < 9 ==> (1u16 << iu) <= 256u16) by (bit_vector);
+    }
+}
+
+/// The dot product with the unit vector of i is bit i (over the first n slices).
+pub proof fn lemma_dotn_unit(a: u16, i: int, n: int)
+    requires
+        0 <= i < 16,
+        0 <= n <= 16,
+    ensures
+        dotn(a, unit16(i), n) == (i < n && bit(a, i)),
+    decreases n,
+{
+    if n > 0 {
+        lemma_dotn_unit(a, i, n - 1);
+        let iu = i as u16;
+        let j = (n - 1) as u16;
+        assert(iu < 16 && j < 16 ==> (((1u16 << iu) >> j) & 1u16 == 1u16 <==> iu == j)) by (bit_vector);
+    }
+}
+
+/// T(X) for every functional X in [1, xl) gives a decomposition when the other slices are zero.
+pub proof fn lemma_decomp_on_full(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u16>, r: int, xl: int)
+    requires
+        decomp_on(ts, a, b, c, r, xl),
+        ts.len() == 81,
+        r <= a.len(),
+        xl <= 512,
+        forall|t: int| 0 <= t < r ==> #[trigger] a[t] < xl,
+        outer_slices_zero(ts, xl),
+    ensures
+        is_decomp32(ts, a, b, c, r),
+{
+    assert forall|x: int, y: int| 0 <= x < 9 && 0 <= y < 9 implies #[trigger] trow(ts, x, y) == tsum(
+        sterm(a, b, c, x, y),
+        0,
+        r,
+    ) by {
+        let k = unit16(x);
+        let xu = x as u16;
+        assert(xu < 9 ==> 1u16 <= (1u16 << xu) && (1u16 << xu) <= 256u16) by (bit_vector);
+        if (k as int) < xl {
+            // X = e_x is a functional of the search
+            assert(tx(ts, k, y) == tsum(fterm(a, b, c, k, y), 0, r));
+            lemma_comb_single(tcol(ts, y), x, 9);
+            assert(tx(ts, k, y) == trow(ts, x, y));
+            assert forall|t: int| 0 <= t < r implies #[trigger] fterm(a, b, c, k, y)(t) == sterm(a, b, c, x, y)(t) by {
+                lemma_dotn_unit(a[t], x, 9);
+            }
+            lemma_tsum_agree(fterm(a, b, c, k, y), sterm(a, b, c, x, y), 0, r);
+        } else {
+            // no first factor has bit x, and slice x of the target is zero
+            assert forall|t: int| 0 <= t < r implies #[trigger] sterm(a, b, c, x, y)(t) == 0u16 by {
+                let at = a[t];
+                assert(at < (1u16 << xu) && xu < 16 ==> (at >> xu) & 1u16 == 0u16) by (bit_vector);
+            }
+            lemma_tsum_zero(sterm(a, b, c, x, y), 0, r);
+        }
+    }
+}
+
 pub proof fn lemma_sel_xor(p: bool, q: bool, c: u16)
     ensures
         (if p { c } else { 0u16 }) ^ (if q { c } else { 0u16 }) == (if p != q { c } else { 0u16 }),

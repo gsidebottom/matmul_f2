@@ -194,8 +194,8 @@ $$T_{x,y} = \sum_{t:\ a_t[x] = 1,\ b_t[y] = 1} c_t .$$
   at depth 0, and the order of terms with equal first factors.  Each rule
   is proved from the definitions; none is assumed.
 
-Result 3 (found) and 4 (aborted) carry no claim.  For result 3, ckern's
-`sol_ok` checks the scheme at run time; that check is not verified here.
+Result 4 (aborted) carries no claim.  Since 2026-12-12 result 3 (found)
+carries a claim too: see "The found side" below.
 
 ### What is verified
 
@@ -342,8 +342,150 @@ rounds of 4 passes over each family (`examples/one_kern.rs`, raw rounds in
 
 ### Not verified
 
-- ckern's `sol` copy and `sol_ok` (the check of a found scheme).
+- ckern's own `sol_ok`, the run-time check of a found scheme.  The
+  verified kernel proves its found schemes (see "The found side" below),
+  so a driver of the verified kernel does not need the check.
 - The drivers: admis, ipenum and the classes, which make the instances and
-  join the results into rank >= 23.
+  join the results into rank >= 23.  The section "The theorem of the
+  route" below states what they must give as two premises.
 - vstd's specifications (for example of `count_ones` and
   `trailing_zeros`) and the Verus toolchain are trusted.
+
+## The found side and the theorem of the route (2026-12-12)
+
+Greg: "Yes, prove the found side and write the top theorem".  Both parts
+verify with `--no-cheating`: 628 items, 0 errors, in 6.5 s.
+
+### The found side
+
+The verified kernel now keeps the scheme that it finds, as ckern does.
+The scheme is the first factors `a` with the vectors `sol_b` and
+`sol_c`.  For an instance with first factors a_0, ..., a_{r-1}, the
+postcondition of `Kern::solve` now gives both directions:
+
+$$\mathrm{solve}\in\{0,1,2\}\ \Longrightarrow\ \text{no nonzero } b_t,\,c_t \text{ give } \sum_{t<r} a_t\otimes b_t\otimes c_t = T,$$
+
+$$\mathrm{solve}=3\ \Longrightarrow\ \sum_{t<r} a_t\otimes \mathrm{sol\_b}_t\otimes \mathrm{sol\_c}_t = T,\ \text{with every } \mathrm{sol\_b}_t \text{ and } \mathrm{sol\_c}_t \text{ nonzero}.$$
+
+- The search reaches a leaf when it has assigned every term.  At a leaf
+  where every residual is zero, it copies its pairs into the scheme, as
+  ckern copies them into `sol`.
+- `lemma_leaf_found` (`ksearch.rs`) turns the zero residuals into T(X)
+  for every functional X of the search.  `lemma_decomp_on_full`
+  (`kterm.rs`) turns T(X) at the unit vectors into the 81 rows of T.
+- The second claim has one condition: every slice of T whose unit
+  vector is not below xl is zero.  With xl = 512, as for <3,3,3>, the
+  condition always holds.  ckern and vs_ckern choose xl so that it
+  holds for their smaller targets too.
+- The search is unchanged.  `load` empties the scheme, as ckern's `load`
+  empties `sol`.  The change adds 202 verified lines.
+
+**The tests** (`runs/found_side`, `run_found_tests.sh`).  These are the 20
+tests of ckern's scheme print and the leaves of class 436 from its
+regate (`../kernel/runs/scheme_print_2026-12-12`), run through
+`examples/vs_ckern.rs`.  vs_ckern now checks each scheme of
+the verified kernel against the 729 entries of the target, and compares
+it with ckern's scheme.  It also takes ckern's options `--E` and
+`--maxnodes`.
+
+| Tests | Instances | Result, the same for both kernels | Nodes |
+|---|---|---|---|
+| Laderman, also with `--E 0`, and Tomar's 12 positive controls | 14 | 1 scheme each | 32 each for Laderman, 24 to 923 for the controls |
+| Laderman's first factors (`la_r23`), and 4 quotients with `--E` | 5 | 1 scheme each | 25, 32, 32, 4,516,450 and 39 |
+| The 23 sets of 22 of Laderman's first factors (`la_drop22`) | 23 | 19 refuted by the hyperplane count, 4 by the root test | 0 |
+| The leaves of the plane cap of class 436, `--E 1,34,80`, at most 300,000 nodes | 1,253 | 83 schemes; 1,156 refuted by the search and 8 by the root test; 6 stopped at the cap | 10,322,967 |
+
+- In every test, the two kernels gave the same verdict and the same node
+  count on every instance.
+- All 102 schemes of the verified kernel passed the check of the 729
+  entries.  Each one is equal to ckern's scheme.
+- Negative controls: Verus rejected each of 7 bugs:
+  - the scheme's b copied from c;
+  - a leaf test that skips the last functional, or row 8;
+  - a found scheme that keeps the old vectors;
+  - the decomposition claimed without the condition on the slices;
+  - the lemma without the condition a_t < xl;
+  - the unit vector of i taken as i.
+
+### The theorem of the route
+
+`src/top.rs` states the rank bound in Verus.  It proves the bound from
+two named premises, so the premises list what is still open.
+
+**The statement.**
+- `is_mm3(ts)`: ts holds the 81 rows of <3,3,3> as ckern builds it.
+  Entry (3i+j, 3j+k, 3k+i) is 1 for i, j, k < 3, and every other entry
+  is 0.
+- `decomp_of(ts, a, b, c, r)`: r terms of 9-bit vectors whose sum is
+  ts.  Zero vectors are allowed.
+- `rank_le(ts, r)`: some decomposition of ts has r terms.
+- `rank_ge_23()`, the theorem: for every ts with `is_mm3(ts)` and every
+  r <= 22, `rank_le(ts, r)` is false.
+
+**The premises.**  `parts(p)` is the set of instances that the programs
+of part p give to the kernel.  The 5 parts are those of the table "What
+is here" in the repository's README: case II without the line cap,
+cases I and I', the point, and the two sets of class raises.
+
+1. `reduction(parts)`: every decomposition of <3,3,3> into at most 22
+   terms with no zero factor gives a completion of an instance of some
+   part.
+2. `refuted(parts(p))`, for each part p: no instance of part p has a
+   completion.
+
+`theorem_rank_ge_23` proves `rank_ge_23()` from the two premises.  It
+first removes every term with a zero factor (`lemma_drop_zero_terms`).
+
+**What is proved, and what is open:**
+
+| Piece | State |
+|---|---|
+| The <3,3,3> of the statement is ckern's target | proved for every tt that passes `check_mm3` (`lemma_target_mm3`); ckern's 729 entries pass |
+| Terms with a zero factor can be removed | proved (`lemma_drop_zero_terms`) |
+| The theorem from the two premises | proved (`theorem_rank_ge_23`) |
+| One instance has no completion, at the verdicts 0, 1 and 2 | proved (`Kern::solve`) |
+| No instance of a list has a completion, on one target | proved (`refute_all`, and `refute_all_mm3` for <3,3,3>) |
+| A found scheme is a decomposition | proved (`Kern::solve`, verdict 3) |
+| Premise 1, its mathematics: the classes of Rudich and Rousseau's table and their bounds, the capacities, and the cases I, I' and II | open here; Tomar's Lean development proves it for his route |
+| Premise 1, its enumerations: admis, the two ipenum programs and `decode_lean_ip.py` | open |
+| Premise 2: each program gave every instance of its part to the kernel | open |
+| Verus, vstd's specifications, the Rust compiler, and the reading of instance files | trusted |
+
+- Tomar's final theorem `R22B.rank_ge_23` comes from
+  `R22B.FinalRun.rankGe23_cases`.  Its hypotheses include a line cap and
+  an L479 tier.  This route searches case II without the line cap and
+  has no L479 tier.  So the mathematics of its premise 1 is not exactly
+  the one that his Lean development proves.
+- `refute_all` is the step that a verified driver would take: it runs
+  `Kern::solve` on a list of instances and proves premise 2 for that
+  list.  The programs of the route still use ckern, not this step.
+
+**Run-time controls** (`examples/top_check.rs`, `runs/found_side/top_check.out`):
+- `check_mm3` accepts ckern's 729 entries of <3,3,3>.  It refuses each
+  of the 729 copies with one entry changed.
+- `refute_all_mm3` returns true on the 23 sets of 22 of Laderman's first
+  factors, and false on all 23 of them.
+- `solve` finds a scheme for Laderman's 23 first factors in 25 nodes.
+  The scheme passes the check of the 729 entries.
+- So the definitions are not empty: ckern's target passes `check_mm3`,
+  and the verdict 3 gives it a decomposition into 23 terms.
+
+**Negative controls.**  Verus rejected each of 10 bugs planted in
+`top.rs`:
+- the theorem without premise 2 or without premise 1;
+- premise 2 for 4 parts only, or premise 1 for 21 terms only;
+- a removal of zero terms that removes none;
+- the sum lemma without its zero term;
+- the bit lemma without bit 8, once in a proof step and once in its
+  bit-vector claim;
+- `check_mm3` without its test;
+- `refute_all` that accepts a found scheme.
+
+**Effort.**
+
+| Part | Verified lines | Items after it | My time | Failed Verus runs |
+|---|---|---|---|---|
+| The found side | 202 | 612 | 20:28 to 20:42, with the tests | 0 |
+| The theorem of the route | 392 | 628 | 20:42 to 20:50, with the controls | 0 |
+
+The crate now has 11,256 verified lines, without blanks and comments.

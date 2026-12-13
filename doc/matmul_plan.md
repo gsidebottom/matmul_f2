@@ -15,6 +15,35 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE VERIFIED KERNEL PROVES ITS FOUND SCHEMES, AND THE RANK BOUND IS
+  STATED IN VERUS FROM TWO NAMED PREMISES (2026-12-12, 20:50; matmul_f2
+  session)**: Greg: "Yes, prove the found side and write the top theorem"
+  (after he asked whether there is a Verus statement of the rank bound,
+  and a proof that the code refutes rank r or builds a scheme). FOUND
+  SIDE: the leaf copies its pairs into sol_b and sol_c (ckern's sol);
+  solve now proves verdict 3: the scheme gives T(X) for every functional
+  X, and it is a decomposition of T when every slice whose unit vector is
+  not below xl is zero (always for xl = 512); 612 items, 0 errors at the
+  first run; 7 negative controls rejected. TESTS
+  (verus_ckern/runs/found_side): ckern's 20 scheme-print tests and the 1,253
+  leaves of class 436 through vs_ckern (now with --E, --maxnodes and a check of every scheme): equal
+  verdicts and node counts everywhere; 102 schemes, all pass the check of
+  the 729 entries and equal ckern's (83 in the plane-cap leaves of class
+  436, 10,322,967 nodes). TOP THEOREM (verus_ckern/src/top.rs): is_mm3,
+  decomp_of, rank_le and rank_ge_23 in Verus; theorem_rank_ge_23 from
+  premise 1, reduction(parts) (a decomposition of <3,3,3> into at most 22
+  terms with no zero factor gives a completion of an instance of one of
+  the 5 parts of the route), and premise 2, refuted(parts(p)) (no
+  instance of part p has a completion). Proved: lemma_drop_zero_terms;
+  check_mm3 with lemma_target_mm3 (ckern's tt passes, all 729 one-entry
+  changes fail); refute_all and refute_all_mm3 (premise 2 for a list of
+  instances). Open: premise 1 (Tomar's mathematics, checked in his Lean
+  development for his route with the line cap and the L479 tier, and the
+  enumerations of admis, the ipenum programs and decode_lean_ip.py), and
+  the drivers' share of premise 2. 628 items; 10 negative controls
+  rejected; 594 verified lines more (11,256); 22 minutes, no failed
+  Verus run. Committed and pushed 2026-12-12 on Greg's "Yes, commit and
+  push".
 - **CKERN SHARES THE INSTANCES OF A FILE AMONG ITS THREADS: THE 22 HARD
   FILES OF THE ROUTE TAKE 415 S OF WALL TIME, NOT 1,787; SAME NODE FILES
   EVERYWHERE (2026-12-12, 14:43; matmul_f2 side session, Greg: "Yes,

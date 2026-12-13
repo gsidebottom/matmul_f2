@@ -13,7 +13,9 @@ a_0 .. a_{r-1} (r <= 32), after `load`:
 2. `root_alive` returns false: no completion exists (his root test).
 3. `dfs(0)` returns with `found == false` and `aborted == false`: no
    completion exists.
-4. `found == true`: `sol` is a decomposition of T.
+4. `found == true`: `sol` is a decomposition of T.  Done 2026-12-12 in stage 10: the scheme is `sol_b` and
+   `sol_c` with the first factors `a`; it gives T(X) for every functional X, and it is a decomposition of T
+   when every slice whose unit vector is not below xl is zero (always for xl = 512).
 
 A completion is b_l, c_l, nonzero 9-bit vectors, with
 sum_l a_l (x) b_l (x) c_l = T.
@@ -31,6 +33,8 @@ sum_l a_l (x) b_l (x) c_l = T.
 | 7 | the tables and the target: hyp0, gl3, orbit_min, tx and txt, info0, col0 and row0, xs_of and xs_mask; load; root_alive | done 2026-12-12 (target.rs, kload.rs) without gl3 and orbit_min (stage 6): `solve` proves the theorem without the symmetry and the group order; equal to ckern (symmetry off) in verdicts on 23,000 instances and in nodes on the 16,086 with distinct first factors (runs/stage7_vs_ckern) |
 | 8 | the verified kernel against ckern: node counts on samples, and time | done 2026-12-12 01:15: equal nodes and verdicts on both gate families; 4 to 12% slower than ckern (runs/stage8_vs_ckern) |
 | 9 | closing the gap (Greg: "Yes, commit and push, then close the gap"): no vector made per call or per instance; the loops over a term's functionals read the list through a reference of their own | done 2026-12-12 (changes 7, 12, 15 to 17): 603 items; equal nodes and verdicts on the three gate families; 1.1% slower on the full tensor, 0.8% on class 460 (20k), 0.7% on all of class 460 (runs/gap_vs_ckern) |
+| 10 | the found side (Greg: "Yes, prove the found side and write the top theorem"): the leaf copies its pairs into `sol_b` and `sol_c` (ckern's `sol`); `solve` proves the verdict 3 | done 2026-12-12 20:42: 612 items, 0 errors at the first run; 7 negative controls rejected; the 20 tests of ckern's scheme print and the 1,253 leaves of class 436 through vs_ckern: equal verdicts and nodes, 102 schemes that pass the check of the 729 entries and equal ckern's (runs/found_side) |
+| 11 | the theorem of the route (`top.rs`): <3,3,3>, decompositions and rank_ge_23 in Verus, proved from two named premises (the reduction; each part's instances refuted); `lemma_drop_zero_terms`, `check_mm3` with `lemma_target_mm3`, `refute_all`, `refute_all_mm3` | done 2026-12-12 20:50: 628 items, 0 errors at the first runs; 10 negative controls rejected; run-time controls in runs/found_side/top_check.out |
 
 ## Decisions
 

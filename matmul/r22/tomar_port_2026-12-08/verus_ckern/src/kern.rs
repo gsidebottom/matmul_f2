@@ -33,6 +33,9 @@ pub struct Kern {
     pub maxnodes: u64,
     pub aborted: bool,
     pub found: bool,
+    /// The scheme found (ckern's sol without the first factors): term l is (a[l], sol_b[l], sol_c[l]).
+    pub sol_b: Vec<u16>,
+    pub sol_c: Vec<u16>,
     pub grp: Vec<u8>,
     pub gsz: Vec<u8>,
     pub killer: Vec<u8>,
@@ -143,6 +146,8 @@ impl Kern {
         &&& self.maxnodes == other.maxnodes
         &&& self.aborted == other.aborted
         &&& self.found == other.found
+        &&& self.sol_b@ == other.sol_b@
+        &&& self.sol_c@ == other.sol_c@
         &&& self.grp@ == other.grp@
         &&& self.gsz@ == other.gsz@
         &&& self.killer@ == other.killer@
@@ -980,6 +985,8 @@ impl Kern {
             final(self).nodes == old(self).nodes,
             final(self).maxnodes == old(self).maxnodes,
             final(self).found == old(self).found,
+            final(self).sol_b@ == old(self).sol_b@,
+            final(self).sol_c@ == old(self).sol_c@,
             final(self).aborted == old(self).aborted,
             final(self).fast_dead == old(self).fast_dead,
             final(self).nw == old(self).nw,
@@ -1159,6 +1166,8 @@ impl Kern {
             final(self).nodes == old(self).nodes,
             final(self).maxnodes == old(self).maxnodes,
             final(self).found == old(self).found,
+            final(self).sol_b@ == old(self).sol_b@,
+            final(self).sol_c@ == old(self).sol_c@,
             final(self).aborted == old(self).aborted,
             final(self).fast_dead == old(self).fast_dead,
             final(self).nw == old(self).nw,

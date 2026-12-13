@@ -216,6 +216,8 @@ impl Kern {
             maxnodes: u64::MAX,
             aborted: false,
             found: false,
+            sol_b: Vec::with_capacity(32),
+            sol_c: Vec::with_capacity(32),
             grp: Vec::with_capacity(32),
             gsz: Vec::with_capacity(32),
             killer,
@@ -317,6 +319,8 @@ impl Kern {
         self.nodes = 0;
         self.aborted = false;
         self.found = false;
+        self.sol_b.clear();
+        self.sol_c.clear();
         proof {
             assert forall|t: int| self.r <= t < 32 implies !#[trigger] abit(self.assigned, t) by {
                 lemma_abit0(t);
@@ -808,6 +812,22 @@ impl Kern {
                     c2,
                     inst.len() as int,
                 ),
+            v == 3 ==> final(self).sol_valid(),
+            v == 3 ==> decomp_on(
+                old(self).tg.ts@,
+                inst@,
+                final(self).sol_b@,
+                final(self).sol_c@,
+                inst.len() as int,
+                old(self).tg.xl as int,
+            ),
+            v == 3 && outer_slices_zero(old(self).tg.ts@, old(self).tg.xl as int) ==> is_decomp32(
+                old(self).tg.ts@,
+                inst@,
+                final(self).sol_b@,
+                final(self).sol_c@,
+                inst.len() as int,
+            ),
     {
         let ghost t0 = self.tg;
         if !self.load(inst) {
@@ -847,6 +867,18 @@ impl Kern {
         }
         self.dfs(0);
         if self.found {
+            proof {
+                if outer_slices_zero(self.tg.ts@, self.tg.xl as int) {
+                    lemma_decomp_on_full(
+                        self.tg.ts@,
+                        self.a@,
+                        self.sol_b@,
+                        self.sol_c@,
+                        self.r as int,
+                        self.tg.xl as int,
+                    );
+                }
+            }
             3
         } else if self.aborted {
             4

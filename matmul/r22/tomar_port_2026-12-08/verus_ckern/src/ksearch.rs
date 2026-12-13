@@ -13,6 +13,8 @@ use crate::resid::among;
 #[cfg(verus_keep_ghost)]
 use crate::tensor::dot;
 #[cfg(verus_keep_ghost)]
+use crate::tensor::tx;
+#[cfg(verus_keep_ghost)]
 use crate::sym::*;
 #[cfg(verus_keep_ghost)]
 use crate::bits::mbit;
@@ -446,6 +448,44 @@ impl Kern {
         &&& self.prev.len() == other.prev.len()
         &&& forall|j: int| 0 <= j < (other.dep@ + 1) * other.tg.xl ==> #[trigger] self.prev[j] == other.prev[j]
     }
+    /// The scheme found: the first factors with sol_b and sol_c give T(X) for every functional X of the target.
+    pub open spec fn sol_valid(&self) -> bool {
+        decomp_on(self.tg.ts@, self.a@, self.sol_b@, self.sol_c@, self.r as int, self.tg.xl as int)
+    }
+
+    /// When every term is assigned and every residual is zero, the assigned pairs give T(X) for every functional X.
+    proof fn lemma_leaf_found(&self)
+        requires
+            self.state_ok(),
+            forall|t: int| 0 <= t < self.r ==> #[trigger] abit(self.assigned, t),
+            forall|x2: int, y2: int| 1 <= x2 < self.tg.xl && 0 <= y2 < 9 ==> #[trigger] self.res[x2]@[y2] == 0u16,
+        ensures
+            decomp_on(self.tg.ts@, self.a@, self.bsel@, self.csel@, self.r as int, self.tg.xl as int),
+    {
+        let r = self.r as int;
+        assert forall|xx: u16, y: int| 1 <= xx < self.tg.xl && 0 <= y < 9 implies #[trigger] tx(self.tg.ts@, xx, y) == tsum(
+            fterm(self.a@, self.bsel@, self.csel@, xx, y),
+            0,
+            r,
+        ) by {
+            assert(self.x_ok(xx as int));
+            assert(self.res[xx as int]@[y] == 0u16);
+            let f = aterm(self.a@, self.bsel@, self.csel@, self.assigned, true, xx, y);
+            let g = fterm(self.a@, self.bsel@, self.csel@, xx, y);
+            assert forall|t: int| 0 <= t < r implies #[trigger] f(t) == g(t) by {
+                assert(abit(self.assigned, t));
+            }
+            lemma_tsum_agree(f, g, 0, r);
+            let p = tx(self.tg.ts@, xx, y);
+            let q = tsum(f, 0, r);
+            assert(self.res[xx as int]@[y] == p ^ q);
+            assert(p ^ q == 0u16 ==> p == q) by (bit_vector);
+        }
+        assert forall|t: int| 0 <= t < r implies 1 <= #[trigger] self.bsel@[t] < 512 && 1 <= self.csel@[t] < 512 by {
+            assert(abit(self.assigned, t));
+        }
+    }
+
     /// When every term is assigned, a nonzero residual leaves no decomposition.
     proof fn lemma_leaf(&self, x: int, y: int)
         requires
@@ -510,6 +550,8 @@ impl Kern {
             final(self).cache_ok(),
             final(self).same_core(old(self)),
             final(self).found == old(self).found,
+            final(self).sol_b@ == old(self).sol_b@,
+            final(self).sol_c@ == old(self).sol_c@,
             final(self).aborted == old(self).aborted,
             final(self).nodes == old(self).nodes,
             final(self).maxnodes == old(self).maxnodes,
@@ -739,11 +781,13 @@ impl Kern {
             !abit(old(self).assigned, l as int),
             1 <= b < 512,
             1 <= c < 512,
+            old(self).found ==> old(self).sol_valid(),
         ensures
             final(self).state_ok(),
             final(self).cache_ok(),
             final(self).frame(old(self)),
             final(self).restored(old(self)),
+            final(self).found ==> final(self).sol_valid(),
             !final(self).found && !final(self).aborted ==> forall|b2: Seq<u16>, c2: Seq<u16>| #[trigger]
                 completes32(old(self).bsel@, old(self).csel@, old(self).assigned, b2, c2, old(self).r as int) && sorted(
                     old(self).a@,
@@ -915,12 +959,14 @@ impl Kern {
             old(self).cache_ok(),
             old(self).dep@ == depth,
             depth + nfree(old(self).assigned, old(self).r as int) == old(self).r,
+            old(self).found ==> old(self).sol_valid(),
         ensures
             final(self).state_ok(),
             final(self).cache_ok(),
             final(self).frame(old(self)),
             final(self).restored(old(self)),
             !final(self).found && !final(self).aborted ==> old(self).no_sorted_completion(),
+            final(self).found ==> final(self).sol_valid(),
         decreases 2 * (old(self).r - depth) + 1,
     {
         if self.aborted || self.found {
@@ -961,9 +1007,14 @@ impl Kern {
                 invariant
                     1 <= x <= self.tg.xl,
                     forall|t: int| 0 <= t < self.r ==> #[trigger] abit(self.assigned, t),
+                    forall|x2: int, y2: int| 1 <= x2 < x && 0 <= y2 < 9 ==> #[trigger] self.res[x2]@[y2] == 0u16,
                 decreases self.tg.xl - x,
             {
-                for y in 0..9 {
+                for y in 0..9
+                    invariant
+                        1 <= x < self.tg.xl,
+                        forall|y2: int| 0 <= y2 < y ==> #[trigger] self.res[x as int]@[y2] == 0u16,
+                {
                     if self.res[x][y] != 0 {
                         proof {
                             self.lemma_leaf(x as int, y as int);
@@ -971,9 +1022,45 @@ impl Kern {
                         return;
                     }
                 }
+                proof {
+                    assert forall|x2: int, y2: int| 1 <= x2 < x + 1 && 0 <= y2 < 9 implies #[trigger] self.res[x2]@[y2]
+                        == 0u16 by {
+                        if x2 < x {
+                        }
+                    }
+                }
                 x = x + 1;
             }
+            // ckern's copy of the scheme (sol), without the first factors
+            let mut sb: Vec<u16> = Vec::new();
+            let mut sc: Vec<u16> = Vec::new();
+            let mut l: usize = 0;
+            while l < r
+                invariant
+                    l <= r,
+                    r == self.r,
+                    self.bsel.len() == r,
+                    self.csel.len() == r,
+                    sb@ == self.bsel@.subrange(0, l as int),
+                    sc@ == self.csel@.subrange(0, l as int),
+                decreases r - l,
+            {
+                sb.push(self.bsel[l]);
+                sc.push(self.csel[l]);
+                proof {
+                    assert(self.bsel@.subrange(0, l as int + 1) =~= self.bsel@.subrange(0, l as int).push(self.bsel@[l as int]));
+                    assert(self.csel@.subrange(0, l as int + 1) =~= self.csel@.subrange(0, l as int).push(self.csel@[l as int]));
+                }
+                l = l + 1;
+            }
+            proof {
+                assert(sb@ =~= self.bsel@);
+                assert(sc@ =~= self.csel@);
+                self.lemma_leaf_found();
+            }
             self.found = true;
+            self.sol_b = sb;
+            self.sol_c = sc;
             proof {
                 s_in.lemma_same_data(self);
                 s_in.lemma_cache_same(self);
@@ -1038,6 +1125,7 @@ impl Kern {
                 self.frame(&s0),
                 self.restored(&s0),
                 self.dep@ == depth,
+                self.found ==> self.sol_valid(),
                 !abit(asg0, l as int),
                 depth + nfree(asg0, r as int) == r,
                 forall|j: int| 0 <= j < cands.len() ==> 1 <= (#[trigger] cands@[j]).0 < 512 && 1 <= cands@[j].1 < 512,

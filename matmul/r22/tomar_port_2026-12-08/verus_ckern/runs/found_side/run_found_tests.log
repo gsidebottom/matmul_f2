@@ -1,0 +1,148 @@
+== lader: lader.a 
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 32 verified 32
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== lader_e0: lader.a --E 0
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 32 verified 32
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== pos0: pos0.a --target $C/pos0.t
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 35 verified 35
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== pos1: pos1.a --target $C/pos1.t
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 923 verified 923
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== pos2: pos2.a --target $C/pos2.t
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 203 verified 203
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== pos3: pos3.a --target $C/pos3.t
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 43 verified 43
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== pos4: pos4.a --target $C/pos4.t
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 43 verified 43
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== pos5: pos5.a --target $C/pos5.t
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 54 verified 54
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== pos6: pos6.a --target $C/pos6.t
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 26 verified 26
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== pos7: pos7.a --target $C/pos7.t
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 312 verified 312
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== pos8: pos8.a --target $C/pos8.t
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 36 verified 36
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== pos9: pos9.a --target $C/pos9.t
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 59 verified 59
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== pos10: pos10.a --target $C/pos10.t
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 24 verified 24
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== pos11: pos11.a --target $C/pos11.t
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 87 verified 87
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== la_r23: la_r23.txt 
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 25 verified 25; with repeats: nodes ckern 0 verified 0
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== la_drop22: la_drop22.txt 
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [19, 4, 0, 0, 0], verified [19, 4, 0, 0, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 0 verified 0
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 0 pass the check of the 729 entries, 0 fail; 0 equal to ckern's, 0 other
+== la_e1_r22: la_e1_r22.txt --E 1
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 32 verified 32
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== la_e1_r22_reps: la_e1_r22_reps.txt --E 1
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 32 verified 32
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== la_e12_r21: la_e12_r21.txt --E 1,2
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 4516450 verified 4516450
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== la_e124_r20: la_e124_r20.txt --E 1,2,4
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 39 verified 39
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+== cap436_hard: cap436_leaves_two_jobs.txt --E 1,34,80 --maxnodes 300000
+   exit 0
+   verdicts (hyperplane, root, search, found, aborted): ckern [0, 8, 1156, 83, 6], verified [0, 8, 1156, 83, 6]
+   distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 10322967 verified 10322967
+   instances with another verdict or node count: 0
+   instances with another verdict (UNSAT, SAT, abort): 0
+   schemes of the verified kernel: 83 pass the check of the 729 entries, 0 fail; 83 equal to ckern's, 0 other
+DONE

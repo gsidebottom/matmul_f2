@@ -40,3 +40,4 @@ pub mod kload;
 pub mod order;
 pub mod sym;
 pub mod symtab;
+pub mod top;

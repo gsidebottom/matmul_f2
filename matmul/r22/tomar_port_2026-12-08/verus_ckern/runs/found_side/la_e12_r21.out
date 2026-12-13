@@ -1,0 +1,8 @@
+symmetry: asked true, verified target true
+instances 1 (distinct first factors 0, with repeats 1, skipped 0), xl 128
+verdicts (hyperplane, root, search, found, aborted): ckern [0, 0, 0, 1, 0], verified [0, 0, 0, 1, 0]
+distinct: nodes ckern 0 verified 0; with repeats: nodes ckern 4516450 verified 4516450
+instances with another verdict or node count: 0
+instances with another verdict (UNSAT, SAT, abort): 0
+schemes of the verified kernel: 1 pass the check of the 729 entries, 0 fail; 1 equal to ckern's, 0 other
+time: ckern 18.972 s, verified 19.459 s

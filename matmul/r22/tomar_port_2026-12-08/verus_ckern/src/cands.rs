@@ -210,6 +210,8 @@ impl Kern {
         &&& self.maxnodes == other.maxnodes
         &&& self.aborted == other.aborted
         &&& self.found == other.found
+        &&& self.sol_b@ == other.sol_b@
+        &&& self.sol_c@ == other.sol_c@
         &&& self.killer@ == other.killer@
         &&& self.fast_dead == other.fast_dead
     }
