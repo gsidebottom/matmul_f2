@@ -15,6 +15,33 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **STEP 3 STARTED: IPENUM'S SEARCH VERIFIED WITH VERUS, CANONICITY
+  TEST INCLUDED; SAME NODES AND SOLUTIONS AS IPENUM ON THE 66 SMALL
+  CLASSES AND ON CLASS 460 (2026-12-12, 21:40; matmul_f2 session)**:
+  Greg: "Start step 3: verify the ipenum programs with Verus". The route
+  runs one ipenum, classes/ipenum.rs (point and class raises; --split,
+  threads, --complete --E, --maxnodes, --hard-out; never --dual).
+  verus_ckern/PLAN_ipenum.md: 8 stages; 1 to 3 done. STAGE 1
+  (ip_bits.rs, ip_spec.rs, ip_seq.rs): 256-element sets as the route's
+  builds, count_ones = number of set bits (from vstd's nat_count_ones),
+  a strictly increasing sequence inside a set has at most its count of
+  terms; the IP over elements (first-copy rule, row capacities). STAGE 2
+  (ip_search.rs): candidates, forb, pool, count test, rows that can
+  still bind and the look-ahead; dfs proved complete. STAGE 3
+  (ip_canon.rs): sets ordered by the least element of the symmetric
+  difference, canonical = no listed g gives a smaller image; first_diff;
+  canon_child with a proof for each of ipenum's cases (the in_image case
+  needs a pigeonhole step: |g(S)| = |S|); dfs proved to reach every
+  feasible canonical solution. 741 items; 3,031 verified lines in the
+  ip modules (crate 14,292); 7 + 9 negative controls rejected. RUNS
+  (verus_ckern/runs/ipenum_stages_1_3, examples/ipenum_v.rs with a copy
+  of ipenum's load_model): equal nodes and solutions with ipenum on all
+  66 small classes, with and without their group (up to 167,269,565
+  nodes without the group, class 303), and on class 460: 10,989,005
+  nodes and 2,037,189 solutions, his leaves. 21:00 to 21:40, 14 failed
+  Verus runs. Next: stage 4, the model from the parsed IP. Committed
+  and pushed 2026-12-12 on Greg's "Yes, commit and push, then go on
+  with stage 4".
 - **THE VERIFIED KERNEL PROVES ITS FOUND SCHEMES, AND THE RANK BOUND IS
   STATED IN VERUS FROM TWO NAMED PREMISES (2026-12-12, 20:50; matmul_f2
   session)**: Greg: "Yes, prove the found side and write the top theorem"

@@ -489,3 +489,52 @@ first removes every term with a zero factor (`lemma_drop_zero_terms`).
 | The theorem of the route | 392 | 628 | 20:42 to 20:50, with the controls | 0 |
 
 The crate now has 11,256 verified lines, without blanks and comments.
+
+## ipenum (step 3, started 2026-12-12)
+
+Greg: "Start step 3: verify the ipenum programs with Verus".  The route
+runs one ipenum, `../classes/ipenum.rs`, for the point and for both sets
+of class raises.  `PLAN_ipenum.md` has 8 stages.  Stages 1 to 3 are
+done: the search itself is verified.
+
+**The theorem so far** (`IpSearch::dfs`, `src/ip_search.rs`).  Every
+solution of the IP that extends the prefix, and that is canonical for
+the listed group elements, reaches a leaf.
+- A solution is a strictly increasing sequence of R elements, the copies
+  of the labels.  Its copies of a label come first copy first, and it
+  has at most cap(U) elements in each row U.
+- Two sets compare by the least element of their symmetric difference:
+  the set that holds it is the smaller.  A solution is canonical when no
+  listed group element maps it to a smaller set.
+
+**What is verified:**
+- ipenum's tests, in its order: too few elements left in the pool, the
+  canonicity test, and the look-ahead on the rows that can still bind.
+  `--dual` is left out, because the route never used it.
+- The pool and `forb`: what a candidate forbids is exactly the union of
+  the rows with one place left that hold it.
+- The live list of the canonicity test (`src/ip_canon.rs`).  Each kept
+  entry is right for the child.  A dropped group element makes no
+  completion non-canonical.  A refuted child has no canonical
+  completion.  One step needs a count: a set and its image under a group
+  element have the same size.
+- The counts (`src/ip_bits.rs`): `count_ones` of a word is the number of
+  its set bits.  A strictly increasing sequence inside a set has at most
+  as many terms as the set has elements.
+
+**Checks:**
+- Negative controls: Verus rejected each of 7 planted bugs in stage 2
+  and 9 in stage 3.  The ninth ignores a refutation by the canonicity
+  test.  It fails where the child needs its complete live list: the test
+  completes that list only when it passes.
+- Runs (`runs/ipenum_stages_1_3`, `examples/ipenum_v.rs`): the verified
+  search and ipenum give the same nodes and solutions on all 66 small
+  classes, with their group (stage 3) and without it (stage 2).
+- On class 460, the gate, both give 10,989,005 nodes and 2,037,189
+  solutions, Tomar's number of leaves.
+- In these runs, a copy of ipenum's `load_model` builds the model.
+  Stage 4 verifies that part.
+
+**Effort:** stages 1 to 3 took 21:00 to 21:40 of my time, with 14 failed
+Verus runs.  The `ip_*.rs` modules have 3,031 verified lines, and the
+crate has 14,292.

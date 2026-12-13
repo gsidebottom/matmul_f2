@@ -41,3 +41,8 @@ pub mod order;
 pub mod sym;
 pub mod symtab;
 pub mod top;
+pub mod ip_bits;
+pub mod ip_spec;
+pub mod ip_seq;
+pub mod ip_search;
+pub mod ip_canon;

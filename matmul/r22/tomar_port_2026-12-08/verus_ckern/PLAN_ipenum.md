@@ -1,0 +1,83 @@
+# Verifying ipenum: the plan (started 2026-12-12)
+
+Greg: "Start step 3: verify the ipenum programs with Verus".  Step 3 is
+the third of the steps that the section "The theorem of the route" of
+README.md leaves open: the driver programs.  The route runs one ipenum,
+`../classes/ipenum.rs` (1,250 lines): the point (part 2 of the route) and
+both sets of class raises (parts 3 and 4) use it.  `../point/ipenum.rs`
+is its earlier copy without the kernel; the route does not run it.
+
+## What ipenum computes
+
+An instance (an "IP", Tomar's format) has labels (the nonzero cosets of a
+subspace E of the 3x3 matrices), a size R, rows (sets of labels, each
+with a capacity) and a group (permutations of the labels).  A solution
+is a multiset of R labels with at most cap(U) of its labels in each row
+U.  ipenum lists the solutions up to the group: for each orbit, the one
+whose sorted sequence is the smallest.  With `--complete --E`, every
+solution goes to the completion search at once.  Its target is <3,3,3>
+with the first factor taken modulo E, and its first factors are the
+matrices of the solution's labels.
+
+The search (`Search::dfs`) works on elements: the copies of the labels,
+in the chosen order.  A solution is a set of R elements in which the
+copies of a label come first-copy first.  At each depth it keeps:
+- the pool: the elements that a completion can still take;
+- the rows that can still bind, with what is left of their capacity;
+- the group elements that can still make a completion non-canonical
+  (`canon_child`, with the table `gsuf` of the smallest later image).
+
+It prunes a child by four tests, in this order: too few elements left
+in the pool (`cnt < need2`); the canonicity test; a row that cannot take
+what cannot go outside it (the look-ahead); and, with `--dual`, a bound
+over several rows.  The route never used `--dual`.
+
+## The theorem
+
+For an IP and a group, after the search:
+
+1. (Stage 2, without the group) Every feasible sorted sequence of R
+   elements that extends the prefix reaches a leaf.
+2. (Stage 3, with the group) Every feasible sequence that is canonical
+   for the listed group elements reaches a leaf.
+3. (Stage 5) At each leaf the verified kernel refutes the solution's
+   instance, or the leaf goes to the hard list.  So when the hard list
+   is empty, no feasible canonical solution has a completion.
+4. (Stage 7) When the group keeps the rows and their capacities, the
+   least set of each orbit is feasible and canonical.  So no feasible
+   solution has a completion.  With the hard files refuted by
+   `refute_all`, this is premise 2 of `top.rs` for the point and the
+   class raises, and the enumeration half of premise 1 for them.
+
+## Stages
+
+| Stage | Content | State |
+|---|---|---|
+| 1 | Sets of 256 elements (`M256`, as ipenum's build without `--cfg wide`): membership, the counts of members (popcount = number of members), and a strictly increasing sequence inside a set has at most its popcount of terms.  The IP over elements: sorted sequences, the first-copy rule, row counts, feasibility. | done 2026-12-12 21:14 (ip_bits.rs, ip_spec.rs, ip_seq.rs): `lemma_count_ones` (vstd's count_ones = the number of set bits), `i_pop` = the number of elements, `lemma_scount_le`; 691 items |
+| 2 | The search without the group: candidates (first copies and the next copy of the last element), `forb`, the pool, the count test, the rows that can still bind and the look-ahead; `dfs` proved complete, with leaves recorded in a ghost set. | done 2026-12-12 21:25 (ip_search.rs): 714 items; 7 negative controls rejected; `examples/ipenum_v.rs` against ipenum on the small classes with their group removed (G 0): equal nodes and solutions, up to 167,269,565 nodes (class 303) |
+| 3 | The canonicity test: the order of sets (smallest element of the symmetric difference), `first_diff`, the live list and `gsuf`, `canon_child`; no canonical feasible sequence is pruned. | done 2026-12-12 21:40 (ip_canon.rs, `dfs` in ip_search.rs): 741 items; 9 negative controls rejected; equal nodes and solutions with ipenum on the 66 small classes with their group, and on class 460: 10,989,005 nodes and 2,037,189 solutions, Tomar's leaves |
+| 4 | The model from the parsed IP: elements, the kept rows, the bounds of the labels, the group on elements, `gsuf`, `above`, `pool0`; feasibility over elements equals feasibility over labels (every row of the file, one-label rows included). | |
+| 5 | The leaves: the instance through the map mod E, the verified kernel (`Kern::solve`), the hard list. | |
+| 6 | Jobs: the split at depth D and the replay of a prefix (`run_job`) rebuild the node's state. | |
+| 7 | The theorem of ipenum in `top.rs`: the orbit argument, and premise 2 for parts 2 to 4. | |
+| 8 | Runs against ipenum: the gate of class 460 (2,037,189 solutions, his number), the point (7,409,768), the small classes; equal solution counts, check values, node counts and kernel verdicts; time. | |
+
+## Decisions
+
+- One crate: the modules `ip_*.rs` go into this crate, beside the
+  verified kernel that the leaves call.
+- Sets of 256 elements, as the route's builds (`W = 4`).  The wide build
+  (`W = 8`) can follow with the same proofs.
+- `--dual` is left out: the route never used it.
+- The driver stays outside the proof: reading the files, the threads,
+  the job files, the statistics and the time limits.  Stage 6 proves the
+  parts that a driver must call: the split and the replay.
+- The candidates, their order and every test stay as in ipenum, so the
+  solution counts and node counts can be compared exactly.
+
+## Effort, estimated before the start
+
+ipenum's model, search, canonicity test and leaf have about 470 lines
+without the driver.  At the rate of the kernel (about 11 verified lines
+for each line), that is about 5,000 verified lines.  The counting and the
+canonicity order need new mathematics, perhaps 1,000 to 2,000 lines more.
