@@ -6,12 +6,18 @@
 // With --check-model the driver also builds the model with a copy of ipenum's load_model (the driver's model
 // before stage 4) and compares the two models, field by field.
 //
+// With --complete --E e1,e2,.. (stage 5) every leaf goes to the verified kernel, as in ipenum: the target is <3,3,3>
+// with its first factor taken modulo the span of E (src/ip_leaf.rs), --maxnodes is the kernel's node limit, and
+// --hard-out FILE gets the leaves that the kernel did not refute, one a line, as the vectors of their labels (as
+// ipenum's --hard-out).  The driver also checks the value of every element against a copy of ipenum's table lt.
+//
 // usage: ipenum_v IPFILE [--order FILE | --orbit-order a,b,...] [--check-model] [--build-only]
-// output: the size of the model and the time of the build, then the nodes and leaves of the search and its time.
+//                [--complete --E e1,e2,.. [--maxnodes N] [--hard-out FILE]]
+// output: the size of the model and the time of the build, then the nodes and leaves of the search and its time,
+// and with --complete the counts of the completion search, in ipenum's words.
 use ckern_verified::ip_bits::M256;
 use ckern_verified::ip_build::{build, IpFile};
-use ckern_verified::ip_canon::IpCanon;
-use ckern_verified::ip_search::IpSearch;
+use ckern_verified::ip_leaf::{run_search, IpLeaf};
 use ckern_verified::ip_spec::{IpModel, NONE};
 use std::collections::HashMap;
 use std::env;
@@ -27,8 +33,9 @@ fn m_set(m: &mut M256, i: usize) {
 }
 
 // The file as ipenum reads it (Tomar's format): "R r N nl", the vectors of the labels, rows "C id cap n l1 .. ln",
-// then "G ng" and ng permutations of the labels.  Every row is kept, one-label rows included.
-fn read_ip(path: &str) -> IpFile {
+// then "G ng" and ng permutations of the labels.  Every row is kept, one-label rows included.  Returns the vectors
+// of the labels too.
+fn read_ip(path: &str) -> (IpFile, Vec<u32>) {
     let txt = fs::read_to_string(path).expect("cannot read the IP file");
     let mut it = txt.lines();
     let head: Vec<&str> = it.next().unwrap().split_whitespace().collect();
@@ -66,7 +73,49 @@ fn read_ip(path: &str) -> IpFile {
             panic!("unknown line in the IP file");
         }
     }
-    IpFile { r, nl, rows, caps, perms }
+    (IpFile { r, nl, rows, caps, perms }, vecs)
+}
+
+// ipenum's table lt with --E (classes/ipenum.rs, main): a reduced basis of E, the coordinates outside its pivots,
+// and lt[a] = those coordinates of a reduced by the basis.  Only to check the values of the verified setup.
+fn ipenum_lt(e: &[u16]) -> Vec<u16> {
+    let mut lt: Vec<u16> = (0..512u16).collect();
+    let mut basis: Vec<(usize, u16)> = Vec::new();
+    for &v0 in e.iter() {
+        let mut v = v0;
+        for pb in basis.iter() {
+            if (v >> pb.0) & 1 == 1 {
+                v ^= pb.1;
+            }
+        }
+        if v != 0 {
+            let p = (15 - v.leading_zeros()) as usize;
+            for pb in basis.iter_mut() {
+                if (pb.1 >> p) & 1 == 1 {
+                    pb.1 ^= v;
+                }
+            }
+            basis.push((p, v));
+        }
+    }
+    let piv: Vec<usize> = basis.iter().map(|pb| pb.0).collect();
+    let comp: Vec<usize> = (0..9).filter(|x| !piv.contains(x)).collect();
+    for a in 0..512u16 {
+        let mut r = a;
+        for pb in basis.iter() {
+            if (r >> pb.0) & 1 == 1 {
+                r ^= pb.1;
+            }
+        }
+        let mut o = 0u16;
+        for (i2, &c) in comp.iter().enumerate() {
+            if (r >> c) & 1 == 1 {
+                o |= 1 << i2;
+            }
+        }
+        lt[a as usize] = o;
+    }
+    lt
 }
 
 // ipenum's order of the labels: the order file, or the orbits in the order given (ipenum's --orbit-order: the
@@ -256,6 +305,10 @@ fn main() {
     let mut ip_path: Option<String> = None;
     let mut check_model = false;
     let mut build_only = false;
+    let mut complete = false;
+    let mut e_list: Option<Vec<u16>> = None;
+    let mut maxnodes = u64::MAX;
+    let mut hard_file: Option<String> = None;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
@@ -269,12 +322,25 @@ fn main() {
             }
             "--check-model" => check_model = true,
             "--build-only" => build_only = true,
+            "--complete" => complete = true,
+            "--E" => {
+                i += 1;
+                e_list = Some(args[i].split(',').map(|t| t.trim().parse::<u16>().expect("bad --E")).collect());
+            }
+            "--maxnodes" => {
+                i += 1;
+                maxnodes = args[i].parse().expect("bad --maxnodes");
+            }
+            "--hard-out" => {
+                i += 1;
+                hard_file = Some(args[i].clone());
+            }
             _ => ip_path = Some(args[i].clone()),
         }
         i += 1;
     }
     let t0 = Instant::now();
-    let ip = read_ip(&ip_path.expect("no IP file"));
+    let (ip, vecs) = read_ip(&ip_path.expect("no IP file"));
     let order = label_order(&ip, &order_file, &orbit_order);
     let t_read = t0.elapsed().as_secs_f64();
     let t1 = Instant::now();
@@ -287,6 +353,7 @@ fn main() {
     };
     let t_build = t1.elapsed().as_secs_f64();
     let md = built.md;
+    let elab = built.lay.elab;
     println!(
         "model: r {}, {} labels, {} rows in the file, {} elements, {} rows that can bind, {} group elements; read {:.3} s, verified build {:.3} s",
         md.r,
@@ -312,9 +379,47 @@ fn main() {
     if build_only {
         return;
     }
+    let mut lf = if complete {
+        let e = e_list.clone().expect("--complete needs --E, the basis of the subspace");
+        let t4 = Instant::now();
+        let lf = match IpLeaf::new(&md, &elab, &vecs, &e, maxnodes) {
+            Some(lf) => lf,
+            None => {
+                println!("verified leaf setup: refused (a vector of E or of a label, the map modulo E, or r)");
+                std::process::exit(2);
+            }
+        };
+        let lt = ipenum_lt(&e);
+        let same = (0..md.nx).all(|x| lf.ival[x] == lt[(vecs[elab[x] as usize] & 511) as usize]);
+        println!(
+            "leaf setup: the quotient target has {} functionals; the value of every element is {} ipenum's lt; {:.3} s",
+            lf.kern.tg.xl - 1,
+            if same { "equal to" } else { "DIFFERENT from" },
+            t4.elapsed().as_secs_f64()
+        );
+        if !same {
+            std::process::exit(3);
+        }
+        lf
+    } else {
+        IpLeaf::counting(&md)
+    };
     let t3 = Instant::now();
-    let mut s = IpSearch::new(&md);
-    let mut cn = IpCanon::new(&md);
-    s.dfs(&md, &mut cn, 0);
+    let s = run_search(&md, &mut lf);
     println!("verified search: nodes {} leaves {} in {:.3} s", s.nodes, s.nleaves, t3.elapsed().as_secs_f64());
+    if complete {
+        println!(
+            "verified completion search on every solution: {} refuted, {} SATISFIABLE, {} over the node limit; {} nodes; {} with at most one node",
+            lf.n_unsat, lf.n_sat, lf.n_abort, lf.kn_nodes, lf.n_le1
+        );
+        if let Some(hf) = hard_file {
+            let mut out = String::new();
+            for h in lf.hard.iter() {
+                let line: Vec<String> = h.iter().map(|&x| vecs[elab[x as usize] as usize].to_string()).collect();
+                out.push_str(&line.join(","));
+                out.push('\n');
+            }
+            fs::write(&hf, out).expect("cannot write the hard file");
+        }
+    }
 }

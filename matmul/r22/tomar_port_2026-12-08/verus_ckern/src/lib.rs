@@ -47,3 +47,4 @@ pub mod ip_seq;
 pub mod ip_search;
 pub mod ip_canon;
 pub mod ip_build;
+pub mod ip_leaf;

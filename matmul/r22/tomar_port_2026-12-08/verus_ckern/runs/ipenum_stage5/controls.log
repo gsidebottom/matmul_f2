@@ -1,0 +1,18 @@
+qval_wrong_bit exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: invariant not satisfied at end of loop body at src/ip_leaf.rs:609:13
+kills_skips_first_functional exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: invariant not satisfied at end of loop body at src/ip_leaf.rs:635:13
+kills_check_dropped exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: invariant not satisfied at end of loop body at src/ip_leaf.rs:768:17
+target_transposed exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: invariant not satisfied at end of loop body at src/ip_leaf.rs:417:25
+target_slice_k_kept exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: assertion failed at src/ip_leaf.rs:428:20
+value_zero_accepted exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: invariant not satisfied at end of loop body at src/ip_leaf.rs:789:17
+value_of_label_number exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: assertion failed at src/ip_leaf.rs:809:64
+maxnodes_without_cache_lemma exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: assertion failed at src/ip_leaf.rs:849:20
+leaf_value_shifted exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: invariant not satisfied at end of loop body at src/ip_leaf.rs:936:17
+leaf_abort_counted_refuted exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: postcondition not satisfied at src/ip_leaf.rs:915:13
+leaf_hard_not_pushed exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: assertion failed at src/ip_leaf.rs:984:24
+leaf_hset_not_updated exit 1 verification results:: 824 verified, 1 errors error lines 3  | first: postcondition not satisfied at src/ip_leaf.rs:913:13
+quotient_without_contraction exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: assertion failed at src/ip_leaf.rs:132:68
+coset_without_span_lemma exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: assertion failed at src/ip_leaf.rs:221:47
+dfs_leaf_not_called exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: precondition not satisfied at src/ip_search.rs:1014:17
+noroot_abort_as_refuted exit 1 verification results:: 824 verified, 1 errors error lines 2  | first: postcondition not satisfied at src/kload.rs:915:13
+EXPECT_ACCEPT_root_test_first exit 0 verification results:: 825 verified, 0 errors error lines 0 
+DONE

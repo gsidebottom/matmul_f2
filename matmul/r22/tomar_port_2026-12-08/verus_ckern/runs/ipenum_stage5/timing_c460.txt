@@ -1,0 +1,10 @@
+# Class 460 with --complete, one thread each, his order (o_tighta), --maxnodes 1000000; ipenum (../../../classes/ipenum.rs,
+# rustc -O -C target-cpu=native) and examples/ipenum_v.rs (cargo build --release) in turn, two pairs, 2026-12-13 11:44
+# to 11:54, while other runs of compare.sh used two cores (classes 303 and 321; class 284 also, until 11:45:32, in the
+# first run of ipenum).  /usr/bin/time -l: real s, user s,
+# maximum resident set in bytes.  Every run: 10,989,005 nodes, 2,037,189 solutions, all refuted, 50,551,201 nodes
+# of the completion search, 1,168,514 solutions with at most one node.
+pair 1 ipenum: real 139.44 user 139.37 rss 3538944
+pair 1 verified: real 141.02 user 140.96 rss 3997696
+pair 2 ipenum: real 139.56 user 139.47 rss 4194304
+pair 2 verified: real 141.08 user 140.97 rss 3981312

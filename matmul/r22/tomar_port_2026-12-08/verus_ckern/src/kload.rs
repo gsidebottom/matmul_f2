@@ -890,6 +890,89 @@ impl Kern {
         }
     }
 
+    /// The kernel as ipenum calls ckern at a leaf (classes/ipenum.rs, Search::leaf): load with the hyperplane count,
+    /// then the search, without the root test.  The results and their claims are those of `solve`; 1 does not occur.
+    pub fn solve_noroot(&mut self, inst: &Vec<u16>) -> (v: u8)
+        requires
+            old(self).tg.target_ok(),
+            old(self).res.len() == old(self).tg.xl,
+            old(self).rest.len() == old(self).tg.xl,
+            old(self).u.len() == old(self).tg.xl,
+            old(self).killer.len() == 33,
+            old(self).cache_root(),
+            inst.len() <= 32,
+            forall|l: int| 0 <= l < inst.len() ==> 1 <= #[trigger] inst[l] < old(self).tg.xl,
+        ensures
+            v <= 4,
+            v != 1,
+            final(self).cache_root(),
+            final(self).tg == old(self).tg,
+            final(self).res.len() == final(self).tg.xl,
+            final(self).rest.len() == final(self).tg.xl,
+            final(self).u.len() == final(self).tg.xl,
+            final(self).killer.len() == 33,
+            final(self).maxnodes == old(self).maxnodes,
+            v <= 2 ==> forall|b2: Seq<u16>, c2: Seq<u16>|
+                b2.len() == inst.len() && c2.len() == inst.len() && (forall|t: int| 0 <= t < inst.len() ==> 1
+                    <= #[trigger] b2[t] < 512 && 1 <= c2[t] < 512) ==> !#[trigger] is_decomp32(
+                    old(self).tg.ts@,
+                    inst@,
+                    b2,
+                    c2,
+                    inst.len() as int,
+                ),
+            v == 3 ==> final(self).sol_valid(),
+            v == 3 ==> decomp_on(
+                old(self).tg.ts@,
+                inst@,
+                final(self).sol_b@,
+                final(self).sol_c@,
+                inst.len() as int,
+                old(self).tg.xl as int,
+            ),
+            v == 3 && outer_slices_zero(old(self).tg.ts@, old(self).tg.xl as int) ==> is_decomp32(
+                old(self).tg.ts@,
+                inst@,
+                final(self).sol_b@,
+                final(self).sol_c@,
+                inst.len() as int,
+            ),
+    {
+        if !self.load(inst) {
+            proof {
+                self.lemma_root_theorem(inst@);
+            }
+            return 0;
+        }
+        let ghost s0 = *self;
+        proof {
+            lemma_nfree0(self.r as int);
+        }
+        self.dfs(0);
+        if self.found {
+            proof {
+                if outer_slices_zero(self.tg.ts@, self.tg.xl as int) {
+                    lemma_decomp_on_full(
+                        self.tg.ts@,
+                        self.a@,
+                        self.sol_b@,
+                        self.sol_c@,
+                        self.r as int,
+                        self.tg.xl as int,
+                    );
+                }
+            }
+            3
+        } else if self.aborted {
+            4
+        } else {
+            proof {
+                s0.lemma_root_theorem_sorted(inst@);
+            }
+            2
+        }
+    }
+
     /// At the root (no term assigned), no sorted completion means no decomposition with nonzero b and c: a
     /// decomposition can be sorted (lemma_sort).
     proof fn lemma_root_theorem_sorted(&self, inst: Seq<u16>)

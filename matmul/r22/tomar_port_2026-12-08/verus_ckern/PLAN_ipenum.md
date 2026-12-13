@@ -57,7 +57,7 @@ For an IP and a group, after the search:
 | 2 | The search without the group: candidates (first copies and the next copy of the last element), `forb`, the pool, the count test, the rows that can still bind and the look-ahead; `dfs` proved complete, with leaves recorded in a ghost set. | done 2026-12-12 21:25 (ip_search.rs): 714 items; 7 negative controls rejected; `examples/ipenum_v.rs` against ipenum on the small classes with their group removed (G 0): equal nodes and solutions, up to 167,269,565 nodes (class 303) |
 | 3 | The canonicity test: the order of sets (smallest element of the symmetric difference), `first_diff`, the live list and `gsuf`, `canon_child`; no canonical feasible sequence is pruned. | done 2026-12-12 21:40 (ip_canon.rs, `dfs` in ip_search.rs): 741 items; 9 negative controls rejected; equal nodes and solutions with ipenum on the 66 small classes with their group, and on class 460: 10,989,005 nodes and 2,037,189 solutions, Tomar's leaves |
 | 4 | The model from the parsed IP: elements, the kept rows, the bounds of the labels, the group on elements, `gsuf`, `above`, `pool0`; feasibility over elements equals feasibility over labels (every row of the file, one-label rows included). | done 2026-12-12 23:50 (ip_build.rs): `build`, `theorem_lfeasible` (the elements of each solution over the labels are feasible) and `theorem_efeasible` (each feasible sequence is the elements of a solution over the labels); 789 items; 16 negative controls rejected, 1 accepted as planned (repeated group elements kept); the verified build accepts the 88 IPs of the route and equals ipenum's model in every field |
-| 5 | The leaves: the instance through the map mod E, the verified kernel (`Kern::solve`), the hard list. | |
+| 5 | The leaves: the instance through the map mod E, the verified kernel (`Kern::solve`), the hard list. | done 2026-12-13 12:48 (ip_leaf.rs; `Kern::solve_noroot` in kload.rs; the leaf in `dfs`): the map modulo E by functionals, linear by definition and checked at run time to send E to 0; the quotient of <3,3,3>; `lemma_quotient`, `lemma_coset`; `IpLeaf::leaf`; `theorem_leaves`; 825 items; 16 negative controls rejected, 1 accepted as planned (the root test first); on the 66 small classes and class 460 the driver gives ipenum's solutions, refutations, leaves over the node limit, kernel nodes and hard files (16,528,928 solutions in the small classes, Tomar's leaves); class 460 on one thread 141.0 s, ipenum 139.4 s |
 | 6 | Jobs: the split at depth D and the replay of a prefix (`run_job`) rebuild the node's state. | |
 | 7 | The theorem of ipenum in `top.rs`: the orbit argument, and premise 2 for parts 2 to 4. | |
 | 8 | Runs against ipenum: the gate of class 460 (2,037,189 solutions, his number), the point (7,409,768), the small classes; equal solution counts, check values, node counts and kernel verdicts; time. | |
@@ -79,6 +79,11 @@ For an IP and a group, after the search:
   over the labels would differ.  No IP of the route has one.
 - The candidates, their order and every test stay as in ipenum, so the
   solution counts and node counts can be compared exactly.
+- The leaf calls the kernel without the root test, as ipenum calls ckern
+  (`Kern::solve_noroot`).  With the root test the verdicts stay, and the
+  kernel visits fewer nodes.
+- The functionals of the map modulo E come from ipenum's computation of
+  lt.  The proofs need only the check at run time that they send E to 0.
 
 ## Effort, estimated before the start
 

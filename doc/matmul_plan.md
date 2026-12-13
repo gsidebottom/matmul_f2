@@ -15,6 +15,44 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **STEP 3, STAGE 5: IPENUM'S LEAVES VERIFIED: THE INSTANCE THROUGH THE
+  MAP MODULO E, THE VERIFIED KERNEL AND THE HARD LIST; SAME COUNTS AS
+  IPENUM ON THE 66 SMALL CLASSES AND ON CLASS 460 (2026-12-13, 12:55;
+  matmul_f2 session)**: Greg: "Yes, commit and push, then go on with
+  stage 5" (stage 4 pushed as 8e829c9). verus_ckern/src/ip_leaf.rs is
+  ipenum's leaf with --complete --E. The map modulo E is given by k
+  functionals (bit i of the image of a is dot(a, fx[i])), so it is
+  linear; the setup computes them as ipenum computes lt and checks at
+  run time that they send E to 0. quot_tt builds the quotient of <3,3,3>
+  (row y of slice i is T(fx[i]) for i < k), the kernel's target.
+  lemma_quotient: a decomposition (a, b, c) of a target gives the
+  decomposition (q(a), b, c) of its quotient; lemma_coset: two vectors
+  of one coset of E have one image. IpLeaf::leaf: the instance (the
+  image of each element's label vector) goes to Kern::solve_noroot (new
+  in kload.rs: solve without the root test, as ipenum calls ckern; with
+  the root test class 150 takes 4,008,415 kernel nodes, ipenum
+  4,010,028); a leaf that the kernel does not refute goes to the hard
+  list. dfs takes the leaf (its predicates opaque in dfs, rlimit 40).
+  theorem_leaves: for every solution over the labels whose elements are
+  canonical, its instance has no completion on the quotient, or its
+  elements are in the hard list. 825 items; ip_leaf.rs 986 verified
+  lines (ip modules 5,797, crate 17,140); 17 controls: 16 rejected, 1
+  accepted as planned (the root test first). RUNS
+  (verus_ckern/runs/ipenum_stage5; examples/ipenum_v.rs takes --complete
+  --E, --maxnodes, --hard-out): all 67 runs (the 66 small classes and
+  class 460, the route's options) give ipenum's solutions, refutations,
+  leaves over the node limit, kernel nodes and hard files; the 66 small
+  classes: 16,528,928 solutions (Tomar's leaves), 16,528,717 refuted, 211
+  over the node limit, 5,874,532,316 kernel nodes; class 460: 2,037,189
+  refuted, 50,551,201 kernel nodes; class 460 on one thread 141.0 s,
+  ipenum 139.4 s. The 67 runs took 3.0 CPU-h in 71 min: 65 classes
+  within 9 min, then classes 303 and 321 alone, one core each (3,774 and
+  4,251 s). Greg saw the idle cores; the sessions now share a load file
+  (machine_load.md in the side-session notes), and stage 6 (the split)
+  lets one class use every core. 11:15 to 12:55, 4 failed Verus runs.
+  Next: stage 6, the jobs (the split at depth D and the replay of a
+  prefix). Committed and pushed 2026-12-13 on Greg's "Yes, commit and
+  push, then go on with stage 6".
 - **STEP 3, STAGE 4: IPENUM'S MODEL BUILT BY VERIFIED CODE FROM THE IP
   FILE; ITS FEASIBLE SEQUENCES ARE EXACTLY THE SOLUTIONS OVER THE LABELS
   (2026-12-12, 23:50; matmul_f2 session)**: Greg: "Yes, commit and

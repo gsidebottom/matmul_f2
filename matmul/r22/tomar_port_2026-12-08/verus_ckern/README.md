@@ -494,8 +494,8 @@ The crate now has 11,256 verified lines, without blanks and comments.
 
 Greg: "Start step 3: verify the ipenum programs with Verus".  The route
 runs one ipenum, `../classes/ipenum.rs`, for the point and for both sets
-of class raises.  `PLAN_ipenum.md` has 8 stages.  Stages 1 to 4 are
-done: the search and the build of its model are verified.
+of class raises.  `PLAN_ipenum.md` has 8 stages.  Stages 1 to 5 are
+done: the search, the build of its model and the leaves are verified.
 
 **The theorem so far** (`IpSearch::dfs`, `src/ip_search.rs`).  Every
 solution of the IP that extends the prefix, and that is canonical for
@@ -602,3 +602,85 @@ without their group (`compare_without_group.log`).
 **Effort:** stage 4 took 23:21 to 23:50 of my time, with 4 failed Verus
 runs.  `ip_build.rs` has 1,747 verified lines.  The `ip_*.rs` modules
 have 4,778, and the crate has 16,040.
+
+### Stage 5: the leaves (2026-12-13)
+
+`src/ip_leaf.rs` is ipenum's leaf with `--complete --E`.  The leaf's
+instance goes to the verified kernel.  The kernel's target is the
+quotient of <3,3,3> by E, the span of the given vectors.  The kernel
+refutes the instance, or the leaf goes to the hard list.  The hard list
+holds the leaves with a scheme found and the leaves over the node limit.
+
+**The map modulo E.**  k functionals fx[0..k) give the map: bit i of the
+image of a 9-bit vector a is the dot product of a and fx[i].  So the map
+is linear.  `IpLeaf::new` computes the functionals as ipenum computes its
+table lt.  Then it checks at run time that the map sends each vector of
+E to 0.  The proofs need only this check, not the computation.
+
+**The quotient.**  Row y of slice i of the quotient of a target T is
+T(fx[i]) for i < k, and 0 for the other slices.  `quot_tt` builds the
+quotient of <3,3,3>, and the kernel gets it as its target.
+
+**What is proved** about the map and the quotient:
+- `lemma_quotient`: a decomposition (a, b, c) of a target T gives the
+  decomposition (q(a), b, c) of the quotient, with q(a) the images of a.
+- `lemma_coset`: two vectors that differ by an element of the span of E
+  have the same image.  So the instance depends only on the cosets.
+
+**What is proved** about the leaves:
+- `IpLeaf::leaf`: the kernel refutes the leaf's instance, the images of
+  the vectors of its labels, or the leaf goes to the hard list.
+- `run_search` and `theorem_leaves`: take a solution over the labels
+  whose elements are canonical.  After the search from the root, its
+  instance has no completion on the quotient, or its elements are in the
+  hard list.
+
+**Changes:**
+- The leaf calls `Kern::solve_noroot` (`src/kload.rs`): `solve` without
+  the root test, as ipenum calls ckern at a leaf.  Its claims are those
+  of `solve`.
+- `dfs` takes the leaf as a parameter.  The facts about the leaf are
+  opaque in `dfs`, and lemmas carry them.  `dfs` needs `rlimit(40)`, 4
+  times the default.
+
+**What the setup refuses.**  It refuses a vector of E or of a label that
+is 0 or not below 512.  It also refuses a map that does not send E to 0,
+an element whose image is 0, and R above 32.  No IP of the route has any
+of these.
+
+**Negative controls** (`runs/ipenum_stage5/controls.py`).  Verus
+rejected 16 planted bugs.  One of them counts a leaf over the node limit
+as refuted, and another builds the instance from the next element.  The
+17th control puts the root test first.  It verifies, as planned: the
+root test refutes more instances and changes only the kernel's node
+counts.
+
+**Runs** (`runs/ipenum_stage5`).  `examples/ipenum_v.rs` now takes
+`--complete --E`, `--maxnodes` and `--hard-out`, as ipenum.  It ran on
+the 66 small classes and on class 460, with the options of the route.
+The references are ipenum's records from the route.  All 67 runs give
+ipenum's solutions, refutations, leaves over the node limit and nodes of
+the kernel (`compare_complete.log`).  Their search nodes equal those of
+stage 4, and each element's value equals ipenum's lt.
+
+The 66 small classes:
+- 16,528,928 solutions, Tomar's number of leaves.  The kernel refutes
+  16,528,717 of them and stops 211 at the node limit.
+- 5,874,532,316 nodes of the kernel and 211 hard leaves, as ipenum.
+
+Class 460, the gate:
+- 2,037,189 solutions, all refuted, and 50,551,201 nodes of the kernel,
+  as ipenum.
+- On one thread it took 141.0 s, and ipenum 139.4 s
+  (`timing_c460.txt`).
+
+**Time.**  The 67 runs took 3.0 CPU-hours in 71 minutes, 12 at a time.
+65 classes finished within 9 minutes.  Classes 303 and 321 took 3,774 s
+and 4,251 s, each on one core.  For most of that hour the other cores
+were idle.  Stage 6 lets the driver split a class into jobs, as ipenum
+does.
+
+**Effort:** stage 5 took 11:15 to 12:55 of my time, with 4 failed Verus
+runs.  From 11:55 to 12:48 I waited for classes 303 and 321.  `ip_leaf.rs` has 986 verified lines, `dfs` 33 more and
+`solve_noroot` 80.  The `ip_*.rs` modules have 5,797 verified lines, and
+the crate has 17,140.

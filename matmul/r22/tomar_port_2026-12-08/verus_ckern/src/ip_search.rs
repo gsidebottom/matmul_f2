@@ -13,6 +13,9 @@ use crate::ip_bits::*;
 use crate::ip_spec::*;
 use crate::ip_seq::*;
 use crate::ip_canon::*;
+use crate::ip_leaf::IpLeaf;
+#[cfg(verus_keep_ghost)]
+use crate::ip_leaf::{leaves_done, lemma_done_mono, lemma_done_insert, lemma_same_refl, lemma_same_trans};
 #[cfg(verus_keep_ghost)]
 use crate::kterm::ccount;
 #[cfg(verus_keep_ghost)]
@@ -953,9 +956,11 @@ impl IpSearch {
 
     // ------------------------------------------------------------ the search
 
-    /// ipenum's dfs: every canonical solution that extends the prefix is recorded as a leaf.
+    /// ipenum's dfs: every canonical solution that extends the prefix is recorded as a leaf.  At each leaf,
+    /// `IpLeaf::leaf` runs the completion search (stage 5): with it, every leaf is refuted or in the hard list.
     #[verifier::loop_isolation(false)]
-    pub fn dfs(&mut self, md: &IpModel, cn: &mut IpCanon, d: usize)
+    #[verifier::rlimit(40)]
+    pub fn dfs(&mut self, md: &IpModel, cn: &mut IpCanon, lf: &mut IpLeaf, d: usize)
         requires
             md.model_ok(),
             md.group_ok(),
@@ -966,6 +971,8 @@ impl IpSearch {
             d < md.r ==> old(self).node_ok(md, d as int),
             old(cn).sizes_ok(md),
             d < md.r ==> old(cn).canon_ok(md, d as int, old(self).prefix()),
+            old(lf).inv(md),
+            leaves_done(old(self).leaves@, old(lf)),
         ensures
             final(self).sizes_ok(md),
             final(self).set@ == old(self).set@,
@@ -976,9 +983,16 @@ impl IpSearch {
             forall|i: int| 0 <= i < (d + 1) * md.ng ==> #[trigger] final(cn).live[i] == old(cn).live[i],
             forall|j: int| 0 <= j <= d ==> #[trigger] final(cn).live_len[j] == old(cn).live_len[j],
             forall|x: int| #[trigger] ibit(final(cn).fm, x) <==> ibit(old(cn).fm, x),
+            final(lf).inv(md),
+            final(lf).same(old(lf)),
+            leaves_done(final(self).leaves@, final(lf)),
         decreases md.r - d,
     {
         self.nodes = self.nodes.wrapping_add(1);
+        let ghost lf0 = *lf;
+        proof {
+            lemma_same_refl(&lf0);
+        }
         let ghost p = self.prefix();
         let ghost di = d as int;
         proof {
@@ -989,7 +1003,17 @@ impl IpSearch {
         if d == md.r {
             self.nleaves = self.nleaves.wrapping_add(1);
             proof {
-                self.leaves = Ghost(self.leaves@.insert(p));
+                assert forall|t: int| 0 <= t < self.set.len() implies (#[trigger] self.set[t] as int) < md.nx by {
+                    assert(p[t] == self.set[t] as int);
+                }
+            }
+            lf.leaf(md, &self.set);
+            proof {
+                let l0 = self.leaves@;
+                lemma_done_mono(l0, &lf0, lf);
+                assert(as_ints(self.set@) == p);
+                lemma_done_insert(l0, p, lf);
+                self.leaves = Ghost(l0.insert(p));
                 assert forall|f: Seq<int>| #[trigger] extends(f, p) && md.feasible(f) implies self.leaves@.contains(f) by {
                     assert(f =~= f.subrange(0, p.len() as int));
                 }
@@ -1067,6 +1091,9 @@ impl IpSearch {
                 forall|x: int| #[trigger] ibit(cand, x) ==> ibit(s0.pool_at[di], x) && x < md.nx,
                 forall|f: Seq<int>| #[trigger] extends(f, p) && md.feasible(f) ==> ibit(cand, f[di]),
                 old(self).leaves@.subset_of(self.leaves@),
+                lf.inv(md),
+                lf.same(&lf0),
+                leaves_done(self.leaves@, lf),
                 forall|f: Seq<int>|
                     #[trigger] extends(f, p) && md.feasible(f) && canonical(md, f) && f[di] / 64 < w ==> self.leaves@.contains(f),
         {
@@ -1105,6 +1132,9 @@ impl IpSearch {
                     forall|f: Seq<int>| #[trigger] extends(f, p) && md.feasible(f) ==> ibit(cand, f[di]),
                     forall|j: int| #[trigger] wbit(bits, j) ==> wbit(cand[w as int], j),
                     old(self).leaves@.subset_of(self.leaves@),
+                    lf.inv(md),
+                    lf.same(&lf0),
+                    leaves_done(self.leaves@, lf),
                     forall|f: Seq<int>|
                         #[trigger] extends(f, p) && md.feasible(f) && canonical(md, f) && passed(f[di], w as int, bits) ==> self.leaves@.contains(f),
                 decreases bits,
@@ -1257,7 +1287,11 @@ impl IpSearch {
                         }
                     }
                     let ghost cb = *cn;
-                    self.dfs(md, cn, d + 1);
+                    let ghost lfb = *lf;
+                    self.dfs(md, cn, lf, d + 1);
+                    proof {
+                        lemma_same_trans(&lf0, &lfb, lf);
+                    }
                     let ghost sd = *self;
                     self.set.pop();
                     i_unset(&mut cn.fm, u);
