@@ -13,6 +13,8 @@ builds a table of earlier results at every step.  So this version
 - keeps the residuals of all functionals in one number, so an assignment is one multiplication and one xor;
 - eliminates the residuals of all functionals at once, in that number (`elimAll`), so a child takes two
   eliminations of nine steps, not one elimination for each functional that the assignment changes;
+- counts the candidate pairs of a term for all its functionals at once (`pairSet`): for each b, one computation on
+  one number gives the c that pair with b, with no loop over the tight and the slack functionals;
 - passes the state of the search down the tree, so no assignment is undone.
 
 The search tree is that of Kern.lean and ckern.rs: the same term at every node, the same candidate pairs in the same
@@ -132,12 +134,8 @@ structure KTarget where
   l8 : Nat        -- 1 at bit 8X
   h8 : Nat        -- 128 at bit 8X
   c127 : Nat      -- 127 at bit 8X
-  q55 : Nat       -- the masks of a popcount of 8 xl bits
-  q33 : Nat
-  q0F : Nat
-  q00FF : Nat
-  qrep : Nat
-  qtop : Nat      -- 8 xl - 16
+  lgT : Nat       -- entry 2^k mod 523 (9 bits): k, for k < 512 (see `lgB`)
+  lgXT : Nat      -- entry 2^(8X) mod 1031 (9 bits): X, for X < 512 (see `lgX`)
   -- lane X of a number is its bits 324X .. 324X + 323, for X < xl (see `elimAll`)
   lone : Nat      -- 1 in each lane
   lf18 : Nat      -- F18 in each lane
@@ -150,16 +148,11 @@ structure KTarget where
 /-- the functionals X with a.X odd: bit 8X -/
 def xsOf (t : KTarget) (a : Nat) : Nat := (t.xs8 >>ₙ (a *ₙ (8 *ₙ t.xl))) &ₙ t.mx8
 
-/-- the number of set bits of a mask over the functionals -/
-def popX (t : KTarget) (x : Nat) : Nat :=
-  let x := x -ₙ ((x >>ₙ 1) &ₙ t.q55)
-  let x := (x &ₙ t.q33) +ₙ ((x >>ₙ 2) &ₙ t.q33)
-  let x := (x +ₙ (x >>ₙ 4)) &ₙ t.q0F
-  let x := (x +ₙ (x >>ₙ 8)) &ₙ t.q00FF
-  ((x *ₙ t.qrep) >>ₙ t.qtop) &ₙ 65535
+/-- X for p = 2^(8X), X < 512: the numbers 2^(8X) differ modulo 1031, so a table gives X from the remainder -/
+def lgX (t : KTarget) (p : Nat) : Nat := (t.lgXT >>ₙ (9 *ₙ Nat.mod p 1031)) &ₙ 511
 
-/-- X for p = 2^(8X) -/
-def lgX (t : KTarget) (p : Nat) : Nat := popX t (p -ₙ 1) >>ₙ 3
+/-- k for p = 2^k, k < 512: the numbers 2^k differ modulo 523 -/
+def lgB (t : KTarget) (p : Nat) : Nat := (t.lgT >>ₙ (9 *ₙ Nat.mod p 523)) &ₙ 511
 
 /-- the v with v.x odd -/
 def oddSet (t : KTarget) (x : Nat) : Nat :=
@@ -310,16 +303,42 @@ def child (t : KTarget) (nd : KNode) (a b c : Nat) : KNode :=
   bif need ==ₙ 0 then nd1 else
   ⟨res, u, rk, infoLanes t ec (elimAll t ((res &ₙ t.lm162) |ₙ t.lidaug)) need nd.info, nd1.tight, nd1.slack⟩
 
-/-! ## Candidate pairs -/
+/-! ## Candidate pairs
+
+Lane i of a number is now its bits 512i .. 512i + 511, for i < 256.  A term has at most xl/2 <= 256 functionals.  In a
+count, its tight functionals take lanes 0 .. nt-1, its slack functionals lanes nt .. nt+ns-1, and lanes nt+ns .. nl-1
+are full, for nl = 32 (or the next power of two, if nt + ns > 32).  For a value b, one computation on these lanes
+gives the set of the c that pair with b (`pairSet`). -/
+
+/-- 1 at bit 512i, for i < 256 -/
+def W1 : Nat := (Nat.pow 2 131072 -ₙ 1) /ₙ ALL
+def WF18 : Nat := W1 *ₙ F18
+def WC511 : Nat := W1 *ₙ C511
+def WM162 : Nat := W1 *ₙ M162
+def W511 : Nat := W1 *ₙ 511
+def WALL : Nat := W1 *ₙ ALL
+/-- the v with bit j (the v with v.2^j odd), in each lane -/
+def wOdd (j : Nat) : Nat :=
+  W1 *ₙ (((Nat.pow 2 (Nat.pow 2 j) -ₙ 1) <<ₙ Nat.pow 2 j) *ₙ (ALL /ₙ (Nat.pow 2 (Nat.pow 2 (j +ₙ 1)) -ₙ 1)))
+def WO0 : Nat := wOdd 0
+def WO1 : Nat := wOdd 1
+def WO2 : Nat := wOdd 2
+def WO3 : Nat := wOdd 3
+def WO4 : Nat := wOdd 4
+def WO5 : Nat := wOdd 5
+def WO6 : Nat := wOdd 6
+def WO7 : Nat := wOdd 7
+def WO8 : Nat := wOdd 8
 
 /-- the tight and the slack functionals of a term -/
 structure Gath where
   c0 : Nat   -- the intersection of the row spaces of the tight functionals
   bl : Nat   -- the intersection of their column spaces
-  tb : Nat   -- tight functional i: its map b -> x at bit 324i
-  tc : Nat   -- its map c -> y at bit 324i
+  tb : Nat   -- tight functional i: its map b -> x in lane i
+  tc : Nat   -- its map c -> y in lane i
   nt : Nat
-  sd : Nat   -- slack functional i: column space | row space << 512, at bit 1024i
+  sc : Nat   -- slack functional i: its column space in lane nt + i
+  sr : Nat   -- its row space in lane nt + i
   ns : Nat
 
 def gatherT (t : KTarget) (info : Nat) : Nat → Gath → Gath :=
@@ -327,9 +346,9 @@ def gatherT (t : KTarget) (info : Nat) : Nat → Gath → Gath :=
       bif m ==ₙ 0 then g else
       let lb := m ^ₙ (m &ₙ (m -ₙ 1))
       let e := (info >>ₙ (lgX t lb <<ₙ 11)) &ₙ M2048
-      let sh := 324 *ₙ g.nt
+      let sh := 512 *ₙ g.nt
       next (m ^ₙ lb) ⟨g.c0 &ₙ (e >>ₙ 512), g.bl &ₙ e, g.tb |ₙ (((e >>ₙ 1024) &ₙ M324) <<ₙ sh),
-        g.tc |ₙ (((e >>ₙ 1348) &ₙ M324) <<ₙ sh), g.nt +ₙ 1, g.sd, g.ns⟩)
+        g.tc |ₙ (((e >>ₙ 1348) &ₙ M324) <<ₙ sh), g.nt +ₙ 1, g.sc, g.sr, g.ns⟩)
     (fun _ g => g)
 
 def gatherS (t : KTarget) (info : Nat) : Nat → Gath → Gath :=
@@ -337,58 +356,96 @@ def gatherS (t : KTarget) (info : Nat) : Nat → Gath → Gath :=
       bif m ==ₙ 0 then g else
       let lb := m ^ₙ (m &ₙ (m -ₙ 1))
       let e := (info >>ₙ (lgX t lb <<ₙ 11)) &ₙ M1024
-      next (m ^ₙ lb) ⟨g.c0, g.bl, g.tb, g.tc, g.nt, g.sd |ₙ (e <<ₙ (1024 *ₙ g.ns)), g.ns +ₙ 1⟩)
+      let sh := 512 *ₙ (g.nt +ₙ g.ns)
+      next (m ^ₙ lb) ⟨g.c0, g.bl, g.tb, g.tc, g.nt, g.sc |ₙ ((e &ₙ ALL) <<ₙ sh), g.sr |ₙ ((e >>ₙ 512) <<ₙ sh),
+        g.ns +ₙ 1⟩)
     (fun _ g => g)
 
 /-- the term with first factor a: its tight functionals, then its slack ones, in increasing order -/
 def gather (t : KTarget) (nd : KNode) (a : Nat) : Gath :=
   let xs := xsOf t a
-  gatherS t nd.info (xs &ₙ nd.slack) (gatherT t nd.info (xs &ₙ nd.tight) ⟨ALL, ALL, 0, 0, 0, 0, 0⟩)
+  gatherS t nd.info (xs &ₙ nd.slack) (gatherT t nd.info (xs &ₙ nd.tight) ⟨ALL, ALL, 0, 0, 0, 0, 0, 0⟩)
 
-/-- s0 minus the vectors w with w.L(v) = 0, for the maps L of the n tight functionals -/
-def tightSet (t : KTarget) (maps n v s0 : Nat) : Nat :=
-  iter (σ := Nat) (β := Nat → Nat) n (fun next i s =>
-      bif s ==ₙ 0 then 0 else
-      next (i +ₙ 1) (s &ₙ oddSet t (applyMap ((maps >>ₙ (324 *ₙ i)) &ₙ M324) v)))
-    (fun _ s => s) 0 s0
+/-- a count from one side: from b (maps b -> x; a column space leaves b free, else the row space restricts c), or
+from c (maps c -> y; a row space leaves c free, else the column space restricts b) -/
+structure Side where
+  nl : Nat     -- the number of lanes
+  f18 : Nat    -- F18 in lanes 0 .. nt-1
+  c511 : Nat   -- C511 in lanes 0 .. nt-1
+  sels : Nat   -- lane i < nt: the pivot bits of the map of tight functional i
+  combs : Nat  -- lane i < nt: the combinations of its pivot rows
+  test : Nat   -- lane nt + i: the values of this side that slack functional i leaves free
+  restr : Nat  -- lane nt + i: the values of the other side that it allows otherwise
+  pad : Nat    -- lanes nt + ns .. nl-1 full
+  s0 : Nat     -- the values of the other side
 
-/-- for b: a slack functional whose column space lacks b restricts c to its row space -/
-def slackB (sd n b cb : Nat) : Nat :=
-  iter (σ := Nat) (β := Nat → Nat) n (fun next i cb =>
-      let e := sd >>ₙ (1024 *ₙ i)
-      next (i +ₙ 1) (bif (e >>ₙ b) &ₙ 1 ==ₙ 1 then cb else cb &ₙ (e >>ₙ 512)))
-    (fun _ cb => cb) 0 cb
+/-- the smallest power of two that is at least n, for n <= 512 (1 for n = 0) -/
+def pow2Above (n : Nat) : Nat :=
+  let m := n -ₙ 1
+  let m := m |ₙ (m >>ₙ 1)
+  let m := m |ₙ (m >>ₙ 2)
+  let m := m |ₙ (m >>ₙ 4)
+  (m |ₙ (m >>ₙ 8)) +ₙ 1
 
-/-- for c: a slack functional whose row space lacks c restricts b to its column space -/
-def slackC (sd n c bc : Nat) : Nat :=
-  iter (σ := Nat) (β := Nat → Nat) n (fun next i bc =>
-      let e := sd >>ₙ (1024 *ₙ i)
-      next (i +ₙ 1) (bif (e >>ₙ (512 +ₙ c)) &ₙ 1 ==ₙ 1 then bc else bc &ₙ e))
-    (fun _ bc => bc) 0 bc
+def mkSide (g : Gath) (maps test restr s0 : Nat) : Side :=
+  let n := g.nt +ₙ g.ns
+  let nl := bif n ≤ₙ 32 then 32 else pow2Above n
+  let mt := Nat.pow 2 (512 *ₙ g.nt) -ₙ 1
+  ⟨nl, WF18 &ₙ mt, WC511 &ₙ mt, maps &ₙ WM162, (maps >>ₙ 162) &ₙ WM162, test, restr,
+    ((WALL &ₙ (Nat.pow 2 (512 *ₙ nl) -ₙ 1)) >>ₙ (512 *ₙ n)) <<ₙ (512 *ₙ n), s0⟩
 
-/-- count from the b side: for every b of the set `bits`, the number of its c -/
-def cntB (t : KTarget) (g : Gath) (cap : Nat) : Nat → Nat → Nat :=
+/-- in each lane, the v with v.x odd, for x in bits 0 .. 8 of the lane: the sum of the sets of the bits of x -/
+def oddAll (x : Nat) : Nat :=
+  ((((x >>ₙ 0) &ₙ W1) *ₙ ALL) &ₙ WO0) ^ₙ ((((x >>ₙ 1) &ₙ W1) *ₙ ALL) &ₙ WO1) ^ₙ
+  ((((x >>ₙ 2) &ₙ W1) *ₙ ALL) &ₙ WO2) ^ₙ ((((x >>ₙ 3) &ₙ W1) *ₙ ALL) &ₙ WO3) ^ₙ
+  ((((x >>ₙ 4) &ₙ W1) *ₙ ALL) &ₙ WO4) ^ₙ ((((x >>ₙ 5) &ₙ W1) *ₙ ALL) &ₙ WO5) ^ₙ
+  ((((x >>ₙ 6) &ₙ W1) *ₙ ALL) &ₙ WO6) ^ₙ ((((x >>ₙ 7) &ₙ W1) *ₙ ALL) &ₙ WO7) ^ₙ
+  ((((x >>ₙ 8) &ₙ W1) *ₙ ALL) &ₙ WO8)
+
+/-- the intersection of lanes 0 .. 31, in lane 0 -/
+def fold32 (p : Nat) : Nat :=
+  let p := p &ₙ (p >>ₙ 8192)
+  let p := p &ₙ (p >>ₙ 4096)
+  let p := p &ₙ (p >>ₙ 2048)
+  let p := p &ₙ (p >>ₙ 1024)
+  (p &ₙ (p >>ₙ 512)) &ₙ ALL
+
+/-- the intersection of lanes 0 .. nl-1, in lane 0 -/
+def foldLanes (nl p : Nat) : Nat :=
+  bif nl ==ₙ 32 then fold32 p else
+  iter (σ := Nat) (β := Nat → Nat) 9 (fun next h p =>
+      bif h ==ₙ 0 then p &ₙ ALL else next (h >>ₙ 1) (p &ₙ (p >>ₙ (512 *ₙ h))))
+    (fun _ p => p &ₙ ALL) (nl >>ₙ 1) p
+
+/-- the values of the other side that pair with the value v of this side: for each tight functional, the c with c.x
+odd for x = map v (`applyMap` in each lane); for each slack functional that does not leave v free, its restriction -/
+def pairSet (sd : Side) (v : Nat) : Nat :=
+  let t := ((((v *ₙ sd.f18) &ₙ sd.sels) +ₙ sd.c511) >>ₙ 9) &ₙ WF18
+  let m := (t *ₙ 511) &ₙ sd.combs
+  let m := m ^ₙ (m >>ₙ 144)
+  let m := m ^ₙ (m >>ₙ 72)
+  let m := m ^ₙ (m >>ₙ 36)
+  let m := m ^ₙ (m >>ₙ 18)
+  let p := oddAll (m &ₙ W511) |ₙ sd.restr |ₙ (((sd.test >>ₙ v) &ₙ W1) *ₙ ALL) |ₙ sd.pad
+  foldLanes sd.nl p &ₙ sd.s0
+
+/-- the count from one side: for every value of the set `bits`, the number of values of the other side it pairs
+with -/
+def cntV (t : KTarget) (sd : Side) (cap : Nat) : Nat → Nat → Nat :=
   iter (σ := Nat) (β := Nat → Nat) 512 (fun next bits tot =>
       bif bits ==ₙ 0 then tot else
       let lb := bits ^ₙ (bits &ₙ (bits -ₙ 1))
-      let b := lg lb
-      let cb := tightSet t g.tb g.nt b g.c0
-      bif cb ==ₙ 0 then next (bits ^ₙ lb) tot else
-      let tot := tot +ₙ pop512 (slackB g.sd g.ns b cb)
+      let tot := tot +ₙ pop512 (pairSet sd (lgB t lb))
       bif cap <ₙ tot then tot else next (bits ^ₙ lb) tot)
     (fun _ tot => tot)
 
-/-- count from the c side -/
-def cntC (t : KTarget) (g : Gath) (cap : Nat) : Nat → Nat → Nat :=
-  iter (σ := Nat) (β := Nat → Nat) 512 (fun next bits tot =>
-      bif bits ==ₙ 0 then tot else
+/-- the count for cap 0: 1 if some value of the set `bits` pairs with some value of the other side, else 0 -/
+def anyV (t : KTarget) (sd : Side) : Nat → Nat :=
+  iter (σ := Nat) (β := Nat) 512 (fun next bits =>
+      bif bits ==ₙ 0 then 0 else
       let lb := bits ^ₙ (bits &ₙ (bits -ₙ 1))
-      let c := lg lb
-      let bc := tightSet t g.tc g.nt c g.bl
-      bif bc ==ₙ 0 then next (bits ^ₙ lb) tot else
-      let tot := tot +ₙ pop512 (slackC g.sd g.ns c bc)
-      bif cap <ₙ tot then tot else next (bits ^ₙ lb) tot)
-    (fun _ tot => tot)
+      bif pairSet sd (lgB t lb) ==ₙ 0 then next (bits ^ₙ lb) else 1)
+    (fun _ => 0)
 
 /-- the number of candidate pairs of a term as his program counts them (c = 0 is counted when no functional is
 tight); exact when at most cap, some number above cap otherwise -/
@@ -399,25 +456,28 @@ def countPairs (t : KTarget) (g : Gath) (cap : Nat) (symB : Bool) : Nat :=
   bif nb ==ₙ 0 then 0 else
   let nc := pop512 g.c0
   bif !(g.nt ==ₙ 0) && (nc ==ₙ 1) then 0 else
-  bif nb ≤ₙ nc then cntB t g cap bl 0 else cntC t { g with bl } cap g.c0 0
+  let fromB := nb ≤ₙ nc
+  let sd := bif fromB then mkSide g g.tb g.sc g.sr g.c0 else mkSide g g.tc g.sr g.sc bl
+  let bits := bif fromB then bl else g.c0
+  bif cap ==ₙ 0 then anyV t sd bits else cntV t sd cap bits 0
 
 def count (t : KTarget) (nd : KNode) (a cap : Nat) (symB : Bool) : Nat :=
   countPairs t (gather t nd a) cap symB
 
 /-- the c of the set `bits` as pairs b << 9 | c, 18 bits each, after the n pairs of `ls` -/
-def pushC (b : Nat) : Nat → Nat → Nat → Nat × Nat :=
+def pushC (t : KTarget) (b : Nat) : Nat → Nat → Nat → Nat × Nat :=
   iter (σ := Nat) (β := Nat → Nat → Nat × Nat) 512 (fun next bits ls n =>
       bif bits ==ₙ 0 then (ls, n) else
       let lb := bits ^ₙ (bits &ₙ (bits -ₙ 1))
-      next (bits ^ₙ lb) (ls |ₙ (((b <<ₙ 9) |ₙ lg lb) <<ₙ (18 *ₙ n))) (n +ₙ 1))
+      next (bits ^ₙ lb) (ls |ₙ (((b <<ₙ 9) |ₙ lgB t lb) <<ₙ (18 *ₙ n))) (n +ₙ 1))
     (fun _ ls n => (ls, n))
 
-def listB (t : KTarget) (g : Gath) : Nat → Nat → Nat → Nat × Nat :=
+def listV (t : KTarget) (sd : Side) : Nat → Nat → Nat → Nat × Nat :=
   iter (σ := Nat) (β := Nat → Nat → Nat × Nat) 512 (fun next bits ls n =>
       bif bits ==ₙ 0 then (ls, n) else
       let lb := bits ^ₙ (bits &ₙ (bits -ₙ 1))
-      let b := lg lb
-      let p := pushC b (slackB g.sd g.ns b (tightSet t g.tb g.nt b g.c0)) ls n
+      let b := lgB t lb
+      let p := pushC t b (pairSet sd b) ls n
       next (bits ^ₙ lb) p.1 p.2)
     (fun _ ls n => (ls, n))
 
@@ -425,7 +485,7 @@ def listB (t : KTarget) (g : Gath) : Nat → Nat → Nat → Nat × Nat :=
 def listPairs (t : KTarget) (g : Gath) (symB : Bool) : Nat × Nat :=
   let bl := g.bl ^ₙ (g.bl &ₙ 1)
   let bl := bif symB then bl &ₙ t.orbitMin else bl
-  listB t { g with c0 := g.c0 ^ₙ (g.c0 &ₙ 1) } bl 0 0
+  listV t (mkSide g g.tb g.sc g.sr (g.c0 ^ₙ (g.c0 &ₙ 1))) bl 0 0
 
 /-! ## An instance -/
 

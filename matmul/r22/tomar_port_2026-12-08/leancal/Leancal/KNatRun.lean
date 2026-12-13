@@ -32,10 +32,11 @@ def KTarget.ofTarget (tb : Tables) (t : Target) : KTarget :=
   let res0 := forUpTo xl 0 fun x acc => acc ||| (resOf t.res0[x]! <<< (324 * x))
   let xs8 := forUpTo xl 0 fun a acc => acc ||| (walsh a 8 k <<< (8 * xl * a))
   let lone := (2 ^ (324 * xl) - 1) / (2 ^ 324 - 1)
-  -- xl k sym res0 rk0 info0 xs8 oddLo oddHi orbitMin mx8 l8 h8 c127 q55 q33 q0F q00FF qrep qtop
-  -- lone lf18 lm18 lm162 lidaug lguard l15
+  let lgT := forUpTo 512 0 fun k acc => acc ||| (k <<< (9 * (2 ^ k % 523)))
+  let lgXT := forUpTo 512 0 fun x acc => acc ||| (x <<< (9 * (2 ^ (8 * x) % 1031)))
+  -- xl k sym res0 rk0 info0 xs8 oddLo oddHi orbitMin mx8 l8 h8 c127 lgT lgXT lone lf18 lm18 lm162 lidaug lguard l15
   let t0 : KTarget := KTarget.mk xl k t.sym res0 0 0 xs8 (oddTable 32 0) (oddTable 16 5) (ofM512 tb.orbitMin)
-    mx8 l8 (128 * l8) (127 * l8) (mx8 / 3) (mx8 / 5) (mx8 / 17) (mx8 / 257) (mx8 / 65535) (8 * xl - 16)
+    mx8 l8 (128 * l8) (127 * l8) lgT lgXT
     lone (lone * F18) (lone * M18) (lone * M162) (lone * IDAUG) (lone <<< 162) (lone * 15)
   let (rk0, info0) := forUpTo xl (0, 0) fun x (rk, inf) =>
     let ec := elim (colsOf res0 x ||| IDAUG)

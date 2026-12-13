@@ -1,0 +1,36 @@
+# set_option diagnostics true (threshold 200) on the theorem of leaf 2, with the count of all functionals of a term at once (pairSet)
+  [kernel] unfolded declarations (max: 10486, num: 33):
+    [kernel] Bool.casesOn ↦ 10486
+    [kernel] cond.match_1 ↦ 10181
+    [kernel] Bool.rec ↦ 10168
+    [kernel] cond ↦ 9912
+    [kernel] Nat.rec ↦ 7631
+    [kernel] Gath.nt ↦ 4706
+    [kernel] Gath.c0 ↦ 2296
+    [kernel] oddSet ↦ 2224
+    [kernel] EAll.aug ↦ 2044
+    [kernel] EAll.free ↦ 2044
+    [kernel] EAll.sels ↦ 2044
+    [kernel] lgX ↦ 1937
+    [kernel] iter ↦ 1842
+    [kernel] Gath.ns ↦ 1447
+    [kernel] Gath.sc ↦ 1447
+    [kernel] Gath.sr ↦ 1447
+    [kernel] Gath.bl ↦ 1318
+    [kernel] kmask ↦ 1244
+    [kernel] laneOf ↦ 1244
+    [kernel] mapOf ↦ 1244
+    [kernel] Gath.tb ↦ 1200
+    [kernel] OfNat.ofNat ↦ 1100
+    [kernel] lgB ↦ 672
+    [kernel] fold32 ↦ 632
+    [kernel] foldLanes ↦ 632
+    [kernel] oddAll ↦ 632
+    [kernel] pairSet ↦ 632
+    [kernel] infoOf ↦ 622
+    [kernel] pop512 ↦ 357
+    [kernel] and ↦ 301
+    [kernel] Bool.and.match_1 ↦ 301
+    [kernel] ALL ↦ 229
+    [kernel] KOut.killer ↦ 210
+type checking took 260ms

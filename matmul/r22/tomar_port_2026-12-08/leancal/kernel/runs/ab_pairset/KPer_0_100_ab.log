@@ -1,0 +1,8 @@
+new 1 start 21:27:06; other busy: /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(100.0) 
+new 1 end 21:27:37; watch: exit 0 after about 28 s, peak resident 1912592 kB
+old 1 start 21:27:37; other busy: /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(99.7) 
+old 1 end 21:28:21; watch: exit 0 after about 41 s, peak resident 2300624 kB
+new 2 start 21:28:21; other busy: /Applications/RustRover.app/Contents/MacOS/rustrover(102.3) /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(99.0) 
+new 2 end 21:28:53; watch: exit 0 after about 29 s, peak resident 1821888 kB
+old 2 start 21:28:53; other busy: /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(100.0) 
+old 2 end 21:29:37; watch: exit 0 after about 41 s, peak resident 2335200 kB
