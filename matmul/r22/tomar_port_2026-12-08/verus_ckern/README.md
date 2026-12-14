@@ -498,7 +498,8 @@ of class raises.  `PLAN_ipenum.md` has 8 stages, and all 8 are done.
 The search, the build of its model, the leaves, the split into jobs,
 the orbit argument and the threads are verified.  The theorem of each IP
 is proved at run time, and stage 8 proved it for all 88 IPs of the
-route.
+route.  After stage 8, one verified entry point runs every step of an IP
+(the last section).
 
 **The theorem so far** (`IpSearch::dfs`, `src/ip_search.rs`).  Every
 solution of the IP that extends the prefix, and that is canonical for
@@ -1072,4 +1073,84 @@ had verified:
 
 - The driver.  It reads the files and searches for the witnesses of the
   group.  It also gives the same IP, model and leaf to the check of the
-  group and to the theorem.
+  group and to the theorem.  The entry point of the next section now
+  does that last part inside the proof.
+
+### The entry point (2026-12-14)
+
+Greg: "Yes, commit and push, then do the verified entry point."
+
+**Before.**  The driver called the verified steps one by one: the build,
+the leaf setup, the check of each group element, and then the theorem.
+The driver is not verified.  So no proof said that it gave the same IP,
+model and leaf to the check of the group and to the theorem.  A check by
+hand stood in for that proof.
+
+**Now.**  `ip_prove` (`src/ip_entry.rs`) does every step in one verified
+call.  It has no precondition, so a caller outside the proof cannot
+break one.  Its inputs are what the driver reads or finds:
+- the IP, the order of the labels, the vector of each label, and vectors
+  that span E;
+
+- the node limits, the split, the heavy jobs and the number of threads;
+
+- the witnesses of the group elements.  A search that is not verified
+  finds them, and the verified check tests each one, as before.
+
+`ip_prove` returns true only when `ip_proved` holds.  The driver's
+`--theorem` now calls it.
+
+**The statement** (`ip_proved`).  It names only the IP, the vectors of
+the labels and the vectors that span E.  It says that three things
+exist:
+- a model and a layout of the elements that `build_ok` ties to the IP;
+
+- a linear map on the first factors that is zero on every vector of E;
+
+- the quotient of <3,3,3> under that map.
+
+With them, for every solution over the labels, the images of the vectors
+of its elements have no completion on that quotient.  `lemma_ip_proved`
+gives these three things back, in the form that `lemma_ip_refuted`
+takes for premise 2 of `top.rs`.
+
+**What a run still trusts.**  The driver reads the file, the vectors and
+E, and it prints the result.  The theorem is about the IP as the driver
+read it.  The definitions of the statement, Verus and the Rust compiler
+are trusted as before.
+
+**Negative controls** (`runs/ipenum_entry/controls.py`).  Verus rejected
+6 planted bugs, each where its bug is:
+- the leaf set up for other labels than those of the elements;
+
+- the leaf set up for another E;
+
+- every group element marked as checked, without a check;
+
+- the theorem run on another leaf than the leaf of the group check;
+
+- the theorem run on another model than the model of the group check;
+
+- true returned whatever the theorem returned.
+
+A seventh control verifies, as planned.  It drops the entry point's own
+test that every group element passed.  The theorem functions make that
+test themselves.
+
+**At run time.**  With one witness of each group element spoiled, no
+element passes, and the theorem is not proved.  With the E of another
+class, the search finds no witness, and the theorem is not proved.
+
+**Effort.**  `ip_entry.rs` has 200 verified lines.  Verus verified it at
+the first run: 923 items, 0 errors.
+
+**Runs** (`runs/ipenum_entry`).  `run_all.sh` runs all 88 IPs of parts 2
+to 4 through the entry point, on 14 threads with the shared counter.
+The 66 small classes, class 460 and the point are done
+(`theorem_small_point.log`), and all 68 are PROVED.  Four results equal
+ipenum's route records in every run: the nodes of the search, the
+leaves, the check value, and the counts of the completion search.
+
+The point took 26.5 minutes, against 27.5 minutes for ipenum in the
+route.  The 66 small classes took 34 minutes.  The 21 large classes run
+since 15:15 on 2026-12-14, and their record will be `theorem_large.log`.

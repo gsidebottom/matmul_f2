@@ -22,9 +22,13 @@
 //
 // With --theorem (stage 7) the driver finds, for every group element of the model, the witnesses that the verified
 // check needs (group_witnesses, not verified): the permutation of the file whose lift it is, its inverse, for each row
-// of the file the row of its preimage, and a symmetry of <3,3,3> fixing E that induces it.  The verified
-// GroupCheck::check (src/ip_orbit.rs) checks each element, and the verified ip_theorem_run runs the search on one
-// thread (split at D with --split), refutes the hard list with the kernel (node limit --hardmax, 2,000,000,000 by
+// of the file the row of its preimage, and a symmetry of <3,3,3> fixing E that induces it.  Then one verified call,
+// ip_prove (src/ip_entry.rs, the entry point), does the rest.  It has no precondition: it builds the model again, sets
+// up the leaf, checks each group element with its witnesses (GroupCheck::check, src/ip_orbit.rs) and runs the theorem.
+// So the driver cannot give one IP, model or leaf to the check of the group and another to the theorem.  The model and
+// the leaf that the driver builds before that call serve its own output and the search for the witnesses.
+// On one thread, the verified ip_theorem_run runs the search (split at D with --split), refutes the hard list with
+// the kernel (node limit --hardmax, 2,000,000,000 by
 // default) and proves: no solution over the labels has an instance with a completion.  With --split D and --threads N
 // (N >= 2) the verified ip_theorem_threads runs the jobs on N threads instead (src/ip_threads.rs), each thread on its
 // own kernel over the same target, each refuting its own hard list.  With --refine JOBLOG, the jobs that took more than
@@ -39,7 +43,7 @@
 //                [--complete --E e1,e2,.. [--maxnodes N] [--hard-out FILE]]
 //                [--split D [--threads N] [--job-stats FILE] [--whole]]
 //                [--theorem [--hardmax N] [--group-only] [--spoil-rows | --spoil-sym]] (with --complete --E)
-// --group-only stops after the check of the group.  --spoil-rows and --spoil-sym are run-time controls: they spoil
+// --group-only checks the group step by step and stops (no theorem).  --spoil-rows and --spoil-sym are run-time controls: they spoil
 // the row witness of row 0, or bit 0 of the functional prow[0], of every group element before the verified check.
 // output: the size of the model and the time of the build, then the nodes and leaves of the search, its check
 // value (ipenum's) and its time, and with --complete the counts of the completion search, in ipenum's words.
@@ -48,8 +52,9 @@ use ckern_verified::ip_build::{build, IpFile, IpLayout};
 use ckern_verified::ip_canon::IpCanon;
 use ckern_verified::ip_job::{run_split, run_split_search};
 use ckern_verified::ip_leaf::{run_search, IpLeaf};
-use ckern_verified::ip_orbit::{ip_theorem_run, GroupCheck};
-use ckern_verified::ip_threads::{ip_theorem_queue, ip_theorem_threads, make_jobs};
+use ckern_verified::ip_entry::{ip_prove, GroupWit};
+use ckern_verified::ip_orbit::GroupCheck;
+use ckern_verified::ip_threads::make_jobs;
 use ckern_verified::ip_search::IpSearch;
 use ckern_verified::ip_spec::{IpModel, NONE};
 use std::collections::HashMap;
@@ -515,28 +520,29 @@ fn main() {
                 w.prow[0] ^= 1;
             }
         }
-        let mut gc = GroupCheck::new(md.ng);
-        let (mut n_wit, mut n_ok) = (0usize, 0usize);
-        for (g, w) in gw.iter().enumerate() {
-            if let Some(w) = w {
-                n_wit += 1;
-                if gc.check(&ip, &built, &lf.trows, &lf.ival, g, w.p, &w.pinv, &w.wit, w.k, &w.prow, &w.bs, &w.cs, w.sw) {
-                    n_ok += 1;
+        if group_only {
+            // the check of the group alone, step by step; no theorem
+            let mut gc = GroupCheck::new(md.ng);
+            let (mut n_wit, mut n_ok) = (0usize, 0usize);
+            for (g, w) in gw.iter().enumerate() {
+                if let Some(w) = w {
+                    n_wit += 1;
+                    if gc.check(&ip, &built, &lf.trows, &lf.ival, g, w.p, &w.pinv, &w.wit, w.k, &w.prow, &w.bs, &w.cs, w.sw) {
+                        n_ok += 1;
+                    }
                 }
             }
-        }
-        println!(
-            "group: {} elements of the model, {} with witnesses ({:.2} s), {} passed the verified check ({:.2} s)",
-            md.ng, n_wit, t_wit, n_ok, t5.elapsed().as_secs_f64() - t_wit
-        );
-        if group_only {
+            println!(
+                "group: {} elements of the model, {} with witnesses ({:.2} s), {} passed the verified check ({:.2} s)",
+                md.ng, n_wit, t_wit, n_ok, t5.elapsed().as_secs_f64() - t_wit
+            );
             std::process::exit(if n_ok == md.ng { 0 } else { 1 });
         }
-        let t6 = Instant::now();
         let nth = threads.max(1);
-        if nth >= 2 && split > 0 && split < md.r {
-            // the heavy jobs of an earlier job log
-            let mut heavy: Vec<bool> = Vec::new();
+        let on_threads = nth >= 2 && split > 0 && split < md.r;
+        // the heavy jobs of an earlier job log
+        let mut heavy: Vec<bool> = Vec::new();
+        if on_threads {
             if let Some(rf) = &refine_file {
                 for line in fs::read_to_string(rf).expect("cannot read the job log").lines() {
                     let a: Vec<&str> = line.split_whitespace().collect();
@@ -552,42 +558,53 @@ fn main() {
                     }
                 }
             }
-            let nheavy = heavy.iter().filter(|&&h| h).count();
-            let s2 = if split2 > 0 { split2 } else { split + 4 };
-            if jobs_only {
-                let (jobs, above) = make_jobs(md, &elab, &vecs, split, &heavy, s2);
-                println!(
-                    "jobs: {} (split {}, {} heavy jobs split again at depth {}); nodes of the top search and of the searches below the heavy jobs: {}",
-                    jobs.len(), split, nheavy, s2, above
-                );
-                std::process::exit(0);
-            }
-            let (ok, st, njobs) = if round_robin {
-                ip_theorem_threads(&ip, built, &lf, &gc, &elab, &vecs, split, &heavy, s2, nth, hardmax)
-            } else {
-                ip_theorem_queue(&ip, built, &lf, &gc, &elab, &vecs, split, &heavy, s2, nth, hardmax)
-            };
+        }
+        let nheavy = heavy.iter().filter(|&&h| h).count();
+        let s2 = if split2 > 0 { split2 } else { split + 4 };
+        if jobs_only {
+            assert!(on_threads, "--jobs-only needs --split D inside the search and --threads 2 or more");
+            let (jobs, above) = make_jobs(md, &elab, &vecs, split, &heavy, s2);
+            println!(
+                "jobs: {} (split {}, {} heavy jobs split again at depth {}); nodes of the top search and of the searches below the heavy jobs: {}",
+                jobs.len(), split, nheavy, s2, above
+            );
+            std::process::exit(0);
+        }
+        // the entry point (src/ip_entry.rs): one verified call builds the model again, sets up the leaf, checks the
+        // group with the witnesses and runs the theorem.  It has no precondition.
+        let t6 = Instant::now();
+        let (ok, rep) = ip_prove(&ip, &order, &vecs, &e, maxnodes, &gw, split, &heavy, s2, nth, round_robin, hardmax);
+        let t_all = t6.elapsed().as_secs_f64();
+        println!("entry point: ip_prove ran the build, the leaf setup, the check of the group and the theorem in one verified call");
+        if rep.stage == 0 {
+            println!("entry point: the verified build refused the file");
+            std::process::exit(2);
+        }
+        if rep.stage == 1 {
+            println!("entry point: the verified leaf setup refused a vector of E or of a label, the map modulo E, or r");
+            std::process::exit(2);
+        }
+        println!(
+            "group: {} elements of the model, {} with witnesses ({:.2} s), {} passed the verified check",
+            rep.ng, rep.n_wit, t_wit, rep.n_ok
+        );
+        let st = &rep.st;
+        if rep.stage >= 3 && rep.threaded {
             println!(
                 "verified search on {} threads{} (split {}, {} jobs, {} heavy jobs split again at depth {}): nodes {} leaves {} check value {:016x}; {} refuted, {} SATISFIABLE, {} over the node limit; {} nodes; hard lists of {} refuted with the node limit {}",
-                nth, if round_robin { ", round robin" } else { "" }, split, njobs, nheavy, s2, st.nodes.wrapping_sub(njobs as u64), st.leaves, st.hash, st.unsat, st.sat, st.abort, st.kn_nodes, st.hard, hardmax
+                nth, if round_robin { ", round robin" } else { "" }, split, rep.njobs, nheavy, s2, st.nodes.wrapping_sub(rep.njobs as u64), st.leaves, st.hash, st.unsat, st.sat, st.abort, st.kn_nodes, st.hard, hardmax
             );
+        } else if rep.stage >= 3 {
             println!(
-                "theorem: {} ({:.1} s)",
-                if ok { "PROVED: no solution over the labels has an instance with a completion" } else { "NOT proved" },
-                t6.elapsed().as_secs_f64()
+                "verified search on one thread{}: {} refuted, {} SATISFIABLE, {} over the node limit; {} nodes; hard list of {} refuted with the node limit {}",
+                if split > 0 && split < md.r { format!(" (split {})", split) } else { String::new() },
+                st.unsat, st.sat, st.abort, st.kn_nodes, st.hard, hardmax
             );
-            std::process::exit(if ok { 0 } else { 1 });
         }
-        let ok = ip_theorem_run(&ip, &built, &mut lf, &gc, &elab, &vecs, split, hardmax);
-        println!(
-            "verified search on one thread{}: {} refuted, {} SATISFIABLE, {} over the node limit; {} nodes; hard list of {} refuted with the node limit {}",
-            if split > 0 && split < md.r { format!(" (split {})", split) } else { String::new() },
-            lf.n_unsat, lf.n_sat, lf.n_abort, lf.kn_nodes, lf.hard.len(), hardmax
-        );
         println!(
             "theorem: {} ({:.1} s)",
             if ok { "PROVED: no solution over the labels has an instance with a completion" } else { "NOT proved" },
-            t6.elapsed().as_secs_f64()
+            t_all
         );
         std::process::exit(if ok { 0 } else { 1 });
     }
@@ -720,16 +737,7 @@ fn main() {
 
 // ---------------------------------------------------------------- the witnesses of the group (stage 7, not verified)
 
-struct GroupWit {
-    p: usize,
-    pinv: Vec<u16>,
-    wit: Vec<usize>,
-    k: usize,
-    prow: Vec<u16>,
-    bs: Vec<u16>,
-    cs: Vec<u16>,
-    sw: bool,
-}
+// GroupWit (src/ip_entry.rs): p, pinv, wit, k, prow, bs, cs, sw
 
 // 3x3 matrices over F2 as 9-bit numbers, bit 3 i + j for entry (i, j)
 fn mget(m: u16, i: usize, j: usize) -> bool {

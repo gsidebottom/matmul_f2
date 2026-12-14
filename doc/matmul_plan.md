@@ -15,6 +15,49 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **STEP 3, THE ENTRY POINT: ONE VERIFIED CALL WITH NO PRECONDITION
+  BUILDS THE MODEL OF AN IP, SETS UP THE LEAF, CHECKS THE GROUP AND RUNS
+  THE THEOREM; THE 66 SMALL CLASSES, CLASS 460 AND THE POINT PROVED
+  THROUGH IT (2026-12-14, 15:20; matmul_f2 session)**: Greg: "Yes,
+  commit and push, then do the verified entry point." (stage 8 pushed as
+  ab40334 at 14:02). Before, the driver, which is not verified, called
+  the verified steps one by one, and only a check by hand said that it
+  gave the same IP, model and leaf to the check of the group and to the
+  theorem. verus_ckern/src/ip_entry.rs (200 verified lines; 923 items, 0
+  errors, verified at the first run): ip_prove(ip, order, vecs, e,
+  maxnodes, wits, split, heavy, split2, nt, round_robin, hardmax) calls
+  build, IpLeaf::new, GroupCheck::check for each witness, then
+  ip_theorem_queue, ip_theorem_threads or ip_theorem_run. It has no
+  precondition. It ensures ip_proved(ip, vecs, e), which names only the
+  IP, the vectors of the labels and the vectors that span E: there are a
+  built model (build_ok), a linear map that is zero on E, and the
+  quotient of <3,3,3> under that map, such that no solution over the
+  labels has an instance with a completion. lemma_ip_proved gives these
+  witnesses to lemma_ip_refuted (premise 2 of top.rs). The driver's
+  --theorem calls ip_prove; --group-only and --jobs-only keep their own
+  calls and prove nothing. 7 controls
+  (verus_ckern/runs/ipenum_entry/controls.py): 6 rejected, each where
+  its bug is (the leaf set up for other labels or for another E; the
+  group marked as checked without a check; the theorem on another leaf
+  or another model than those of the group check; true returned whatever
+  the theorem returned), 1 accepted as planned (without the entry
+  point's own test that every group element passed, which the theorem
+  functions make themselves). At run time, spoiled witnesses or the E of
+  another class give NOT proved. RUNS (verus_ckern/runs/ipenum_entry,
+  run_all.sh: all 88 IPs through the entry point, 14 threads at nice 10,
+  the shared counter): the 66 small classes, class 460 and the point are
+  PROVED, with ipenum's nodes, leaves, check values and counts of the
+  completion search in all 68 (theorem_small_point.log); the point took
+  26.5 min and 5.29 CPU-h (ipenum in the route: 27.5 min, 4.75 CPU-h),
+  the small classes 34 min and 3.63 CPU-h. The 21 large classes run
+  through it since 15:15 and end about 04:30 on 2026-12-15. The run of
+  the large classes with the build of ab40334 was stopped at 14:14 after
+  13 classes, all PROVED with ipenum's nodes and check values, in favour
+  of this run. STILL TRUSTED in a run: the driver reads the file, the
+  vectors and E, so the theorem is about the IP as read; the definitions
+  of the statement, Verus and the Rust compiler. 14:03 to 15:20, no
+  failed Verus run. Committed and pushed on Greg's "Yes, commit and
+  push".
 - **STEP 3, STAGE 8: THE VERIFIED IPENUM PROVED ALL 88 IPS OF PARTS 2 TO
   4 (THE POINT, THE 21 LARGE CLASSES, THE 66 SMALL CLASSES) WITH
   IPENUM'S COUNTS, IN 161.3 CPU-H (IPENUM: 161.0); THE THEOREM OF AN IP

@@ -61,6 +61,7 @@ For an IP and a group, after the search:
 | 6 | Jobs: the split at depth D and the replay of a prefix (`run_job`) rebuild the node's state. | done 2026-12-13 15:52 (ip_job.rs; the split in `dfs`; the jobs in `IpLeaf`): `ready` (every depth up to the prefix holds its state), `replay_step`, `run_job`, `run_split`, `run_jobs`, `run_split_search`; the leaves are a ghost `ISet`; 837 items; 17 negative controls rejected, 1 accepted as planned (the replay from the root); split 5 for the 66 small classes and split 6 for class 460, on threads: ipenum's counts, check value, hard leaves and all 43,529 job lines; the 67 runs took 20.8 min (stage 5: 71 min); at split 7 the longest jobs of classes 303 and 321 took 615 and 630 s (split 5: 1,130 and 1,247 s) |
 | 7 | The theorem of ipenum in `top.rs`: the orbit argument, and premise 2 for parts 2 to 4. | done 2026-12-13 21:42 (ip_sym.rs, ip_orbit.rs; see "Stage 7" below): the group checked at run time (`GroupCheck::check`: the lift of a permutation of the file that keeps the rows, and a symmetry of the quotient target that maps the values); `theorem_ip`, the descent; `ip_theorem_run`, the theorem at run time; `lemma_ip_refuted`, premise 2 of `top.rs` for the IP's instances; 906 items; 15 negative controls rejected, 1 accepted as planned (no split); the group check passed on all 88 IP files (1,845 group elements); the theorem PROVED on the 66 small classes and class 460, with the route's counts, 3.2 CPU-h in 73 min |
 | 8 | Runs against ipenum: the gate of class 460 (2,037,189 solutions, his number), the point (7,409,768), the small classes; equal solution counts, check values, node counts and kernel verdicts; time. | done 2026-12-14 12:32 (see "The theorem on threads" and "Stage 8" in README.md): the theorem on threads first (ip_threads.rs: the jobs from a shared counter or in fixed shares, the heavy jobs split again; 920 items; 14 negative controls rejected, 2 accepted as planned); the gate of the final driver: the 66 small classes, class 460 and the point PROVED with ipenum's nodes, leaves, check values and completion counts; the 21 large classes PROVED with the route's counts and ipenum's node totals (152.2 CPU-h and 12.5 h on the machine; ipenum in the route: 152.6 CPU-h and 16 h); all 88 IPs of parts 2 to 4 in 161.3 CPU-h (ipenum: 161.0) |
+| after 8 | The entry point (added 2026-12-14): one verified function with no precondition does the build, the leaf setup, the check of the group and the theorem. | done 2026-12-14 14:14 (ip_entry.rs; see "The entry point" below and in README.md): `ip_prove` with the contract `ip_proved` on the IP, the vectors of the labels and E; 923 items, verified at the first run; 6 negative controls rejected, 1 accepted as planned; the 66 small classes, class 460 and the point PROVED through it with ipenum's nodes, leaves, check values and completion counts (the point in 26.5 min on 14 threads); the 21 large classes run through it since 15:15 |
 
 ## Decisions
 
@@ -151,6 +152,18 @@ lists the jobs that it ran, and the main thread checks at run time that
 every job is in a list.  With `--round-robin`, each thread has a fixed
 share of the jobs instead.  With fixed shares, a thread behind a heavy
 job keeps the rest of its share, so the run ends late.
+
+## The entry point (2026-12-14)
+
+Greg: "Yes, commit and push, then do the verified entry point."
+`src/ip_entry.rs` has one verified function for an IP, `ip_prove`.  It
+builds the model, sets up the leaf, checks the group with the witnesses
+that the driver found, and runs the theorem.  It has no precondition.
+Its contract, `ip_proved`, names only the IP, the vectors of the labels
+and the vectors that span E.
+
+The driver's `--theorem` calls it.  Before, the driver made these calls
+itself, and a check by hand had to confirm that they fit together.
 
 ## Effort, estimated before the start
 
