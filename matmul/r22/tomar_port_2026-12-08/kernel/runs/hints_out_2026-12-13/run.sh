@@ -15,6 +15,8 @@
 #  H. the hints of class460_20k and full_tensor_3k on 10 threads must equal those on one thread (B).
 #  L. leancal --knat --hints-in: the search of Leancal/KNat.lean by the hints of B gives the verdict and the node count
 #     of its scans on all 20,000 + 3,000 instances.
+# The hint files stay in a temporary folder (15.5 MB for cap436_hard): parts A, B and H compare their sha256 with
+# hints.sha256, and part L unpacks B_class460_20k.hints.zst and B_full_tensor_3k.hints.zst there.
 R=$(cd "$(dirname "$0")" && pwd)
 cd "$R" || exit 1
 P=$(cd "$R/../../.." && pwd)
@@ -32,6 +34,12 @@ tm() {  # the times and counts of /usr/bin/time -l in a log
        END { printf "real %s user %s sys %s instructions %s cycles %s", r, u, s, i, c }' "$1"
 }
 busy() { ps -Ao pcpu,comm -r | grep -v ckern | awk 'NR>1 && $1>50 {printf "%s(%s) ", $2, $1}'; }
+recorded() {  # recorded FILE NAME: does the sha256 of FILE equal the one of NAME in hints.sha256?
+  local want got
+  want=$(awk -v n="$2" '$2 == n {print $1}' hints.sha256)
+  got=$(shasum -a 256 < "$1" | awk '{print $1}')
+  [ -n "$want" ] && [ "$want" = "$got" ] && echo equal || echo DIFFERENT
+}
 run() {  # run VERSION LOG NODES THREADS [options] FILE: prev, off or on
   local v=$1 lg=$2 nd=$3 th=$4 b=./ckern_bin
   shift 4
@@ -95,7 +103,7 @@ if [[ $PARTS == *A* ]]; then
   fa4 1 prev; fa4 1 off; fa4 1 on
   fa4 2 on; fa4 2 off; fa4 2 prev
   for name in class485_line cap436_hard point full_tensor; do
-    cp "$TMP/A_$name.on.hints" "A_$name.hints"
+    echo "A hints of $name: as in hints.sha256 $(recorded "$TMP/A_$name.on.hints" "A_$name.hints")"
   done
 fi
 
@@ -121,7 +129,7 @@ if [[ $PARTS == *B* ]]; then
     fb $v class460_all "$LC/runs/gate/class460_all.nodes.sha256" --target "$T460" "$TMP/q460.a"
   done
   for name in class460_20k full_tensor_3k class460_all; do
-    cp "$TMP/B_$name.on.hints" "B_$name.hints"
+    echo "B hints of $name: as in hints.sha256 $(recorded "$TMP/B_$name.on.hints" "B_$name.hints")"
   done
 fi
 
@@ -131,18 +139,21 @@ if [[ $PARTS == *H* ]]; then
   run on H_full_tensor_3k.log "$TMP/H_full_tensor_3k.nodes" 10 "$LC/inputs/ts3k.txt"
   for name in class460_20k full_tensor_3k; do
     same=DIFFERENT
-    cmp -s "$TMP/H_$name.hints" "B_$name.hints" && same=equal
-    echo "H $name: the hints on 10 threads and on one thread: $same"
+    same=$(recorded "$TMP/H_$name.hints" "B_$name.hints")
+    echo "H $name: the hints on 10 threads and those of one thread (hints.sha256): $same"
   done
 fi
 
 # L. the search of KNat.lean by the hints
 if [[ $PARTS == *L* ]]; then
-  for name in class460_20k full_tensor_3k; do  # the records keep these two as .zst (hints.sha256)
-    [ -f "B_$name.hints" ] || zstd -q -d -k "B_$name.hints.zst"
+  for name in class460_20k full_tensor_3k; do  # the records keep these two as .zst
+    zstd -q -dc "B_$name.hints.zst" > "$TMP/L_$name.hints"
+    echo "L hints of $name unpacked: as in hints.sha256 $(recorded "$TMP/L_$name.hints" "B_$name.hints")"
   done
-  (cd "$LC" && .lake/build/bin/leancal --knat --hints-in "$R/B_class460_20k.hints" --target inputs/q460.t inputs/q460_20k.a) > L_class460_20k.log 2>&1
-  (cd "$LC" && .lake/build/bin/leancal --knat --hints-in "$R/B_full_tensor_3k.hints" inputs/ts3k.txt) > L_full_tensor_3k.log 2>&1
+  (cd "$LC" && .lake/build/bin/leancal --knat --hints-in "$TMP/L_class460_20k.hints" --target inputs/q460.t \
+      inputs/q460_20k.a) > L_class460_20k.log 2>&1
+  (cd "$LC" && .lake/build/bin/leancal --knat --hints-in "$TMP/L_full_tensor_3k.hints" inputs/ts3k.txt) \
+      > L_full_tensor_3k.log 2>&1
   for name in class460_20k full_tensor_3k; do
     echo "L $name: $(grep 'the search by the hints' "L_$name.log" | sed 's/; [0-9]* ns.*//')"
   done
