@@ -59,7 +59,7 @@ For an IP and a group, after the search:
 | 4 | The model from the parsed IP: elements, the kept rows, the bounds of the labels, the group on elements, `gsuf`, `above`, `pool0`; feasibility over elements equals feasibility over labels (every row of the file, one-label rows included). | done 2026-12-12 23:50 (ip_build.rs): `build`, `theorem_lfeasible` (the elements of each solution over the labels are feasible) and `theorem_efeasible` (each feasible sequence is the elements of a solution over the labels); 789 items; 16 negative controls rejected, 1 accepted as planned (repeated group elements kept); the verified build accepts the 88 IPs of the route and equals ipenum's model in every field |
 | 5 | The leaves: the instance through the map mod E, the verified kernel (`Kern::solve`), the hard list. | done 2026-12-13 12:48 (ip_leaf.rs; `Kern::solve_noroot` in kload.rs; the leaf in `dfs`): the map modulo E by functionals, linear by definition and checked at run time to send E to 0; the quotient of <3,3,3>; `lemma_quotient`, `lemma_coset`; `IpLeaf::leaf`; `theorem_leaves`; 825 items; 16 negative controls rejected, 1 accepted as planned (the root test first); on the 66 small classes and class 460 the driver gives ipenum's solutions, refutations, leaves over the node limit, kernel nodes and hard files (16,528,928 solutions in the small classes, Tomar's leaves); class 460 on one thread 141.0 s, ipenum 139.4 s |
 | 6 | Jobs: the split at depth D and the replay of a prefix (`run_job`) rebuild the node's state. | done 2026-12-13 15:52 (ip_job.rs; the split in `dfs`; the jobs in `IpLeaf`): `ready` (every depth up to the prefix holds its state), `replay_step`, `run_job`, `run_split`, `run_jobs`, `run_split_search`; the leaves are a ghost `ISet`; 837 items; 17 negative controls rejected, 1 accepted as planned (the replay from the root); split 5 for the 66 small classes and split 6 for class 460, on threads: ipenum's counts, check value, hard leaves and all 43,529 job lines; the 67 runs took 20.8 min (stage 5: 71 min); at split 7 the longest jobs of classes 303 and 321 took 615 and 630 s (split 5: 1,130 and 1,247 s) |
-| 7 | The theorem of ipenum in `top.rs`: the orbit argument, and premise 2 for parts 2 to 4. | |
+| 7 | The theorem of ipenum in `top.rs`: the orbit argument, and premise 2 for parts 2 to 4. | done 2026-12-13 21:42 (ip_sym.rs, ip_orbit.rs; see "Stage 7" below): the group checked at run time (`GroupCheck::check`: the lift of a permutation of the file that keeps the rows, and a symmetry of the quotient target that maps the values); `theorem_ip`, the descent; `ip_theorem_run`, the theorem at run time; `lemma_ip_refuted`, premise 2 of `top.rs` for the IP's instances; 906 items; 15 negative controls rejected, 1 accepted as planned (no split); the group check passed on all 88 IP files (1,845 group elements); the theorem PROVED on the 66 small classes and class 460, with the route's counts, 3.2 CPU-h in 73 min |
 | 8 | Runs against ipenum: the gate of class 460 (2,037,189 solutions, his number), the point (7,409,768), the small classes; equal solution counts, check values, node counts and kernel verdicts; time. | |
 
 ## Decisions
@@ -95,6 +95,45 @@ For an IP and a group, after the search:
   driver checks at run time that every job ran once.  The proofs cover
   each call of `run_job`, and `run_split_search` covers the split search
   on one thread as a whole.
+
+## Stage 7 (started 2026-12-13)
+
+Greg: "start stage 7".  The orbit argument needs two facts about each
+permutation of the file's group.  It keeps the rows of the file with
+their capacities.  And it maps a solution whose instance has a
+completion to one whose instance has a completion.  The IP files give
+only the permutations of the labels.
+
+A check of all 88 IP files of the route (`examples/ipgroup.rs`, not
+verified) found both facts for every one of their 1,933 permutations.
+Each permutation comes from a symmetry of <3,3,3> that fixes E:
+X -> A X B^-1 or X -> A X^T B^-1.  The permutation is the symmetry's
+action on the labels, the nonzero cosets of E.
+
+Half of the permutations need the transpose, which swaps the second and
+third factors.  In 6 small classes the file lists fewer permutations than
+these symmetries induce.  That is sound: a smaller group prunes less.
+
+The steps:
+1. Checks at run time, verified, with witnesses from the driver.  Each
+   permutation keeps the rows: for each row, the witness is a row of its
+   preimage with at most its capacity.  And each permutation is a
+   symmetry of the quotient target that maps the value of each label to
+   that of its image.
+2. Lemmas: a decomposition stays a decomposition under the symmetry (the
+   map on the first factor through `lemma_quotient`, the swap, and the
+   maps on the second and third factors through a form of
+   `lemma_sym_transform` with two targets); a sum keeps its value when
+   its terms are put in another order.
+3. The orbit descent: when the elements of a feasible solution are not
+   canonical, some listed group element maps them to a smaller set.  The
+   image is feasible, keeps a completion, and is larger in a bounded
+   measure, so the descent ends at a canonical solution.
+4. The theorem of an IP.  Its premises: the search left every feasible
+   canonical sequence refuted or in the hard list, the hard list is
+   refuted, and the checks of step 1 pass.  Then no feasible solution
+   over the labels has an instance with a completion.  This is premise 2
+   of `top.rs` for the IPs of parts 2 to 4.
 
 ## Effort, estimated before the start
 

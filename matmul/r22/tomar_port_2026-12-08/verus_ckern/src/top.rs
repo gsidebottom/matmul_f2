@@ -6,7 +6,10 @@
 //!   the completeness of the enumerations of the route's programs.
 //! - `refuted`, one for each part (open for the programs, proved for each instance): no instance of the part has a
 //!   completion.  `Kern::solve` proves it for each instance it refutes, and `refute_all` for a list of instances.
-//!   That the programs gave every instance of a part to the kernel is not proved.
+//!   That the programs gave every instance of a part to the kernel is not proved.  For parts 2 to 4, whose instances
+//!   are those of the solutions of IPs, the verified ipenum proves it for each IP at run time (stage 7 of
+//!   PLAN_ipenum.md, ip_orbit.rs): `ip_theorem_run` returns true only when no solution over the labels of the IP has
+//!   an instance with a completion, and `lemma_ip_refuted` turns that into `refuted` for the IP's instances.
 //!
 //! Proved here: the theorem from the premises (`theorem_rank_ge_23`); a decomposition with a zero factor gives one
 //! with fewer terms and no zero factor (`lemma_drop_zero_terms`); `check_mm3` tests at run time that the entries of a
@@ -112,8 +115,8 @@ pub open spec fn reduction(parts: spec_fn(int) -> Set<(Seq<u16>, Seq<u16>)>) -> 
         | 0 <= p < nparts() && #[trigger] parts(p).contains(i) && has_completion(i.0, i.1)
 }
 
-/// **Premise 2, for one part** (open for the programs; proved for each instance that the kernel refutes): no
-/// instance of the part has a completion.
+/// **Premise 2, for one part** (open for the programs; proved for each instance that the kernel refutes, and for
+/// the instances of an IP of parts 2 to 4 by ip_orbit.rs at run time): no instance of the part has a completion.
 pub open spec fn refuted(insts: Set<(Seq<u16>, Seq<u16>)>) -> bool {
     forall|i: (Seq<u16>, Seq<u16>)| #[trigger] insts.contains(i) ==> !has_completion(i.0, i.1)
 }

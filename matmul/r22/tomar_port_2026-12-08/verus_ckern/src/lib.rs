@@ -49,3 +49,5 @@ pub mod ip_canon;
 pub mod ip_build;
 pub mod ip_leaf;
 pub mod ip_job;
+pub mod ip_sym;
+pub mod ip_orbit;

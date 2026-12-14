@@ -64,7 +64,7 @@ pub open spec fn act(img: Seq<u16>, s: Seq<u16>) -> Seq<u16> {
     Seq::new(s.len(), |t: int| comb(img, s[t], 9))
 }
 
-proof fn lemma_bit_xor(p: u16, q: u16, i: int)
+pub proof fn lemma_bit_xor(p: u16, q: u16, i: int)
     requires
         0 <= i < 16,
     ensures
@@ -77,7 +77,7 @@ proof fn lemma_bit_xor(p: u16, q: u16, i: int)
 }
 
 /// Bit y2 of the image of k is the dot product of k with column y2 of the images.
-proof fn lemma_img_bit(bs: Seq<u16>, k: u16, y2: int, n: int)
+pub proof fn lemma_img_bit(bs: Seq<u16>, k: u16, y2: int, n: int)
     requires
         0 <= n <= 9,
         bs.len() == 9,
@@ -98,7 +98,7 @@ proof fn lemma_img_bit(bs: Seq<u16>, k: u16, y2: int, n: int)
 }
 
 /// The image of a sum is the sum of the images.
-proof fn lemma_img_sum(cs: Seq<u16>, f: spec_fn(int) -> u16, g: spec_fn(int) -> u16, r: int)
+pub proof fn lemma_img_sum(cs: Seq<u16>, f: spec_fn(int) -> u16, g: spec_fn(int) -> u16, r: int)
     requires
         0 <= r,
         forall|t: int| 0 <= t < r ==> #[trigger] g(t) == comb(cs, f(t), 9),
@@ -116,7 +116,7 @@ proof fn lemma_img_sum(cs: Seq<u16>, f: spec_fn(int) -> u16, g: spec_fn(int) -> 
 
 /// The sum of the rows y of slice x with bit y of m is the sum of the c_t over the terms with a_t . e_x = 1 and
 /// b_t . m = 1 (the contraction over y).
-proof fn lemma_contract_y(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u16>, r: int, x: int, m: u16, n: int)
+pub proof fn lemma_contract_y(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u16>, r: int, x: int, m: u16, n: int)
     requires
         is_decomp32(ts, a, b, c, r),
         0 <= r,

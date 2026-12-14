@@ -15,6 +15,50 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **STEP 3, STAGE 7: THE ORBIT ARGUMENT VERIFIED, WITH THE GROUP
+  CHECKED AT RUN TIME; THE THEOREM OF EACH IP PROVED AT RUN TIME: PREMISE
+  2 OF TOP.RS FOR THE IPS OF PARTS 2 TO 4 (2026-12-13, 21:45;
+  matmul_f2 session)**: Greg: "start stage 7" (stage 6 pushed as 4f49e2f
+  at 20:00). ipenum lists only the canonical solutions, so each group
+  element must keep the rows of the file with their capacities and map
+  a solution whose instance has a completion to another; the files give
+  only permutations of the labels. A prototype (examples/ipgroup.rs, not
+  verified) found every one of the 1,933 permutations of the 88 IP files
+  of the route to come from a symmetry of <3,3,3> fixing E (X -> A X
+  B^-1, or A X^T B^-1 for half of them, which swaps the second and third
+  factors); 6 small classes list fewer permutations than the symmetries
+  induce (sound: less pruning). Verified (906 items): src/ip_sym.rs, the
+  symmetry of the quotient target (P on the first factor through k
+  functionals and lemma_quotient of stage 5, the swap, Q and R through a
+  two-target form of sym.rs's lemma; check_sym, check_values at run time;
+  sums and completions do not depend on the order of the terms);
+  src/ip_orbit.rs: GroupCheck::check (the element is the lift of a
+  permutation of the file that keeps the rows, with a witness row for
+  each row; the symmetry maps each element's value to its image's),
+  lemma_lfeasible_act, theorem_ip (the descent: a solution that is not
+  canonical moves to a smaller set of its orbit, again a solution with a
+  completion; the set read as a binary number grows and is bounded), and
+  ip_theorem_run (the search on one thread, the hard list refuted by the
+  kernel with the node limit 2,000,000,000, then theorem_ip: true only
+  when no solution over the labels has an instance with a completion);
+  lemma_ip_refuted gives premise 2 of top.rs for the IP's instances. 16
+  controls: 15 rejected, 1 accepted as planned (no split); at run time
+  --spoil-rows and --spoil-sym make every group element fail. RUNS
+  (verus_ckern/runs/ipenum_stage7; examples/ipenum_v.rs --theorem,
+  --group-only): the verified group check passed on all 88 IP files
+  (1,845 group elements of the models; the point, 1,151 elements and
+  417,198 rows, 115 s); the verified theorem (one thread a class)
+  PROVED on the 66 small classes and on class 460, with ipenum's counts
+  from the route, the 211 hard leaves of the small classes refuted with
+  the node limit 2,000,000,000; 3.2 CPU-h in 73 min, classes 303 and 321
+  4,032 and 4,377 s on one thread (the threads of stage 6 are outside the
+  proof). Not proved: the driver (the file, the witnesses' search,
+  passing the same IP and leaf to the check and the theorem). Next: a
+  verified threaded run (vstd threads) for the point and the 21 large
+  classes, then stage 8. 20:05 to 21:45, 4 failed Verus runs;
+  ip_sym.rs 576 and ip_orbit.rs 933 verified lines (ip modules 8,194,
+  crate 19,540). Committed and pushed 2026-12-13 on Greg's "And commit
+  and push stage 7.".
 - **STEP 3, STAGE 6: IPENUM'S SPLIT INTO JOBS VERIFIED: THE TOP SEARCH
   LISTS THE NODES OF DEPTH D, AND THE REPLAY OF A JOB'S PREFIX REBUILDS
   ITS STATE; SAME COUNTS AND SAME JOB LINES AS IPENUM ON THE 66 SMALL

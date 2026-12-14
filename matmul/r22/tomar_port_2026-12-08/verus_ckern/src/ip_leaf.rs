@@ -599,7 +599,7 @@ fn quot_functionals(e: &Vec<u16>) -> (out: (Vec<u16>, usize))
 
 /// The image of a, computed by its bits.
 #[verifier::loop_isolation(false)]
-fn qval_exec(fx: &Vec<u16>, k: usize, a: u16) -> (q: u16)
+pub fn qval_exec(fx: &Vec<u16>, k: usize, a: u16) -> (q: u16)
     requires
         fx.len() == 9,
         k <= 9,
@@ -647,6 +647,81 @@ fn kills_exec(fx: &Vec<u16>, k: usize, e: u16) -> (ok: bool)
     true
 }
 
+/// The rows of the 0/1 entries tt: bit z of row 9 x + y is entry (x, y, z) (as Target::new makes them).
+#[verifier::loop_isolation(false)]
+pub fn rows_from_tt(tt: &Vec<u8>) -> (rows: Vec<u16>)
+    requires
+        tt.len() == 729,
+        forall|i: int| 0 <= i < 729 ==> #[trigger] tt[i] <= 1,
+    ensures
+        forall|ts: Seq<u16>| #[trigger] rows_of(tt@, ts) ==> rows@ == ts,
+{
+    let mut rows: Vec<u16> = Vec::new();
+    for j in 0..81usize
+        invariant
+            tt.len() == 729,
+            rows.len() == j,
+            forall|j2: int, z: int| 0 <= j2 < j && 0 <= z < 9 ==> #[trigger] bit(rows[j2], z) == (tt[9 * j2 + z] == 1u8),
+            forall|j2: int| 0 <= j2 < j ==> #[trigger] rows[j2] < 512,
+    {
+        let mut v: u16 = 0;
+        proof {
+            assert(0u16 < (1u16 << 0u16)) by (bit_vector);
+        }
+        for z in 0..9usize
+            invariant
+                tt.len() == 729,
+                j < 81,
+                v < (1u16 << (z as u16)),
+                forall|z2: int| 0 <= z2 < z ==> #[trigger] bit(v, z2) == (tt[9 * j + z2] == 1u8),
+        {
+            let ghost v0 = v;
+            let zz = z as u16;
+            if tt[9 * j + z] == 1 {
+                v = v | (1u16 << zz);
+            }
+            proof {
+                assert(zz < 9 && v0 < (1u16 << zz) ==> ((v0 | (1u16 << zz)) < (1u16 << (zz + 1)) && v0 < (1u16 << (zz + 1)))) by (bit_vector);
+                assert(zz < 9 ==> (((v0 | (1u16 << zz)) >> zz) & 1u16 == 1u16)) by (bit_vector);
+                assert(zz < 9 && v0 < (1u16 << zz) ==> ((v0 >> zz) & 1u16 == 0u16)) by (bit_vector);
+                assert forall|z2: int| 0 <= z2 < z implies #[trigger] bit(v, z2) == (tt[9 * j + z2] == 1u8) by {
+                    let t2 = z2 as u16;
+                    assert(t2 < zz && zz < 9 ==> (((v0 | (1u16 << zz)) >> t2) & 1u16 == (v0 >> t2) & 1u16)) by (bit_vector);
+                    assert(bit(v0, z2) == (tt[9 * j + z2] == 1u8));
+                }
+            }
+        }
+        proof {
+            assert(v < (1u16 << 9u16) ==> v < 512) by (bit_vector);
+        }
+        rows.push(v);
+    }
+    proof {
+        assert forall|ts: Seq<u16>| #[trigger] rows_of(tt@, ts) implies rows@ == ts by {
+            assert forall|i: int| 0 <= i < 81 implies rows@[i] == ts[i] by {
+                let x = i / 9;
+                let y = i % 9;
+                assert(i == 9 * x + y);
+                assert forall|z: int| 0 <= z < 16 implies #[trigger] bit(rows@[i], z) == bit(ts[i], z) by {
+                    if z < 9 {
+                        assert(bit(ts[9 * x + y], z) == (tt@[81 * x + 9 * y + z] == 1u8));
+                        assert(81 * x + 9 * y + z == 9 * i + z);
+                    } else {
+                        let p = rows@[i];
+                        let q = ts[i];
+                        let tz = z as u16;
+                        assert(p < 512 && 9 <= tz && tz < 16 ==> (p >> tz) & 1u16 == 0u16) by (bit_vector);
+                        assert(q < 512 && 9 <= tz && tz < 16 ==> (q >> tz) & 1u16 == 0u16) by (bit_vector);
+                    }
+                }
+                lemma_u16_ext(rows@[i], ts[i]);
+            }
+            assert(rows@ =~= ts);
+        }
+    }
+    rows
+}
+
 // ---------------------------------------------------------------- the leaf
 
 /// The instance of a leaf: the value of each of its elements.
@@ -689,6 +764,8 @@ pub struct IpLeaf {
     pub jobs: Vec<Vec<u16>>,
     /// The jobs, as a set.
     pub jset: Ghost<Set<Seq<int>>>,
+    /// The rows of the kernel's target (stage 7: the check of the symmetries reads them).
+    pub trows: Vec<u16>,
 }
 
 /// s is in the hard list.
@@ -719,6 +796,7 @@ impl IpLeaf {
         &&& self.evec.len() == md.nx
         &&& self.split > 0 ==> !self.complete
         &&& forall|s: Seq<int>| #[trigger] self.jset@.contains(s) ==> jobs_has(self.jobs@, s)
+        &&& self.trows@ == self.kern.tg.ts@
     }
 
     /// The parts that the search keeps; the hard list only grows.  Opaque, as inv.
@@ -854,6 +932,7 @@ impl IpLeaf {
         }
         // the quotient target and the kernel
         let tt = quot_tt(&fx, k);
+        let trows = rows_from_tt(&tt);
         let t = Target::new(&tt, xl, true);
         proof {
             lemma_quot_target(tt@, fx@, k as int, t.ts@);
@@ -883,6 +962,7 @@ impl IpLeaf {
             split: 0,
             jobs: Vec::new(),
             jset: Ghost(Set::empty()),
+            trows,
         };
         proof {
             reveal(IpLeaf::inv);
@@ -913,6 +993,7 @@ impl IpLeaf {
         {
             tt.push(0u8);
         }
+        let trows = rows_from_tt(&tt);
         let t = Target::new(&tt, 2, false);
         let kern = Kern::new(t);
         let nx = md.nx;
@@ -953,6 +1034,7 @@ impl IpLeaf {
             split: 0,
             jobs: Vec::new(),
             jset: Ghost(Set::empty()),
+            trows,
         };
         proof {
             reveal(IpLeaf::inv);

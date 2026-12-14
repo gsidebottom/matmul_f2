@@ -494,9 +494,10 @@ The crate now has 11,256 verified lines, without blanks and comments.
 
 Greg: "Start step 3: verify the ipenum programs with Verus".  The route
 runs one ipenum, `../classes/ipenum.rs`, for the point and for both sets
-of class raises.  `PLAN_ipenum.md` has 8 stages.  Stages 1 to 6 are
-done: the search, the build of its model, the leaves and the split into
-jobs are verified.
+of class raises.  `PLAN_ipenum.md` has 8 stages.  Stages 1 to 7 are
+done: the search, the build of its model, the leaves, the split into
+jobs and the orbit argument are verified.  The theorem of each IP is
+proved at run time.
 
 **The theorem so far** (`IpSearch::dfs`, `src/ip_search.rs`).  Every
 solution of the IP that extends the prefix, and that is canonical for
@@ -784,3 +785,114 @@ runs.  From 15:31 to 16:23 the gate, the timed pass and the other runs
 went on; I wrote the records meanwhile.  `ip_job.rs` has 624 verified
 lines, `ip_leaf.rs` 166 more and `ip_search.rs` 19 more.  The `ip_*.rs`
 modules have 6,606 verified lines, and the crate has 17,950.
+
+### Stage 7: the orbit argument and premise 2 (2026-12-13)
+
+ipenum lists only the canonical solutions, those that no listed group
+element maps to a smaller set.  So the theorem of an IP needs two facts
+about each group element.  It keeps the rows of the file with their
+capacities.  And it maps a solution whose instance has a completion to
+another such solution.
+
+The IP files give only the permutations of the labels, so stage 7 checks
+these facts at run time.  A prototype (`examples/ipgroup.rs`, not
+verified) first found them in all 88 IP files of the route.  Each
+permutation comes from a symmetry of <3,3,3> that fixes E:
+X -> A X B^-1, or X -> A X^T B^-1 for half of them.
+
+**The group, checked** (`src/ip_orbit.rs`, `src/ip_sym.rs`).  For each
+group element of the model, the driver finds witnesses
+(`group_witnesses` in `examples/ipenum_v.rs`, not verified).
+`GroupCheck::check` then tests three things:
+- The element is the lift of a permutation p of the file, and pinv is
+  the inverse of p.
+
+- p keeps the rows: the labels of each row come from those of another
+  row, the witness, whose capacity is at most that of the row.
+
+- A symmetry of the quotient target maps the value of each element to
+  the value of its image (`check_sym`, `check_values`).
+
+The symmetry has three maps.  P acts on the first factor through k
+functionals.  Q and R act on the second and third factors through the
+images of the unit vectors.  For a transposed symmetry, the second and
+third factors also change places.
+
+**What is proved** about one group element:
+- `lemma_sym_completion`: under a checked symmetry, an instance with a
+  completion keeps one.
+
+- `lemma_tsum_perm`, `lemma_completion_perm`: a sum, and so a
+  completion, does not depend on the order of the terms.
+
+- `lemma_lfeasible_act`: a permutation that keeps the rows maps
+  solutions over the labels to solutions.
+
+In `lemma_sym_completion`, P goes through `lemma_quotient` of stage 5,
+the swap through `lemma_swap`, and Q and R through
+`lemma_sym_transform2`.  That lemma is `lemma_sym_transform` of `sym.rs`
+with two targets.
+
+**What is proved** about the IP:
+- `theorem_ip`: the theorem of the IP, from the check of the group and
+  the refutations of the search.
+
+- `ip_theorem_run`: the theorem at run time; it returns true only when
+  the theorem holds.
+
+- `lemma_ip_refuted`: then premise 2 of `top.rs` holds for the instances
+  of the IP.
+
+`theorem_ip` says: assume every group element of the model passed the
+check, and no feasible canonical sequence has an instance with a
+completion.  Then no solution over the labels has an instance with a
+completion.  `ip_theorem_run` runs the search on one thread, refutes the
+hard list with the kernel (node limit 2,000,000,000), and then applies
+`theorem_ip`.
+
+The proof of `theorem_ip` is a descent.  Take a solution with a
+completion.  When its elements are not canonical, a group element maps
+them to a smaller set: the elements of another solution, which also has
+a completion.  The set read as a binary number grows at each step, and
+it is bounded.  So the descent ends at a canonical solution, which the
+search refuted.
+
+**Not proved:** the driver.  It reads the file and searches for the
+witnesses, and the check makes that search safe.  It must also pass the
+same IP, model and leaf to the check and to the theorem.
+
+**Changes:** the leaf keeps the rows of its target as a vector
+(`rows_from_tt`), proved equal to the kernel's rows.  Four lemmas of
+`sym.rs` and `qval_exec` of `ip_leaf.rs` are now public.
+
+**Negative controls** (`runs/ipenum_stage7/controls.py`).  Verus
+rejected 15 planted bugs, each where its bug is.  Some skip a part of
+the check of the group.  Others keep the swapped factors in their order,
+or take the descent's next step on the same solution.  The 16th control
+runs the search without the split and verifies, as planned.
+
+At run time, `--spoil-rows` and `--spoil-sym` spoil one witness of each
+group element.  Then no element passes the verified check, and the
+theorem is not proved.
+
+**Runs** (`runs/ipenum_stage7`).  The verified check of the group passed
+on all 88 IP files of the route: 1,845 group elements of the models,
+the 1,933 permutations of the files less the 88 identities
+(`group_all.log`).  The point, with 1,151 elements and 417,198 rows,
+took 115 s.
+
+The verified theorem ran on the 66 small classes and on class 460, with
+the options of the route, one thread a class (`theorem_all.log`).  It
+printed PROVED for all 67.  The counts of each search equal ipenum's
+records from the route.  The 211 leaves of the small classes over the
+node limit were refuted with the limit 2,000,000,000.
+
+The 67 runs took 3.2 CPU-hours in 73 minutes, 12 at a time.  Classes 303
+and 321 took 4,032 s and 4,377 s on one thread each.  The theorem runs on
+one thread because the threads of stage 6 are outside the proof.
+
+**Effort:** stage 7 took 20:05 to 21:45 of my time, with 4 failed Verus
+runs.  From 20:44 to 21:42 classes 303 and 321 ran, and I wrote the
+records.  `ip_sym.rs` has 576 verified lines, `ip_orbit.rs` 933, and
+`ip_leaf.rs` 79 more.  The `ip_*.rs` modules have 8,194 verified lines,
+and the crate has 19,540.

@@ -20,16 +20,27 @@
 // run_split_search instead, which proves the jobs together cover the search; it writes no job lines.  The threads,
 // the order in which they take the jobs, and the files stay outside the proof.
 //
+// With --theorem (stage 7) the driver finds, for every group element of the model, the witnesses that the verified
+// check needs (group_witnesses, not verified): the permutation of the file whose lift it is, its inverse, for each row
+// of the file the row of its preimage, and a symmetry of <3,3,3> fixing E that induces it.  The verified
+// GroupCheck::check (src/ip_orbit.rs) checks each element, and the verified ip_theorem_run runs the search on one
+// thread (split at D with --split), refutes the hard list with the kernel (node limit --hardmax, 2,000,000,000 by
+// default) and proves: no solution over the labels has an instance with a completion.
+//
 // usage: ipenum_v IPFILE [--order FILE | --orbit-order a,b,...] [--check-model] [--build-only]
 //                [--complete --E e1,e2,.. [--maxnodes N] [--hard-out FILE]]
 //                [--split D [--threads N] [--job-stats FILE] [--whole]]
+//                [--theorem [--hardmax N] [--group-only] [--spoil-rows | --spoil-sym]] (with --complete --E)
+// --group-only stops after the check of the group.  --spoil-rows and --spoil-sym are run-time controls: they spoil
+// the row witness of row 0, or bit 0 of the functional prow[0], of every group element before the verified check.
 // output: the size of the model and the time of the build, then the nodes and leaves of the search, its check
 // value (ipenum's) and its time, and with --complete the counts of the completion search, in ipenum's words.
 use ckern_verified::ip_bits::M256;
-use ckern_verified::ip_build::{build, IpFile};
+use ckern_verified::ip_build::{build, IpFile, IpLayout};
 use ckern_verified::ip_canon::IpCanon;
 use ckern_verified::ip_job::{run_split, run_split_search};
 use ckern_verified::ip_leaf::{run_search, IpLeaf};
+use ckern_verified::ip_orbit::{ip_theorem_run, GroupCheck};
 use ckern_verified::ip_search::IpSearch;
 use ckern_verified::ip_spec::{IpModel, NONE};
 use std::collections::HashMap;
@@ -341,6 +352,11 @@ fn main() {
     let mut threads: usize = env::var("IPENUM_THREADS").ok().and_then(|v| v.parse().ok()).unwrap_or(1);
     let mut job_file: Option<String> = None;
     let mut whole = false;
+    let mut theorem = false;
+    let mut hardmax: u64 = 2_000_000_000;
+    let mut group_only = false;
+    let mut spoil_rows = false;
+    let mut spoil_sym = false;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
@@ -380,6 +396,14 @@ fn main() {
                 job_file = Some(args[i].clone());
             }
             "--whole" => whole = true,
+            "--theorem" => theorem = true,
+            "--group-only" => group_only = true,
+            "--spoil-rows" => spoil_rows = true,
+            "--spoil-sym" => spoil_sym = true,
+            "--hardmax" => {
+                i += 1;
+                hardmax = args[i].parse().expect("bad --hardmax");
+            }
             _ => ip_path = Some(args[i].clone()),
         }
         i += 1;
@@ -397,8 +421,8 @@ fn main() {
         }
     };
     let t_build = t1.elapsed().as_secs_f64();
-    let md = built.md;
-    let elab = built.lay.elab;
+    let md: &IpModel = &built.md;
+    let elab: Vec<u16> = built.lay.elab.clone();
     println!(
         "model: r {}, {} labels, {} rows in the file, {} elements, {} rows that can bind, {} group elements; read {:.3} s, verified build {:.3} s",
         md.r,
@@ -449,6 +473,51 @@ fn main() {
     } else {
         IpLeaf::counting(&md, &elab, &vecs)
     };
+    if theorem {
+        assert!(complete, "--theorem needs --complete --E");
+        let e = e_list.clone().unwrap();
+        let t5 = Instant::now();
+        let mut gw = group_witnesses(&ip, &vecs, &e, md, &built.lay);
+        let t_wit = t5.elapsed().as_secs_f64();
+        for w in gw.iter_mut().flatten() {
+            if spoil_rows && !w.wit.is_empty() {
+                w.wit[0] = (w.wit[0] + 1) % w.wit.len();
+            }
+            if spoil_sym {
+                w.prow[0] ^= 1;
+            }
+        }
+        let mut gc = GroupCheck::new(md.ng);
+        let (mut n_wit, mut n_ok) = (0usize, 0usize);
+        for (g, w) in gw.iter().enumerate() {
+            if let Some(w) = w {
+                n_wit += 1;
+                if gc.check(&ip, &built, &lf.trows, &lf.ival, g, w.p, &w.pinv, &w.wit, w.k, &w.prow, &w.bs, &w.cs, w.sw) {
+                    n_ok += 1;
+                }
+            }
+        }
+        println!(
+            "group: {} elements of the model, {} with witnesses ({:.2} s), {} passed the verified check ({:.2} s)",
+            md.ng, n_wit, t_wit, n_ok, t5.elapsed().as_secs_f64() - t_wit
+        );
+        if group_only {
+            std::process::exit(if n_ok == md.ng { 0 } else { 1 });
+        }
+        let t6 = Instant::now();
+        let ok = ip_theorem_run(&ip, &built, &mut lf, &gc, &elab, &vecs, split, hardmax);
+        println!(
+            "verified search on one thread{}: {} refuted, {} SATISFIABLE, {} over the node limit; {} nodes; hard list of {} refuted with the node limit {}",
+            if split > 0 && split < md.r { format!(" (split {})", split) } else { String::new() },
+            lf.n_unsat, lf.n_sat, lf.n_abort, lf.kn_nodes, lf.hard.len(), hardmax
+        );
+        println!(
+            "theorem: {} ({:.1} s)",
+            if ok { "PROVED: no solution over the labels has an instance with a completion" } else { "NOT proved" },
+            t6.elapsed().as_secs_f64()
+        );
+        std::process::exit(if ok { 0 } else { 1 });
+    }
     let t3 = Instant::now();
     // the hard leaves, as elements, and the counts: (nodes, leaves, check, refuted, satisfiable, over, kernel nodes,
     // at most one node)
@@ -574,4 +643,193 @@ fn main() {
             fs::write(&hf, out).expect("cannot write the hard file");
         }
     }
+}
+
+// ---------------------------------------------------------------- the witnesses of the group (stage 7, not verified)
+
+struct GroupWit {
+    p: usize,
+    pinv: Vec<u16>,
+    wit: Vec<usize>,
+    k: usize,
+    prow: Vec<u16>,
+    bs: Vec<u16>,
+    cs: Vec<u16>,
+    sw: bool,
+}
+
+// 3x3 matrices over F2 as 9-bit numbers, bit 3 i + j for entry (i, j)
+fn mget(m: u16, i: usize, j: usize) -> bool {
+    (m >> (3 * i + j)) & 1 == 1
+}
+fn mmul(a: u16, b: u16) -> u16 {
+    let mut c = 0u16;
+    for i in 0..3 {
+        for j in 0..3 {
+            let mut s = false;
+            for k in 0..3 {
+                s ^= mget(a, i, k) && mget(b, k, j);
+            }
+            if s {
+                c |= 1 << (3 * i + j);
+            }
+        }
+    }
+    c
+}
+fn mtr(a: u16) -> u16 {
+    let mut c = 0u16;
+    for i in 0..3 {
+        for j in 0..3 {
+            if mget(a, i, j) {
+                c |= 1 << (3 * j + i);
+            }
+        }
+    }
+    c
+}
+fn lin_img(img: &[u16], v: u16) -> u16 {
+    let mut s = 0u16;
+    for i in 0..img.len() {
+        if (v >> i) & 1 == 1 {
+            s ^= img[i];
+        }
+    }
+    s
+}
+
+// For each group element of the model: the permutation p of the file whose lift it is, its inverse, for each row of
+// the file a row of its preimage with the least capacity, and a symmetry of <3,3,3> fixing E that induces p:
+// X -> A X B^-1, Y -> B Y, Z -> Z A^-1, or with the transpose X -> A X^T B^-1, with the second factor B Z^T from the
+// third and the third Y^T A^-1 from the second (sw).  The maps go to the verified check as ip_sym.rs takes them: the
+// functionals prow of the map on the quotient (coordinates of ipenum's lt), and the images bs, cs of the unit vectors.
+fn group_witnesses(ip: &IpFile, vecs: &[u32], e: &[u16], md: &IpModel, lay: &IpLayout) -> Vec<Option<GroupWit>> {
+    let nx = md.nx;
+    let nl = ip.nl;
+    // the lift of each permutation of the file
+    let mut lifts: HashMap<Vec<u16>, usize> = HashMap::new();
+    for (p, perm) in ip.perms.iter().enumerate() {
+        let lift: Vec<u16> = (0..nx)
+            .map(|x| {
+                let l = lay.elab[x] as usize;
+                (lay.fst[perm[l] as usize] + (x - lay.fst[l])) as u16
+            })
+            .collect();
+        lifts.entry(lift).or_insert(p);
+    }
+    // the rows: label set -> a row with the least capacity
+    let mut rowmap: HashMap<Vec<u16>, (i64, usize)> = HashMap::new();
+    for (j, row) in ip.rows.iter().enumerate() {
+        let mut s = row.clone();
+        s.sort_unstable();
+        let c = ip.caps[j];
+        rowmap.entry(s).and_modify(|m| if c < m.0 { *m = (c, j) }).or_insert((c, j));
+    }
+    // E, the labels' cosets, the quotient coordinates (ipenum's lt) and lifts of its unit vectors
+    let mut ine = vec![false; 512];
+    ine[0] = true;
+    for &bv in e.iter() {
+        let cur: Vec<usize> = (0..512).filter(|&v| ine[v]).collect();
+        for v in cur {
+            ine[v ^ bv as usize] = true;
+        }
+    }
+    let mut coset = vec![u16::MAX; 512];
+    for (l, &v) in vecs.iter().enumerate() {
+        for w in 0..512usize {
+            if ine[w] {
+                coset[(v as usize) ^ w] = l as u16;
+            }
+        }
+    }
+    let lt = ipenum_lt(e);
+    let k = (16 - (0..512).map(|v| lt[v]).max().unwrap().leading_zeros()) as usize;
+    let mut lift = vec![u16::MAX; k];
+    for v in 0..512usize {
+        let q = lt[v];
+        if q.count_ones() == 1 {
+            let i = q.trailing_zeros() as usize;
+            if lift[i] == u16::MAX {
+                lift[i] = v as u16;
+            }
+        }
+    }
+    // GL3 and the symmetries fixing E, by the permutation of the labels they induce
+    let id = 0b100_010_001u16;
+    let mut inv = vec![0u16; 512];
+    let mut gl: Vec<u16> = Vec::new();
+    for a in 0..512u16 {
+        for b in 0..512u16 {
+            if mmul(a, b) == id {
+                inv[a as usize] = b;
+                gl.push(a);
+                break;
+            }
+        }
+    }
+    let mut syms: HashMap<Vec<u16>, (u16, u16, bool)> = HashMap::new();
+    for &a in gl.iter() {
+        for &b in gl.iter() {
+            let bi = inv[b as usize];
+            for tr in [false, true] {
+                let pmap = |x: u16| -> u16 { mmul(mmul(a, if tr { mtr(x) } else { x }), bi) };
+                if !e.iter().all(|&v| ine[pmap(v) as usize]) {
+                    continue;
+                }
+                let sigma: Option<Vec<u16>> = vecs.iter().map(|&v| {
+                    let c = coset[pmap(v as u16) as usize];
+                    if c == u16::MAX { None } else { Some(c) }
+                }).collect();
+                if let Some(sigma) = sigma {
+                    syms.entry(sigma).or_insert((a, b, tr));
+                }
+            }
+        }
+    }
+    let mut out: Vec<Option<GroupWit>> = Vec::new();
+    for g in 0..md.ng {
+        let row: Vec<u16> = md.gperm[g * nx..(g + 1) * nx].to_vec();
+        let Some(&p) = lifts.get(&row) else {
+            out.push(None);
+            continue;
+        };
+        let perm = &ip.perms[p];
+        let mut pinv = vec![0u16; nl];
+        for (l, &m) in perm.iter().enumerate() {
+            pinv[m as usize] = l as u16;
+        }
+        let mut wit: Vec<usize> = Vec::with_capacity(ip.rows.len());
+        let mut ok = true;
+        for row in ip.rows.iter() {
+            let mut s: Vec<u16> = row.iter().map(|&m| pinv[m as usize]).collect();
+            s.sort_unstable();
+            match rowmap.get(&s) {
+                Some(&(_, i)) => wit.push(i),
+                None => {
+                    ok = false;
+                    break;
+                }
+            }
+        }
+        let Some(&(a, b, tr)) = (if ok { syms.get(perm) } else { None }) else {
+            out.push(None);
+            continue;
+        };
+        let bi = inv[b as usize];
+        let ai = inv[a as usize];
+        let m1: Vec<u16> = (0..9).map(|x| mmul(mmul(a, if tr { mtr(1 << x) } else { 1 << x }), bi)).collect();
+        let (bs, cs): (Vec<u16>, Vec<u16>) = if tr {
+            ((0..9).map(|z| mmul(b, mtr(1 << z))).collect(), (0..9).map(|y| mmul(mtr(1 << y), ai)).collect())
+        } else {
+            ((0..9).map(|y| mmul(b, 1 << y)).collect(), (0..9).map(|z| mmul(1 << z, ai)).collect())
+        };
+        // the map on the quotient: column i is the value of the image of the lift of unit vector i; the functional
+        // prow[i2] has bit i when column i has bit i2
+        let pq: Vec<u16> = (0..k).map(|i| lt[lin_img(&m1, lift[i]) as usize]).collect();
+        let prow: Vec<u16> = (0..9)
+            .map(|i2| if i2 < k { (0..k).filter(|&i| (pq[i] >> i2) & 1 == 1).fold(0u16, |acc, i| acc | (1 << i)) } else { 0 })
+            .collect();
+        out.push(Some(GroupWit { p, pinv, wit, k, prow, bs, cs, sw: tr }));
+    }
+    out
 }

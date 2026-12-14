@@ -1,0 +1,17 @@
+sym_without_nonzero_check exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: postcondition not satisfied at src/ip_sym.rs:475:9
+sym_compares_wrong_row exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: invariant not satisfied at end of loop body at src/ip_sym.rs:569:17
+sym_never_swaps exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: invariant not satisfied at end of loop body at src/ip_sym.rs:510:13
+values_not_compared exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: invariant not satisfied at end of loop body at src/ip_sym.rs:643:13
+swap_keeps_the_order exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: assertion failed at src/ip_sym.rs:261:16
+perm_inverse_not_updated exit 1 verification results:: 905 verified, 1 errors error lines 3  | first: assertion failed at src/ip_sym.rs:310:54
+rows_capacity_not_compared exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: assertion failed at src/ip_orbit.rs:816:20
+rows_one_direction_only exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: assertion failed at src/ip_orbit.rs:816:20
+pinv_second_loop_skipped exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: invariant not satisfied at end of loop body at src/ip_orbit.rs:743:13
+lift_to_own_label exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: invariant not satisfied at end of loop body at src/ip_orbit.rs:698:13
+row_kept_one_direction exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: assertion failed at src/ip_orbit.rs:272:24
+g_good_without_values exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: assertion failed at src/ip_orbit.rs:537:20
+descent_on_the_same_solution exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: could not prove termination at src/ip_orbit.rs:558:9
+run_without_group_check exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: assertion failed at src/ip_orbit.rs:1000:20
+run_without_hard_refutation exit 1 verification results:: 905 verified, 1 errors error lines 2  | first: assertion failed at src/ip_orbit.rs:990:95
+EXPECT_ACCEPT_run_without_split exit 0 verification results:: 906 verified, 0 errors error lines 0 
+DONE
