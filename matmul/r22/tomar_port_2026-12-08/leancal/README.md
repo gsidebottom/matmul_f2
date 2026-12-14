@@ -44,7 +44,7 @@ Lean v4.33.0 and lake build the code. The code uses only the core library of Lea
 |---|---|
 | `Leancal/Kern.lean` | the search: the 512-bit sets, the packed residuals, the tables, the target, `load`, `root_alive`, `dfs` |
 | `Leancal/Run.lean` | the reading of a target and of instances from text, and the loop over the instances |
-| `Main.lean` | the executable `leancal`, with the options of ckern and `--root`, `--repeat` and `--knat` |
+| `Main.lean` | the executable `leancal`, with the options of ckern and `--root`, `--repeat` and `--knat`; with `--knat`, also `--improve`, `--hints-in` and `--hints-out` |
 | `Leancal/KNat.lean` | the search written for the kernel: every set, table and state in natural numbers; one elimination for the residuals of all functionals (`elimAll`); one count for all functionals of a term (`pairSet`); the information about a functional computed when a count needs it (`refresh`, `spaces`); the hints of the compiled search (`nodeFollow`) |
 | `Leancal/KNatRun.lean` | the target of `Kern.lean` in the layout of `KNat.lean`, and the loop over the instances |
 | `NativeCheck.lean` | a theorem about the 20,000 leaves of class 460, proved with `native_decide` |
@@ -305,6 +305,11 @@ keeps every set, table and state in natural numbers.
 - On the first 100 leaves, the counts of the 4,301 dead nodes then visit 13,208 values, not 54,763. They compute
   the information of 27,517 functionals, not 31,842 (`runs/knat_hints/dead_costs.txt`). A dead node has no
   children, so its hint does not change the node count.
+- The Rust program ckern writes the same hints, with `--hints-out` (`../kernel/ckern.rs`). On a tie of cost, both
+  programs take the lowest term. Thus the hints depend neither on the killer table nor on the number of threads.
+- On 300 leaves of class 460 and 30 sets of the full tensor, the hints of ckern equal those of compiled
+  `KNat.lean`. The search by the hints of ckern gives the node count of the scans on all 23,000 instances of the
+  gate (`../kernel/runs/hints_out_2026-12-13`).
 - The search passes its state down the tree. Thus it never undoes an assignment.
 - The code calls the functions of `Nat` directly, not through the type classes of `+` and `&&&`. It branches with
   `bif`, not with `if`. In a kernel loop of 20,000 steps, a step took 6.3 µs with `bif` and 12 µs with `if`. With
@@ -366,7 +371,9 @@ found no difference in 913,464 reads on family A, 42,468 on family B, and 824,18
 
 `kernel/GenKLeaves.lean` writes one theorem for each leaf. The theorem of leaf i says that the search by its hints
 is UNSAT, with the node count of ckern. The compiled search writes the hints, with the killer table that leaves 0
-to i-1 leave, and then takes the cheapest dead terms. It checks the hints of each leaf before it writes the theorem.
+to i-1 leave, and then takes the cheapest dead terms. With `hints=FILE`, it takes the hints that ckern wrote. It
+checks the hints of each leaf before it writes the theorem.
+
 Thus the theorems of different leaves do not depend on each other. Before the hints, each theorem took the killer
 table that leaf i-1 leaves, and it checked the next killer table.
 
@@ -430,6 +437,9 @@ Lean process.
 - With the hints, a leaf of 20 or more nodes takes 1.7 to 3.7 ms a node, with the median 2.1 ms. It is 1.14 to
   4.26 times faster than with commit 6ae33b2, with the median 1.78. The median leaf of at most one node takes
   1.5 ms, not 5.1 ms.
+- The theorems now take the hints of ckern. They differ from those of the rounds above in 6 dead hints of 2 leaves,
+  all ties of equal cost. On a quiet machine the kernel checked the 100 leaves in 9.65 s and 1.2 GB
+  (`kernel/runs/KPer_0_100_hints.out`).
 
 Table 8. The first 100 leaves of family A (4,379 nodes), one thread.
 
@@ -501,9 +511,8 @@ The estimate leaves out four things:
    classes and the point. Only the completion search is ported. The estimate assumes the same ratio for them.
 3. The reductions. Tomar's Lean development proves that the cases cover the theorem [1]. A Lean proof of the
    route needs those reductions too.
-4. The search that writes the hints. Compiled `KNat.lean` took 5.8 s to choose the cheapest dead terms of the first
-   100 leaves. That is more than half the kernel time. The Rust program ckern runs the whole search of these leaves
-   in 8.7 ms, but it does not write hints yet.
+4. The search that writes the hints. ckern writes them with `--hints-out`, at 1.8 to 3.0 times the instructions of
+   its search (`../kernel/runs/hints_out_2026-12-13`). Compiled `KNat.lean` took 5.8 s for the first 100 leaves.
 
 ## How to reproduce
 
@@ -550,6 +559,10 @@ for d in /tmp/leancal_3b4c3c5 /tmp/leancal_step1; do (cd $d && lake build Leanca
 python3 runs/knat_count/pairset_check.py /tmp/leancal_check   # pairSet against the loop: see the script
 python3 runs/knat_lazy/lazy_check.py /tmp/leancal_lazy        # the information against kmask: see the script
 .lake/build/bin/leancal --knat --improve --target inputs/q460.t a100.a   # runs/knat_hints/time100.txt
+# the hints of ckern (../kernel/runs/hints_out_2026-12-13/run.sh has the gate of the option)
+CKERN_THREADS=10 bin/ckern --hints-out q460_20k.hints --target inputs/q460.t inputs/q460_20k.a
+.lake/build/bin/leancal --knat --hints-in q460_20k.hints --target inputs/q460.t inputs/q460_20k.a
+lake env lean --run kernel/GenKLeaves.lean 0 100 hints=q460_20k.hints > kernel/KPer_0_100.lean
 python3 kernel/make_kleaves.py 0 10 kernel/KLeaves_10.lean             # one theorem for 10 leaves
 kernel/run_kleaves.sh KLeaves_10
 ```
@@ -567,7 +580,7 @@ of the frontier of class 460.
 | `runs/time_long1` | Table 2, family C |
 | `runs/leaf0_repeat`, `runs/first2000` | leaf 0 solved 16,384 times, and the first 2,000 leaves, by both programs |
 | `runs/interpreter` | the first 2,000 leaves in the interpreter |
-| `kernel/runs` | Tables 5 and 7: the outputs of the kernel checks; `leaf13045.out` and `run_leaves.log` are of an early version; `KLeaves_*`, `KBase` and `KPer_0_10_log2` are of `KNat.lean` with `Nat.log2`; `KLeaves_100.out` is a check that I stopped after 43 s; `KPer_0_10.out` and `KPer_0_100.out` are of the first version of `KNat.lean`; `KPer_0_10_lanes.out` is of the version with `elimAll`; `KPer_0_100_new_*`, `KPer_0_100_old_*` and `KPer_0_100_ab.log` are the alternate rounds of `ab_kper.sh` (new: `elimAll`, old: the first version); `KPer_0_10_pairset.out` is of the version with `pairSet`; `ab_pairset/` holds the alternate rounds of `pairSet` (new) and `elimAll` (old); `KPer_0_10_lazy.out` is of this version; `ab_lazy2/` holds the alternate rounds of this version (new), of its first step (`KNat_step1.lean`) and of `pairSet` (old); `twice/` holds the runs of three variants that do one part twice; `KPer_0_10_hints.out` is of the hints; `ab_hints/` holds the alternate rounds of the hints (cheap), the plain hints (plain) and commit 6ae33b2 (old); `hints_negative.txt` holds the theorems with a wrong hint; `diag_*.txt` are the unfold counts of the kernel |
+| `kernel/runs` | Tables 5 and 7: the outputs of the kernel checks; `leaf13045.out` and `run_leaves.log` are of an early version; `KLeaves_*`, `KBase` and `KPer_0_10_log2` are of `KNat.lean` with `Nat.log2`; `KLeaves_100.out` is a check that I stopped after 43 s; `KPer_0_10.out` and `KPer_0_100.out` are of the first version of `KNat.lean`; `KPer_0_10_lanes.out` is of the version with `elimAll`; `KPer_0_100_new_*`, `KPer_0_100_old_*` and `KPer_0_100_ab.log` are the alternate rounds of `ab_kper.sh` (new: `elimAll`, old: the first version); `KPer_0_10_pairset.out` is of the version with `pairSet`; `ab_pairset/` holds the alternate rounds of `pairSet` (new) and `elimAll` (old); `KPer_0_10_lazy.out` is of this version; `ab_lazy2/` holds the alternate rounds of this version (new), of its first step (`KNat_step1.lean`) and of `pairSet` (old); `twice/` holds the runs of three variants that do one part twice; `KPer_0_10_hints.out` is of the hints; `ab_hints/` holds the alternate rounds of the hints (cheap), the plain hints (plain) and commit 6ae33b2 (old); `hints_negative.txt` holds the theorems with a wrong hint; `KPer_0_100_hints.out` is of the theorems with the hints of ckern; `diag_*.txt` are the unfold counts of the kernel |
 | `runs/knat` | Table 6: the gate of the first version of `KNat.lean` |
 | `runs/knat_lanes` | Table 6: the gate of `KNat.lean` with `elimAll`; `time100.txt`: the first version and `elimAll`, compiled |
 | `runs/knat_count` | Table 6: the gate of `KNat.lean` with `pairSet`; `time100.txt`: `elimAll` and `pairSet` compiled; `pairset_check.py` and `pairset_check.txt`: the check of `pairSet` against the loop over the functionals |

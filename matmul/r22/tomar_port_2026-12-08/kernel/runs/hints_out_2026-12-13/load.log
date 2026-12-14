@@ -1,0 +1,24 @@
+A r1 prev class485_line start 22:10:54, other busy: 
+A r1 prev cap436_hard start 22:10:54, other busy: 
+A r1 prev point start 22:10:57, other busy: 
+A r1 prev full_tensor start 22:10:57, other busy: 
+A r1 off class485_line start 22:10:58, other busy: 
+A r1 off cap436_hard start 22:10:59, other busy: 
+A r1 off point start 22:11:01, other busy: 
+A r1 off full_tensor start 22:11:02, other busy: 
+A r1 on class485_line start 22:11:02, other busy: 
+A r1 on cap436_hard start 22:11:03, other busy: 
+A r1 on point start 22:11:08, other busy: 
+A r1 on full_tensor start 22:11:09, other busy: 
+A r2 on class485_line start 22:11:10, other busy: 
+A r2 on cap436_hard start 22:11:11, other busy: 
+A r2 on point start 22:11:16, other busy: /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd(77.3) 
+A r2 on full_tensor start 22:11:17, other busy: 
+A r2 off class485_line start 22:11:18, other busy: 
+A r2 off cap436_hard start 22:11:19, other busy: 
+A r2 off point start 22:11:21, other busy: 
+A r2 off full_tensor start 22:11:22, other busy: 
+A r2 prev class485_line start 22:11:23, other busy: 
+A r2 prev cap436_hard start 22:11:23, other busy: 
+A r2 prev point start 22:11:26, other busy: 
+A r2 prev full_tensor start 22:11:26, other busy: 

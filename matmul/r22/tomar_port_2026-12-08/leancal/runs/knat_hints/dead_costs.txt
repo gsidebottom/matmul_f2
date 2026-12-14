@@ -4,5 +4,6 @@
 # deadCost.  leancal --knat [--improve] --target inputs/q460.t a100.a (a100.a: the first 100 leaves of q460_20k.a).
 plain hints (the dead terms of the scans): 4301 dead nodes, 54763 values visited, 31842 lanes
 --improve hints (the cheapest dead terms):  4301 dead nodes, 13208 values visited, 27517 lanes
+# The same totals with the lowest term on a tie of cost (cheapestDead since the hints of ckern, kernel/ckern.rs).
 # Dead terms per dead node (a replay of the plain hints): 1: 57, 2: 178, 3: 299, 4: 598, 5: 643, 6: 508, 7: 579,
 # 8: 443, 9: 363, 10: 238, 11: 157, 12: 94, 13: 60, 14: 22, 15 or more: 62.

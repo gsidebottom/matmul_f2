@@ -1,0 +1,9 @@
+# 2026-12-13: part A of run.out compared the SCHEME lines with their number, which depends on the order in which the
+# threads found them ("as prev DIFFERENT" there, also for prev against prev).  run.sh now compares them without the number;
+# on the logs of run.out:
+A_cap436_hard.off.r1.log: 83 SCHEME lines, without the number as prev r1: equal
+A_cap436_hard.off.r2.log: 83 SCHEME lines, without the number as prev r1: equal
+A_cap436_hard.on.r1.log: 83 SCHEME lines, without the number as prev r1: equal
+A_cap436_hard.on.r2.log: 83 SCHEME lines, without the number as prev r1: equal
+A_cap436_hard.prev.r1.log: 83 SCHEME lines, without the number as prev r1: equal
+A_cap436_hard.prev.r2.log: 83 SCHEME lines, without the number as prev r1: equal

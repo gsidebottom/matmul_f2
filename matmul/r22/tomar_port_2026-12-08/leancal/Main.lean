@@ -2,7 +2,7 @@
 leancal: the driver of Leancal.Kern, with the options of ../kernel/ckern.rs.
 
 usage: leancal [--target TENSORFILE | --E e1,e2,..] [--maxnodes N] [--nodes-out FILE] [--max N] [--nosym]
-               [--plain-scan] [--root] [--repeat K] [--knat [--improve]] INSTANCES
+               [--plain-scan] [--root] [--repeat K] [--knat [--improve] [--hints-in F] [--hints-out F]] INSTANCES
   INSTANCES: one line per instance, "v1 .. vR" or "tag: v1 .. vR"; with --E the values are 9-bit matrices and are
   reduced modulo E; with --target (lines "x y z") they are in the coordinates of the target.  Without --target and
   --E the target is <3,3,3>.
@@ -11,6 +11,8 @@ usage: leancal [--target TENSORFILE | --E e1,e2,..] [--maxnodes N] [--nodes-out 
   --knat: the search of Leancal/KNat.lean (written for the kernel) in place of Leancal/Kern.lean; no root test.
     After it, the search by the hints that it recorded must give the same verdicts and node counts.
   --improve: with --knat, the hints with the cheapest dead terms (as in the kernel theorems; slow, about 0.2 s a leaf).
+  --hints-in F: with --knat, the hints of the file F ("NODES HEX" a line, as ../kernel/ckern.rs --hints-out writes).
+  --hints-out F: with --knat, write the hints that the search by the hints used, in that form.
 One thread.  The time of the search alone is printed in nanoseconds.
 -/
 import Leancal
@@ -66,6 +68,8 @@ structure Opts where
   repeat_ : Nat := 1
   knat : Bool := false
   improve : Bool := false
+  hintsIn : Option String := none
+  hintsOut : Option String := none
 
 partial def parseArgs (args : List String) (o : Opts) : Opts :=
   match args with
@@ -80,6 +84,8 @@ partial def parseArgs (args : List String) (o : Opts) : Opts :=
   | "--repeat" :: n :: rest => parseArgs rest { o with repeat_ := n.toNat! }
   | "--knat" :: rest => parseArgs rest { o with knat := true }
   | "--improve" :: rest => parseArgs rest { o with improve := true }
+  | "--hints-in" :: f :: rest => parseArgs rest { o with hintsIn := some f }
+  | "--hints-out" :: f :: rest => parseArgs rest { o with hintsOut := some f }
   | f :: rest => parseArgs rest { o with inst := some f }
   | [] => o
 
@@ -147,14 +153,25 @@ def main (args : List String) : IO UInt32 := do
     -- the search by the hints that the scans recorded (with --improve: with the cheapest dead terms, as in the kernel
     -- theorems), as the kernel theorems run it
     let a0 ← IO.monoNanosNow
-    let hsK := KNat.hintsK kt insts o.maxnodes resK o.improve
+    let hsK ← match o.hintsIn with
+      | some f => do
+        let ls := (← IO.FS.lines f).filter (· != "")
+        if ls.size != insts.size then
+          IO.eprintln s!"knat: {f} has {ls.size} lines for {insts.size} instances"; return 1
+        pure (ls.map fun l => KNat.natOfHex ((l.splitOn " ").getD 1 "0"))
+      | none => pure (KNat.hintsK kt insts o.maxnodes resK o.improve)
     let n0 := hsK.foldl (init := 0) fun n h => n + h % 2
     let a ← IO.monoNanosNow
     let fol := KNat.followAllK kt insts o.maxnodes hsK
     let bad := (fol.zip resK).foldl (init := 0) fun n (f, r) =>
       if f.2 == r.2 && f.1.flags == r.1.flags && f.1.nodes == r.1.nodes then n else n + 1
     let b ← IO.monoNanosNow
-    IO.eprintln (s!"knat: the search by the hints{if o.improve then " with the cheapest dead terms" else ""}: " ++
+    if let some f := o.hintsOut then
+      let h ← IO.FS.Handle.mk f .write
+      for (r, hs) in resK.zip hsK do
+        h.putStrLn s!"{r.1.nodes} {KNat.hexOfNat hs}"
+    let kind := if o.hintsIn.isSome then " of the file" else if o.improve then " with the cheapest dead terms" else ""
+    IO.eprintln (s!"knat: the search by the hints{kind}: " ++
       s!"{fol.size - bad} of {fol.size} instances give the verdict and " ++
       s!"the node count of the scans; {b - a} ns (the hints took {a - a0} ns; {n0})")
     if bad != 0 then return 1

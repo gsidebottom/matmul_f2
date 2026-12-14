@@ -73,6 +73,12 @@ def hintsK (kt : KTarget) (insts : Array (Array Nat)) (maxnodes : Nat) (resK : A
     Array Nat :=
   (insts.zip resK).map fun (inst, r) => if improve then improveHints kt inst maxnodes r.1.hints else r.1.hints
 
+/-- hints as one hexadecimal number, as ../kernel/ckern.rs --hints-out writes them -/
+def hexOfNat (n : Nat) : String := String.ofList (Nat.toDigits 16 n)
+
+def natOfHex (s : String) : Nat :=
+  s.foldl (fun n c => n * 16 + (if c.isDigit then c.toNat - '0'.toNat else c.toLower.toNat - 'a'.toNat + 10)) 0
+
 /-- the instances by their hints, as the kernel theorems run them: no killer table -/
 def followAllK (kt : KTarget) (insts : Array (Array Nat)) (maxnodes : Nat) (hs : Array Nat) : Array (KOut × Bool) :=
   (insts.zip hs).map fun (inst, h) => solveOne kt inst.size (packInst inst) maxnodes KILL0 true false noImprove h

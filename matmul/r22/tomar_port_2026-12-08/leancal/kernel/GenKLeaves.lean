@@ -4,8 +4,9 @@ FIRST+COUNT-1 of inputs/q460_20k.a.  Theorem i: the search of Leancal/KNat.lean 
 with the node count of ckern (runs/gate/class460_20k.ckern.nodes).  The compiled search writes the hints: the scans,
 with the killer table that leaves 0 .. i-1 leave, and then the cheapest dead term at each dead node (`improveHints`).
 The hints need no trust: a wrong hint makes the theorem false.
-Run: lake env lean --run kernel/GenKLeaves.lean FIRST COUNT [plain] > kernel/KPer_FIRST_COUNT.lean
-(plain: the hints of the scans, without the cheapest dead terms)
+Run: lake env lean --run kernel/GenKLeaves.lean FIRST COUNT [plain | hints=FILE] > kernel/KPer_FIRST_COUNT.lean
+(plain: the hints of the scans, without the cheapest dead terms; hints=FILE: the hints that ../kernel/ckern.rs
+--hints-out wrote for inputs/q460_20k.a, line i for leaf i, in place of those of the compiled search here)
 -/
 import Leancal.KNatRun
 import Leancal.Run
@@ -15,6 +16,10 @@ def main (args : List String) : IO UInt32 := do
   let first := args[0]!.toNat!
   let count := args[1]!.toNat!
   let plain := args.length > 2 && args[2]! == "plain"
+  let hfile := if args.length > 2 && args[2]!.startsWith "hints=" then some (args[2]!.drop 6).toString else none
+  let hlines ← match hfile with
+    | some f => IO.FS.lines f
+    | none => pure #[]
   let tb := Tables.new
   let mut tt : ByteArray := ⟨Array.replicate 729 0⟩
   for line in (← IO.FS.lines "inputs/q460.t") do
@@ -38,7 +43,8 @@ def main (args : List String) : IO UInt32 := do
     if n != o.nodes || o.flags != 0 then
       IO.eprintln s!"leaf {i}: {o.nodes} nodes, ckern {n}"; return 1
     -- the theorem runs the search by the hints, with the cheapest dead terms: check that first
-    let hs := if plain then o.hints else improveHints kt inst (2 ^ 62) o.hints
+    let hs := if hfile.isSome then natOfHex ((hlines[i]!.splitOn " ").getD 1 "0")
+      else if plain then o.hints else improveHints kt inst (2 ^ 62) o.hints
     let (f, hpf) := solveOne kt inst.size fa (2 ^ 62) KILL0 true false noImprove hs
     if f.nodes != n || f.flags != 0 || hpf != hp then
       IO.eprintln s!"leaf {i}: the search by the hints gives {f.nodes} nodes and flags {f.flags}, ckern {n}"; return 1

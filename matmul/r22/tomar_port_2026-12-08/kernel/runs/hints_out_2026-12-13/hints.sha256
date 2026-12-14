@@ -1,0 +1,10 @@
+# the sha256 of the hint files that run.sh writes (parts A and B, the option on; part H gave the same files on 10
+# threads for class460_20k and full_tensor_3k).  B_class460_20k.hints and B_full_tensor_3k.hints are kept as .zst
+# (zstd -d -k restores them, for part L); run.sh writes them all again.
+0d454ca09d56185314056e3b034c8bbae61d349d9e158e00b75155c354d4b77d  A_cap436_hard.hints
+6c872d3b859217e153fe5d8e50188810c11e7c2a7c5ce0f2cae5be8e6ada6009  A_class485_line.hints
+32cc5cab0f27ac25e6ea410d9d4cb640f7574acc0bdfce5356d671bc9eed6d0b  A_full_tensor.hints
+ef8fa36cb1b74bb44b0c3d172ab3e686b024cd930d1c3e07d6050fb788d39ef6  A_point.hints
+5e99b978dbbb86f04bd70972f119ff6ecd7577ae2ea29e13e4360acf370d75cc  B_class460_20k.hints
+23afebf8d1751f584720049ac5d03fe0ac3007b2342dc53108f6bfffe716b691  B_class460_all.hints
+3b23d2c43796adc93bfeabb0df91258a7401d70da06be1503e6334323314c2c9  B_full_tensor_3k.hints

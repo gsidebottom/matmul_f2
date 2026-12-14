@@ -700,12 +700,14 @@ def count8 (t : KTarget) (m : Nat) : Nat := Id.run do
   return n
 
 /-- the cost of the count of term l in the kernel, if that count gives 0 (with the symmetry of the root if symB) and
-the cost is below bc: 2 for each value that it visits, 3 for each functional whose information it computes (about
-85 us and 130 us in the kernel) -/
-def deadCost (t : KTarget) (nd ndAll : KNode) (lf : KLeaf) (l : Nat) (symB : Bool) (bc : Nat) : Option Nat :=
+the cost beats bc (below it, or equal to it with tie): 2 for each value that it visits, 3 for each functional whose
+information it computes (about 85 us and 130 us in the kernel).  ../kernel/ckern.rs (dead_cost) computes the same. -/
+def deadCost (t : KTarget) (nd ndAll : KNode) (lf : KLeaf) (l : Nat) (symB : Bool) (bc : Nat) (tie : Bool) :
+    Option Nat :=
+  let beats (c : Nat) : Bool := c < bc || (c == bc && tie)
   let a := faOf lf l
   let lanes := count8 t (xsOf t a &&& nd.stale)
-  if bc ≤ 3 * lanes then none else
+  if !beats (3 * lanes) then none else
   let g := gather t ndAll a
   let bl := g.bl ^^^ (g.bl &&& 1)
   let bl := if symB then bl &&& t.orbitMin else bl
@@ -713,18 +715,19 @@ def deadCost (t : KTarget) (nd ndAll : KNode) (lf : KLeaf) (l : Nat) (symB : Boo
   let nc := pop512 g.c0
   let visits := if nb == 0 then 0 else if g.nt != 0 && nc == 1 then 0 else if nb ≤ nc then nb else nc
   let c := 2 * visits + 3 * lanes
-  if bc ≤ c then none else if countPairs t g 0 symB == 0 then some c else none
+  if !beats c then none else if countPairs t g 0 symB == 0 then some c else none
 
-/-- the unassigned term with no candidate pair whose count costs the kernel least, for a node where term l0 has none
-(ndAll: the node with the information of all its functionals current) -/
+/-- the unassigned term with no candidate pair whose count costs the kernel least, the lowest on a tie, for a node
+where term l0 has none (ndAll: the node with the information of all its functionals current).  The result does not
+depend on l0, so ../kernel/ckern.rs (hint_dead) gives the same with any killer table. -/
 def cheapestDead (t : KTarget) (lf : KLeaf) (nd : KNode) (assigned : Nat) (symScan : Bool) (l0 : Nat) : Nat := Id.run do
   let ndAll : KNode := ⟨nd.res, nd.u, nd.rk, infoLanes t nd.ec nd.er nd.stale nd.info, nd.tight, nd.slack, 0, nd.ec,
     nd.er⟩
   let mut best := l0
-  let mut bc := ((deadCost t nd ndAll lf l0 (symScan && isSingle lf l0) (2 ^ 40)).getD (2 ^ 40))
+  let mut bc := ((deadCost t nd ndAll lf l0 (symScan && isSingle lf l0) (2 ^ 40) true).getD (2 ^ 40))
   for l in [0:lf.r] do
     if (assigned >>> l) &&& 1 == 0 && l != l0 then
-      if let some c := deadCost t nd ndAll lf l (symScan && isSingle lf l) bc then
+      if let some c := deadCost t nd ndAll lf l (symScan && isSingle lf l) bc (decide (l < best)) then
         best := l
         bc := c
   return best

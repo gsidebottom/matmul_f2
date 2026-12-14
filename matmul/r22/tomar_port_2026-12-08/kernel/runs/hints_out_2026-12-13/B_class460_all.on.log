@@ -1,0 +1,22 @@
+gate of the checks of found schemes (is_decomp_mod and is_decomp_target on Laderman's scheme, 7 cases): ok
+target: 63 functionals, symmetry on; 306094 instances of 19 terms
+instances 306094: UNSAT 306094 (hyperplane count 0), SAT 0 (0 not verified), over the node limit 0; 23.95 s on 1 threads
+nodes 4284592 in all, 14.00 an instance; 179347 instances (58.6%) with at most one node
+       24.07 real        24.01 user         0.04 sys
+           122847232  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8271  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                 276  involuntary context switches
+        417378804655  instructions retired
+         97329703184  cycles elapsed
+           122208688  peak memory footprint

@@ -1,0 +1,36 @@
+start 2026-12-13 22:10:54
+A r1 prev class485_line: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.46 user 1.81 sys 0.00 instructions 23640429152 cycles 7174358862
+A r1 prev cap436_hard: node file of the 2026-12-09 gate equal; 83 SCHEME lines, as prev equal; real 2.62 user 25.61 sys 0.02 instructions 536363266174 cycles 98720296550
+A r1 prev point: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.30 user 2.87 sys 0.00 instructions 38456755530 cycles 11088601296
+A r1 prev full_tensor: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.62 user 6.02 sys 0.00 instructions 76782862839 cycles 23241976391
+A r1 off class485_line: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.47 user 1.81 sys 0.00 instructions 24096587428 cycles 7107839834
+A r1 off cap436_hard: node file of the 2026-12-09 gate equal; 83 SCHEME lines, as prev equal; real 2.63 user 25.73 sys 0.02 instructions 542970500852 cycles 99115434573
+A r1 off point: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.30 user 2.87 sys 0.00 instructions 39323043043 cycles 11079945909
+A r1 off full_tensor: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.62 user 6.03 sys 0.00 instructions 79259843700 cycles 23286964211
+A r1 on class485_line: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.85 user 3.86 sys 0.00 instructions 55410893829 cycles 15041649476
+A r1 on cap436_hard: node file of the 2026-12-09 gate equal; 83 SCHEME lines, as prev equal; real 4.77 user 46.53 sys 0.04 instructions 948792434391 cycles 179357532309
+A r1 on point: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.64 user 6.28 sys 0.00 instructions 95850930722 cycles 24243581453
+A r1 on full_tensor: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 1.53 user 14.97 sys 0.01 instructions 227645431550 cycles 57723907664
+A r2 on class485_line: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.85 user 3.84 sys 0.00 instructions 55423245140 cycles 14979698597
+A r2 on cap436_hard: node file of the 2026-12-09 gate equal; 83 SCHEME lines, as prev equal; real 4.70 user 45.85 sys 0.04 instructions 948587705666 cycles 176717919257
+A r2 on point: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.64 user 6.29 sys 0.00 instructions 95660070247 cycles 24272332975
+A r2 on full_tensor: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 1.53 user 14.99 sys 0.01 instructions 227699570820 cycles 57793569045
+A r2 off class485_line: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.47 user 1.83 sys 0.00 instructions 24078011807 cycles 7180418173
+A r2 off cap436_hard: node file of the 2026-12-09 gate equal; 83 SCHEME lines, as prev equal; real 2.67 user 26.10 sys 0.02 instructions 542787527322 cycles 99470862915
+A r2 off point: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.30 user 2.89 sys 0.00 instructions 39372662627 cycles 11170342030
+A r2 off full_tensor: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.62 user 6.04 sys 0.00 instructions 79508034053 cycles 23309860078
+A r2 prev class485_line: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.47 user 1.81 sys 0.00 instructions 23682279714 cycles 7090784292
+A r2 prev cap436_hard: node file of the 2026-12-09 gate equal; 83 SCHEME lines, as prev equal; real 2.70 user 26.46 sys 0.02 instructions 536774555178 cycles 99644986152
+A r2 prev point: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.30 user 2.86 sys 0.00 instructions 38459973941 cycles 11039712915
+A r2 prev full_tensor: node file of the 2026-12-09 gate equal; 0 SCHEME lines, as prev equal; real 0.62 user 6.02 sys 0.00 instructions 76864748180 cycles 23234088738
+B prev class460_20k: node file kept by leancal equal; real 0.49 user 0.48 sys 0.00 instructions 7296353887 cycles 1985791016
+B prev full_tensor_3k: node file kept by leancal equal; real 0.58 user 0.58 sys 0.00 instructions 7848334328 cycles 2376420614
+B off class460_20k: node file kept by leancal equal; real 0.49 user 0.48 sys 0.00 instructions 7395840476 cycles 1977692375
+B off full_tensor_3k: node file kept by leancal equal; real 0.58 user 0.58 sys 0.00 instructions 8107363582 cycles 2375422055
+B on class460_20k: node file kept by leancal equal; real 1.11 user 1.11 sys 0.00 instructions 18701274824 cycles 4497416212
+B on full_tensor_3k: node file kept by leancal equal; real 1.46 user 1.46 sys 0.00 instructions 23505265224 cycles 5926872976
+B prev class460_all: node file kept by leancal equal; real 11.34 user 11.31 sys 0.02 instructions 176886127018 cycles 45832977510
+B off class460_all: node file kept by leancal equal; real 11.34 user 11.31 sys 0.02 instructions 179221793291 cycles 45836350810
+B on class460_all: node file kept by leancal equal; real 24.07 user 24.01 sys 0.04 instructions 417378804655 cycles 97329703184
+end 2026-12-13 22:12:18
+AB2 DONE 22:12:18

@@ -1,0 +1,10 @@
+# 2026-12-13: the runs of this folder.
+- run.out: parts T, A, B, H (21:58:00 to 22:00:42).  Two short tests of another session (4 threads, 21:59:05 to
+  21:59:33) ran during part A, and Spotlight at up to 125% at some starts (load_run1.log).  Its node files and SCHEME
+  lines hold; its times of part A do not.  Part A compared the SCHEME lines with their number, which follows the
+  order of the threads (scheme_lines.txt: without the number they are equal).
+- run_L.out: part L (22:01:20 to 22:07:59).
+- run_AB2.out: parts A and B again on a quiet machine (22:10 to 22:12:18; load.log: mediaanalysisd at 77% at one
+  start), with the SCHEME lines compared without their number.  Its times are the ones of the README: without the
+  option, 1.0% to 3.4% more instructions than before and cycles within 1.2%; with it, 1.8 to 3.0 times the
+  instructions and 1.8 to 2.5 times the cycles.  The A_*.log and B_*.log files are of this run.

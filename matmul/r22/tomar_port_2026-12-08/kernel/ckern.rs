@@ -18,7 +18,7 @@
 //
 // build: rustc --edition 2021 -O -C target-cpu=native ckern.rs -o ckern
 // usage: ckern [--target TENSORFILE | --E e1,e2,..] [--maxnodes N] [--nodes-out FILE] [--schemes-out FILE]
-//              [--max N] INSTANCES
+//              [--hints-out FILE] [--max N] INSTANCES
 //   INSTANCES: one line per instance, "v1 .. vR" or "tag: v1 .. vR"; with --E the values are 9-bit matrices
 //   and are reduced modulo E; with --target (lines "x y z") they are in the coordinates of the target.
 //   Without --target and --E the target is <3,3,3>.
@@ -29,6 +29,15 @@
 // first check is the kernel's own (verify), in its coordinates.  The second is independent of the kernel: with --E,
 // and without --target, IsDecomp of Tomar's Lean files modulo E (is_decomp_mod, E = {0} without --E); with --target,
 // the sum of the terms against the lines of the target file (is_decomp_target).
+//
+// --hints-out FILE writes, for each instance, the hints of the search of ../leancal/Leancal/KNat.lean in the Lean
+// kernel (nodeFollow): one line "NODES HEX", HEX the hints as one hexadecimal number, 6 bits a node in the order of
+// the search (node i at bits 6i .. 6i + 5).  The hint of a node that branches on term l is 2l; that of a dead node is
+// 2l + 1 for a term l with no candidate pair; a node with all terms assigned has none (0).  Of the dead terms of a
+// node, the hint names the one whose count costs the kernel least (hint_dead): 2 for each value that the count visits,
+// 3 for each functional whose information it must compute; on a tie, the lowest term.  The kernel search computes
+// the information of a functional only when a count reads it, and `stale` follows that.  The option changes neither
+// the tree nor the counts; it costs extra counts at the dead nodes.
 
 use std::env;
 use std::fs;
@@ -445,6 +454,11 @@ struct Solver<'a> {
     cands: Vec<Vec<(u16, u16)>>,
     killer: [u8; MAXR + 1], // per depth: the term that had no candidate at the last dead node
     fast_dead: bool,
+    // --hints-out (see the top of this file)
+    hints_on: bool,
+    hints: Vec<u8>,   // the hint of each node of the instance
+    stale: Vec<M512>, // per depth: the functionals whose information the kernel search has not computed at that node
+    xsm: Vec<M512>,   // per coset a: the functionals X with X(a) = 1, as a set
 }
 
 impl<'a> Solver<'a> {
@@ -483,6 +497,18 @@ impl<'a> Solver<'a> {
             cands: (0..nlev).map(|_| Vec::new()).collect(),
             killer: [255; MAXR + 1],
             fast_dead: true,
+            hints_on: false,
+            hints: Vec::new(),
+            stale: vec![[0u64; 8]; nlev],
+            xsm: (0..xl)
+                .map(|a| {
+                    let mut m = [0u64; 8];
+                    for &x in t.xs_of[a].iter() {
+                        m[(x as usize) >> 6] |= 1u64 << (x & 63);
+                    }
+                    m
+                })
+                .collect(),
         };
         // level 0 belongs to the target
         for x in 1..xl {
@@ -531,6 +557,8 @@ impl<'a> Solver<'a> {
         self.nodes = 0;
         self.aborted = false;
         self.found = false;
+        self.hints.clear();
+        self.stale[0] = [0u64; 8];
         for x in 1..xl {
             if t.info0[x].rk as i16 > self.u[x] {
                 return false;
@@ -754,6 +782,83 @@ impl<'a> Solver<'a> {
         }
     }
 
+    // --hints-out: the stale set of the child of the node at depth that assigned term l (apply done).  The kernel
+    // search computes the information of term l at the node (refresh), and the child changes the functionals of l
+    // again; then only the tight and the slack functionals stay stale (mkNode).
+    fn stale_child(&mut self, depth: usize, l: usize) {
+        let mut m = self.stale[depth];
+        let xs = self.xsm[self.a[l] as usize];
+        for w in 0..8 {
+            m[w] |= xs[w];
+        }
+        let mut out = [0u64; 8];
+        for w in 0..8 {
+            let mut bits = m[w];
+            while bits != 0 {
+                let x = 64 * w + bits.trailing_zeros() as usize;
+                bits &= bits - 1;
+                let d = self.u[x] as i32 - self.rank_of(x) as i32;
+                if d == 0 || d == 1 {
+                    out[w] |= 1u64 << (x & 63);
+                }
+            }
+        }
+        self.stale[depth + 1] = out;
+    }
+
+    // --hints-out: the cost in the kernel of the count of term l at the node at depth, if that count gives 0 (with the
+    // symmetry of the root if sym) and the cost beats bc (below it, or equal with tie): 2 for each value that the
+    // count visits (none when a side is empty), 3 for each stale functional of the term.  As leancal's deadCost.
+    fn dead_cost(&mut self, depth: usize, l: usize, sym: bool, bc: u64, tie: bool) -> Option<u64> {
+        let beats = |c: u64| c < bc || (c == bc && tie);
+        let xs = self.xsm[self.a[l] as usize];
+        let mut lanes = 0u64;
+        for w in 0..8 {
+            lanes += (xs[w] & self.stale[depth][w]).count_ones() as u64;
+        }
+        if !beats(3 * lanes) {
+            return None;
+        }
+        self.classify(l);
+        let mut c0 = ALL;
+        let mut bl = ALL;
+        for &s in self.tl.iter() {
+            m_and(&mut c0, &self.row_c[s as usize]);
+            m_and(&mut bl, &self.col_c[s as usize]);
+        }
+        bl[0] &= !1u64;
+        if sym {
+            m_and(&mut bl, &self.tb.orbit_min);
+        }
+        let nb = m_pop(&bl) as u64;
+        let nc = m_pop(&c0) as u64;
+        let visits = if nb == 0 || (!self.tl.is_empty() && nc == 1) { 0 } else if nb <= nc { nb } else { nc };
+        let c = 2 * visits + 3 * lanes;
+        if !beats(c) {
+            return None;
+        }
+        if self.count(l, 0, sym) == 0 { Some(c) } else { None }
+    }
+
+    // --hints-out: the hint of a dead node at depth where term l0 has no candidate pair: the dead term whose count
+    // costs the kernel least, the lowest on a tie.  As leancal's cheapestDead.
+    fn hint_dead(&mut self, idx: usize, depth: usize, sym_scan: bool, l0: usize) {
+        let mut best = l0;
+        let s0 = sym_scan && self.gsz[self.grp[l0] as usize] == 1;
+        let mut bc = self.dead_cost(depth, l0, s0, u64::MAX, true).unwrap_or(u64::MAX);
+        for l in 0..self.r {
+            if (self.assigned >> l) & 1 == 1 || l == l0 {
+                continue;
+            }
+            let sym = sym_scan && self.gsz[self.grp[l] as usize] == 1;
+            if let Some(c) = self.dead_cost(depth, l, sym, bc, l < best) {
+                best = l;
+                bc = c;
+            }
+        }
+        self.hints[idx] = (2 * best + 1) as u8;
+    }
+
     fn dfs(&mut self, depth: usize) {
         if self.aborted || self.found {
             return;
@@ -762,6 +867,10 @@ impl<'a> Solver<'a> {
         if self.nodes > self.maxnodes {
             self.aborted = true;
             return;
+        }
+        let idx = (self.nodes - 1) as usize; // the index of this node in the order of the search (--hints-out)
+        if self.hints_on {
+            self.hints.resize(idx + 1, 0);
         }
         let r = self.r;
         let full = if r == 32 { u32::MAX } else { (1u32 << r) - 1 };
@@ -783,6 +892,9 @@ impl<'a> Solver<'a> {
         if self.fast_dead {
             let k = self.killer[depth] as usize;
             if !sym_scan && k < r && (self.assigned >> k) & 1 == 0 && self.count(k, 0, false) == 0 {
+                if self.hints_on {
+                    self.hint_dead(idx, depth, sym_scan, k);
+                }
                 return;
             }
             let mut seen: u32 = 0; // groups already tested: equal first factors have equal candidates
@@ -803,6 +915,9 @@ impl<'a> Solver<'a> {
                 }
                 if self.count(l, 0, sym_scan) == 0 {
                     self.killer[depth] = l as u8;
+                    if self.hints_on {
+                        self.hint_dead(idx, depth, sym_scan, l);
+                    }
                     return;
                 }
             }
@@ -849,9 +964,15 @@ impl<'a> Solver<'a> {
             }
         }
         if best == usize::MAX || bc == 0 {
+            if self.hints_on && best != usize::MAX {
+                self.hint_dead(idx, depth, sym_scan, best);
+            }
             return;
         }
         let l = best;
+        if self.hints_on {
+            self.hints[idx] = (2 * l) as u8;
+        }
         self.list(l, sym_now, depth);
         self.assigned |= 1u32 << l;
         let n = self.cands[depth].len();
@@ -878,6 +999,9 @@ impl<'a> Solver<'a> {
             self.apply(l, b, c, depth + 1);
             self.bsel[l] = b;
             self.csel[l] = c;
+            if self.hints_on {
+                self.stale_child(depth, l);
+            }
             self.dfs(depth + 1);
             self.unapply(l, b, c, depth + 1);
             if self.found || self.aborted {
@@ -1037,6 +1161,31 @@ fn gate_scheme_check() -> bool {
         && is_decomp_target(&lad, &t333) && !is_decomp_target(&changed, &t333)
 }
 
+// --hints-out: the hints of an instance as one hexadecimal number, hint i at bits 6i .. 6i + 5 ("0" for none)
+fn hints_hex(h: &[u8]) -> String {
+    let mut words = vec![0u64; (6 * h.len()) / 64 + 2];
+    for (i, &v) in h.iter().enumerate() {
+        let (w, o) = ((6 * i) / 64, (6 * i) % 64);
+        words[w] |= (v as u64 & 63) << o;
+        if o > 58 {
+            words[w + 1] |= (v as u64 & 63) >> (64 - o);
+        }
+    }
+    let mut out = String::new();
+    for w in (0..words.len()).rev() {
+        for k in (0..16).rev() {
+            let d = (words[w] >> (4 * k)) & 15;
+            if d != 0 || !out.is_empty() {
+                out.push(std::char::from_digit(d as u32, 16).unwrap());
+            }
+        }
+    }
+    if out.is_empty() {
+        out.push('0');
+    }
+    out
+}
+
 fn parse_ints(line: &str) -> Vec<i64> {
     let body = match line.find(':') {
         Some(p) => &line[p + 1..],
@@ -1084,6 +1233,7 @@ fn main() {
     let mut inst_file: Option<String> = None;
     let mut nodes_out: Option<String> = None;
     let mut schemes_out: Option<String> = None;
+    let mut hints_out: Option<String> = None;
     let mut maxnodes: u64 = u64::MAX;
     let mut max_inst = usize::MAX;
     let mut nosym = false;
@@ -1095,6 +1245,7 @@ fn main() {
             "--E" => { i += 1; e_list = Some(args[i].split(',').map(|s| s.parse::<u16>().unwrap()).collect()); }
             "--nodes-out" => { i += 1; nodes_out = Some(args[i].clone()); }
             "--schemes-out" => { i += 1; schemes_out = Some(args[i].clone()); }
+            "--hints-out" => { i += 1; hints_out = Some(args[i].clone()); }
             "--maxnodes" => { i += 1; maxnodes = args[i].parse().unwrap(); }
             "--max" => { i += 1; max_inst = args[i].parse().unwrap(); }
             "--nosym" => nosym = true,
@@ -1233,8 +1384,9 @@ fn main() {
     let t = Target::new(tt, xl, !nosym, &tb);
     eprintln!("target: {} functionals, symmetry {}; {} instances of {} terms", xl - 1, if t.sym { "on" } else { "off" }, insts.len(), insts.first().map_or(0, |p| p.len()));
     let t0 = Instant::now();
-    // per instance: verdict (0 UNSAT, 1 SAT, 2 over the node limit), nodes, hyperplane fail, SAT verified
-    let res: Vec<(u8, u64, bool, bool)> = {
+    // per instance: verdict (0 UNSAT, 1 SAT, 2 over the node limit), nodes, hyperplane fail, SAT verified, hints
+    let hints_on = hints_out.is_some();
+    let res: Vec<(u8, u64, bool, bool, String)> = {
         let tr = &t;
         let tbr = &tb;
         let ir = &insts;
@@ -1245,6 +1397,7 @@ fn main() {
             let mut s = sr[th].lock().unwrap();
             s.maxnodes = maxnodes;
             s.fast_dead = !plain_scan;
+            s.hints_on = hints_on;
             let pre = s.load(&ir[i]);
             if pre {
                 s.dfs(0);
@@ -1256,7 +1409,8 @@ fn main() {
                 let terms: Vec<(u16, u16, u16)> = (0..s.r).map(|l| (or[i][l], s.bsel[l], s.csel[l])).collect();
                 report_scheme(&format!("line {}", lr[i]), &terms, cr, ok);
             }
-            (verdict, s.nodes, !pre, ok)
+            let hx = if hints_on { hints_hex(&s.hints) } else { String::new() };
+            (verdict, s.nodes, !pre, ok, hx)
         })
     };
     let el = t0.elapsed().as_secs_f64();
@@ -1279,6 +1433,12 @@ fn main() {
         let mut fo = std::io::BufWriter::new(fs::File::create(&f).unwrap());
         for r in res.iter() {
             writeln!(fo, "{} {}{}", ["UNSAT", "SAT", "ABORT"][r.0 as usize], r.1, if r.2 { " hp" } else { "" }).unwrap();
+        }
+    }
+    if let Some(f) = hints_out {
+        let mut fo = std::io::BufWriter::new(fs::File::create(&f).unwrap());
+        for r in res.iter() {
+            writeln!(fo, "{} {}", r.1, r.4).unwrap();
         }
     }
 }
