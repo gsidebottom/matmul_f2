@@ -1,0 +1,7 @@
+# 2026-12-13: python3 runs/knat_lazy/lazy_check.py DEST, then the commands at the top of that script
+# (a300.a: the first 300 leaves of inputs/q460_20k.a; b30.txt: the first 30 sets of inputs/ts3k.txt).
+# Columns: gathers (counts and lists of candidate pairs), tight or slack functionals read, functionals whose
+# information differs from the information computed again from the residual of the node
+family A, first 300 leaves (22,713 nodes): 57799 635054 0
+family B, first 30 sets (413 nodes):       1801 32368 0
+# Both runs gave the node totals of ckern.

@@ -1,0 +1,693 @@
+/-
+Leancal/KNat.lean: the completion search of Leancal/Kern.lean, written for the Lean kernel.
+
+The kernel computes natively (with GMP) on natural numbers: `Nat.add`, `Nat.sub`, `Nat.mul`, `Nat.div`, `Nat.land`,
+`Nat.lor`, `Nat.xor`, `Nat.shiftLeft`, `Nat.shiftRight`, `Nat.beq`, `Nat.ble` and `Nat.pow` take one step on numbers
+of any size.  It unfolds everything else: `Nat.log2` takes one `Nat.rec` step a bit, an `Array` is a list, a `UInt64`
+operation unfolds through `BitVec` and `Fin`, a type class operation unfolds its instances, and a structural recursion
+builds a table of earlier results at every step.  So this version
+- keeps every set, table and state in natural numbers: a subset of F2^9 is a number of 512 bits, and a table puts its
+  entries at a fixed distance in bits;
+- calls the `Nat` functions directly (`a +ₙ b` is `Nat.add a b`) and branches with `bif` (`cond`);
+- loops with `iter`, one `Nat.rec` step a step;
+- keeps the residuals of all functionals in one number, so an assignment is one multiplication and one xor;
+- eliminates the residuals of all functionals at once, in that number (`elimAll`), so a child takes two
+  eliminations of nine steps, not one elimination for each functional that the assignment changes;
+- counts the candidate pairs of a term for all its functionals at once (`pairSet`): for each b, one computation on
+  one number gives the c that pair with b, with no loop over the tight and the slack functionals;
+- passes the state of the search down the tree, so no assignment is undone.
+
+The search tree is that of Kern.lean and ckern.rs: the same term at every node, the same candidate pairs in the same
+order, the same killer table.  The gate (knat_gate.sh) compares the node counts with ckern.
+
+The information about a functional differs in form but not in effect.  For a tight functional the search needs, for
+every b in its column space, an x with Res x = b.  Any such x gives the same set {c in the row space : c.x = 1},
+because two such x differ by a vector of the right kernel.  This version takes x from a fully reduced basis, so x is a
+linear function of b that sixteen operations compute.
+-/
+
+namespace Leancal.KNat
+
+/-! ## Notation: the natural-number functions of the kernel, without type classes -/
+
+local infixl:65 " +ₙ " => Nat.add
+local infixl:65 " -ₙ " => Nat.sub
+local infixl:70 " *ₙ " => Nat.mul
+local infixl:70 " /ₙ " => Nat.div
+local infixl:58 " &ₙ " => Nat.land
+local infixl:55 " |ₙ " => Nat.lor
+local infixl:58 " ^ₙ " => Nat.xor
+local infixl:75 " <<ₙ " => Nat.shiftLeft
+local infixl:75 " >>ₙ " => Nat.shiftRight
+local infix:50 " ==ₙ " => Nat.beq
+local infix:50 " <ₙ " => Nat.blt
+local infix:50 " ≤ₙ " => Nat.ble
+
+/-! ## Loops -/
+
+/-- the compiled form of `iter`: it makes the closure of the next step only when a step calls it -/
+def iterImpl {σ β : Type} (n : Nat) (step : (σ → β) → σ → β) (done : σ → β) (s : σ) : β :=
+  match n with
+  | 0 => done s
+  | n + 1 => step (iterImpl n step done) s
+
+/-- At most n steps of a loop in continuation-passing style: `step next s` returns a result, or calls `next` with the
+next state; after n steps `done` gets the state.  The kernel takes a step with one reduction of `Nat.rec`.  (The
+compiler would build all n closures of `Nat.rec` first, so compiled code runs `iterImpl`.) -/
+@[implemented_by iterImpl]
+def iter {σ β : Type} (n : Nat) (step : (σ → β) → σ → β) (done : σ → β) : σ → β :=
+  Nat.rec (motive := fun _ => σ → β) done (fun _ next => step next) n
+
+/-! ## Constants -/
+
+/-- F2^9 as a set -/
+def ALL : Nat := Nat.pow 2 512 -ₙ 1
+def M18 : Nat := 262143
+def M162 : Nat := Nat.pow 2 162 -ₙ 1
+def M324 : Nat := Nat.pow 2 324 -ₙ 1
+def M1024 : Nat := Nat.pow 2 1024 -ₙ 1
+def M2048 : Nat := Nat.pow 2 2048 -ₙ 1
+/-- bit 18y for y < 9: nine rows of 18 bits -/
+def F18 : Nat := M162 /ₙ M18
+/-- 511 in each row -/
+def C511 : Nat := F18 *ₙ 511
+/-- bit 18y + 9 + y: the identity in the combination parts of the nine rows -/
+def IDAUG : Nat := (Nat.pow 2 171 -ₙ 1) /ₙ (Nat.pow 2 19 -ₙ 1) *ₙ 512
+/-- bit 17k for k < 9: in v * MAG17, bit y of v is at 17k + y, and bit 18y comes from k = y alone -/
+def MAG17 : Nat := (Nat.pow 2 153 -ₙ 1) /ₙ (Nat.pow 2 17 -ₙ 1)
+def M55 : Nat := ALL /ₙ 3
+def M33 : Nat := ALL /ₙ 5
+def M0F : Nat := ALL /ₙ 17
+def M00FF : Nat := ALL /ₙ 257
+def REP16 : Nat := ALL /ₙ 65535
+def INF : Nat := Nat.pow 2 40
+/-- the killer table at the start: no term at any depth (6 bits a depth, 63) -/
+def KILL0 : Nat := Nat.pow 2 204 -ₙ 1
+
+/-- the number of elements of a set (of F2^9) -/
+def pop512 (x : Nat) : Nat :=
+  let x := x -ₙ ((x >>ₙ 1) &ₙ M55)
+  let x := (x &ₙ M33) +ₙ ((x >>ₙ 2) &ₙ M33)
+  let x := (x +ₙ (x >>ₙ 4)) &ₙ M0F
+  let x := (x +ₙ (x >>ₙ 8)) &ₙ M00FF
+  ((x *ₙ REP16) >>ₙ 496) &ₙ 65535
+
+/-- the exponent k of p = 2^k < 2^512, in place of `Nat.log2`, which the kernel unfolds bit by bit -/
+def lg (p : Nat) : Nat := pop512 (p -ₙ 1)
+
+/-! ## Residuals
+
+The residual of functional X is at bit 324X: row y of Res(X) (a 9-bit vector over z) at bit 18y, and row z of its
+transpose at bit 162 + 18z. -/
+
+/-- bit y of v (v < 512) at bit 18y -/
+def s18 (v : Nat) : Nat := (v *ₙ MAG17) &ₙ F18
+
+/-- the change b c^T of one residual: c to the rows y with b_y = 1, b to the rows z of the transpose with c_z = 1 -/
+def pat (b c : Nat) : Nat := (s18 b *ₙ c) |ₙ ((s18 c *ₙ b) <<ₙ 162)
+
+/-- the sum over X < 2^k of [a.X odd] 2^(s X) -/
+def walsh (a s k : Nat) : Nat :=
+  iter (σ := Nat) (β := Nat → Nat) k (fun next i q =>
+      let blk := Nat.pow 2 (s *ₙ Nat.pow 2 i)
+      let ones := (blk -ₙ 1) /ₙ (Nat.pow 2 s -ₙ 1)
+      next (i +ₙ 1) (q +ₙ blk *ₙ (bif (a >>ₙ i) &ₙ 1 ==ₙ 1 then ones -ₙ q else q)))
+    (fun _ q => q) 0 0
+
+def rowsOf (res x : Nat) : Nat := (res >>ₙ (324 *ₙ x)) &ₙ M162
+def colsOf (res x : Nat) : Nat := (res >>ₙ (324 *ₙ x +ₙ 162)) &ₙ M162
+
+/-! ## The target -/
+
+structure KTarget where
+  xl : Nat        -- functionals 1 .. xl-1
+  k : Nat         -- xl = 2^k
+  sym : Bool
+  res0 : Nat      -- the residuals T(X)
+  rk0 : Nat       -- rank of T(X) at bit 8X
+  info0 : Nat     -- the information of T(X) at bit 2048X (see `infoOf`)
+  xs8 : Nat       -- entry a at bit 8 xl a: bit 8X for the X with a.X odd
+  oddLo : Nat     -- entry j < 32 at bit 512j: the v with v.j odd
+  oddHi : Nat     -- entry j < 16 at bit 512j: the v with v.(32j) odd
+  orbitMin : Nat  -- the b that are the smallest of their orbit under GL3
+  mx8 : Nat       -- 2^(8 xl) - 1
+  l8 : Nat        -- 1 at bit 8X
+  h8 : Nat        -- 128 at bit 8X
+  c127 : Nat      -- 127 at bit 8X
+  lgT : Nat       -- entry 2^k mod 523 (9 bits): k, for k < 512 (see `lgB`)
+  lgXT : Nat      -- entry 2^(8X) mod 1031 (9 bits): X, for X < 512 (see `lgX`)
+  -- lane X of a number is its bits 324X .. 324X + 323, for X < xl (see `elimAll`)
+  lone : Nat      -- 1 in each lane
+  lf18 : Nat      -- F18 in each lane
+  lm18 : Nat      -- M18 in each lane
+  lm162 : Nat     -- M162 in each lane
+  lidaug : Nat    -- IDAUG in each lane
+  lguard : Nat    -- bit 162 of each lane
+  l15 : Nat       -- 15 in each lane
+
+/-- the functionals X with a.X odd: bit 8X -/
+def xsOf (t : KTarget) (a : Nat) : Nat := (t.xs8 >>ₙ (a *ₙ (8 *ₙ t.xl))) &ₙ t.mx8
+
+/-- X for p = 2^(8X), X < 512: the numbers 2^(8X) differ modulo 1031, so a table gives X from the remainder -/
+def lgX (t : KTarget) (p : Nat) : Nat := (t.lgXT >>ₙ (9 *ₙ Nat.mod p 1031)) &ₙ 511
+
+/-- k for p = 2^k, k < 512: the numbers 2^k differ modulo 523 -/
+def lgB (t : KTarget) (p : Nat) : Nat := (t.lgT >>ₙ (9 *ₙ Nat.mod p 523)) &ₙ 511
+
+/-- the v with v.x odd -/
+def oddSet (t : KTarget) (x : Nat) : Nat :=
+  ((t.oddLo >>ₙ ((x &ₙ 31) <<ₙ 9)) ^ₙ (t.oddHi >>ₙ ((x >>ₙ 5) <<ₙ 9))) &ₙ ALL
+
+/-! ## The information about a residual -/
+
+structure Elim where
+  aug : Nat    -- nine rows: a 9-bit vector and, in bits 9 .. 17, its combination of the input rows
+  free : Nat   -- bit 18y: row y is not a pivot row
+  piv : Nat    -- bit h: column h has a pivot
+  rank : Nat
+
+/-- Gauss-Jordan elimination of the nine rows, columns 8 down to 0.  At the end every pivot column is set in its
+pivot row alone, and every other row has a zero vector and a combination in the kernel. -/
+def elim (aug : Nat) : Elim :=
+  iter (σ := Nat) (β := Elim → Elim) 9 (fun next j e =>
+      let h := 8 -ₙ j
+      let p := (e.aug >>ₙ h) &ₙ F18
+      let q := p &ₙ e.free
+      bif q ==ₙ 0 then next (j +ₙ 1) e else
+      let lb := q ^ₙ (q &ₙ (q -ₙ 1))
+      let row := (e.aug /ₙ lb) &ₙ M18
+      next (j +ₙ 1) ⟨e.aug ^ₙ ((p ^ₙ lb) *ₙ row), e.free ^ₙ lb, e.piv |ₙ (1 <<ₙ h), e.rank +ₙ 1⟩)
+    (fun _ e => e) 0 ⟨aug, F18, 0, 0⟩
+
+/-! ## The eliminations of all functionals at once
+
+Lane X of a number is its bits 324X .. 324X + 323, as in the residuals.  Lane X holds the nine augmented rows of the
+residual of functional X at bits 0 .. 161, as in `elim`.  `elimAll` runs `elim` on all lanes at once, in nine steps
+of about twenty operations on the whole number.  Each lane takes the pivot that `elim` takes, so each lane ends with
+the rows of `elim`.  Bits 162 .. 323 of a lane are zero: a product below fills at most bits 0 .. 305, and a guard bit
+at 162 stops a borrow. -/
+
+/-- the result of an elimination: all lanes, or one lane at bit 0 -/
+structure EAll where
+  aug : Nat    -- the nine rows of each lane: a 9-bit vector and, in bits 9 .. 17, its combination of the input rows
+  free : Nat   -- bit 18y of lane X: row y of lane X is not a pivot row
+  sels : Nat   -- bit 18y + h of lane X: row y of lane X is the pivot row of column h
+
+/-- `elim` on all lanes.  In column h, lb has in each lane the bit 18y of the first free row y with bit h, or no bit:
+x - 1 changes the lowest bit of each lane, which the guard bit makes nonzero.  The pivot row of each lane goes to row
+8 of a product, and from there to the rows that have bit h. -/
+def elimAll (t : KTarget) (aug : Nat) : EAll :=
+  iter (σ := Nat) (β := EAll → EAll) 9 (fun next j e =>
+      let h := 8 -ₙ j
+      let p := (e.aug >>ₙ h) &ₙ t.lf18
+      let x := (p &ₙ e.free) |ₙ t.lguard
+      let lb := (x ^ₙ (x &ₙ (x -ₙ t.lone))) &ₙ t.lf18
+      let pv := (((e.aug &ₙ (lb *ₙ M18)) *ₙ F18) >>ₙ 144) &ₙ t.lm18
+      next (j +ₙ 1) ⟨e.aug ^ₙ (((p ^ₙ lb) *ₙ M18) &ₙ (pv *ₙ F18)), e.free ^ₙ lb, e.sels |ₙ (lb <<ₙ h)⟩)
+    (fun _ e => e) 0 ⟨aug, t.lf18, 0⟩
+
+/-- 2^316 - 1: 2^(324X) = 2^(8X) modulo this number -/
+def M316 : Nat := Nat.pow 2 316 -ₙ 1
+/-- lanes 0 .. 31 -/
+def LOW32 : Nat := Nat.pow 2 10368 -ₙ 1
+
+/-- the rank of each lane at bit 8X.  Bit 144 of the product sums the nine bits of the pivot rows of the lane.  The
+remainder modulo 2^316 - 1 moves lane X from bit 324X to bit 8X, for 32 lanes at a time (at most 16 times: xl <= 512).
+-/
+def rank8 (t : KTarget) (free : Nat) : Nat :=
+  iter (σ := Nat) (β := Nat → Nat → Nat) 16 (fun next sh r acc =>
+      bif r ==ₙ 0 then acc else
+      next (sh +ₙ 256) (r >>ₙ 10368) (acc |ₙ (Nat.mod (r &ₙ LOW32) M316 <<ₙ sh)))
+    (fun _ _ acc => acc) 0 ((((t.lf18 ^ₙ free) *ₙ F18) >>ₙ 144) &ₙ t.l15) 0
+
+/-- lane X, for sh = 324X -/
+def laneOf (e : EAll) (sh : Nat) : EAll :=
+  ⟨(e.aug >>ₙ sh) &ₙ M162, (e.free >>ₙ sh) &ₙ F18, (e.sels >>ₙ sh) &ₙ M162⟩
+
+/-- the lane of a single elimination (for the compiled set-up of the target): the pivot bit of a pivot row is its
+only bit in a pivot column -/
+def Elim.toLane (e : Elim) : EAll :=
+  ⟨e.aug, e.free, e.aug &ₙ ((e.piv *ₙ F18) &ₙ ((F18 ^ₙ e.free) *ₙ 511))⟩
+
+/-- the map v -> x of a fully reduced basis, as sels | combos << 162: row y of `sels` holds the pivot bit of pivot
+row y, and row y of `combos` its combination -/
+def mapOf (e : EAll) : Nat :=
+  let pr := (F18 ^ₙ e.free) *ₙ 511
+  e.sels |ₙ (((e.aug >>ₙ 9) &ₙ pr) <<ₙ 162)
+
+/-- x = the sum of the combinations of the pivot rows whose pivot bit v has: for v in the span, the vectors of the
+rows give v -/
+def applyMap (mp v : Nat) : Nat :=
+  let t := ((((v *ₙ F18) &ₙ (mp &ₙ M162)) +ₙ C511) >>ₙ 9) &ₙ F18
+  let m := (t *ₙ 511) &ₙ (mp >>ₙ 162)
+  let m := m ^ₙ (m >>ₙ 144)
+  let m := m ^ₙ (m >>ₙ 72)
+  let m := m ^ₙ (m >>ₙ 36)
+  let m := m ^ₙ (m >>ₙ 18)
+  m &ₙ 511
+
+/-- the vectors orthogonal to the kernel combinations of the free rows: the intersection of the sets {v : v.k = 0}, one
+free row at a time (the compiled set-up of the target uses it; `lanesCheck` compares `spaces` with it) -/
+def kmask (t : KTarget) (e : EAll) : Nat :=
+  iter (σ := Nat) (β := Nat → Nat) 9 (fun next m acc =>
+      bif m ==ₙ 0 then acc else
+      let lb := m ^ₙ (m &ₙ (m -ₙ 1))
+      let o := oddSet t (((e.aug /ₙ lb) >>ₙ 9) &ₙ 511)
+      next (m ^ₙ lb) (acc ^ₙ (acc &ₙ o)))
+    (fun _ acc => acc) e.free ALL
+
+/-! ### Lanes of 512 bits
+
+Lane i of a number is its bits 512i .. 512i + 511.  `oddAll` gives, in each lane, the set of the v with v.x odd for
+the 9-bit vector x in that lane. -/
+
+/-- 1 at bit 512i, for i < 256 -/
+def W1 : Nat := (Nat.pow 2 131072 -ₙ 1) /ₙ ALL
+/-- the v with bit j: one lane -/
+def oj (j : Nat) : Nat :=
+  ((Nat.pow 2 (Nat.pow 2 j) -ₙ 1) <<ₙ Nat.pow 2 j) *ₙ (ALL /ₙ (Nat.pow 2 (Nat.pow 2 (j +ₙ 1)) -ₙ 1))
+def OJ0 : Nat := oj 0
+def OJ1 : Nat := oj 1
+def OJ2 : Nat := oj 2
+def OJ3 : Nat := oj 3
+def OJ4 : Nat := oj 4
+def OJ5 : Nat := oj 5
+def OJ6 : Nat := oj 6
+def OJ7 : Nat := oj 7
+def OJ8 : Nat := oj 8
+
+/-- in each lane, the v with v.x odd, for x in bits 0 .. 8 of the lane: the sum of the sets of the bits of x.  The
+product of bit j of each lane with OJj puts the set of bit j into each lane that has bit j. -/
+def oddAll (x : Nat) : Nat :=
+  ((x &ₙ W1) *ₙ OJ0) ^ₙ (((x >>ₙ 1) &ₙ W1) *ₙ OJ1) ^ₙ (((x >>ₙ 2) &ₙ W1) *ₙ OJ2) ^ₙ
+  (((x >>ₙ 3) &ₙ W1) *ₙ OJ3) ^ₙ (((x >>ₙ 4) &ₙ W1) *ₙ OJ4) ^ₙ (((x >>ₙ 5) &ₙ W1) *ₙ OJ5) ^ₙ
+  (((x >>ₙ 6) &ₙ W1) *ₙ OJ6) ^ₙ (((x >>ₙ 7) &ₙ W1) *ₙ OJ7) ^ₙ (((x >>ₙ 8) &ₙ W1) *ₙ OJ8)
+
+/-- bit 494y for y < 9: in r * SPREAD9, row y of r (bits 18y .. 18y + 17) goes to bits 512y .. 512y + 17.  The nine
+copies of r do not overlap, and no other row reaches bits 512y + 9 .. 512y + 17. -/
+def SPREAD9 : Nat := (Nat.pow 2 4446 -ₙ 1) /ₙ (Nat.pow 2 494 -ₙ 1)
+/-- 511 in lanes 0 .. 8 -/
+def L511x9 : Nat := 511 *ₙ ((Nat.pow 2 4608 -ₙ 1) /ₙ ALL)
+
+/-- in lane y < 9: the combination of row y of e (its bits 9 .. 17) if row y is free, else 0 -/
+def kvecs (e : EAll) : Nat := (((e.aug &ₙ (e.free *ₙ M18)) *ₙ SPREAD9) >>ₙ 9) &ₙ L511x9
+
+/-- the column space (bits 0 .. 511) and the row space (bits 512 .. 1023) of a residual, from the eliminations of its
+rows (er) and of its columns (ec): `kmask` of both, with no loop.  The kernel combinations of er go to lanes 0 .. 8,
+those of ec to lanes 16 .. 24.  `oddAll` gives the v with v.k odd for each of them (none for k = 0), and a fold of
+16 lanes gives the union for er in lane 0 and for ec in lane 16.  A space is the complement of its union. -/
+def spaces (er ec : EAll) : Nat :=
+  let o := oddAll (kvecs er |ₙ (kvecs ec <<ₙ 8192))
+  let o := o |ₙ (o >>ₙ 4096)
+  let o := o |ₙ (o >>ₙ 2048)
+  let o := o |ₙ (o >>ₙ 1024)
+  let o := o |ₙ (o >>ₙ 512)
+  ((o &ₙ ALL) |ₙ (((o >>ₙ 8192) &ₙ ALL) <<ₙ 512)) ^ₙ M1024
+
+/-- the information about a residual from the eliminations of its columns (ec) and of its rows (er): bits 0 .. 511
+the column space, 512 .. 1023 the row space, 1024 .. 1347 the map b -> x with Res x = b, 1348 .. 1671 the map c -> y
+with y^T Res = c^T -/
+def infoOf (ec er : EAll) : Nat :=
+  spaces er ec |ₙ (mapOf ec <<ₙ 1024) |ₙ (mapOf er <<ₙ 1348)
+
+/-- `infoOf` with `kmask` (the compiled set-up of the target) -/
+def infoOfK (t : KTarget) (ec er : EAll) : Nat :=
+  kmask t er |ₙ (kmask t ec <<ₙ 512) |ₙ (mapOf ec <<ₙ 1024) |ₙ (mapOf er <<ₙ 1348)
+
+/-- the new information of the functionals of the mask (bit 8X), from the eliminations of all lanes -/
+def infoLanes (t : KTarget) (ec er : EAll) : Nat → Nat → Nat :=
+  iter (σ := Nat) (β := Nat → Nat) 512 (fun next m info =>
+      bif m ==ₙ 0 then info else
+      let lb := m ^ₙ (m &ₙ (m -ₙ 1))
+      let x := lgX t lb
+      let sl := 324 *ₙ x
+      let sh := x <<ₙ 11
+      let nw := infoOf (laneOf ec sl) (laneOf er sl)
+      next (m ^ₙ lb) (info ^ₙ ((((info >>ₙ sh) &ₙ M2048) ^ₙ nw) <<ₙ sh)))
+    (fun _ info => info)
+
+/-! ## A node of the search -/
+
+structure KNode where
+  res : Nat
+  u : Nat       -- u(X) at bit 8X: the unassigned terms with X(a_l) = 1
+  rk : Nat      -- the rank of Res(X) at bit 8X
+  info : Nat    -- the information of Res(X) at bit 2048X; current for the tight and the slack functionals not stale
+  tight : Nat   -- bit 8X: u(X) = rank
+  slack : Nat   -- bit 8X: u(X) = rank + 1
+  stale : Nat   -- bit 8X: a tight or slack functional whose information is not current (see `refresh`)
+  ec : EAll     -- the elimination of the columns of all lanes
+  er : EAll     -- the elimination of the rows of all lanes
+
+/-- the eliminations of the root: its information is current, so no count reads them -/
+def E0 : EAll := ⟨0, 0, 0⟩
+
+/-- a node; the functionals that are neither tight nor slack leave the stale set, as no count reads them.  (A
+functional becomes tight or slack only when an assignment changes its residual, and then it is stale again.) -/
+def mkNode (t : KTarget) (res u rk info stale : Nat) (ec er : EAll) : KNode :=
+  let e := u ^ₙ rk
+  let e1 := u ^ₙ (rk +ₙ t.l8)
+  let tight := (t.h8 ^ₙ ((e +ₙ t.c127) &ₙ t.h8)) >>ₙ 7
+  let slack := (t.h8 ^ₙ ((e1 +ₙ t.c127) &ₙ t.h8)) >>ₙ 7
+  ⟨res, u, rk, info, tight, slack, stale &ₙ (tight |ₙ slack), ec, er⟩
+
+/-- the node after the assignment (b, c) to a term with first factor a.  The residuals of the functionals X with a.X
+odd change.  One elimination of the columns of all lanes gives their new ranks.  Their information is stale: a count
+that reads it computes it (`refresh`), from that elimination and one of the rows of all lanes. -/
+def child (t : KTarget) (nd : KNode) (a b c : Nat) : KNode :=
+  let res := nd.res ^ₙ (pat b c *ₙ walsh a 324 t.k)
+  let xs := xsOf t a
+  let ec := elimAll t (((res >>ₙ 162) &ₙ t.lm162) |ₙ t.lidaug)
+  mkNode t res (nd.u -ₙ xs) (nd.rk ^ₙ ((nd.rk ^ₙ rank8 t ec.free) &ₙ (xs *ₙ 255))) nd.info (nd.stale |ₙ xs) ec
+    (elimAll t ((res &ₙ t.lm162) |ₙ t.lidaug))
+
+/-- the node with the information of the tight and the slack functionals of the term with first factor a current.
+The search passes the node on, so each node computes the information of a functional at most once, and only if a
+count reads it. -/
+def refresh (t : KTarget) (nd : KNode) (a : Nat) : KNode :=
+  let m := xsOf t a &ₙ nd.stale
+  bif m ==ₙ 0 then nd else
+  ⟨nd.res, nd.u, nd.rk, infoLanes t nd.ec nd.er m nd.info, nd.tight, nd.slack, nd.stale ^ₙ m, nd.ec, nd.er⟩
+
+/-! ## Candidate pairs
+
+Lane i of a number is now its bits 512i .. 512i + 511, for i < 256.  A term has at most xl/2 <= 256 functionals.  In a
+count, its tight functionals take lanes 0 .. nt-1, its slack functionals lanes nt .. nt+ns-1, and lanes nt+ns .. nl-1
+are full, for nl = 32 (or the next power of two, if nt + ns > 32).  For a value b, one computation on these lanes
+gives the set of the c that pair with b (`pairSet`). -/
+
+def WF18 : Nat := W1 *ₙ F18
+def WC511 : Nat := W1 *ₙ C511
+def WM162 : Nat := W1 *ₙ M162
+def W511 : Nat := W1 *ₙ 511
+def WALL : Nat := W1 *ₙ ALL
+
+/-- the tight and the slack functionals of a term -/
+structure Gath where
+  c0 : Nat   -- the intersection of the row spaces of the tight functionals
+  bl : Nat   -- the intersection of their column spaces
+  tb : Nat   -- tight functional i: its map b -> x in lane i
+  tc : Nat   -- its map c -> y in lane i
+  nt : Nat
+  sc : Nat   -- slack functional i: its column space in lane nt + i
+  sr : Nat   -- its row space in lane nt + i
+  ns : Nat
+
+def gatherT (t : KTarget) (info : Nat) : Nat → Gath → Gath :=
+  iter (σ := Nat) (β := Gath → Gath) 512 (fun next m g =>
+      bif m ==ₙ 0 then g else
+      let lb := m ^ₙ (m &ₙ (m -ₙ 1))
+      let e := (info >>ₙ (lgX t lb <<ₙ 11)) &ₙ M2048
+      let sh := 512 *ₙ g.nt
+      next (m ^ₙ lb) ⟨g.c0 &ₙ (e >>ₙ 512), g.bl &ₙ e, g.tb |ₙ (((e >>ₙ 1024) &ₙ M324) <<ₙ sh),
+        g.tc |ₙ (((e >>ₙ 1348) &ₙ M324) <<ₙ sh), g.nt +ₙ 1, g.sc, g.sr, g.ns⟩)
+    (fun _ g => g)
+
+def gatherS (t : KTarget) (info : Nat) : Nat → Gath → Gath :=
+  iter (σ := Nat) (β := Gath → Gath) 512 (fun next m g =>
+      bif m ==ₙ 0 then g else
+      let lb := m ^ₙ (m &ₙ (m -ₙ 1))
+      let e := (info >>ₙ (lgX t lb <<ₙ 11)) &ₙ M1024
+      let sh := 512 *ₙ (g.nt +ₙ g.ns)
+      next (m ^ₙ lb) ⟨g.c0, g.bl, g.tb, g.tc, g.nt, g.sc |ₙ ((e &ₙ ALL) <<ₙ sh), g.sr |ₙ ((e >>ₙ 512) <<ₙ sh),
+        g.ns +ₙ 1⟩)
+    (fun _ g => g)
+
+/-- the term with first factor a: its tight functionals, then its slack ones, in increasing order -/
+def gather (t : KTarget) (nd : KNode) (a : Nat) : Gath :=
+  let xs := xsOf t a
+  gatherS t nd.info (xs &ₙ nd.slack) (gatherT t nd.info (xs &ₙ nd.tight) ⟨ALL, ALL, 0, 0, 0, 0, 0, 0⟩)
+
+/-- a count from one side: from b (maps b -> x; a column space leaves b free, else the row space restricts c), or
+from c (maps c -> y; a row space leaves c free, else the column space restricts b) -/
+structure Side where
+  nl : Nat     -- the number of lanes
+  f18 : Nat    -- F18 in lanes 0 .. nt-1
+  c511 : Nat   -- C511 in lanes 0 .. nt-1
+  sels : Nat   -- lane i < nt: the pivot bits of the map of tight functional i
+  combs : Nat  -- lane i < nt: the combinations of its pivot rows
+  test : Nat   -- lane nt + i: the values of this side that slack functional i leaves free
+  restr : Nat  -- lane nt + i: the values of the other side that it allows otherwise
+  pad : Nat    -- lanes nt + ns .. nl-1 full
+  s0 : Nat     -- the values of the other side
+
+/-- the smallest power of two that is at least n, for n <= 512 (1 for n = 0) -/
+def pow2Above (n : Nat) : Nat :=
+  let m := n -ₙ 1
+  let m := m |ₙ (m >>ₙ 1)
+  let m := m |ₙ (m >>ₙ 2)
+  let m := m |ₙ (m >>ₙ 4)
+  (m |ₙ (m >>ₙ 8)) +ₙ 1
+
+def mkSide (g : Gath) (maps test restr s0 : Nat) : Side :=
+  let n := g.nt +ₙ g.ns
+  let nl := bif n ≤ₙ 32 then 32 else pow2Above n
+  let mt := Nat.pow 2 (512 *ₙ g.nt) -ₙ 1
+  ⟨nl, WF18 &ₙ mt, WC511 &ₙ mt, maps &ₙ WM162, (maps >>ₙ 162) &ₙ WM162, test, restr,
+    ((WALL &ₙ (Nat.pow 2 (512 *ₙ nl) -ₙ 1)) >>ₙ (512 *ₙ n)) <<ₙ (512 *ₙ n), s0⟩
+
+/-- the intersection of lanes 0 .. 31, in lane 0 -/
+def fold32 (p : Nat) : Nat :=
+  let p := p &ₙ (p >>ₙ 8192)
+  let p := p &ₙ (p >>ₙ 4096)
+  let p := p &ₙ (p >>ₙ 2048)
+  let p := p &ₙ (p >>ₙ 1024)
+  (p &ₙ (p >>ₙ 512)) &ₙ ALL
+
+/-- the intersection of lanes 0 .. nl-1, in lane 0 -/
+def foldLanes (nl p : Nat) : Nat :=
+  bif nl ==ₙ 32 then fold32 p else
+  iter (σ := Nat) (β := Nat → Nat) 9 (fun next h p =>
+      bif h ==ₙ 0 then p &ₙ ALL else next (h >>ₙ 1) (p &ₙ (p >>ₙ (512 *ₙ h))))
+    (fun _ p => p &ₙ ALL) (nl >>ₙ 1) p
+
+/-- the values of the other side that pair with the value v of this side: for each tight functional, the c with c.x
+odd for x = map v (`applyMap` in each lane); for each slack functional that does not leave v free, its restriction -/
+def pairSet (sd : Side) (v : Nat) : Nat :=
+  let t := ((((v *ₙ sd.f18) &ₙ sd.sels) +ₙ sd.c511) >>ₙ 9) &ₙ WF18
+  let m := (t *ₙ 511) &ₙ sd.combs
+  let m := m ^ₙ (m >>ₙ 144)
+  let m := m ^ₙ (m >>ₙ 72)
+  let m := m ^ₙ (m >>ₙ 36)
+  let m := m ^ₙ (m >>ₙ 18)
+  let p := oddAll (m &ₙ W511) |ₙ sd.restr |ₙ (((sd.test >>ₙ v) &ₙ W1) *ₙ ALL) |ₙ sd.pad
+  foldLanes sd.nl p &ₙ sd.s0
+
+/-- the count from one side: for every value of the set `bits`, the number of values of the other side it pairs
+with -/
+def cntV (t : KTarget) (sd : Side) (cap : Nat) : Nat → Nat → Nat :=
+  iter (σ := Nat) (β := Nat → Nat) 512 (fun next bits tot =>
+      bif bits ==ₙ 0 then tot else
+      let lb := bits ^ₙ (bits &ₙ (bits -ₙ 1))
+      let tot := tot +ₙ pop512 (pairSet sd (lgB t lb))
+      bif cap <ₙ tot then tot else next (bits ^ₙ lb) tot)
+    (fun _ tot => tot)
+
+/-- the count for cap 0: 1 if some value of the set `bits` pairs with some value of the other side, else 0 -/
+def anyV (t : KTarget) (sd : Side) : Nat → Nat :=
+  iter (σ := Nat) (β := Nat) 512 (fun next bits =>
+      bif bits ==ₙ 0 then 0 else
+      let lb := bits ^ₙ (bits &ₙ (bits -ₙ 1))
+      bif pairSet sd (lgB t lb) ==ₙ 0 then next (bits ^ₙ lb) else 1)
+    (fun _ => 0)
+
+/-- the number of candidate pairs of a term as his program counts them (c = 0 is counted when no functional is
+tight); exact when at most cap, some number above cap otherwise -/
+def countPairs (t : KTarget) (g : Gath) (cap : Nat) (symB : Bool) : Nat :=
+  let bl := g.bl ^ₙ (g.bl &ₙ 1)
+  let bl := bif symB then bl &ₙ t.orbitMin else bl
+  let nb := pop512 bl
+  bif nb ==ₙ 0 then 0 else
+  let nc := pop512 g.c0
+  bif !(g.nt ==ₙ 0) && (nc ==ₙ 1) then 0 else
+  let fromB := nb ≤ₙ nc
+  let sd := bif fromB then mkSide g g.tb g.sc g.sr g.c0 else mkSide g g.tc g.sr g.sc bl
+  let bits := bif fromB then bl else g.c0
+  bif cap ==ₙ 0 then anyV t sd bits else cntV t sd cap bits 0
+
+/-- the count of the term with first factor a, and the node with the information of its functionals current -/
+def count (t : KTarget) (nd : KNode) (a cap : Nat) (symB : Bool) : Nat × KNode :=
+  let nd := refresh t nd a
+  (countPairs t (gather t nd a) cap symB, nd)
+
+/-- the c of the set `bits` as pairs b << 9 | c, 18 bits each, after the n pairs of `ls` -/
+def pushC (t : KTarget) (b : Nat) : Nat → Nat → Nat → Nat × Nat :=
+  iter (σ := Nat) (β := Nat → Nat → Nat × Nat) 512 (fun next bits ls n =>
+      bif bits ==ₙ 0 then (ls, n) else
+      let lb := bits ^ₙ (bits &ₙ (bits -ₙ 1))
+      next (bits ^ₙ lb) (ls |ₙ (((b <<ₙ 9) |ₙ lgB t lb) <<ₙ (18 *ₙ n))) (n +ₙ 1))
+    (fun _ ls n => (ls, n))
+
+def listV (t : KTarget) (sd : Side) : Nat → Nat → Nat → Nat × Nat :=
+  iter (σ := Nat) (β := Nat → Nat → Nat × Nat) 512 (fun next bits ls n =>
+      bif bits ==ₙ 0 then (ls, n) else
+      let lb := bits ^ₙ (bits &ₙ (bits -ₙ 1))
+      let b := lgB t lb
+      let p := pushC t b (pairSet sd b) ls n
+      next (bits ^ₙ lb) p.1 p.2)
+    (fun _ ls n => (ls, n))
+
+/-- the candidate pairs of a term, c nonzero, in the order of Kern.lean: b increasing, then c increasing -/
+def listPairs (t : KTarget) (g : Gath) (symB : Bool) : Nat × Nat :=
+  let bl := g.bl ^ₙ (g.bl &ₙ 1)
+  let bl := bif symB then bl &ₙ t.orbitMin else bl
+  listV t (mkSide g g.tb g.sc g.sr (g.c0 ^ₙ (g.c0 &ₙ 1))) bl 0 0
+
+/-! ## An instance -/
+
+structure KLeaf where
+  r : Nat
+  fa : Nat      -- the first factor of term l at bit 9l
+  tba : Nat     -- the terms by first factor: bit l of entry a (32 bits) at bit 32a + l
+  single : Nat  -- bit l: no other term has the first factor of term l
+  u : Nat       -- u(X) at bit 8X
+
+def faOf (lf : KLeaf) (l : Nat) : Nat := (lf.fa >>ₙ (9 *ₙ l)) &ₙ 511
+/-- the terms with the first factor of term l -/
+def gmOf (lf : KLeaf) (l : Nat) : Nat := (lf.tba >>ₙ (32 *ₙ faOf lf l)) &ₙ 4294967295
+/-- the first term with the first factor of term l -/
+def grpOf (lf : KLeaf) (l : Nat) : Nat := let g := gmOf lf l; lg (g ^ₙ (g &ₙ (g -ₙ 1)))
+def isSingle (lf : KLeaf) (l : Nat) : Bool := (lf.single >>ₙ l) &ₙ 1 ==ₙ 1
+
+def load (t : KTarget) (r fa : Nat) : KLeaf :=
+  let p := iter (σ := Nat) (β := Nat → Nat → Nat × Nat) r (fun next l tba u =>
+      let a := (fa >>ₙ (9 *ₙ l)) &ₙ 511
+      next (l +ₙ 1) (tba |ₙ (1 <<ₙ (32 *ₙ a +ₙ l))) (u +ₙ xsOf t a))
+    (fun _ tba u => (tba, u)) 0 0 0
+  let single := iter (σ := Nat) (β := Nat → Nat) r (fun next l s =>
+      let g := (p.1 >>ₙ (32 *ₙ ((fa >>ₙ (9 *ₙ l)) &ₙ 511))) &ₙ 4294967295
+      next (l +ₙ 1) (bif g &ₙ (g -ₙ 1) ==ₙ 0 then s |ₙ (1 <<ₙ l) else s))
+    (fun _ s => s) 0 0
+  ⟨r, fa, p.1, single, p.2⟩
+
+/-- is some rank of T(X) larger than u(X)?  (his "hyperplane fail": no search) -/
+def hpFail (t : KTarget) (u : Nat) : Bool := !((((u |ₙ t.h8) -ₙ t.rk0) &ₙ t.h8) ==ₙ t.h8)
+
+/-! ## The depth-first search -/
+
+/-- the dead-node test over the unassigned terms: 0 when every term has a candidate, l + 1 for the first term l
+without one; and the node, which the counts pass on -/
+def deadScan (t : KTarget) (nd : KNode) (lf : KLeaf) (assigned k : Nat) (symScan : Bool) : Nat × KNode :=
+  iter (σ := Nat) (β := Nat → KNode → Nat × KNode) lf.r (fun next l seen nd =>
+      bif (assigned >>ₙ l) &ₙ 1 ==ₙ 1 then next (l +ₙ 1) seen nd else
+      bif symScan then
+        bif isSingle lf l then
+          let c := count t nd (faOf lf l) 0 true
+          bif c.1 ==ₙ 0 then (l +ₙ 1, c.2) else next (l +ₙ 1) seen c.2
+        else next (l +ₙ 1) seen nd
+      else
+        let g := grpOf lf l
+        bif ((seen >>ₙ g) &ₙ 1 ==ₙ 1) || (l ==ₙ k) then next (l +ₙ 1) seen nd else
+        let c := count t nd (faOf lf l) 0 false
+        bif c.1 ==ₙ 0 then (l +ₙ 1, c.2) else next (l +ₙ 1) (seen |ₙ (1 <<ₙ g)) c.2)
+    (fun _ _ nd => (0, nd)) 0 0 nd
+
+/-- the first term alone in its group with the fewest candidates, under the symmetry: (term, count, node) -/
+def scanSym (t : KTarget) (nd : KNode) (lf : KLeaf) : Nat × Nat × KNode :=
+  iter (σ := Nat) (β := Nat → Nat → KNode → Nat × Nat × KNode) lf.r (fun next l best bc nd =>
+      bif isSingle lf l then
+        let c := count t nd (faOf lf l) bc true
+        bif c.1 <ₙ bc then (bif c.1 ==ₙ 0 then (l, 0, c.2) else next (l +ₙ 1) l c.1 c.2)
+        else next (l +ₙ 1) best bc c.2
+      else next (l +ₙ 1) best bc nd)
+    (fun _ best bc nd => (best, bc, nd)) 0 INF INF nd
+
+/-- the first unassigned term with the fewest candidates; a later term with the same first factor never wins:
+(term, count, node) -/
+def scanPlain (t : KTarget) (nd : KNode) (lf : KLeaf) (assigned : Nat) : Nat × Nat × KNode :=
+  iter (σ := Nat) (β := Nat → Nat → Nat → KNode → Nat × Nat × KNode) lf.r (fun next l seen best bc nd =>
+      bif (assigned >>ₙ l) &ₙ 1 ==ₙ 1 then next (l +ₙ 1) seen best bc nd else
+      let g := grpOf lf l
+      bif (seen >>ₙ g) &ₙ 1 ==ₙ 1 then next (l +ₙ 1) seen best bc nd else
+      let seen := seen |ₙ (1 <<ₙ g)
+      let c := count t nd (faOf lf l) bc false
+      bif c.1 <ₙ bc then (bif c.1 ==ₙ 0 then (l, 0, c.2) else next (l +ₙ 1) seen l c.1 c.2)
+      else next (l +ₙ 1) seen best bc c.2)
+    (fun _ _ best bc nd => (best, bc, nd)) 0 0 INF INF nd
+
+/-- pairs of terms with one first factor are non-decreasing along the term index: is the pair `key` of term l out of
+order with an assigned term of its group? -/
+def badInGroup (lf : KLeaf) (l key assigned keys : Nat) : Bool :=
+  iter (σ := Nat) (β := Bool) 32 (fun next m =>
+      bif m ==ₙ 0 then false else
+      let lb := m ^ₙ (m &ₙ (m -ₙ 1))
+      let l2 := lg lb
+      let k2 := (keys >>ₙ (18 *ₙ l2)) &ₙ M18
+      bif ((l2 <ₙ l) && (key <ₙ k2)) || ((l <ₙ l2) && (k2 <ₙ key)) then true else next (m ^ₙ lb))
+    (fun _ => false) ((gmOf lf l &ₙ assigned) ^ₙ (1 <<ₙ l))
+
+/-- what a search returns and passes on: nodes, flags (1 found, 2 over the node limit), the killer table -/
+structure KOut where
+  nodes : Nat
+  flags : Nat
+  killer : Nat
+
+def setKiller (killer depth l : Nat) : Nat :=
+  let sh := 6 *ₙ depth
+  killer ^ₙ ((((killer >>ₙ sh) &ₙ 63) ^ₙ l) <<ₙ sh)
+
+/-- one node; `sub` searches a child -/
+def nodeStep (t : KTarget) (lf : KLeaf) (maxnodes : Nat) (sub : KNode → Nat → Nat → Nat → KOut → KOut)
+    (nd : KNode) (assigned keys depth : Nat) (out : KOut) : KOut :=
+  bif !(out.flags ==ₙ 0) then out else
+  let nodes := out.nodes +ₙ 1
+  bif maxnodes <ₙ nodes then ⟨nodes, 2, out.killer⟩ else
+  bif assigned ==ₙ (Nat.pow 2 lf.r -ₙ 1) then ⟨nodes, bif nd.res ==ₙ 0 then 1 else 0, out.killer⟩ else
+  -- his scan takes the first term with the fewest candidates and stops at a term with none.  A node with such a
+  -- term is dead whichever term shows it, so that is tested first, cheaply, starting with the term that killed the
+  -- last node of this depth.
+  -- The counts compute the information that they read, and pass the node on to the next count and to the children.
+  let symScan := t.sym && (depth ==ₙ 0) && !(lf.single ==ₙ 0)
+  let k := (out.killer >>ₙ (6 *ₙ depth)) &ₙ 63
+  let kc := bif !symScan && (k <ₙ lf.r) && ((assigned >>ₙ k) &ₙ 1 ==ₙ 0) then count t nd (faOf lf k) 0 false
+    else (1, nd)
+  bif kc.1 ==ₙ 0 then ⟨nodes, 0, out.killer⟩ else
+  let d := deadScan t kc.2 lf assigned k symScan
+  bif !(d.1 ==ₙ 0) then ⟨nodes, 0, setKiller out.killer depth (d.1 -ₙ 1)⟩ else
+  let sb := bif symScan then scanSym t d.2 lf else (INF, INF, d.2)
+  let symNow := !(sb.1 ==ₙ INF)
+  let sb := bif symNow then sb else scanPlain t sb.2.2 lf assigned
+  bif (sb.1 ==ₙ INF) || (sb.2.1 ==ₙ 0) then ⟨nodes, 0, out.killer⟩ else
+  let l := sb.1
+  let a := faOf lf l
+  let nd := refresh t sb.2.2 a
+  let cl := listPairs t (gather t nd a) symNow
+  let assigned := assigned |ₙ (1 <<ₙ l)
+  let inGroup := !(isSingle lf l)
+  iter (σ := Nat) (β := KOut → KOut) cl.2 (fun next i out =>
+      bif !(out.flags ==ₙ 0) then out else
+      let key := (cl.1 >>ₙ (18 *ₙ i)) &ₙ M18
+      bif inGroup && badInGroup lf l key assigned keys then next (i +ₙ 1) out else
+      let keys := keys ^ₙ ((((keys >>ₙ (18 *ₙ l)) &ₙ M18) ^ₙ key) <<ₙ (18 *ₙ l))
+      next (i +ₙ 1) (sub (child t nd a (key >>ₙ 9) (key &ₙ 511)) assigned keys (depth +ₙ 1) out))
+    (fun _ out => out) 0 ⟨nodes, 0, out.killer⟩
+
+/-- the search below a node, at most `fuel` levels deep: node, assigned terms, their pairs (18 bits a term), depth,
+what the search so far passes on -/
+def dfs (t : KTarget) (lf : KLeaf) (maxnodes fuel : Nat) : KNode → Nat → Nat → Nat → KOut → KOut :=
+  iter (σ := KNode) (β := Nat → Nat → Nat → KOut → KOut) fuel
+    (fun sub nd assigned keys depth out => nodeStep t lf maxnodes sub nd assigned keys depth out)
+    (fun _ _ _ _ out => out)
+
+/-- one instance (r terms, first factor l at bit 9l) with the killer table of the instances before it: what the
+search returns, and whether the hyperplane count failed -/
+def solveOne (t : KTarget) (r fa maxnodes killer : Nat) : KOut × Bool :=
+  let lf := load t r fa
+  bif hpFail t lf.u then (⟨0, 0, killer⟩, true) else
+  (dfs t lf maxnodes (r +ₙ 2) (mkNode t t.res0 lf.u t.rk0 t.info0 0 E0 E0) 0 0 0 ⟨0, 0, killer⟩, false)
+
+/-- one instance (r terms, first factors fa) that gets the killer table k0 from the instances before it: UNSAT with n
+nodes (hp: the hyperplane count fails), and it leaves the killer table k1 -/
+def checkOne (t : KTarget) (r fa n : Nat) (hp : Bool) (k0 k1 : Nat) : Bool :=
+  let o := solveOne t r fa (Nat.pow 2 62) k0
+  (o.2 == hp) && (o.1.flags ==ₙ 0) && (o.1.nodes ==ₙ n) && (o.1.killer ==ₙ k1)
+
+/-- instances (r, first factors, nodes, hyperplane fail) in order, with one killer table: is each UNSAT with the
+nodes given? -/
+def checkSeq (t : KTarget) : List (Nat × Nat × Nat × Bool) → Nat → Bool
+  | [], _ => true
+  | (r, fa, n, hp) :: rest, killer =>
+    let o := solveOne t r fa (Nat.pow 2 62) killer
+    (o.2 == hp) && (o.1.flags ==ₙ 0) && (o.1.nodes ==ₙ n) && checkSeq t rest o.1.killer
+
+end Leancal.KNat

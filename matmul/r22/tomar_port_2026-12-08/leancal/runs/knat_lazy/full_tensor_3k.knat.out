@@ -1,0 +1,5 @@
+target: 511 functionals, symmetry on; 3000 instances of 22 terms; set-up 0 ms
+knat: layout of the target 7 ms
+pass: 64060 nodes, 148696106792 ns
+knat: instances 3000: UNSAT 3000 (hyperplane count 0), SAT 0, over the node limit 0; search ns per pass #[148696106792]
+nodes 64060 in all; 0 instances with at most one node

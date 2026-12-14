@@ -1,0 +1,41 @@
+# set_option diagnostics true (threshold 200) on the theorem of leaf 2, with the information computed when a count needs it (refresh) and `spaces`
+  [kernel] unfolded declarations (max: 9243, num: 38):
+    [kernel] Bool.casesOn ↦ 9243
+    [kernel] cond.match_1 ↦ 8960
+    [kernel] cond ↦ 8672
+    [kernel] Bool.rec ↦ 6941
+    [kernel] Gath.nt ↦ 5094
+    [kernel] Nat.rec ↦ 4156
+    [kernel] Gath.c0 ↦ 2524
+    [kernel] lgX ↦ 1854
+    [kernel] refresh ↦ 1844
+    [kernel] Prod.snd ↦ 1823
+    [kernel] EAll.free ↦ 1754
+    [kernel] EAll.aug ↦ 1714
+    [kernel] EAll.sels ↦ 1714
+    [kernel] Gath.ns ↦ 1586
+    [kernel] Gath.sc ↦ 1586
+    [kernel] Gath.sr ↦ 1586
+    [kernel] Gath.bl ↦ 1440
+    [kernel] Gath.tb ↦ 1322
+    [kernel] OfNat.ofNat ↦ 1288
+    [kernel] oddAll ↦ 1074
+    [kernel] iter ↦ 862
+    [kernel] laneOf ↦ 838
+    [kernel] mapOf ↦ 838
+    [kernel] lgB ↦ 695
+    [kernel] fold32 ↦ 655
+    [kernel] foldLanes ↦ 655
+    [kernel] pairSet ↦ 655
+    [kernel] KNode.slack ↦ 471
+    [kernel] KNode.tight ↦ 471
+    [kernel] infoOf ↦ 419
+    [kernel] kvecs ↦ 419
+    [kernel] spaces ↦ 419
+    [kernel] pop512 ↦ 395
+    [kernel] and ↦ 279
+    [kernel] Bool.and.match_1 ↦ 279
+    [kernel] KNode.info ↦ 269
+    [kernel] KOut.killer ↦ 210
+    [kernel] not ↦ 208
+type checking took 208ms

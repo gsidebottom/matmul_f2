@@ -1,0 +1,16 @@
+base 1 start 15:55:41; other busy: 
+base 1 end 15:56:03; watch: exit 0 after about 20 s, peak resident 1337776 kB
+dinfo 1 start 15:56:03; other busy: /System/Applications/Utilities/Activity(81.6) 
+dinfo 1 end 15:56:29; watch: exit 0 after about 24 s, peak resident 1769024 kB
+dpair 1 start 15:56:29; other busy: 
+dpair 1 end 15:56:58; watch: exit 0 after about 27 s, peak resident 1977696 kB
+delim 1 start 15:56:58; other busy: 
+delim 1 end 15:57:20; watch: exit 0 after about 21 s, peak resident 1566800 kB
+base 2 start 15:57:20; other busy: 
+base 2 end 15:57:41; watch: exit 0 after about 19 s, peak resident 1548640 kB
+dinfo 2 start 15:57:41; other busy: 
+dinfo 2 end 15:58:07; watch: exit 0 after about 24 s, peak resident 1714576 kB
+dpair 2 start 15:58:07; other busy: 
+dpair 2 end 15:58:35; watch: exit 0 after about 26 s, peak resident 1984432 kB
+delim 2 start 15:58:35; other busy: 
+delim 2 end 15:58:57; watch: exit 0 after about 21 s, peak resident 1652160 kB

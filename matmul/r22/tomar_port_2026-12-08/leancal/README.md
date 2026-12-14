@@ -14,9 +14,10 @@
   memory for a leaf of one node (Table 5).
 - A second version, `Leancal/KNat.lean`, is written for the kernel: one natural number for each set and each table.
   The kernel checks leaf 0 with it in 3.9 to 4.3 ms, not in 21.3 s. One elimination handles the residuals of all
-  functionals at once, and one computation counts the candidate pairs of a term for all its functionals. On the
-  first 100 leaves the kernel is about 1,100 times slower than compiled Lean and 3,400 times slower than ckern
-  (Table 8). It passes the gate on families A and B.
+  functionals at once, and one computation counts the candidate pairs of a term for all its functionals. A count
+  computes the information about a functional only when it needs it. On the first 100 leaves the kernel is about
+  750 times slower than compiled Lean and 2,300 times slower than ckern (Table 8). It passes the gate on families A
+  and B.
 - The route of this repository costs 450.6 CPU-hours in Rust without the GPU. In compiled Lean under
   `native_decide`, it costs 1,500 to 1,750 CPU-hours, if the other searches of the route port with the same ratio.
 
@@ -43,7 +44,7 @@ Lean v4.33.0 and lake build the code. The code uses only the core library of Lea
 | `Leancal/Kern.lean` | the search: the 512-bit sets, the packed residuals, the tables, the target, `load`, `root_alive`, `dfs` |
 | `Leancal/Run.lean` | the reading of a target and of instances from text, and the loop over the instances |
 | `Main.lean` | the executable `leancal`, with the options of ckern and `--root`, `--repeat` and `--knat` |
-| `Leancal/KNat.lean` | the search written for the kernel: every set, table and state in natural numbers; one elimination for the residuals of all functionals (`elimAll`); one count for all functionals of a term (`pairSet`) |
+| `Leancal/KNat.lean` | the search written for the kernel: every set, table and state in natural numbers; one elimination for the residuals of all functionals (`elimAll`); one count for all functionals of a term (`pairSet`); the information about a functional computed when a count needs it (`refresh`, `spaces`) |
 | `Leancal/KNatRun.lean` | the target of `Kern.lean` in the layout of `KNat.lean`, and the loop over the instances |
 | `NativeCheck.lean` | a theorem about the 20,000 leaves of class 460, proved with `native_decide` |
 | `ref/ckern_root.rs` | the reference for `--root`: it calls `../classes/ckern_lib.rs` as `../admis` does |
@@ -274,6 +275,21 @@ keeps every set, table and state in natural numbers.
 - The position k of a single bit 2^k comes from a table. For k < 512 the numbers 2^k differ modulo 523, so the
   remainder gives the entry. A second table, modulo 1031, gives X from 2^(8X). A popcount took about 15
   operations, and a table takes four.
+- A count needs the *information* about each tight or slack functional of its term. That is the column space and
+  the row space, and the maps b -> x and c -> y. A child does not compute the information about the functionals
+  that it changes. It marks them stale, and it keeps its two eliminations. A count computes the information about
+  the stale functionals of its term (`refresh`). The search passes the node on, from count to count and to the
+  children.
+- On the first 100 leaves, the children changed 65,537 tight or slack functionals. The counts read only 33,151 of
+  them (`runs/knat_lazy/lazy_sim.txt`). The version before computed the information of all 65,537.
+- `spaces` gives the column space and the row space of a residual with no loop. The version before (`kmask`) took
+  a loop step for each free row, twice a functional.
+- In `spaces`, one multiplication moves the nine rows of an elimination to nine lanes of 512 bits. The rows of the
+  row elimination go to the even lanes, and those of the column elimination to the odd lanes. `oddAll` then gives
+  the set {v : v.k odd} for the combination k of each free row. A fold of 32 lanes gives the union of the even
+  lanes and that of the odd lanes. A space is the complement of its union.
+- `oddAll` multiplies bit j of each lane by the set {v : v_j = 1} of one lane, shifted down by j bits. That takes
+  two operations for each bit, not four.
 - The search passes its state down the tree. Thus it never undoes an assignment.
 - The code calls the functions of `Nat` directly, not through the type classes of `+` and `&&&`. It branches with
   `bif`, not with `if`. In a kernel loop of 20,000 steps, a step took 6.3 µs with `bif` and 12 µs with `if`. With
@@ -294,23 +310,31 @@ eliminations of nine steps, 46 a node.
 
 Table 6 gives the gate. `knat_gate.sh` runs `KNat.lean` compiled, as `leancal --knat`. Before the search,
 `leancal --knat` compares `elimAll` with the elimination of one residual at a time, on the residuals of the target.
-Both families pass this test. Compiled, `KNat.lean` is slow: it takes 0.6 ms a node on family A, and leancal takes
-8 µs. Compiled code keeps a number of 64 bits or more on the heap, and every operation on it allocates a new one.
+It also compares `spaces` with `kmask`, one free row at a time. Both families pass these tests.
+
+Compiled, `KNat.lean` is slow: it takes 0.5 ms a node on family A, and leancal takes 8 µs. Compiled code keeps a
+number of 64 bits or more on the heap, and every operation on it allocates a new one.
 
 Table 6. The gate of `KNat.lean`, compiled, one thread.
 
 | family | instances | nodes | node files equal to ckern | time |
 |---|---|---|---|---|
-| A. class 460, 20,000 leaves | 20,000 | 203,610 | yes | 124 s |
-| B. full tensor, 3,000 sets | 3,000 | 64,060 | yes | 193 s |
+| A. class 460, 20,000 leaves | 20,000 | 203,610 | yes | 106 s |
+| B. full tensor, 3,000 sets | 3,000 | 64,060 | yes | 149 s |
 
-The version with `elimAll` also passed this gate, in 163 s and 236 s (`runs/knat_lanes`). The first version passed
-it in 222 s and 401 s (`runs/knat`).
+The version with `pairSet` also passed this gate, in 124 s and 193 s (`runs/knat_count`). The version with
+`elimAll` passed it in 163 s and 236 s (`runs/knat_lanes`), and the first version in 222 s and 401 s (`runs/knat`).
 
 A second check compared `pairSet` with a loop over the functionals, one at a time, with `applyMap` and `oddSet`. It
 ran at every count and at every list of candidate pairs, for every b or c that the search goes through. On the
 first 300 leaves of family A, 3,420,479 sets from 54,540 counts were equal. On the first 30 sets of family B, 40,792
-sets from 1,763 counts were equal. The lists gave no difference either (`runs/knat_count/pairset_check.txt`).
+sets from 1,763 counts were equal. The lists gave no difference either (`runs/knat_count/pairset_check.txt`). The
+same check passes with the `oddAll` of two operations a bit (`runs/knat_lazy/pairset_check.txt`).
+
+A third check compares the information that a count reads with the information computed again from the residual
+of the node. It uses one elimination and `kmask` for each functional, as the set-up of the target does. Thus it
+checks `refresh`, `spaces` and the stale set. On the first 300 leaves of family A, 635,054 reads in 57,799 counts
+and lists were equal. On the first 30 sets of family B, 32,368 reads were equal (`runs/knat_lazy/lazy_check.txt`).
 
 `kernel/GenK460.lean` writes the target of class 460 in this layout as Lean literals. `kernel/GenKLeaves.lean`
 writes one theorem for each leaf. The search in the theorem of leaf i starts with the killer table that leaves 0 to
@@ -333,9 +357,11 @@ Lean process.
 | leaves 0 to 99, one theorem a leaf, `elimAll` | 4,379 | 42.7 to 43.2 s | 2.4 GB |
 | leaves 0 to 9, one theorem a leaf, `pairSet` | 851 | 5.5 s | 1.4 GB |
 | leaves 0 to 99, one theorem a leaf, `pairSet` | 4,379 | 29.4 to 29.8 s | 2.0 GB |
+| leaves 0 to 9, one theorem a leaf, `refresh` | 851 | 3.7 s | 1.2 GB |
+| leaves 0 to 99, one theorem a leaf, `refresh` | 4,379 | 20.1 to 20.4 s | 1.7 GB |
 
 - With the first version and with `elimAll`, leaf 0 takes 4.4 to 5.1 ms, and leaf 1 takes 5.4 to 5.8 ms. With
-  `pairSet`, they take 3.9 to 4.3 ms and 4.0 to 4.3 ms.
+  `pairSet`, they take 3.9 to 4.3 ms and 4.0 to 4.3 ms. With `refresh`, they take 4.0 to 4.1 ms and 4.1 to 4.2 ms.
 - `#print axioms` lists only `propext` for these theorems (`kernel/runs/KPer_0_2_axioms.txt`). A theorem with a
   wrong node count fails with the message "decide proved that the proposition is false".
 - The kernel keeps every term that it reduces until the end of a theorem. Thus the memory of one theorem grows with
@@ -355,33 +381,47 @@ Lean process.
 - With `pairSet`, a leaf of 20 or more nodes takes 4.1 to 14.3 ms a node, with the median 5.3 ms. It is 1.09 to
   2.21 times faster than with `elimAll`, with the median 1.25. The median leaf of at most one node takes 5.1 ms,
   not 6.9 ms.
+- Two more rounds compared `pairSet` (commit 3b4c3c5), the first step of this version, and this version
+  (`kernel/runs/ab_lazy2`). `pairSet` took 29.7 and 29.8 s, the first step 21.3 and 21.5 s, and this version 20.4
+  and 20.1 s. Thus this version is 1.46 to 1.48 times faster than `pairSet`. The first step had `refresh` and the
+  first forms of `spaces` and `oddAll` (`KNat_step1.lean`).
+- With `refresh`, a leaf of 20 or more nodes takes 2.4 to 11.2 ms a node, with the median 3.6 ms. It is 1.25 to
+  2.03 times faster than with `pairSet`, with the median 1.46. The median leaf of at most one node takes 4.9 ms,
+  not 5.2 ms.
 
 Table 8. The first 100 leaves of family A (4,379 nodes), one thread.
 
 | program | time | kernel time / time |
 |---|---|---|
-| ckern | 8.7 ms | 3,380 to 3,430 |
-| leancal (`Kern.lean`), compiled | 26.8 to 27.2 ms | 1,080 to 1,110 |
-| `KNat.lean`, compiled | 2.13 to 2.14 s | 14 |
-| `KNat.lean` in the kernel | 29.4 to 29.8 s | 1 |
+| ckern | 8.7 ms | 2,310 to 2,340 |
+| leancal (`Kern.lean`), compiled | 26.8 to 27.2 ms | 740 to 760 |
+| `KNat.lean`, compiled | 1.73 to 1.77 s | 11 to 12 |
+| `KNat.lean` in the kernel | 20.1 to 20.4 s | 1 |
 
 ckern prints its time in steps of 0.01 s. Thus both programs ran the 100 leaves 100 times in one file. In three
 runs, ckern took 0.87 s each time, and leancal took 2.78 to 2.82 s. The leancal row is the least of 200 passes.
-The compiled `KNat.lean` row gives six passes in two runs (`runs/knat_count/time100.txt`).
+The compiled `KNat.lean` row gives six passes in two runs (`runs/knat_lazy/time100.txt`).
 
 The ckern binary is the one that `gate.sh` built on 2026-12-11. A later version of `../kernel/ckern.rs` prints the
-schemes that it finds, and it has the same search. The version of `KNat.lean` with `elimAll` gave 4,900 to 5,000
-times ckern, 1,570 to 1,610 times leancal and 16 times its compiled code. Compiled, it took 2.60 to 2.65 s in runs
-that alternate with this version. The first version gave 11,800 times ckern, 3,800 times leancal and 26 times its
-compiled code. Compiled, it took 4.04 to 4.11 s.
+schemes that it finds, and it has the same search.
+
+The version of `KNat.lean` with `pairSet` gave 3,380 to 3,430 times ckern, 1,080 to 1,110 times leancal and 14 times
+its compiled code. Compiled, it took 2.15 to 2.18 s in runs that alternate with this version, and the first step
+1.84 to 1.87 s. The version with `elimAll` gave 4,900 to 5,000 times ckern, 1,570 to 1,610 times leancal and 16
+times its compiled code. Compiled, it took 2.60 to 2.65 s. The first version gave 11,800 times ckern, 3,800 times
+leancal and 26 times its compiled code. Compiled, it took 4.04 to 4.11 s.
 
 The diagnostics of the kernel show where the time goes (`kernel/runs/diag_*.txt`). In leaf 2 (41 nodes), the
-first version took 31,646 steps of `Nat.rec`, `elimAll` 12,888, and `pairSet` 7,631. In leaf 72 (53 nodes), the
-counts of `elimAll` called `applyMap` 21,754 times and `oddSet` 24,810 times. With `pairSet` the leaf takes 11,499
-steps of `Nat.rec`, not 44,617, and 645 ms, not 1.48 s.
+first version took 31,646 steps of `Nat.rec`, `elimAll` 12,888, `pairSet` 7,631, and this version 4,156. In leaf 72
+(53 nodes), the counts of `elimAll` called `applyMap` 21,754 times and `oddSet` 24,810 times. With `pairSet` the leaf
+takes 11,499 steps of `Nat.rec`, not 44,617, and 645 ms, not 1.48 s. This version computes the information of 404
+functionals in leaf 72, not 772. The leaf then takes 6,718 steps of `Nat.rec` and 474 ms.
 
-Most of the time is now in `pairSet` and in `infoLanes`. `infoLanes` gives the information of the functionals that
-a child changes, 15 a child on average. Its `kmask` gives the column space and the row space of such a functional.
+Three variants of this version each do one part twice (`kernel/runs/twice`). The second time starts from copies of
+the inputs, so the kernel cannot take the result from its cache. On the first 100 leaves this version took 19.6 and
+19.9 s. With every `pairSet` twice it took 27.2 and 27.4 s, and with the information twice 24.0 and 24.2 s. With the
+elimination of the columns twice it took 21.2 and 21.4 s. Thus `pairSet` costs about 7.5 s, the information about
+4.3 s, and an elimination about 1.5 s.
 
 ## What this gives for a Lean proof of the route
 
@@ -397,11 +437,11 @@ measured ratios give:
 - With the kernel (`decide`) and `Kern.lean`: the route has more than 5 × 10^9 leaves. Case II has 470,028,396, and
   classes 490 and 487 have 2,323,373,706 and 2,458,846,611. This code needs 10 s or more for a leaf of one node.
   That is more than 1.5 million CPU-years.
-- With the kernel and `KNat.lean`: about 3,400 times ckern on the first 100 leaves (Table 8). For the whole route
-  that is 450.6 × 3,400 = 1.5 million CPU-hours, about 175 CPU-years. That is about 2.9 times Tomar's proof for the
-  kernel, which took about 530,000 vCPU-hours [4]. His kernel checks the certificates that his searches write, and
-  does not run the searches. The first version of `KNat.lean` gave 5.3 million CPU-hours, and the version with
-  `elimAll` 2.2 million.
+- With the kernel and `KNat.lean`: about 2,300 times ckern on the first 100 leaves (Table 8). For the whole route
+  that is 450.6 × 2,300 = 1.04 million CPU-hours, about 118 CPU-years. That is about 2.0 times Tomar's proof for
+  the kernel, which took about 530,000 vCPU-hours [4]. His kernel checks the certificates that his searches write,
+  and does not run the searches. The first version of `KNat.lean` gave 5.3 million CPU-hours, the version with
+  `elimAll` 2.2 million, and the version with `pairSet` 1.5 million.
 
 The estimate leaves out three things:
 
@@ -431,17 +471,24 @@ lake env lean $PWD/runs/interpreter/Interp2000.lean
 lake env lean --run kernel/Gen460.lean > kernel/Data460.lean
 kernel/make_leaf.sh 0 1 && kernel/watch.sh 24 1500 lake env lean kernel/Leaf0.lean
 kernel/make_two.sh && kernel/watch.sh 24 1500 lake env lean kernel/Leaves01.lean
-./knat_gate.sh runs/knat_count                # KNat.lean, compiled: Table 6
+./knat_gate.sh runs/knat_lazy                 # KNat.lean, compiled: Table 6
 lake env lean --run kernel/GenK460.lean > kernel/K460.lean
 lake env lean --run kernel/GenKLeaves.lean 0 100 > kernel/KPer_0_100.lean
 kernel/watch.sh 24 3600 lake env lean kernel/KPer_0_100.lean            # Table 7, last row
-# the version with elimAll (39c0553) and this version in alternate rounds
-mkdir -p /tmp/leancal_39c0553 && git archive 39c0553 . | tar -x -C /tmp/leancal_39c0553
-(cd /tmp/leancal_39c0553 && lake build Leancal && lake env lean --run kernel/GenK460.lean > kernel/K460.lean &&
-  lake env lean --run kernel/GenKLeaves.lean 0 100 > kernel/KPer_0_100.lean)
-kernel/ab_kper.sh /tmp/leancal_39c0553 KPer_0_100.lean kernel/runs/ab_pairset
-# the first version (2af64fa) and the version with elimAll: the same in a copy of 39c0553, with OUTDIR kernel/runs
+# pairSet (3b4c3c5), the first step of this version and this version in alternate rounds; the kernel files are
+# the same in all three
+mkdir -p /tmp/leancal_3b4c3c5 && git archive 3b4c3c5 . | tar -x -C /tmp/leancal_3b4c3c5
+mkdir -p /tmp/leancal_step1 && git archive HEAD . | tar -x -C /tmp/leancal_step1
+cp kernel/runs/ab_lazy2/KNat_step1.lean /tmp/leancal_step1/Leancal/KNat.lean
+for d in /tmp/leancal_3b4c3c5 /tmp/leancal_step1; do (cd $d && lake build Leancal leancal); \
+  cp kernel/K460.lean kernel/KPer_0_100.lean $d/kernel/; done
+kernel/runs/ab_lazy2/run.sh /tmp/leancal_step1 /tmp/leancal_3b4c3c5 kernel/runs/ab_lazy2
+# the version with elimAll (39c0553) and pairSet: kernel/ab_kper.sh in a copy of 3b4c3c5, with a copy of 39c0553
+# as OLD and OUTDIR kernel/runs/ab_pairset; the first version (2af64fa) and elimAll: the same in a copy of 39c0553
+python3 kernel/runs/twice/make_variants.py /tmp/leancal_twice   # then build them: see the script
+kernel/runs/twice/run.sh /tmp/leancal_twice kernel/runs/twice
 python3 runs/knat_count/pairset_check.py /tmp/leancal_check   # pairSet against the loop: see the script
+python3 runs/knat_lazy/lazy_check.py /tmp/leancal_lazy        # the information against kmask: see the script
 python3 kernel/make_kleaves.py 0 10 kernel/KLeaves_10.lean             # one theorem for 10 leaves
 kernel/run_kleaves.sh KLeaves_10
 ```
@@ -459,10 +506,11 @@ of the frontier of class 460.
 | `runs/time_long1` | Table 2, family C |
 | `runs/leaf0_repeat`, `runs/first2000` | leaf 0 solved 16,384 times, and the first 2,000 leaves, by both programs |
 | `runs/interpreter` | the first 2,000 leaves in the interpreter |
-| `kernel/runs` | Tables 5 and 7: the outputs of the kernel checks; `leaf13045.out` and `run_leaves.log` are of an early version; `KLeaves_*`, `KBase` and `KPer_0_10_log2` are of `KNat.lean` with `Nat.log2`; `KLeaves_100.out` is a check that I stopped after 43 s; `KPer_0_10.out` and `KPer_0_100.out` are of the first version of `KNat.lean`; `KPer_0_10_lanes.out` is of the version with `elimAll`; `KPer_0_100_new_*`, `KPer_0_100_old_*` and `KPer_0_100_ab.log` are the alternate rounds of `ab_kper.sh` (new: `elimAll`, old: the first version); `KPer_0_10_pairset.out` is of the version with `pairSet`; `ab_pairset/` holds the alternate rounds of `pairSet` (new) and `elimAll` (old); `diag_*.txt` are the unfold counts of the kernel |
+| `kernel/runs` | Tables 5 and 7: the outputs of the kernel checks; `leaf13045.out` and `run_leaves.log` are of an early version; `KLeaves_*`, `KBase` and `KPer_0_10_log2` are of `KNat.lean` with `Nat.log2`; `KLeaves_100.out` is a check that I stopped after 43 s; `KPer_0_10.out` and `KPer_0_100.out` are of the first version of `KNat.lean`; `KPer_0_10_lanes.out` is of the version with `elimAll`; `KPer_0_100_new_*`, `KPer_0_100_old_*` and `KPer_0_100_ab.log` are the alternate rounds of `ab_kper.sh` (new: `elimAll`, old: the first version); `KPer_0_10_pairset.out` is of the version with `pairSet`; `ab_pairset/` holds the alternate rounds of `pairSet` (new) and `elimAll` (old); `KPer_0_10_lazy.out` is of this version; `ab_lazy2/` holds the alternate rounds of this version (new), of its first step (`KNat_step1.lean`) and of `pairSet` (old); `twice/` holds the runs of three variants that do one part twice; `diag_*.txt` are the unfold counts of the kernel |
 | `runs/knat` | Table 6: the gate of the first version of `KNat.lean` |
 | `runs/knat_lanes` | Table 6: the gate of `KNat.lean` with `elimAll`; `time100.txt`: the first version and `elimAll`, compiled |
-| `runs/knat_count` | Table 6: the gate of `KNat.lean` with `pairSet`; `time100.txt`: Table 8, `elimAll` and `pairSet` compiled; `pairset_check.py` and `pairset_check.txt`: the check of `pairSet` against the loop over the functionals |
+| `runs/knat_count` | Table 6: the gate of `KNat.lean` with `pairSet`; `time100.txt`: `elimAll` and `pairSet` compiled; `pairset_check.py` and `pairset_check.txt`: the check of `pairSet` against the loop over the functionals |
+| `runs/knat_lazy` | Table 6: the gate of this version; `time100.txt`: Table 8, `pairSet`, the first step and this version compiled; `lazy_check.py` and `lazy_check.txt`: the check of the information; `pairset_check.txt`: the check of `pairSet` with this `oddAll`; `lazy_sim.py` and `lazy_sim.txt`: the information that the counts read |
 | `kernel/calib` | the loop costs of the kernel in the section "A search for the kernel" |
 
 The records of the earlier versions are in the history of this folder: commits 8a8aed9 and a1e6854.

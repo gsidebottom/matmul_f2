@@ -1,0 +1,7 @@
+# 2026-12-13: python3 runs/knat_count/pairset_check.py DEST on this version (oddAll with two operations a bit),
+# then the commands at the top of that script.  Columns as in runs/knat_count/pairset_check.txt: counts checked,
+# values of the side checked (one pair set each), pair sets that differ; lists checked, pair sets in the lists that
+# differ
+family A, first 300 leaves (22,713 nodes): 54540 3420479 0 812 0
+family B, first 30 sets (413 nodes):       1763 40792 0 30 0
+# Both runs gave the node totals of ckern.

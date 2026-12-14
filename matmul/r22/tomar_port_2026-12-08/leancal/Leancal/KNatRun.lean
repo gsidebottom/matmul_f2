@@ -41,11 +41,11 @@ def KTarget.ofTarget (tb : Tables) (t : Target) : KTarget :=
   let (rk0, info0) := forUpTo xl (0, 0) fun x (rk, inf) =>
     let ec := elim (colsOf res0 x ||| IDAUG)
     let er := elim (rowsOf res0 x ||| IDAUG)
-    (rk ||| (ec.rank <<< (8 * x)), inf ||| (infoOf t0 ec.toLane er.toLane <<< (2048 * x)))
+    (rk ||| (ec.rank <<< (8 * x)), inf ||| (infoOfK t0 ec.toLane er.toLane <<< (2048 * x)))
   { t0 with rk0 := rk0, info0 := info0 }
 
-/-- the ranks and the information of all functionals of the target from the eliminations of all lanes at once:
-they must equal rk0 and info0, which come from one elimination at a time -/
+/-- the ranks and the information of all functionals of the target from the eliminations of all lanes at once (and
+the spaces from `spaces`): they must equal rk0 and info0, which come from one elimination and one `kmask` at a time -/
 def lanesCheck (t : KTarget) : Bool :=
   let ec := elimAll t (((t.res0 >>> 162) &&& t.lm162) ||| t.lidaug)
   let er := elimAll t ((t.res0 &&& t.lm162) ||| t.lidaug)

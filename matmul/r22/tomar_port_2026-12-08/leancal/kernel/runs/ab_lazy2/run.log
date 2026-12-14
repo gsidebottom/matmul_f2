@@ -1,0 +1,12 @@
+new 1 start 15:53:10; other busy: 
+new 1 end 15:53:31; watch: exit 0 after about 20 s, peak resident 1219264 kB
+step1 1 start 15:53:31; other busy: 
+step1 1 end 15:53:54; watch: exit 0 after about 21 s, peak resident 1455648 kB
+old 1 start 15:53:54; other busy: 
+old 1 end 15:54:25; watch: exit 0 after about 29 s, peak resident 1884400 kB
+new 2 start 15:54:25; other busy: 
+new 2 end 15:54:47; watch: exit 0 after about 20 s, peak resident 1310128 kB
+step1 2 start 15:54:47; other busy: 
+step1 2 end 15:55:09; watch: exit 0 after about 21 s, peak resident 1373856 kB
+old 2 start 15:55:09; other busy: /System/Applications/Utilities/Activity(68.8) 
+old 2 end 15:55:41; watch: exit 0 after about 29 s, peak resident 1868304 kB

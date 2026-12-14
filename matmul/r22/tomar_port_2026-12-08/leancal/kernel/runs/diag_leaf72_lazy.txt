@@ -1,0 +1,31 @@
+# set_option diagnostics true (threshold 500) on the theorem of leaf 72, with the information computed when a count needs it (refresh) and `spaces`
+  [kernel] unfolded declarations (max: 16266, num: 28):
+    [kernel] Bool.casesOn ↦ 16266
+    [kernel] cond.match_1 ↦ 15990
+    [kernel] cond ↦ 15797
+    [kernel] Bool.rec ↦ 14392
+    [kernel] Nat.rec ↦ 6718
+    [kernel] oddAll ↦ 3912
+    [kernel] lgB ↦ 3560
+    [kernel] fold32 ↦ 3508
+    [kernel] foldLanes ↦ 3508
+    [kernel] pairSet ↦ 3508
+    [kernel] Gath.nt ↦ 2477
+    [kernel] EAll.free ↦ 1932
+    [kernel] EAll.aug ↦ 1880
+    [kernel] EAll.sels ↦ 1880
+    [kernel] Prod.snd ↦ 1640
+    [kernel] refresh ↦ 1608
+    [kernel] Gath.c0 ↦ 1590
+    [kernel] lgX ↦ 1393
+    [kernel] Gath.ns ↦ 1097
+    [kernel] Gath.sc ↦ 1097
+    [kernel] Gath.sr ↦ 1097
+    [kernel] OfNat.ofNat ↦ 1075
+    [kernel] Gath.bl ↦ 990
+    [kernel] Gath.tb ↦ 968
+    [kernel] laneOf ↦ 808
+    [kernel] mapOf ↦ 808
+    [kernel] iter ↦ 679
+    [kernel] KOut.killer ↦ 524
+type checking took 474ms

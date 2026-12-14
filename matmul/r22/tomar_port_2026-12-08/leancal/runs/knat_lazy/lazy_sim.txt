@@ -1,0 +1,6 @@
+# 2026-12-13: python3 runs/knat_lazy/lazy_sim.py on the trace of commit 3b4c3c5 on the first 100 leaves of
+# family A (see the script).  This version, with a dbgTrace line in refresh, computes 33,151 lanes in 4,863
+# calls of refresh, as the replay says.
+children 4279
+each child computes its changed tight or slack functionals: 65537 lanes (tight 35090, slack 30447); 33151 of them read later (50.6%)
+computed only when a count reads them, once a node and passed down: 33151 lanes (tight 20235, slack 12916)

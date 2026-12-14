@@ -1,0 +1,9 @@
+# leancal --knat --repeat 3 on the first 100 leaves of family A (4,379 nodes), two rounds that alternate this version
+# (new), its first step (step1: kernel/runs/ab_lazy2/KNat_step1.lean) and pairSet (old, commit 3b4c3c5); nodes:time
+# of each pass; 2026-12-13, quiet machine
+new 1: 4379:1.743 s  4379:1.750 s  4379:1.730 s     [busy at start: ]
+step1 1: 4379:1.854 s  4379:1.861 s  4379:1.839 s     [busy at start: ]
+old 1: 4379:2.184 s  4379:2.170 s  4379:2.145 s     [busy at start: ]
+new 2: 4379:1.770 s  4379:1.747 s  4379:1.757 s     [busy at start: ]
+step1 2: 4379:1.870 s  4379:1.867 s  4379:1.859 s     [busy at start: ]
+old 2: 4379:2.170 s  4379:2.152 s  4379:2.155 s     [busy at start: ]
