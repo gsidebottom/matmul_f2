@@ -1,0 +1,19 @@
+# timing_modes.sh IPENUM_BIN 10 2 (2026-12-14, 12:33:33 to 12:55:24): a timed pass with 10 threads, the final build
+# of the verified driver, and ipenum built from ../../../classes/ipenum.rs with the route's flags.  No other job of the
+# sessions ran.  The load averages before the pass still hold class 487, which ended at 12:32.  A system process of
+# macOS (mediaanalysisd) used about 1.9 cores from 12:35 to 12:46, in one sample a minute: during the runs of class 460
+# and the run of class 303 with the counter, and the first two minutes of the run with fixed shares.
+# Class 460 (split 6, 3,201 jobs): ipenum 30.46 and 30.21 s; the verified theorem with the shared counter 30.38 and
+# 30.72 s (1.01 times ipenum's time); with fixed shares 33.33 and 33.60 s (1.10 times).
+# Class 303 (split 5, its 4 jobs over 300 s split again at depth 9): 489 s with the counter, 633 s with fixed shares.
+# With fixed shares, the run ended on 4, then 2, then 1 thread for its last 3 minutes.
+start 2026-12-14 12:33:33 threads 10 pairs 2; load before: 47.29 142.03 156.41
+class 460, round 1, ipenum: nodes 10989005 leaves 2037189 check value 68f89886b999e8bd | real 30.46 user 142.72
+class 460, round 1, verified theorem, counter: nodes 10989005 leaves 2037189 check value 68f89886b999e8bd | 1 PROVED | real 30.38 user 142.83
+class 460, round 1, verified theorem, shares: nodes 10989005 leaves 2037189 check value 68f89886b999e8bd | 1 PROVED | real 33.33 user 142.49
+class 460, round 2, ipenum: nodes 10989005 leaves 2037189 check value 68f89886b999e8bd | real 30.21 user 143.62
+class 460, round 2, verified theorem, counter: nodes 10989005 leaves 2037189 check value 68f89886b999e8bd | 1 PROVED | real 30.72 user 146.75
+class 460, round 2, verified theorem, shares: nodes 10989005 leaves 2037189 check value 68f89886b999e8bd | 1 PROVED | real 33.60 user 143.64
+class 303, verified theorem, counter: nodes 21247534 leaves 7351222 check value 534ad2b2a9c1bb46 | 1 PROVED | real 489.34 user 4428.61
+class 303, verified theorem, shares: nodes 21247534 leaves 7351222 check value 534ad2b2a9c1bb46 | 1 PROVED | real 633.34 user 4244.61
+DONE 2026-12-14 12:55:24; load after: 2.72 9.30 41.59

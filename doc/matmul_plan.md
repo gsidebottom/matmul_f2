@@ -15,6 +15,67 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **STEP 3, STAGE 8: THE VERIFIED IPENUM PROVED ALL 88 IPS OF PARTS 2 TO
+  4 (THE POINT, THE 21 LARGE CLASSES, THE 66 SMALL CLASSES) WITH
+  IPENUM'S COUNTS, IN 161.3 CPU-H (IPENUM: 161.0); THE THEOREM OF AN IP
+  RUNS ON THREADS INSIDE THE PROOF (2026-12-14, 13:00; matmul_f2
+  session)**: Greg: "Let's go with a verified threaded theorem run, so
+  the point and the 21 large classes can be proved in reasonable elapsed
+  time; then stage 8". THREADS (verus_ckern/src/ip_threads.rs, 940
+  verified lines; 920 items, 0 errors): each thread runs jobs of the
+  split on its own search, with its own leaf on the main leaf's target
+  (IpLeaf::from_parts), and refutes its own hard list; vstd spawn and
+  join with Arc and ghost captures. The jobs come from a shared counter
+  (ip_theorem_queue, the default; vstd atomic_ghost) or in fixed shares
+  (ip_theorem_threads, --round-robin: thread t of n takes the jobs t, t
+  + n, ...). The proof does not use the counter: each thread lists the
+  jobs it ran, and the main thread checks at run time that every job is
+  in a list. refine splits chosen heavy jobs again at a deeper depth,
+  with a proof that the new list still covers every solution (run_job
+  now takes a splitting leaf); the driver chooses the heavy jobs from an
+  earlier job log (--refine; the choice needs no proof). 16 controls: 14
+  rejected, each where its bug is, 2 accepted as planned. GATE
+  (verus_ckern/runs/ipenum_threads): the final driver (counter, 12
+  threads) PROVED the 66 small classes, class 460 and the point with
+  ipenum's nodes, leaves, check values and completion counts
+  (theorem_queue.log); with fixed shares the same 68 were PROVED before
+  (theorem_threads.log). TIME on a quiet machine, 10 threads
+  (timing_modes.txt): class 460: ipenum 30.5 and 30.2 s, the theorem
+  with the counter 30.4 and 30.7 s (1.01 times ipenum's time), with
+  fixed shares 33.3 and 33.6 s (1.10 times); class 303 with its 4 heavy
+  jobs split again: 489 s with the counter, 633 s with fixed shares
+  (4,032 s on one thread in stage 7; ipenum in the route 1,503 s, its
+  longest job 1,489 s). STAGE 8 (verus_ckern/runs/ipenum_stage8): the 21
+  large classes PROVED with the route's counts: 6,180,960,325 leaves,
+  6,180,960,269 refuted inside the node limit, 56 over it and refuted
+  with the limit 2,000,000,000, 127,772,690,511 kernel nodes
+  (theorem_large.log); the route's orders and splits, with the 218 jobs
+  over 300 s of the route's job logs split again 4 levels deeper; 20
+  classes on 52 threads with fixed shares at nice 10, class 487 on 14
+  threads with the counter (4.36 h, 50.2 CPU-h); 152.2 CPU-h and 12.5 h
+  on the machine (ipenum in the route: 152.6 CPU-h and 16 h; class 485
+  took 3.9 h there on 4.2 cores on average, 1.6 h here). The nodes of
+  the search equal ipenum's totals in all 21 classes (nodes_check.txt):
+  the builds of the night left out the nodes between the two split
+  depths, and the script adds them; the route's log of class 487 has no
+  total (the route split its last job by hand), so its reference is the
+  top search's nodes plus the jobs' nodes, a sum that equals the total
+  in the other 20 classes. With the point (5.2 CPU-h) and the small
+  classes (3.8 CPU-h), the 88 IPs took 161.3 CPU-h. PREMISE 2 of top.rs
+  now holds at run time for parts 2 to 4. THREE BUILDS ran, each of code
+  that Verus had verified: 20 large classes with the build before the
+  counter (914 items), class 487 with the counter build (920), the gate
+  with the final build (920), which alone prints the check value. NOT
+  PROVED: premise 1 (the reduction); premise 2 for parts 0 and 1
+  (admis); the driver, which reads the files, finds the group's
+  witnesses, and gives the same IP, model and leaf to the check of the
+  group and to the theorem (I checked its calls against the
+  preconditions by hand). A RUN OF THE 21 LARGE CLASSES WITH THE FINAL
+  BUILD (counter, 14 threads, nice 10) started at 12:57; it will add
+  their check values, and it ends about 01:30 on 2026-12-15. 21:52 on
+  2026-12-13 to 13:00 on 2026-12-14, 1 failed Verus run. Committed and
+  pushed on Greg's "Yes, commit and push, then do the verified entry
+  point."
 - **STEP 3, STAGE 7: THE ORBIT ARGUMENT VERIFIED, WITH THE GROUP
   CHECKED AT RUN TIME; THE THEOREM OF EACH IP PROVED AT RUN TIME: PREMISE
   2 OF TOP.RS FOR THE IPS OF PARTS 2 TO 4 (2026-12-13, 21:45;

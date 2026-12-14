@@ -25,7 +25,15 @@
 // of the file the row of its preimage, and a symmetry of <3,3,3> fixing E that induces it.  The verified
 // GroupCheck::check (src/ip_orbit.rs) checks each element, and the verified ip_theorem_run runs the search on one
 // thread (split at D with --split), refutes the hard list with the kernel (node limit --hardmax, 2,000,000,000 by
-// default) and proves: no solution over the labels has an instance with a completion.
+// default) and proves: no solution over the labels has an instance with a completion.  With --split D and --threads N
+// (N >= 2) the verified ip_theorem_threads runs the jobs on N threads instead (src/ip_threads.rs), each thread on its
+// own kernel over the same target, each refuting its own hard list.  With --refine JOBLOG, the jobs that took more than
+// --refine-secs seconds (600 by default) in an earlier job log of the same split ("index name nodes leaves check
+// seconds ...") are split again at depth --split2 (split + 4 by default) before the threads take them; the verified
+// refine proves that the new list still covers every solution, whatever jobs are chosen.  The threads take the jobs
+// from a shared counter (the verified ip_theorem_queue: a free thread takes the next job); with --round-robin thread t
+// of N takes the jobs t, t + N, ... instead (ip_theorem_threads).  --jobs-only stops after the jobs are made and
+// prints their number and the nodes of the top search and of the searches below the heavy jobs.
 //
 // usage: ipenum_v IPFILE [--order FILE | --orbit-order a,b,...] [--check-model] [--build-only]
 //                [--complete --E e1,e2,.. [--maxnodes N] [--hard-out FILE]]
@@ -41,6 +49,7 @@ use ckern_verified::ip_canon::IpCanon;
 use ckern_verified::ip_job::{run_split, run_split_search};
 use ckern_verified::ip_leaf::{run_search, IpLeaf};
 use ckern_verified::ip_orbit::{ip_theorem_run, GroupCheck};
+use ckern_verified::ip_threads::{ip_theorem_queue, ip_theorem_threads, make_jobs};
 use ckern_verified::ip_search::IpSearch;
 use ckern_verified::ip_spec::{IpModel, NONE};
 use std::collections::HashMap;
@@ -357,6 +366,11 @@ fn main() {
     let mut group_only = false;
     let mut spoil_rows = false;
     let mut spoil_sym = false;
+    let mut round_robin = false;
+    let mut jobs_only = false;
+    let mut refine_file: Option<String> = None;
+    let mut refine_secs: f64 = 600.0;
+    let mut split2: usize = 0;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
@@ -400,6 +414,20 @@ fn main() {
             "--group-only" => group_only = true,
             "--spoil-rows" => spoil_rows = true,
             "--spoil-sym" => spoil_sym = true,
+            "--round-robin" => round_robin = true,
+            "--jobs-only" => jobs_only = true,
+            "--refine" => {
+                i += 1;
+                refine_file = Some(args[i].clone());
+            }
+            "--refine-secs" => {
+                i += 1;
+                refine_secs = args[i].parse().expect("bad --refine-secs");
+            }
+            "--split2" => {
+                i += 1;
+                split2 = args[i].parse().expect("bad --split2");
+            }
             "--hardmax" => {
                 i += 1;
                 hardmax = args[i].parse().expect("bad --hardmax");
@@ -505,6 +533,51 @@ fn main() {
             std::process::exit(if n_ok == md.ng { 0 } else { 1 });
         }
         let t6 = Instant::now();
+        let nth = threads.max(1);
+        if nth >= 2 && split > 0 && split < md.r {
+            // the heavy jobs of an earlier job log
+            let mut heavy: Vec<bool> = Vec::new();
+            if let Some(rf) = &refine_file {
+                for line in fs::read_to_string(rf).expect("cannot read the job log").lines() {
+                    let a: Vec<&str> = line.split_whitespace().collect();
+                    if a.len() >= 6 {
+                        if let (Ok(j), Ok(t)) = (a[0].parse::<usize>(), a[5].parse::<f64>()) {
+                            if t > refine_secs {
+                                if heavy.len() <= j {
+                                    heavy.resize(j + 1, false);
+                                }
+                                heavy[j] = true;
+                            }
+                        }
+                    }
+                }
+            }
+            let nheavy = heavy.iter().filter(|&&h| h).count();
+            let s2 = if split2 > 0 { split2 } else { split + 4 };
+            if jobs_only {
+                let (jobs, above) = make_jobs(md, &elab, &vecs, split, &heavy, s2);
+                println!(
+                    "jobs: {} (split {}, {} heavy jobs split again at depth {}); nodes of the top search and of the searches below the heavy jobs: {}",
+                    jobs.len(), split, nheavy, s2, above
+                );
+                std::process::exit(0);
+            }
+            let (ok, st, njobs) = if round_robin {
+                ip_theorem_threads(&ip, built, &lf, &gc, &elab, &vecs, split, &heavy, s2, nth, hardmax)
+            } else {
+                ip_theorem_queue(&ip, built, &lf, &gc, &elab, &vecs, split, &heavy, s2, nth, hardmax)
+            };
+            println!(
+                "verified search on {} threads{} (split {}, {} jobs, {} heavy jobs split again at depth {}): nodes {} leaves {} check value {:016x}; {} refuted, {} SATISFIABLE, {} over the node limit; {} nodes; hard lists of {} refuted with the node limit {}",
+                nth, if round_robin { ", round robin" } else { "" }, split, njobs, nheavy, s2, st.nodes.wrapping_sub(njobs as u64), st.leaves, st.hash, st.unsat, st.sat, st.abort, st.kn_nodes, st.hard, hardmax
+            );
+            println!(
+                "theorem: {} ({:.1} s)",
+                if ok { "PROVED: no solution over the labels has an instance with a completion" } else { "NOT proved" },
+                t6.elapsed().as_secs_f64()
+            );
+            std::process::exit(if ok { 0 } else { 1 });
+        }
         let ok = ip_theorem_run(&ip, &built, &mut lf, &gc, &elab, &vecs, split, hardmax);
         println!(
             "verified search on one thread{}: {} refuted, {} SATISFIABLE, {} over the node limit; {} nodes; hard list of {} refuted with the node limit {}",

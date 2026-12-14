@@ -973,6 +973,105 @@ impl IpLeaf {
         Some(lf)
     }
 
+    /// A leaf on given target rows and values (the threads of the theorem run: each builds its own kernel on the
+    /// target of the main leaf).  None when the rows, the values, xl or r break a rule of the kernel.
+    #[verifier::loop_isolation(false)]
+    pub fn from_parts(md: &IpModel, trows: &Vec<u16>, ival: &Vec<u16>, evec: &Vec<u32>, xl: usize, maxnodes: u64) -> (res: Option<IpLeaf>)
+        ensures
+            res matches Some(lf) ==> {
+                &&& lf.inv(md)
+                &&& lf.complete
+                &&& lf.split == 0
+                &&& lf.kern.tg.ts@ == trows@
+                &&& lf.ival@ == ival@
+                &&& lf.hard.len() == 0
+                &&& lf.hset@ == Set::<Seq<int>>::empty()
+            },
+    {
+        if md.r > 32 || trows.len() != 81 || xl < 2 || xl > 512 || ival.len() != md.nx || evec.len() != md.nx {
+            return None;
+        }
+        for i in 0..81usize
+            invariant
+                trows.len() == 81,
+                forall|i2: int| 0 <= i2 < i ==> #[trigger] trows[i2] < 512,
+        {
+            if trows[i] >= 512 {
+                return None;
+            }
+        }
+        let nx = md.nx;
+        for x in 0..nx
+            invariant
+                nx == md.nx,
+                ival.len() == nx,
+                forall|x2: int| 0 <= x2 < x ==> 1 <= #[trigger] ival[x2] < xl,
+        {
+            if ival[x] == 0 || ival[x] as usize >= xl {
+                return None;
+            }
+        }
+        // the entries: tt[81 x + 9 y + z] is bit z of row 9 x + y
+        let mut tt: Vec<u8> = Vec::new();
+        for i in 0..729usize
+            invariant
+                trows.len() == 81,
+                tt.len() == i,
+                forall|i2: int| 0 <= i2 < i ==> #[trigger] tt[i2] <= 1u8,
+                forall|i2: int| 0 <= i2 < i ==> (#[trigger] tt[i2] == 1u8) == bit(trows[i2 / 9], i2 % 9),
+        {
+            let row = trows[i / 9];
+            let z = (i % 9) as u16;
+            let v: u8 = if (row >> z) & 1 == 1 { 1 } else { 0 };
+            tt.push(v);
+        }
+        proof {
+            assert forall|x: int, y: int, z: int| 0 <= x < 9 && 0 <= y < 9 && 0 <= z < 9 implies #[trigger] bit(trows@[9 * x + y], z)
+                == (tt@[81 * x + 9 * y + z] == 1u8) by {
+                let i = 81 * x + 9 * y + z;
+                assert(i / 9 == 9 * x + y && i % 9 == z);
+            }
+            assert(rows_of(tt@, trows@));
+        }
+        let rows = rows_from_tt(&tt);
+        let t = Target::new(&tt, xl, true);
+        proof {
+            assert(rows@ == t.ts@);
+            assert(rows@ == trows@);
+        }
+        let mut kern = Kern::new(t);
+        let ghost k0 = kern;
+        kern.maxnodes = maxnodes;
+        proof {
+            k0.lemma_cache_same(&kern);
+        }
+        let lf = IpLeaf {
+            kern,
+            ival: ival.clone(),
+            inst: Vec::new(),
+            hard: Vec::new(),
+            complete: true,
+            n_unsat: 0,
+            n_sat: 0,
+            n_abort: 0,
+            kn_nodes: 0,
+            n_le1: 0,
+            fx: Ghost(Seq::empty()),
+            k: Ghost(0),
+            hset: Ghost(Set::empty()),
+            hash: 0,
+            evec: evec.clone(),
+            split: 0,
+            jobs: Vec::new(),
+            jset: Ghost(Set::empty()),
+            trows: rows,
+        };
+        proof {
+            reveal(IpLeaf::inv);
+        }
+        Some(lf)
+    }
+
     /// Without --complete: the leaves are only counted.  The kernel is that of a trivial target and is not called.
     #[verifier::loop_isolation(false)]
     pub fn counting(md: &IpModel, elab: &Vec<u16>, vecs: &Vec<u32>) -> (lf: IpLeaf)

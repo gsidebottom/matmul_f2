@@ -447,8 +447,8 @@ first removes every term with a zero factor (`lemma_drop_zero_terms`).
 | No instance of a list has a completion, on one target | proved (`refute_all`, and `refute_all_mm3` for <3,3,3>) |
 | A found scheme is a decomposition | proved (`Kern::solve`, verdict 3) |
 | Premise 1, its mathematics: the classes of Rudich and Rousseau's table and their bounds, the capacities, and the cases I, I' and II | open here; Tomar's Lean development proves it for his route |
-| Premise 1, its enumerations: admis, the two ipenum programs and `decode_lean_ip.py` | open |
-| Premise 2: each program gave every instance of its part to the kernel | open |
+| Premise 1, its enumerations: admis, the two ipenum programs and `decode_lean_ip.py` | open for admis and `decode_lean_ip.py`; closed for ipenum by stage 7 of step 3 (below): the instances of an IP are now those of all its solutions over the labels, not those that a program listed |
+| Premise 2: each program gave every instance of its part to the kernel | for parts 2 to 4, proved at run time for each IP by the verified ipenum (stages 7 and 8 of step 3: all 88 IPs PROVED); open for parts 0 and 1 (admis) |
 | Verus, vstd's specifications, the Rust compiler, and the reading of instance files | trusted |
 
 - Tomar's final theorem `R22B.rank_ge_23` comes from
@@ -494,10 +494,11 @@ The crate now has 11,256 verified lines, without blanks and comments.
 
 Greg: "Start step 3: verify the ipenum programs with Verus".  The route
 runs one ipenum, `../classes/ipenum.rs`, for the point and for both sets
-of class raises.  `PLAN_ipenum.md` has 8 stages.  Stages 1 to 7 are
-done: the search, the build of its model, the leaves, the split into
-jobs and the orbit argument are verified.  The theorem of each IP is
-proved at run time.
+of class raises.  `PLAN_ipenum.md` has 8 stages, and all 8 are done.
+The search, the build of its model, the leaves, the split into jobs,
+the orbit argument and the threads are verified.  The theorem of each IP
+is proved at run time, and stage 8 proved it for all 88 IPs of the
+route.
 
 **The theorem so far** (`IpSearch::dfs`, `src/ip_search.rs`).  Every
 solution of the IP that extends the prefix, and that is canonical for
@@ -896,3 +897,179 @@ runs.  From 20:44 to 21:42 classes 303 and 321 ran, and I wrote the
 records.  `ip_sym.rs` has 576 verified lines, `ip_orbit.rs` 933, and
 `ip_leaf.rs` 79 more.  The `ip_*.rs` modules have 8,194 verified lines,
 and the crate has 19,540.
+
+### The theorem on threads (2026-12-13 and 2026-12-14)
+
+`ip_theorem_run` runs on one thread.  So classes 303 and 321 took more
+than an hour each, and the point and the 21 large classes would take
+days.  `src/ip_threads.rs` runs the theorem on threads, inside the proof.
+
+**How it runs:**
+- The top search splits the IP into jobs (`run_split`), and `refine`
+  splits the jobs chosen as heavy again at a deeper depth (`make_jobs`).
+
+- Each thread builds its own leaf on the target of the main leaf
+  (`IpLeaf::from_parts`).  It runs jobs on its own search, and then it
+  refutes its own hard list.
+
+- The threads are vstd's spawn and join, with the shared data in Arc.
+
+**Two ways to hand out the jobs:**
+- A shared counter (`ip_theorem_queue`, the default): a free thread
+  takes the next job, as in ipenum.
+
+- Fixed shares (`ip_theorem_threads`, `--round-robin`): thread t of n
+  takes the jobs t, t + n, t + 2n, and so on.
+
+The proof does not use the counter.  Each thread lists the jobs that it
+ran, and the main thread checks at run time that every job is in a list.
+
+**What is proved:**
+- `refine`: every feasible canonical sequence that extends a job
+  extends a job of the refined list, whatever jobs are chosen.
+
+- `thread_work_queue`: every job in the list of the thread is refuted
+  (`ran_good`).  No feasible canonical sequence that extends it has an
+  instance with a completion.
+
+- `thread_work`: the same for the fixed share of a thread
+  (`thread_good`).
+
+- `ip_theorem_queue`, `ip_theorem_threads`: after the joins, every job
+  is refuted.  So the premise of `theorem_ip` holds, and the function
+  returns true only when no solution over the labels has an instance
+  with a completion.
+
+The driver chooses the heavy jobs from an earlier job log of the same
+split (`--refine`, `--refine-secs`).  The choice needs no proof.
+
+**Changes:** `run_job` takes a leaf that splits, when the split is at
+least the length of the prefix.
+
+**Negative controls** (`runs/ipenum_threads/controls.py`).  Verus
+rejected 14 planted bugs, each where its bug is.  Some skip the
+refutation of a thread's hard list, or give a thread the jobs of another
+thread.  Others list a job that did not run, or skip the check that
+every job is in a list.  Three plant a bug in the split of a heavy job.
+
+Two more controls verify, as planned.  The first refutes the hard lists
+with the node limit of the search.  The second ignores a thread of the
+shared counter that stopped with an error.  The jobs of that thread are
+then in no list, so the run fails.  With fixed shares, Verus rejects
+the same change.
+
+**Runs** (`runs/ipenum_threads`).  With fixed shares, the theorem ran on
+the 66 small classes, class 460 and the point, one IP at a time on 12
+threads (`theorem_threads.log`).  All 68 were PROVED, with the counts of
+the single-thread theorem and, for the point, of ipenum's route log.
+The point took 31 minutes, against 27 minutes for ipenum on 14 threads
+in the route.
+
+With the shared counter, the final driver ran on the same 68 IPs
+(`theorem_queue.log`).  All 68 were PROVED again.  Four results equal
+ipenum's route records in every run: the nodes of the search, the
+leaves, the check value, and the counts of the completion search.
+
+**Time with fixed shares.**  Class 303 took 4,032 s on one thread in
+stage 7.  On 12 threads it took 966 s at split 7.  At split 5, with its
+4 jobs over 300 s split again at depth 9, it took 752 s.  Those 752 s
+are 4,465 CPU-seconds: the threads were busy only part of the time.  A
+thread behind a heavy job keeps the rest of its share, and the free
+threads cannot take it.
+
+More threads than cores help.  On 48 threads at low priority (nice 10),
+the system balanced the work: 444 s for 4,881 CPU-seconds, 9% more CPU
+time.  Stage 8 ran 20 of the 21 large classes on 52 threads in this way.
+
+**Time with the shared counter** (`timing_modes.txt`, a timed pass with
+10 threads).  On class 460, ipenum took 30.5 and 30.2 s.  The verified
+theorem took 30.4 and 30.7 s with the counter, and 33.3 and 33.6 s with
+fixed shares.  So the theorem takes 1.01 times ipenum's time with the
+counter, and 1.10 times with fixed shares.
+
+On class 303 with its 4 heavy jobs split again, the theorem took 489 s
+with the counter and 633 s with fixed shares.  With fixed shares, the
+last 3 minutes ran on 4 threads or fewer.  In the route, ipenum took
+1,503 s for this class, because its longest job took 1,489 s.
+
+### Stage 8: the runs (2026-12-14)
+
+The verified theorem ran on every IP of parts 2 to 4 of the route: the
+point, the 21 large classes and the 66 small classes.  All 88 runs
+printed PROVED: no solution over the labels of the IP has an instance
+with a completion.  With `lemma_ip_refuted`, that is premise 2 of
+`top.rs` for the instances of these 88 IPs.
+
+| Part of the route | IPs | Leaves | Over the node limit | CPU-hours | CPU-hours of ipenum in the route |
+|---|---|---|---|---|---|
+| 2: the point | 1 | 7,409,768 | 0 | 5.2 | 4.75 |
+| 3: the large classes | 21 | 6,180,960,325 | 56 | 152.2 | 152.6 |
+| 4: the small classes | 66 | 16,528,928 | 211 | 3.8 | 3.6 |
+
+The leaves are the canonical solutions that the search lists, and their
+numbers are Tomar's.  The kernel refuted every leaf.  It refuted the
+leaves over the node limit of 1,000,000 with the limit 2,000,000,000.
+
+**Against ipenum's records from the route.**  For each of the 88 IPs,
+five counts equal ipenum's:
+- the leaves;
+
+- the leaves refuted inside the node limit;
+
+- the leaves over the node limit;
+
+- the nodes of the completion search;
+
+- the nodes of the search.
+
+The check value equals ipenum's for the point, class 460 and the 66
+small classes.  The builds that ran the 21 large classes did not print
+it.
+
+**How the large classes ran** (`runs/ipenum_stage8`).  Each class ran
+alone, with the route's order of the labels and the route's split.  The
+jobs that took more than 300 s in the route's job logs were split again
+4 levels deeper.  That is 218 jobs in 6 classes, and 98, 83 and 24 of
+them are in classes 487, 490 and 485.  20 classes ran on 52 threads with
+fixed shares, at low priority.  Class 487, the largest, ran on 14
+threads with the shared counter (`theorem_large.log`).
+
+**The nodes of the search in the large classes** (`nodes_check.txt`).
+In the builds of these runs, the node count left out the nodes between
+the two split depths of a job that was split again.  `nodes_check.sh`
+adds them with the final driver.  The sums equal ipenum's totals in all
+21 classes.
+
+The route's log of class 487 has no total, because the route stopped
+that run to split its last job by hand.  The total of that class is the
+sum of the nodes of the top search and of the jobs.  In the other 20
+classes, that sum equals the total of the log.
+
+**Time.**  The 88 runs took 161.3 CPU-hours, against 161.0 for ipenum
+in the route.  The 21 large classes took 12.5 hours on the machine,
+against 16 hours in the route.  The second split of the heavy jobs gives
+most of that difference.  Class 485 took 3.9 hours in the route, with
+4.2 busy cores on average, and 1.6 hours here.  The point and the small
+classes ran beside class 487, so their elapsed times (64 and 77 minutes)
+say little.
+
+**The builds.**  The runs used three builds, each of code that Verus
+had verified:
+- the 20 large classes: the build before the shared counter (914
+  items);
+
+- class 487: the build with the shared counter (920 items);
+
+- the point and the 67 classes of the last gate
+  (`runs/ipenum_threads/theorem_queue.log`): the final build, which also
+  fixes the node count and prints the check value (920 items).
+
+**Not proved by these runs:**
+- Premise 1 of `top.rs`, the reduction.  It says that these 88 IPs, with
+  cases I, I' and II, hold every decomposition with 22 terms or fewer.
+
+- Premise 2 for parts 0 and 1 of the route, the searches of admis.
+
+- The driver.  It reads the files and searches for the witnesses of the
+  group.  It also gives the same IP, model and leaf to the check of the
+  group and to the theorem.

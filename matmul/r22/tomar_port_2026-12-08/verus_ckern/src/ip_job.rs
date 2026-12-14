@@ -383,7 +383,7 @@ impl IpSearch {
             md.group_ok(),
             old(self).ready(md, old(cn)),
             old(lf).inv(md),
-            old(lf).split == 0,
+            old(lf).split > 0 ==> prefix.len() <= old(lf).split < md.r,
             leaves_done(old(self).leaves@, old(lf)),
         ensures
             final(self).ready(md, final(cn)),
@@ -391,7 +391,7 @@ impl IpSearch {
             old(self).leaves@.subset_of(final(self).leaves@),
             final(lf).inv(md),
             final(lf).same(old(lf)),
-            final(lf).split == 0,
+            final(lf).split == old(lf).split,
             leaves_done(final(self).leaves@, final(lf)),
             !is_node ==> forall|f: Seq<int>| #[trigger] extends(f, as_ints(prefix@)) && md.feasible(f) ==> !canonical(md, f),
     {

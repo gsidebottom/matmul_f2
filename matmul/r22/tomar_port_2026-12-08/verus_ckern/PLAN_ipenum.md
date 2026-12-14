@@ -60,7 +60,7 @@ For an IP and a group, after the search:
 | 5 | The leaves: the instance through the map mod E, the verified kernel (`Kern::solve`), the hard list. | done 2026-12-13 12:48 (ip_leaf.rs; `Kern::solve_noroot` in kload.rs; the leaf in `dfs`): the map modulo E by functionals, linear by definition and checked at run time to send E to 0; the quotient of <3,3,3>; `lemma_quotient`, `lemma_coset`; `IpLeaf::leaf`; `theorem_leaves`; 825 items; 16 negative controls rejected, 1 accepted as planned (the root test first); on the 66 small classes and class 460 the driver gives ipenum's solutions, refutations, leaves over the node limit, kernel nodes and hard files (16,528,928 solutions in the small classes, Tomar's leaves); class 460 on one thread 141.0 s, ipenum 139.4 s |
 | 6 | Jobs: the split at depth D and the replay of a prefix (`run_job`) rebuild the node's state. | done 2026-12-13 15:52 (ip_job.rs; the split in `dfs`; the jobs in `IpLeaf`): `ready` (every depth up to the prefix holds its state), `replay_step`, `run_job`, `run_split`, `run_jobs`, `run_split_search`; the leaves are a ghost `ISet`; 837 items; 17 negative controls rejected, 1 accepted as planned (the replay from the root); split 5 for the 66 small classes and split 6 for class 460, on threads: ipenum's counts, check value, hard leaves and all 43,529 job lines; the 67 runs took 20.8 min (stage 5: 71 min); at split 7 the longest jobs of classes 303 and 321 took 615 and 630 s (split 5: 1,130 and 1,247 s) |
 | 7 | The theorem of ipenum in `top.rs`: the orbit argument, and premise 2 for parts 2 to 4. | done 2026-12-13 21:42 (ip_sym.rs, ip_orbit.rs; see "Stage 7" below): the group checked at run time (`GroupCheck::check`: the lift of a permutation of the file that keeps the rows, and a symmetry of the quotient target that maps the values); `theorem_ip`, the descent; `ip_theorem_run`, the theorem at run time; `lemma_ip_refuted`, premise 2 of `top.rs` for the IP's instances; 906 items; 15 negative controls rejected, 1 accepted as planned (no split); the group check passed on all 88 IP files (1,845 group elements); the theorem PROVED on the 66 small classes and class 460, with the route's counts, 3.2 CPU-h in 73 min |
-| 8 | Runs against ipenum: the gate of class 460 (2,037,189 solutions, his number), the point (7,409,768), the small classes; equal solution counts, check values, node counts and kernel verdicts; time. | |
+| 8 | Runs against ipenum: the gate of class 460 (2,037,189 solutions, his number), the point (7,409,768), the small classes; equal solution counts, check values, node counts and kernel verdicts; time. | done 2026-12-14 12:32 (see "The theorem on threads" and "Stage 8" in README.md): the theorem on threads first (ip_threads.rs: the jobs from a shared counter or in fixed shares, the heavy jobs split again; 920 items; 14 negative controls rejected, 2 accepted as planned); the gate of the final driver: the 66 small classes, class 460 and the point PROVED with ipenum's nodes, leaves, check values and completion counts; the 21 large classes PROVED with the route's counts and ipenum's node totals (152.2 CPU-h and 12.5 h on the machine; ipenum in the route: 152.6 CPU-h and 16 h); all 88 IPs of parts 2 to 4 in 161.3 CPU-h (ipenum: 161.0) |
 
 ## Decisions
 
@@ -134,6 +134,23 @@ The steps:
    refuted, and the checks of step 1 pass.  Then no feasible solution
    over the labels has an instance with a completion.  This is premise 2
    of `top.rs` for the IPs of parts 2 to 4.
+
+## The theorem on threads (2026-12-13)
+
+Greg: "Let's go with a verified threaded theorem run, so the point and
+the 21 large classes can be proved in reasonable elapsed time; then
+stage 8".  `src/ip_threads.rs` runs the jobs of the split on threads
+inside the proof.  Each thread builds its own leaf on the target of the
+main leaf and refutes its own hard list.  `refine` splits chosen heavy
+jobs again at a deeper depth, with a proof that the new list still
+covers every solution.
+
+The threads take the jobs from a shared counter (2026-12-14), as
+ipenum's threads do.  The proof does not use the counter: each thread
+lists the jobs that it ran, and the main thread checks at run time that
+every job is in a list.  With `--round-robin`, each thread has a fixed
+share of the jobs instead.  With fixed shares, a thread behind a heavy
+job keeps the rest of its share, so the run ends late.
 
 ## Effort, estimated before the start
 

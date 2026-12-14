@@ -1,0 +1,25 @@
+# nodes_check.sh (2026-12-14 12:33): the nodes of the search in the logs of the 21 large classes (theorem_large.log)
+# against ipenum's totals from the route, with the final build of the driver for --jobs-only.
+c420: heavy jobs 0, nodes in the log 49305282, below the heavy jobs 0, sum 49305282, ipenum's TOTAL 49305282 (top + jobs: equal), equal
+c450: heavy jobs 0, nodes in the log 477508928, below the heavy jobs 0, sum 477508928, ipenum's TOTAL 477508928 (top + jobs: equal), equal
+c451: heavy jobs 0, nodes in the log 553190627, below the heavy jobs 0, sum 553190627, ipenum's TOTAL 553190627 (top + jobs: equal), equal
+c454: heavy jobs 0, nodes in the log 2642978935, below the heavy jobs 0, sum 2642978935, ipenum's TOTAL 2642978935 (top + jobs: equal), equal
+c455: heavy jobs 6, nodes in the log 559266614, below the heavy jobs 94417, sum 559361031, ipenum's TOTAL 559361031 (top + jobs: equal), equal
+c456: heavy jobs 0, nodes in the log 509160343, below the heavy jobs 0, sum 509160343, ipenum's TOTAL 509160343 (top + jobs: equal), equal
+c458: heavy jobs 0, nodes in the log 658838067, below the heavy jobs 0, sum 658838067, ipenum's TOTAL 658838067 (top + jobs: equal), equal
+c460: heavy jobs 0, nodes in the log 10989005, below the heavy jobs 0, sum 10989005, ipenum's TOTAL 10989005 (top + jobs: equal), equal
+c463: heavy jobs 0, nodes in the log 30050536, below the heavy jobs 0, sum 30050536, ipenum's TOTAL 30050536 (top + jobs: equal), equal
+c464: heavy jobs 0, nodes in the log 778466508, below the heavy jobs 0, sum 778466508, ipenum's TOTAL 778466508 (top + jobs: equal), equal
+c465: heavy jobs 3, nodes in the log 593686014, below the heavy jobs 16358, sum 593702372, ipenum's TOTAL 593702372 (top + jobs: equal), equal
+c469: heavy jobs 0, nodes in the log 97909465, below the heavy jobs 0, sum 97909465, ipenum's TOTAL 97909465 (top + jobs: equal), equal
+c470: heavy jobs 0, nodes in the log 910633824, below the heavy jobs 0, sum 910633824, ipenum's TOTAL 910633824 (top + jobs: equal), equal
+c471: heavy jobs 0, nodes in the log 476928456, below the heavy jobs 0, sum 476928456, ipenum's TOTAL 476928456 (top + jobs: equal), equal
+c472: heavy jobs 4, nodes in the log 251438077, below the heavy jobs 33328, sum 251471405, ipenum's TOTAL 251471405 (top + jobs: equal), equal
+c473: heavy jobs 0, nodes in the log 446320161, below the heavy jobs 0, sum 446320161, ipenum's TOTAL 446320161 (top + jobs: equal), equal
+c475: heavy jobs 0, nodes in the log 571035777, below the heavy jobs 0, sum 571035777, ipenum's TOTAL 571035777 (top + jobs: equal), equal
+c476: heavy jobs 0, nodes in the log 808170439, below the heavy jobs 0, sum 808170439, ipenum's TOTAL 808170439 (top + jobs: equal), equal
+c485: heavy jobs 24, nodes in the log 2838191656, below the heavy jobs 122161, sum 2838313817, ipenum's TOTAL 2838313817 (top + jobs: equal), equal
+c487: heavy jobs 98, nodes in the log 17604208699, below the heavy jobs 628611, sum 17604837310, ipenum's top + jobs 17604837310 (no TOTAL line), equal
+c490: heavy jobs 83, nodes in the log 14165495009, below the heavy jobs 929203, sum 14166424212, ipenum's TOTAL 14166424212 (top + jobs: equal), equal
+21 of 21 classes: the nodes of the search equal ipenum's total
+20 of 20 classes with a TOTAL line: the TOTAL equals the top nodes plus the nodes of the jobs
