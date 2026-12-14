@@ -2,13 +2,15 @@
 leancal: the driver of Leancal.Kern, with the options of ../kernel/ckern.rs.
 
 usage: leancal [--target TENSORFILE | --E e1,e2,..] [--maxnodes N] [--nodes-out FILE] [--max N] [--nosym]
-               [--plain-scan] [--root] [--repeat K] INSTANCES
+               [--plain-scan] [--root] [--repeat K] [--knat [--improve]] INSTANCES
   INSTANCES: one line per instance, "v1 .. vR" or "tag: v1 .. vR"; with --E the values are 9-bit matrices and are
   reduced modulo E; with --target (lines "x y z") they are in the coordinates of the target.  Without --target and
   --E the target is <3,3,3>.
   --root: the root test of ckern_lib.rs (root_alive) before the search, as admis does.
   --repeat K: solve the instances K times (for timing); the output is of the last pass.
   --knat: the search of Leancal/KNat.lean (written for the kernel) in place of Leancal/Kern.lean; no root test.
+    After it, the search by the hints that it recorded must give the same verdicts and node counts.
+  --improve: with --knat, the hints with the cheapest dead terms (as in the kernel theorems; slow, about 0.2 s a leaf).
 One thread.  The time of the search alone is printed in nanoseconds.
 -/
 import Leancal
@@ -63,6 +65,7 @@ structure Opts where
   root : Bool := false
   repeat_ : Nat := 1
   knat : Bool := false
+  improve : Bool := false
 
 partial def parseArgs (args : List String) (o : Opts) : Opts :=
   match args with
@@ -76,6 +79,7 @@ partial def parseArgs (args : List String) (o : Opts) : Opts :=
   | "--root" :: rest => parseArgs rest { o with root := true }
   | "--repeat" :: n :: rest => parseArgs rest { o with repeat_ := n.toNat! }
   | "--knat" :: rest => parseArgs rest { o with knat := true }
+  | "--improve" :: rest => parseArgs rest { o with improve := true }
   | f :: rest => parseArgs rest { o with inst := some f }
   | [] => o
 
@@ -140,6 +144,20 @@ def main (args : List String) : IO UInt32 := do
       let b ← IO.monoNanosNow
       timesK := timesK.push (b - a)
       IO.eprintln s!"pass: {nodes} nodes, {b - a} ns"
+    -- the search by the hints that the scans recorded (with --improve: with the cheapest dead terms, as in the kernel
+    -- theorems), as the kernel theorems run it
+    let a0 ← IO.monoNanosNow
+    let hsK := KNat.hintsK kt insts o.maxnodes resK o.improve
+    let n0 := hsK.foldl (init := 0) fun n h => n + h % 2
+    let a ← IO.monoNanosNow
+    let fol := KNat.followAllK kt insts o.maxnodes hsK
+    let bad := (fol.zip resK).foldl (init := 0) fun n (f, r) =>
+      if f.2 == r.2 && f.1.flags == r.1.flags && f.1.nodes == r.1.nodes then n else n + 1
+    let b ← IO.monoNanosNow
+    IO.eprintln (s!"knat: the search by the hints{if o.improve then " with the cheapest dead terms" else ""}: " ++
+      s!"{fol.size - bad} of {fol.size} instances give the verdict and " ++
+      s!"the node count of the scans; {b - a} ns (the hints took {a - a0} ns; {n0})")
+    if bad != 0 then return 1
     let verdict (r : KNat.KOut × Bool) : Nat := if r.1.flags == 1 then 1 else if r.1.flags == 2 then 2 else 0
     let n := resK.size
     let nun := (resK.filter (verdict · == 0)).size

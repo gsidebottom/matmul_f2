@@ -1,9 +1,11 @@
 /-
 kernel/GenKLeaves.lean FIRST COUNT: kernel/K460.lean and one theorem a leaf (decide +kernel) for the leaves FIRST ..
-FIRST+COUNT-1 of inputs/q460_20k.a.  Theorem i: the search of Leancal/KNat.lean on leaf i, with the killer table that
-leaves 0 .. i-1 leave, gives the node count of ckern (runs/gate/class460_20k.ckern.nodes) and the next killer table.
-The tables come from the compiled search; the theorems check every link of the chain.
-Run: lake env lean --run kernel/GenKLeaves.lean FIRST COUNT > kernel/KPer_FIRST_COUNT.lean
+FIRST+COUNT-1 of inputs/q460_20k.a.  Theorem i: the search of Leancal/KNat.lean on leaf i, by its hints, is UNSAT
+with the node count of ckern (runs/gate/class460_20k.ckern.nodes).  The compiled search writes the hints: the scans,
+with the killer table that leaves 0 .. i-1 leave, and then the cheapest dead term at each dead node (`improveHints`).
+The hints need no trust: a wrong hint makes the theorem false.
+Run: lake env lean --run kernel/GenKLeaves.lean FIRST COUNT [plain] > kernel/KPer_FIRST_COUNT.lean
+(plain: the hints of the scans, without the cheapest dead terms)
 -/
 import Leancal.KNatRun
 import Leancal.Run
@@ -12,6 +14,7 @@ open Leancal Leancal.KNat
 def main (args : List String) : IO UInt32 := do
   let first := args[0]!.toNat!
   let count := args[1]!.toNat!
+  let plain := args.length > 2 && args[2]! == "plain"
   let tb := Tables.new
   let mut tt : ByteArray := ⟨Array.replicate 729 0⟩
   for line in (← IO.FS.lines "inputs/q460.t") do
@@ -30,13 +33,18 @@ def main (args : List String) : IO UInt32 := do
   for i in [0:first + count] do
     let inst := insts[i]!
     let fa := packInst inst
-    let (o, hp) := solveOne kt inst.size fa (2 ^ 62) killer
+    let (o, hp) := solveOne kt inst.size fa (2 ^ 62) killer false false noImprove 0
     let n := ((ckn[i]!.splitOn " ")[1]!).toNat!
     if n != o.nodes || o.flags != 0 then
       IO.eprintln s!"leaf {i}: {o.nodes} nodes, ckern {n}"; return 1
+    -- the theorem runs the search by the hints, with the cheapest dead terms: check that first
+    let hs := if plain then o.hints else improveHints kt inst (2 ^ 62) o.hints
+    let (f, hpf) := solveOne kt inst.size fa (2 ^ 62) KILL0 true false noImprove hs
+    if f.nodes != n || f.flags != 0 || hpf != hp then
+      IO.eprintln s!"leaf {i}: the search by the hints gives {f.nodes} nodes and flags {f.flags}, ckern {n}"; return 1
     if i ≥ first then
       IO.println s!"/-- leaf {i}: {n} nodes -/"
-      IO.println (s!"theorem kleaf_{i} : checkOne kt460 {inst.size} {fa} {n} {hp} {killer} {o.killer} = true := " ++
+      IO.println (s!"theorem kleaf_{i} : checkHint kt460 {inst.size} {fa} {n} {hp} {hs} = true := " ++
         "by decide +kernel\n")
     killer := o.killer
   return 0

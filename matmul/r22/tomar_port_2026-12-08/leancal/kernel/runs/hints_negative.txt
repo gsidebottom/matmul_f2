@@ -1,0 +1,15 @@
+# 2026-12-13: three theorems for leaf 2 (41 nodes), after the target of kernel/K460.lean, checked with
+# kernel/watch.sh 8 300 lake env lean (exit 1: the two wrong theorems fail; the first one holds).
+# The hints of leaf 2 start (term, dead): (4, 0), (3, 1), (3, 1), ...: the root branches on term 4.
+# neg_root_dead sets bit 0 (the root says that term 4 has no candidate pair); neg_assigned gives node 1 the
+# hint 2*4 + 1 (term 4, which the root assigned, has no candidate pair).
+/-- leaf 2 as generated: true -/
+theorem pos_leaf2 : checkHint kt460 19 322090913096735477899364080396338124155391632492554 41 false 41282521667163651857066893377351305951293403214522799055505985971846672840 = true := by decide +kernel
+/-- the root claims that its branching term 4 has no candidate pair: false -/
+theorem neg_root_dead : checkHint kt460 19 322090913096735477899364080396338124155391632492554 41 false 41282521667163651857066893377351305951293403214522799055505985971846672841 = true := by decide +kernel
+/-- node 1 names term 4, which the root assigned: false -/
+theorem neg_assigned : checkHint kt460 19 322090913096735477899364080396338124155391632492554 41 false 41282521667163651857066893377351305951293403214522799055505985971846672968 = true := by decide +kernel
+# the kernel:
+KNeg.lean:38:192: error: Tactic `decide` proved that the proposition
+KNeg.lean:40:191: error: Tactic `decide` proved that the proposition
+watch: exit 1 after about 4 s, peak resident 1752352 kB

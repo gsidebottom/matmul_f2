@@ -55,11 +55,26 @@ def lanesCheck (t : KTarget) : Bool :=
 def packInst (inst : Array Nat) : Nat :=
   (inst.foldl (init := (0, 0)) fun (acc, l) a => (acc ||| (a <<< (9 * l)), l + 1)).1
 
-/-- the instances in order with one killer table, as with one thread in ckern.rs: what each search returns, and
-whether its hyperplane count failed -/
+/-- the instances in order with one killer table, as with one thread in ckern.rs, by the scans: what each search
+returns (with its hints), and whether its hyperplane count failed -/
 def solveAllK (kt : KTarget) (insts : Array (Array Nat)) (maxnodes : Nat) : Array (KOut × Bool) :=
   (insts.foldl (init := (KILL0, Array.emptyWithCapacity insts.size)) fun (killer, acc) inst =>
-    let (o, hp) := solveOne kt inst.size (packInst inst) maxnodes killer
+    let (o, hp) := solveOne kt inst.size (packInst inst) maxnodes killer false false noImprove 0
     (o.killer, acc.push (o, hp))).2
+
+/-- the hints of one instance for the kernel: the hints that the scans recorded (hs), with the cheapest dead term at
+each dead node -/
+def improveHints (kt : KTarget) (inst : Array Nat) (maxnodes hs : Nat) : Nat :=
+  (solveOne kt inst.size (packInst inst) maxnodes KILL0 true true (cheapestDead kt) hs).1.hints
+
+/-- the hints of the instances: those that the scans recorded (resK: the results of `solveAllK`), with the cheapest
+dead terms if improve -/
+def hintsK (kt : KTarget) (insts : Array (Array Nat)) (maxnodes : Nat) (resK : Array (KOut × Bool)) (improve : Bool) :
+    Array Nat :=
+  (insts.zip resK).map fun (inst, r) => if improve then improveHints kt inst maxnodes r.1.hints else r.1.hints
+
+/-- the instances by their hints, as the kernel theorems run them: no killer table -/
+def followAllK (kt : KTarget) (insts : Array (Array Nat)) (maxnodes : Nat) (hs : Array Nat) : Array (KOut × Bool) :=
+  (insts.zip hs).map fun (inst, h) => solveOne kt inst.size (packInst inst) maxnodes KILL0 true false noImprove h
 
 end Leancal.KNat

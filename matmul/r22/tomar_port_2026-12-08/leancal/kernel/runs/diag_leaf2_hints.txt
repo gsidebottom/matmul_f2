@@ -1,0 +1,26 @@
+# set_option diagnostics true (threshold 200) on the theorem of leaf 2, with the hints (the cheapest dead terms)
+  [kernel] unfolded declarations (max: 2067, num: 23):
+    [kernel] Bool.casesOn ↦ 2067
+    [kernel] Bool.rec ↦ 2018
+    [kernel] cond.match_1 ↦ 1911
+    [kernel] Nat.rec ↦ 1899
+    [kernel] cond ↦ 1802
+    [kernel] EAll.free ↦ 1328
+    [kernel] EAll.aug ↦ 1288
+    [kernel] EAll.sels ↦ 1288
+    [kernel] Gath.nt ↦ 730
+    [kernel] lgX ↦ 535
+    [kernel] OfNat.ofNat ↦ 498
+    [kernel] laneOf ↦ 488
+    [kernel] mapOf ↦ 488
+    [kernel] Gath.c0 ↦ 386
+    [kernel] Gath.bl ↦ 340
+    [kernel] oddAll ↦ 320
+    [kernel] iter ↦ 316
+    [kernel] Gath.ns ↦ 252
+    [kernel] Gath.sc ↦ 252
+    [kernel] Gath.sr ↦ 252
+    [kernel] infoOf ↦ 244
+    [kernel] kvecs ↦ 244
+    [kernel] spaces ↦ 244
+type checking took 80.3ms

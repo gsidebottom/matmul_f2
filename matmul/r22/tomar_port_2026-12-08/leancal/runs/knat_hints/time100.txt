@@ -1,0 +1,7 @@
+# leancal --knat [--improve] --target inputs/q460.t a100.a (the first 100 leaves of family A), two rounds that alternate
+# the plain hints and the hints with the cheapest dead terms (computed before the clock starts); 2026-12-13, beside
+# two one-thread ipenum_v jobs of another session
+round 1 plain: 1500691375 ns (the hints took 14750 ns; 30)
+round 1 --improve: 1129713041 ns (the hints took 5765750959 ns; 30)
+round 2 plain: 1504641292 ns (the hints took 15542 ns; 30)
+round 2 --improve: 1130851708 ns (the hints took 5775703834 ns; 30)

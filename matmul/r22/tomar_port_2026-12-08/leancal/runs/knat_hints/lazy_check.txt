@@ -1,0 +1,9 @@
+# 2026-12-13: python3 runs/knat_lazy/lazy_check.py DEST on this version (the kernel follows hints), then the commands
+# at the top of that script; leancal --knat runs the scans and then the search by the plain hints, and with --improve
+# (a100.a: the first 100 leaves of q460_20k.a) also the choice of the cheapest dead terms and the search by them.
+# Columns: gathers (counts and lists of candidate pairs), tight or slack functionals read, functionals whose
+# information differs from the information computed again from the residual of the node
+family A, first 300 leaves (22,713 nodes), --knat:            80512 913464 0
+family B, first 30 sets (413 nodes), --knat:                  2214 42468 0
+family A, first 100 leaves (4,379 nodes), --knat --improve:   82553 824180 0
+# The search by the hints gave the verdict and the node count of the scans on all of them (300, 30 and 100).

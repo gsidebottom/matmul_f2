@@ -18,7 +18,10 @@ builds a table of earlier results at every step.  So this version
 - computes the information about a functional only when a count reads it (`refresh`), and the column space and the
   row space of a residual with no loop (`spaces`);
 - passes the state of the search down the tree and from one count to the next, so no assignment is undone, and a
-  node computes the information about a functional at most once.
+  node computes the information about a functional at most once;
+- follows hints that the compiled search records (`nodeFollow`): for each node, the term to branch on or a term with
+  no candidate pair, so the kernel runs no scans.  For a dead node the compiled search names the dead term whose
+  count costs the kernel least (`cheapestDead`).  The hints need no trust.
 
 The search tree is that of Kern.lean and ckern.rs: the same term at every node, the same candidate pairs in the same
 order, the same killer table.  The gate (knat_gate.sh) compares the node counts with ckern.
@@ -643,42 +646,29 @@ def badInGroup (lf : KLeaf) (l key assigned keys : Nat) : Bool :=
       bif ((l2 <ₙ l) && (key <ₙ k2)) || ((l <ₙ l2) && (k2 <ₙ key)) then true else next (m ^ₙ lb))
     (fun _ => false) ((gmOf lf l &ₙ assigned) ^ₙ (1 <<ₙ l))
 
-/-- what a search returns and passes on: nodes, flags (1 found, 2 over the node limit), the killer table -/
+/-- what a search returns and passes on: nodes, flags (1 found, 2 over the node limit, 4 a wrong hint), the killer
+table, and the hints that the scans record -/
 structure KOut where
   nodes : Nat
   flags : Nat
   killer : Nat
+  hints : Nat   -- the hint of node i (in the order of the search) at bit 6i: see `nodeFollow`
 
 def setKiller (killer depth l : Nat) : Nat :=
   let sh := 6 *ₙ depth
   killer ^ₙ ((((killer >>ₙ sh) &ₙ 63) ^ₙ l) <<ₙ sh)
 
-/-- one node; `sub` searches a child -/
-def nodeStep (t : KTarget) (lf : KLeaf) (maxnodes : Nat) (sub : KNode → Nat → Nat → Nat → KOut → KOut)
-    (nd : KNode) (assigned keys depth : Nat) (out : KOut) : KOut :=
-  bif !(out.flags ==ₙ 0) then out else
-  let nodes := out.nodes +ₙ 1
-  bif maxnodes <ₙ nodes then ⟨nodes, 2, out.killer⟩ else
-  bif assigned ==ₙ (Nat.pow 2 lf.r -ₙ 1) then ⟨nodes, bif nd.res ==ₙ 0 then 1 else 0, out.killer⟩ else
-  -- his scan takes the first term with the fewest candidates and stops at a term with none.  A node with such a
-  -- term is dead whichever term shows it, so that is tested first, cheaply, starting with the term that killed the
-  -- last node of this depth.
-  -- The counts compute the information that they read, and pass the node on to the next count and to the children.
-  let symScan := t.sym && (depth ==ₙ 0) && !(lf.single ==ₙ 0)
-  let k := (out.killer >>ₙ (6 *ₙ depth)) &ₙ 63
-  let kc := bif !symScan && (k <ₙ lf.r) && ((assigned >>ₙ k) &ₙ 1 ==ₙ 0) then count t nd (faOf lf k) 0 false
-    else (1, nd)
-  bif kc.1 ==ₙ 0 then ⟨nodes, 0, out.killer⟩ else
-  let d := deadScan t kc.2 lf assigned k symScan
-  bif !(d.1 ==ₙ 0) then ⟨nodes, 0, setKiller out.killer depth (d.1 -ₙ 1)⟩ else
-  let sb := bif symScan then scanSym t d.2 lf else (INF, INF, d.2)
-  let symNow := !(sb.1 ==ₙ INF)
-  let sb := bif symNow then sb else scanPlain t sb.2.2 lf assigned
-  bif (sb.1 ==ₙ INF) || (sb.2.1 ==ₙ 0) then ⟨nodes, 0, out.killer⟩ else
-  let l := sb.1
+/-- the hints with the hint h of node i -/
+def setHint (hints i h : Nat) : Nat := hints |ₙ (h <<ₙ (6 *ₙ i))
+
+/-- the children of a node that branches on term l: one for each candidate pair of the term (b from the orbit
+minima if symB), in the order of Kern.lean.  Pairs of terms with one first factor are non-decreasing along the term
+index. -/
+def branch (t : KTarget) (lf : KLeaf) (sub : KNode → Nat → Nat → Nat → KOut → KOut) (nd : KNode) (l : Nat)
+    (symB : Bool) (assigned keys depth : Nat) (out : KOut) : KOut :=
   let a := faOf lf l
-  let nd := refresh t sb.2.2 a
-  let cl := listPairs t (gather t nd a) symNow
+  let nd := refresh t nd a
+  let cl := listPairs t (gather t nd a) symB
   let assigned := assigned |ₙ (1 <<ₙ l)
   let inGroup := !(isSingle lf l)
   iter (σ := Nat) (β := KOut → KOut) cl.2 (fun next i out =>
@@ -687,34 +677,146 @@ def nodeStep (t : KTarget) (lf : KLeaf) (maxnodes : Nat) (sub : KNode → Nat �
       bif inGroup && badInGroup lf l key assigned keys then next (i +ₙ 1) out else
       let keys := keys ^ₙ ((((keys >>ₙ (18 *ₙ l)) &ₙ M18) ^ₙ key) <<ₙ (18 *ₙ l))
       next (i +ₙ 1) (sub (child t nd a (key >>ₙ 9) (key &ₙ 511)) assigned keys (depth +ₙ 1) out))
-    (fun _ out => out) 0 ⟨nodes, 0, out.killer⟩
+    (fun _ out => out) 0 out
+
+/-! ### The cheapest dead term
+
+Compiled code only: a node with no completion often has several terms with no candidate pair.  The hints name the
+one whose count costs the kernel least.  The search takes this choice as a function (`Improve`), so that the theorems,
+which pass `noImprove`, do not refer to this code (its loops would bring the axiom Quot.sound). -/
+
+/-- what a node that follows a dead hint records as its term, from the leaf, the node, the assigned terms, the
+symmetry of the root and the hinted term -/
+abbrev Improve := KLeaf → KNode → Nat → Bool → Nat → Nat
+
+/-- the hinted term itself -/
+def noImprove : Improve := fun _ _ _ _ l => l
+
+/-- the number of functionals of a set (bit 8X) -/
+def count8 (t : KTarget) (m : Nat) : Nat := Id.run do
+  let mut n := 0
+  for x in [0:t.xl] do
+    if (m >>> (8 * x)) &&& 1 == 1 then n := n + 1
+  return n
+
+/-- the cost of the count of term l in the kernel, if that count gives 0 (with the symmetry of the root if symB) and
+the cost is below bc: 2 for each value that it visits, 3 for each functional whose information it computes (about
+85 us and 130 us in the kernel) -/
+def deadCost (t : KTarget) (nd ndAll : KNode) (lf : KLeaf) (l : Nat) (symB : Bool) (bc : Nat) : Option Nat :=
+  let a := faOf lf l
+  let lanes := count8 t (xsOf t a &&& nd.stale)
+  if bc ≤ 3 * lanes then none else
+  let g := gather t ndAll a
+  let bl := g.bl ^^^ (g.bl &&& 1)
+  let bl := if symB then bl &&& t.orbitMin else bl
+  let nb := pop512 bl
+  let nc := pop512 g.c0
+  let visits := if nb == 0 then 0 else if g.nt != 0 && nc == 1 then 0 else if nb ≤ nc then nb else nc
+  let c := 2 * visits + 3 * lanes
+  if bc ≤ c then none else if countPairs t g 0 symB == 0 then some c else none
+
+/-- the unassigned term with no candidate pair whose count costs the kernel least, for a node where term l0 has none
+(ndAll: the node with the information of all its functionals current) -/
+def cheapestDead (t : KTarget) (lf : KLeaf) (nd : KNode) (assigned : Nat) (symScan : Bool) (l0 : Nat) : Nat := Id.run do
+  let ndAll : KNode := ⟨nd.res, nd.u, nd.rk, infoLanes t nd.ec nd.er nd.stale nd.info, nd.tight, nd.slack, 0, nd.ec,
+    nd.er⟩
+  let mut best := l0
+  let mut bc := ((deadCost t nd ndAll lf l0 (symScan && isSingle lf l0) (2 ^ 40)).getD (2 ^ 40))
+  for l in [0:lf.r] do
+    if (assigned >>> l) &&& 1 == 0 && l != l0 then
+      if let some c := deadCost t nd ndAll lf l (symScan && isSingle lf l) bc then
+        best := l
+        bc := c
+  return best
+
+/-- a node that follows its hint h (6 bits of hs): 2l + 1 says that term l has no candidate pair, and a count checks
+that; 2l says that the node branches on term l.  The hint must name an unassigned term.  Any unassigned term is a
+sound choice: a completion assigns a candidate pair to it, and a count of 0 leaves no completion.  So the hints need
+no trust: a wrong hint gives flag 4 or another node count.  The symmetry of the root applies as in the scans: at
+depth 0, to a term alone in its group.  With `improve` (compiled code), the node records its hint, a dead node with
+the term that imp gives (`cheapestDead`). -/
+def nodeFollow (t : KTarget) (lf : KLeaf) (hs : Nat) (improve : Bool) (imp : Improve)
+    (sub : KNode → Nat → Nat → Nat → KOut → KOut) (nd : KNode) (assigned keys depth nodes : Nat) (symScan : Bool)
+    (out : KOut) : KOut :=
+  let h := (hs >>ₙ (6 *ₙ out.nodes)) &ₙ 63
+  let l := h >>ₙ 1
+  bif !((l <ₙ lf.r) && ((assigned >>ₙ l) &ₙ 1 ==ₙ 0)) then ⟨nodes, 4, out.killer, out.hints⟩ else
+  let symB := symScan && isSingle lf l
+  bif h &ₙ 1 ==ₙ 1 then
+    let hints := bif improve then setHint out.hints out.nodes (2 *ₙ imp lf nd assigned symScan l +ₙ 1)
+      else out.hints
+    ⟨nodes, bif (count t nd (faOf lf l) 0 symB).1 ==ₙ 0 then 0 else 4, out.killer, hints⟩
+  else
+    let hints := bif improve then setHint out.hints out.nodes (2 *ₙ l) else out.hints
+    branch t lf sub nd l symB assigned keys depth ⟨nodes, 0, out.killer, hints⟩
+
+/-- one node; `sub` searches a child.  With `follow`, the node follows its hint in hs (the kernel; with `improve`,
+the compiled search that rewrites the hints of the dead nodes); otherwise it scans as Kern.lean does and records its
+hint (the compiled search that writes the hints). -/
+def nodeStep (t : KTarget) (lf : KLeaf) (maxnodes : Nat) (follow improve : Bool) (imp : Improve) (hs : Nat)
+    (sub : KNode → Nat → Nat → Nat → KOut → KOut) (nd : KNode) (assigned keys depth : Nat) (out : KOut) : KOut :=
+  bif !(out.flags ==ₙ 0) then out else
+  let nodes := out.nodes +ₙ 1
+  bif maxnodes <ₙ nodes then ⟨nodes, 2, out.killer, out.hints⟩ else
+  bif assigned ==ₙ (Nat.pow 2 lf.r -ₙ 1) then ⟨nodes, bif nd.res ==ₙ 0 then 1 else 0, out.killer, out.hints⟩ else
+  let symScan := t.sym && (depth ==ₙ 0) && !(lf.single ==ₙ 0)
+  bif follow then nodeFollow t lf hs improve imp sub nd assigned keys depth nodes symScan out else
+  -- his scan takes the first term with the fewest candidates and stops at a term with none.  A node with such a
+  -- term is dead whichever term shows it, so that is tested first, cheaply, starting with the term that killed the
+  -- last node of this depth.
+  -- The counts compute the information that they read, and pass the node on to the next count and to the children.
+  let hi := out.nodes
+  let k := (out.killer >>ₙ (6 *ₙ depth)) &ₙ 63
+  let kc := bif !symScan && (k <ₙ lf.r) && ((assigned >>ₙ k) &ₙ 1 ==ₙ 0) then count t nd (faOf lf k) 0 false
+    else (1, nd)
+  bif kc.1 ==ₙ 0 then ⟨nodes, 0, out.killer, setHint out.hints hi (2 *ₙ k +ₙ 1)⟩ else
+  let d := deadScan t kc.2 lf assigned k symScan
+  bif !(d.1 ==ₙ 0) then
+    ⟨nodes, 0, setKiller out.killer depth (d.1 -ₙ 1), setHint out.hints hi (2 *ₙ d.1 -ₙ 1)⟩ else
+  let sb := bif symScan then scanSym t d.2 lf else (INF, INF, d.2)
+  let symNow := !(sb.1 ==ₙ INF)
+  let sb := bif symNow then sb else scanPlain t sb.2.2 lf assigned
+  bif sb.1 ==ₙ INF then ⟨nodes, 0, out.killer, out.hints⟩ else
+  bif sb.2.1 ==ₙ 0 then ⟨nodes, 0, out.killer, setHint out.hints hi (2 *ₙ sb.1 +ₙ 1)⟩ else
+  branch t lf sub sb.2.2 sb.1 symNow assigned keys depth ⟨nodes, 0, out.killer, setHint out.hints hi (2 *ₙ sb.1)⟩
 
 /-- the search below a node, at most `fuel` levels deep: node, assigned terms, their pairs (18 bits a term), depth,
 what the search so far passes on -/
-def dfs (t : KTarget) (lf : KLeaf) (maxnodes fuel : Nat) : KNode → Nat → Nat → Nat → KOut → KOut :=
+def dfs (t : KTarget) (lf : KLeaf) (maxnodes : Nat) (follow improve : Bool) (imp : Improve) (hs fuel : Nat) :
+    KNode → Nat → Nat → Nat → KOut → KOut :=
   iter (σ := KNode) (β := Nat → Nat → Nat → KOut → KOut) fuel
-    (fun sub nd assigned keys depth out => nodeStep t lf maxnodes sub nd assigned keys depth out)
+    (fun sub nd assigned keys depth out => nodeStep t lf maxnodes follow improve imp hs sub nd assigned keys depth out)
     (fun _ _ _ _ out => out)
 
-/-- one instance (r terms, first factor l at bit 9l) with the killer table of the instances before it: what the
-search returns, and whether the hyperplane count failed -/
-def solveOne (t : KTarget) (r fa maxnodes killer : Nat) : KOut × Bool :=
+/-- one instance (r terms, first factor l at bit 9l) with the killer table of the instances before it, by the scans
+(follow false: the result has the hints) or by the hints hs (follow true; with improve, the result has the hints with
+the dead terms that imp gives): what the search returns, and whether the hyperplane count failed -/
+def solveOne (t : KTarget) (r fa maxnodes killer : Nat) (follow improve : Bool) (imp : Improve) (hs : Nat) :
+    KOut × Bool :=
   let lf := load t r fa
-  bif hpFail t lf.u then (⟨0, 0, killer⟩, true) else
-  (dfs t lf maxnodes (r +ₙ 2) (mkNode t t.res0 lf.u t.rk0 t.info0 0 E0 E0) 0 0 0 ⟨0, 0, killer⟩, false)
+  bif hpFail t lf.u then (⟨0, 0, killer, 0⟩, true) else
+  (dfs t lf maxnodes follow improve imp hs (r +ₙ 2) (mkNode t t.res0 lf.u t.rk0 t.info0 0 E0 E0) 0 0 0
+    ⟨0, 0, killer, 0⟩, false)
 
-/-- one instance (r terms, first factors fa) that gets the killer table k0 from the instances before it: UNSAT with n
-nodes (hp: the hyperplane count fails), and it leaves the killer table k1 -/
+/-- one instance (r terms, first factors fa) with the hints hs that the compiled search wrote: UNSAT with n nodes
+(hp: the hyperplane count fails).  This is the theorem of a leaf. -/
+def checkHint (t : KTarget) (r fa n : Nat) (hp : Bool) (hs : Nat) : Bool :=
+  let o := solveOne t r fa (Nat.pow 2 62) KILL0 true false noImprove hs
+  (o.2 == hp) && (o.1.flags ==ₙ 0) && (o.1.nodes ==ₙ n)
+
+/-- one instance (r terms, first factors fa) that gets the killer table k0 from the instances before it, by the
+scans: UNSAT with n nodes (hp: the hyperplane count fails), and it leaves the killer table k1 (the theorems of a leaf
+before the hints) -/
 def checkOne (t : KTarget) (r fa n : Nat) (hp : Bool) (k0 k1 : Nat) : Bool :=
-  let o := solveOne t r fa (Nat.pow 2 62) k0
+  let o := solveOne t r fa (Nat.pow 2 62) k0 false false noImprove 0
   (o.2 == hp) && (o.1.flags ==ₙ 0) && (o.1.nodes ==ₙ n) && (o.1.killer ==ₙ k1)
 
-/-- instances (r, first factors, nodes, hyperplane fail) in order, with one killer table: is each UNSAT with the
-nodes given? -/
+/-- instances (r, first factors, nodes, hyperplane fail) in order, with one killer table, by the scans: is each UNSAT
+with the nodes given? -/
 def checkSeq (t : KTarget) : List (Nat × Nat × Nat × Bool) → Nat → Bool
   | [], _ => true
   | (r, fa, n, hp) :: rest, killer =>
-    let o := solveOne t r fa (Nat.pow 2 62) killer
+    let o := solveOne t r fa (Nat.pow 2 62) killer false false noImprove 0
     (o.2 == hp) && (o.1.flags ==ₙ 0) && (o.1.nodes ==ₙ n) && checkSeq t rest o.1.killer
 
 end Leancal.KNat

@@ -1,0 +1,21 @@
+# set_option diagnostics true (threshold 500) on the theorem of leaf 72, with the hints (the cheapest dead terms)
+  [kernel] unfolded declarations (max: 3274, num: 18):
+    [kernel] Bool.casesOn ↦ 3274
+    [kernel] Bool.rec ↦ 3169
+    [kernel] cond.match_1 ↦ 3054
+    [kernel] cond ↦ 2893
+    [kernel] Nat.rec ↦ 2627
+    [kernel] EAll.free ↦ 1704
+    [kernel] EAll.aug ↦ 1652
+    [kernel] EAll.sels ↦ 1652
+    [kernel] lgX ↦ 775
+    [kernel] OfNat.ofNat ↦ 721
+    [kernel] Gath.nt ↦ 668
+    [kernel] Gath.c0 ↦ 618
+    [kernel] laneOf ↦ 612
+    [kernel] mapOf ↦ 612
+    [kernel] oddAll ↦ 531
+    [kernel] Gath.ns ↦ 522
+    [kernel] Gath.sc ↦ 522
+    [kernel] Gath.sr ↦ 522
+type checking took 118ms

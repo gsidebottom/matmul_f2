@@ -1,5 +1,8 @@
 # 2026-12-13: lake env lean on the theorems of leaves 0 and 1 (lake env lean --run kernel/GenKLeaves.lean 0 2),
-# KNat.lean with refresh and spaces, followed by #print axioms kleaf_0 and #print axioms kleaf_1 (pairSet and elimAll gave the same)
+# KNat.lean with the hints, followed by #print axioms kleaf_0, kleaf_1 and Leancal.KNat.checkHint. The compiled code
+# that chooses the cheapest dead terms (its for loops use Quot.sound) is passed to the search as a function, and the
+# theorems pass noImprove, so they do not refer to it. (refresh, pairSet and elimAll gave [propext] too.)
 'kleaf_0' depends on axioms: [propext]
 'kleaf_1' depends on axioms: [propext]
+'Leancal.KNat.checkHint' depends on axioms: [propext]
 exit 0

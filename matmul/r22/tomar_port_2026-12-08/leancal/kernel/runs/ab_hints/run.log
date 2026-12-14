@@ -1,0 +1,12 @@
+cheap 1 start 20:45:43; other busy: /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(99.7) /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(99.3) 
+cheap 1 end 20:45:55; watch: exit 0 after about 11 s, peak resident 1225088 kB
+plain 1 start 20:45:55; other busy: /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(99.1) /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(98.7) 
+plain 1 end 20:46:12; watch: exit 0 after about 16 s, peak resident 1232032 kB
+old 1 start 20:46:12; other busy: /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(100.0) /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(99.7) 
+old 1 end 20:46:34; watch: exit 0 after about 20 s, peak resident 1622640 kB
+cheap 2 start 20:46:34; other busy: /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(100.0) /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(100.0) 
+cheap 2 end 20:46:46; watch: exit 0 after about 11 s, peak resident 945184 kB
+plain 2 start 20:46:46; other busy: /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(100.0) /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(100.0) 
+plain 2 end 20:47:03; watch: exit 0 after about 16 s, peak resident 1304144 kB
+old 2 start 20:47:03; other busy: /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(99.3) /Users/greg/projects/matmul_f2/matmul/r22/tomar_port_2026-12-08/verus_ckern/target/release/examples/ipenum_v(99.1) 
+old 2 end 20:47:25; watch: exit 0 after about 20 s, peak resident 1630128 kB
