@@ -1,0 +1,7 @@
+# deeper_split.sh 7 6 (2026-12-13 16:07:50 to 16:23:16): classes 303 and 321 at once, split 7 instead of the route's 5, 6 threads
+# each, the route's other options.  The totals are those of split 5 (compare_split.log) and the hard leaves those of the
+# route.  The longest jobs at split 5 in compare_split.log's runs: class 303 job 26, 1,130 s; class 321 job 29, 1,247 s.
+# wall user: /usr/bin/time, s.  The machine had no other job; the load before was 5.30 (the controls had just ended).
+e303 split 7: 21247534 7351222 534ad2b2a9c1bb46 | 7351130 0 92 2319378675 3595899 | equal to split 5 | hard 92, equal to the route's | jobs 7329, longest: job 454 615.438 s; job 1941 310.211 s; job 1942 263.285 s; | wall user 772.71 4552.27
+e321 split 7: 10087867 3024829 015406bc7b40ea33 | 3024792 0 37 2322161797 824570 | equal to split 5 | hard 37, equal to the route's | jobs 11361, longest: job 559 629.941 s; job 403 502.174 s; job 396 390.072 s; | wall user 925.83 5011.64
+DONE 2026-12-13 16:23:16

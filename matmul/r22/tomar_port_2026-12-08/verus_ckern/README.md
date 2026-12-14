@@ -494,8 +494,9 @@ The crate now has 11,256 verified lines, without blanks and comments.
 
 Greg: "Start step 3: verify the ipenum programs with Verus".  The route
 runs one ipenum, `../classes/ipenum.rs`, for the point and for both sets
-of class raises.  `PLAN_ipenum.md` has 8 stages.  Stages 1 to 5 are
-done: the search, the build of its model and the leaves are verified.
+of class raises.  `PLAN_ipenum.md` has 8 stages.  Stages 1 to 6 are
+done: the search, the build of its model, the leaves and the split into
+jobs are verified.
 
 **The theorem so far** (`IpSearch::dfs`, `src/ip_search.rs`).  Every
 solution of the IP that extends the prefix, and that is canonical for
@@ -684,3 +685,102 @@ does.
 runs.  From 11:55 to 12:48 I waited for classes 303 and 321.  `ip_leaf.rs` has 986 verified lines, `dfs` 33 more and
 `solve_noroot` 80.  The `ip_*.rs` modules have 5,797 verified lines, and
 the crate has 17,140.
+
+### Stage 6: the jobs (2026-12-13)
+
+`src/ip_job.rs` verifies ipenum's split into jobs.  With `--split D`,
+ipenum's top search stops at the nodes of depth D and lists them as
+jobs.  Threads then take the jobs one at a time.  Each thread keeps one
+search, and `run_job` rebuilds the state of a job's prefix before it
+searches below it.  It keeps the depths that the prefix shares with the
+thread's previous job.
+
+**The split.**  At a node of depth D, `dfs` lists the prefix
+(`IpLeaf::job`).  The ghost set of leaves then gets every sequence that
+extends the prefix.  So the proof that `dfs` misses no solution stays as
+it was.  `leaves_done` now also says that with a split, every member of
+the set extends a job.  The set is infinite, so the leaves are now a
+ghost `ISet`: in this Verus, `Set` holds only finite sets.
+
+**The state between jobs.**  `IpSearch::ready` says that each depth up to
+the prefix holds the state of that part of the prefix: the rows that can
+still bind, the pool, and the live list of the canonicity test.  A new
+search is ready, and `run_job` leaves its search ready.
+
+**The replay.**  `replay_step` is one step of ipenum's run_job: the next
+element of the prefix, its tests, and the state of the next depth.  It
+makes ipenum's three tests.  The element must be in the pool, and a
+first copy or the next copy of the last element.  The prefix must stay
+canonical.  As ipenum, it makes neither the count test nor the
+look-ahead, so `child_rows` now takes a flag for the look-ahead.
+
+**What is proved** about the split and the jobs:
+- `run_split`: every feasible canonical sequence extends a job.
+- `run_job`: every feasible canonical sequence that extends the job is
+  a leaf of the thread's search.  When the prefix is not a node of the
+  search, `run_job` returns false, and no feasible canonical sequence
+  extends it.
+
+**What is proved** about the split search as a whole:
+- `run_jobs` and `run_split_search`: the jobs in turn on one search, and
+  the whole split search on one thread.  With the completion search,
+  every feasible canonical sequence is refuted or in the hard list, as
+  `run_search` proves without the split.
+
+**Not proved:** the driver's threads.  Each thread calls `run_job` on the
+jobs that it takes.  The driver checks at run time that every job ran
+once, and it adds up the threads' counts and hard lists.
+
+**Changes:** the leaf also keeps ipenum's check value, the sum over the
+leaves of a hash of the vectors of their labels.  It is a statistic: the
+proofs do not use it.
+
+**Negative controls** (`runs/ipenum_stage6/controls.py`).  Verus rejected
+17 planted bugs, each where its bug is.  Some leave a job out of the
+list, skip a test of the replay, or keep a depth of the previous job.
+The 18th control replays every
+job from the root.  It verifies, as planned: keeping the shared depths
+only saves time.
+
+**Runs** (`runs/ipenum_stage6`).  `examples/ipenum_v.rs` now takes
+`--split`, `--threads` and `--job-stats`, as ipenum.  It ran the 66 small
+classes and class 460 with the route's options: split 5 for the small
+classes, and split 6 for class 460.  The references are ipenum's records
+from the route.
+
+In all 67 runs, the counts, the check value and the hard leaves equal
+ipenum's (`compare_split.log`).  So do all 43,529 job lines, in every
+field but the seconds.
+
+The 66 small classes have 16,528,928 solutions, Tomar's number of
+leaves.  The kernel refutes 16,528,717 of them and stops 211 at the node
+limit.  It takes 5,874,532,316 nodes.  Class 460 has 2,037,189
+solutions, all refuted, in 3,201 jobs.
+
+**Time.**  The 67 runs took 20.8 minutes, against 71 minutes in stage 5.
+Classes 303 and 321 ran at the same time as the other 65 classes, on 4
+and 5 threads.  Class 303 took 1,140 s, against 3,774 s on one thread in
+stage 5.  Class 321 took 1,250 s, against 4,251 s.
+
+Each of these two classes ends with one long job.  At depth 5, job 26 of
+class 303 took 1,489 s in the route, and job 29 of class 321 took
+1,498 s.  So the two runs end when their longest job ends, whatever the
+number of threads.
+
+**A deeper split** (`deeper_split.sh`, `deeper_split7.txt`).  At split 7
+the two classes have 7,329 and 11,361 jobs.  Their longest jobs took
+615 s and 630 s, against 1,130 s and 1,247 s at split 5.  The two classes
+ran at once on 6 threads each and took 773 s and 926 s.  Their totals
+and hard leaves are those of split 5: the split changes only how the
+work is cut into jobs.
+
+**Threads against ipenum.**  Class 460 at split 6 on 10 threads took
+30.23 and 30.51 s, and ipenum took 30.03 and 30.04 s, in turn
+(`timing_c460.txt`).  So the verified driver is 1.01 times slower, as on
+one thread in stage 5.
+
+**Effort:** stage 6 took 14:58 to 16:25 of my time, with 2 failed Verus
+runs.  From 15:31 to 16:23 the gate, the timed pass and the other runs
+went on; I wrote the records meanwhile.  `ip_job.rs` has 624 verified
+lines, `ip_leaf.rs` 166 more and `ip_search.rs` 19 more.  The `ip_*.rs`
+modules have 6,606 verified lines, and the crate has 17,950.

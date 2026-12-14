@@ -15,6 +15,46 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **STEP 3, STAGE 6: IPENUM'S SPLIT INTO JOBS VERIFIED: THE TOP SEARCH
+  LISTS THE NODES OF DEPTH D, AND THE REPLAY OF A JOB'S PREFIX REBUILDS
+  ITS STATE; SAME COUNTS AND SAME JOB LINES AS IPENUM ON THE 66 SMALL
+  CLASSES AND ON CLASS 460 (2026-12-13, 16:25; matmul_f2 session)**:
+  Greg: "Yes, commit and push, then go on with stage 6" (stage 5 pushed
+  as 825bd72 at 14:58). verus_ckern/src/ip_job.rs: at depth D, dfs
+  lists the prefix (IpLeaf::job), and the ghost set of leaves gets every
+  sequence that extends it (an ISet: this Verus's Set holds only finite
+  sets), so the proof that dfs misses no solution stays as it was;
+  leaves_done also says that every member extends a job. IpSearch::ready:
+  every depth up to the prefix holds the state of that part of the prefix
+  (rows, pool, live list). replay_step is one step of ipenum's run_job:
+  in the pool, a first copy or the next copy of the last element,
+  canonical; neither the count test nor the look-ahead, as ipenum
+  (child_rows takes a flag). run_split: every feasible canonical sequence
+  extends a job. run_job: every feasible canonical sequence that extends
+  the job is a leaf of the thread's search, and the search stays ready; a
+  prefix that is not a node returns false, and no feasible canonical
+  sequence extends it. run_jobs, run_split_search: the split search on
+  one thread proves what run_search proves. The leaf also keeps ipenum's
+  check value. 837 items; ip_job.rs 624 verified lines (ip modules
+  6,606, crate 17,950); 18 controls: 17 rejected, 1 accepted as planned
+  (the replay from the root). Not proved: the driver's threads (each
+  calls run_job; the driver checks that every job ran once). RUNS
+  (verus_ckern/runs/ipenum_stage6; examples/ipenum_v.rs takes --split,
+  --threads, --job-stats): the 66 small classes at split 5 and class 460
+  at split 6, against ipenum's records from the route: all 67 runs give
+  its nodes, solutions, check value, kernel counts and hard leaves, and
+  all 43,529 job lines equal ipenum's in every field but the seconds. The
+  67 runs took 20.8 min (stage 5: 71 min); classes 303 and 321 ran at
+  once beside the others, 1,140 s on 4 threads and 1,250 s on 5 (stage 5:
+  3,774 and 4,251 s on one); each ends with one long job of depth 5 (in
+  the route 1,489 and 1,498 s), so more threads do not shorten them; at
+  split 7 their longest jobs took 615 and 630 s (split 5: 1,130 and
+  1,247 s), and the two at once on 6 threads each took 773 and 926 s,
+  with the totals and hard leaves of split 5. Class 460 at split 6 on 10
+  threads: 30.2 and 30.5 s, ipenum 30.0 and 30.0 s (1.01x). 14:58 to
+  16:25, 2 failed Verus runs. Next: stage 7, the theorem of ipenum in
+  top.rs (the orbit argument, premise 2 for parts 2 to 4). Committed and
+  pushed 2026-12-13 on Greg's "commit and push stage 6".
 - **STEP 3, STAGE 5: IPENUM'S LEAVES VERIFIED: THE INSTANCE THROUGH THE
   MAP MODULO E, THE VERIFIED KERNEL AND THE HARD LIST; SAME COUNTS AS
   IPENUM ON THE 66 SMALL CLASSES AND ON CLASS 460 (2026-12-13, 12:55;

@@ -1,0 +1,76 @@
+# compare.sh in three parts at once (2026-12-13): class 303 on 4 threads (WORK=.../gate_e303 ONLY=e303 bash compare.sh 4),
+# class 321 on 5 threads (ONLY=e321 bash compare.sh 5), and the other 65 classes one at a time on 2 threads, 1 from 15:32:01
+# and 4 from 15:37:46 (THFILE).  The lines of the classes are in the order of their names.  wall user: /usr/bin/time, s.
+start 2026-12-13 15:31:53 threads 2 work (a scratch directory, gate_main)
+start 2026-12-13 15:31:53 threads 4 work (a scratch directory, gate_e303)
+start 2026-12-13 15:31:53 threads 5 work (a scratch directory, gate_e321)
+c460: verified 10989005 2037189 68f89886b999e8bd | 2037189 0 0 50551201 1168514 | 3201 job lines equal | hard equal (0) | wall user 35.70 142.57 | equal
+e150: verified 3365 462 d6a1f01692d7b66e | 462 0 0 4010028 93 | 40 job lines equal | hard equal (0) | wall user 5.40 6.68 | equal
+e159: verified 13005 986 ce6369a9fecf9a7e | 985 0 1 12206073 239 | 113 job lines equal | hard equal (1) | wall user 17.93 20.91 | equal
+e185: verified 167484 57262 7f042899b8c5a04a | 57262 0 0 31092457 17997 | 97 job lines equal | hard equal (0) | wall user 39.00 38.49 | equal
+e202: verified 13793 2269 56d3b52c40df65bb | 2269 0 0 12579203 432 | 60 job lines equal | hard equal (0) | wall user 17.61 17.34 | equal
+e203: verified 7723 895 8477cd188eaacdc5 | 886 0 9 17614102 118 | 70 job lines equal | hard equal (9) | wall user 29.35 29.17 | equal
+e204: verified 11574 2693 01d58c52c05c81fd | 2684 0 9 16114488 645 | 67 job lines equal | hard equal (9) | wall user 26.47 26.28 | equal
+e205: verified 8647 1174 3993256366bcb200 | 1171 0 3 13436505 105 | 95 job lines equal | hard equal (3) | wall user 19.98 19.94 | equal
+e206: verified 23878 7067 6a01a8e08661f3f5 | 7067 0 0 2008180 3049 | 49 job lines equal | hard equal (0) | wall user 2.17 2.17 | equal
+e207: verified 116769 29962 33335ec153fa1166 | 29953 0 9 42371900 11565 | 106 job lines equal | hard equal (9) | wall user 59.66 59.54 | equal
+e212: verified 121974 30887 c67b3913f844c55d | 30883 0 4 76037801 8065 | 171 job lines equal | hard equal (4) | wall user 101.88 101.68 | equal
+e213: verified 240847 60057 7dcf8b87672c229d | 60049 0 8 141059124 15506 | 318 job lines equal | hard equal (8) | wall user 184.80 184.43 | equal
+e218: verified 132636 35174 d16e668af231b7a2 | 35170 0 4 74099213 8766 | 174 job lines equal | hard equal (4) | wall user 56.85 112.87 | equal
+e232: verified 13997 1644 502815ed2bbce938 | 1644 0 0 594884 940 | 105 job lines equal | hard equal (0) | wall user 0.56 0.75 | equal
+e234: verified 42771 11403 6e6a82de6604d01f | 11403 0 0 1181111 4755 | 130 job lines equal | hard equal (0) | wall user 0.56 1.48 | equal
+e236: verified 334473 89383 0d1cfb46572c2ab7 | 89374 0 9 184438759 24696 | 340 job lines equal | hard equal (9) | wall user 88.53 300.49 | equal
+e237: verified 42185 9943 3c0d35b04b9fdf59 | 9940 0 3 30249476 2124 | 67 job lines equal | hard equal (3) | wall user 31.45 42.34 | equal
+e239: verified 10865 839 b02370520cefadce | 839 0 0 677504 360 | 74 job lines equal | hard equal (0) | wall user 0.60 1.09 | equal
+e242: verified 8677 1298 704fef8fa4400b27 | 1298 0 0 625096 647 | 38 job lines equal | hard equal (0) | wall user 0.68 0.95 | equal
+e244: verified 6639 682 6fe595dda63ae672 | 682 0 0 419078 269 | 68 job lines equal | hard equal (0) | wall user 0.28 0.89 | equal
+e245: verified 15354 2051 be3eb8f0aee8b339 | 2050 0 1 1594934 1149 | 109 job lines equal | hard equal (1) | wall user 2.32 2.54 | equal
+e246: verified 22410 2989 141a16d27c392ef2 | 2989 0 0 1089838 1176 | 180 job lines equal | hard equal (0) | wall user 0.55 1.92 | equal
+e267: verified 884054 206230 5d8971d9405853e2 | 206230 0 0 7418896 96778 | 1209 job lines equal | hard equal (0) | wall user 3.49 12.79 | equal
+e279: verified 205514 15273 d7ff140efde30f1d | 15273 0 0 20673166 1312 | 644 job lines equal | hard equal (0) | wall user 21.82 43.25 | equal
+e281: verified 16894 440 8025b108b35906cc | 440 0 0 52558 55 | 348 job lines equal | hard equal (0) | wall user 0.08 0.13 | equal
+e284: verified 261008 55903 31b4829f716db9e5 | 55884 0 19 192590465 11237 | 326 job lines equal | hard equal (19) | wall user 184.41 505.48 | equal
+e291: verified 206446 34069 4fab28161d9a18d1 | 34069 0 0 1091249 18941 | 703 job lines equal | hard equal (0) | wall user 0.72 1.83 | equal
+e292: verified 12608 516 191ed2250a2cab3e | 516 0 0 7356 198 | 410 job lines equal | hard equal (0) | wall user 0.01 0.03 | equal
+e295: verified 90654 6888 d484600c8828afe8 | 6888 0 0 293859 2511 | 649 job lines equal | hard equal (0) | wall user 0.42 0.61 | equal
+e297: verified 2621060 275850 bdbba4cf6a88ccf4 | 275850 0 0 19996486 110029 | 5330 job lines equal | hard equal (0) | wall user 18.83 37.83 | equal
+e303: verified 21247534 7351222 534ad2b2a9c1bb46 | 7351130 0 92 2319378675 3595899 | 854 job lines equal | hard equal (92) | wall user 1140.25 4189.63 | equal
+e304: verified 138881 17199 9478c7c3c3cafd5b | 17199 0 0 919036 6573 | 364 job lines equal | hard equal (0) | wall user 0.78 1.41 | equal
+e311: verified 2128528 429207 6ea6e6b5a65d6d4d | 429207 0 0 29590036 159799 | 3095 job lines equal | hard equal (0) | wall user 14.15 51.27 | equal
+e313: verified 199384 29840 291a6ea17ef33be2 | 29840 0 0 3176272 10148 | 866 job lines equal | hard equal (0) | wall user 1.89 6.11 | equal
+e321: verified 10087867 3024829 015406bc7b40ea33 | 3024792 0 37 2322161797 824570 | 1351 job lines equal | hard equal (37) | wall user 1250.48 4719.92 | equal
+e324: verified 31361 2455 12d41d7b1ed1440d | 2455 0 0 15500 1638 | 741 job lines equal | hard equal (0) | wall user 0.02 0.05 | equal
+e334: verified 1770132 251871 5a026728c50fbd77 | 251871 0 0 8926556 142455 | 1488 job lines equal | hard equal (0) | wall user 3.71 13.48 | equal
+e335: verified 3722707 737817 e090704bf02cf975 | 737817 0 0 16635466 425655 | 2868 job lines equal | hard equal (0) | wall user 8.43 27.35 | equal
+e336: verified 8372 121 0656c45429a33b03 | 121 0 0 5191 34 | 261 job lines equal | hard equal (0) | wall user 0.01 0.02 | equal
+e339: verified 3528361 780531 862028488da8829d | 780531 0 0 23359876 431624 | 1993 job lines equal | hard equal (0) | wall user 10.05 35.33 | equal
+e343: verified 7489869 1609793 0c4e74a711a385ad | 1609793 0 0 58487021 755988 | 3264 job lines equal | hard equal (0) | wall user 25.30 90.55 | equal
+e361: verified 3492 223 8d641b3c871f8e65 | 223 0 0 2035 154 | 59 job lines equal | hard equal (0) | wall user 0.01 0.01 | equal
+e378: verified 28578 2866 f3a3e32c6fa6a581 | 2866 0 0 8315480 757 | 119 job lines equal | hard equal (0) | wall user 9.36 16.01 | equal
+e379: verified 7062 590 57a786835c87a78c | 590 0 0 245116 253 | 46 job lines equal | hard equal (0) | wall user 0.45 0.55 | equal
+e382: verified 304829 55838 360995a35d22cfa7 | 55838 0 0 19405959 19335 | 280 job lines equal | hard equal (0) | wall user 14.72 38.33 | equal
+e384: verified 1793437 363771 647d955f832bd764 | 363771 0 0 36770919 164265 | 461 job lines equal | hard equal (0) | wall user 32.28 75.41 | equal
+e386: verified 158797 41247 998fd0d653347e69 | 41247 0 0 5371451 21490 | 219 job lines equal | hard equal (0) | wall user 3.27 9.73 | equal
+e387: verified 267075 59079 c98eee8e4121bca2 | 59079 0 0 4796808 25096 | 240 job lines equal | hard equal (0) | wall user 3.16 10.11 | equal
+e390: verified 422097 93385 59ec77a1f3c77aea | 93385 0 0 12730609 38726 | 459 job lines equal | hard equal (0) | wall user 7.69 23.69 | equal
+e392: verified 177551 43985 d7ff3bdf85fd7beb | 43985 0 0 10405346 11879 | 151 job lines equal | hard equal (0) | wall user 8.97 21.45 | equal
+e394: verified 1367721 357141 85d03289e26eaffe | 357138 0 3 64207922 124916 | 544 job lines equal | hard equal (3) | wall user 40.35 128.56 | equal
+e395: verified 98697 18100 8b3603f7ede58a2b | 18100 0 0 3058448 4446 | 166 job lines equal | hard equal (0) | wall user 2.42 6.45 | equal
+e401: verified 66505 13576 1145055c9eec6906 | 13576 0 0 1208815 5489 | 145 job lines equal | hard equal (0) | wall user 0.97 2.54 | equal
+e402: verified 524657 112201 0592a5e87baa33f1 | 112201 0 0 11939590 47089 | 426 job lines equal | hard equal (0) | wall user 7.61 22.66 | equal
+e404: verified 2224 337 05b12e02b6a9cce9 | 337 0 0 1478334 31 | 31 job lines equal | hard equal (0) | wall user 1.24 2.43 | equal
+e406: verified 20 1 b29911785e239683 | 1 0 0 36706 0 | 2 job lines equal | hard equal (0) | wall user 0.05 0.06 | equal
+e407: verified 4722 739 8baa06bcf1557594 | 739 0 0 1173413 118 | 40 job lines equal | hard equal (0) | wall user 0.67 2.01 | equal
+e408: verified 21939 5702 29a3726f1a628601 | 5702 0 0 1245948 1258 | 34 job lines equal | hard equal (0) | wall user 0.91 2.22 | equal
+h422: verified 1 0 0000000000000000 | 0 0 0 0 0 | 0 job lines equal | hard equal (0) | wall user 0.00 0.01 | equal
+h435: verified 526648 37557 8c9681e0d9609145 | 37557 0 0 624930 23681 | 617 job lines equal | hard equal (0) | wall user 0.96 2.03 | equal
+h436: verified 512335 30265 4759cc33e9c4031f | 30265 0 0 313320 19888 | 820 job lines equal | hard equal (0) | wall user 0.49 1.24 | equal
+h438: verified 1 0 0000000000000000 | 0 0 0 0 0 | 0 job lines equal | hard equal (0) | wall user 0.00 0.01 | equal
+h439: verified 663032 34017 87fde0917971427d | 34017 0 0 925134 16678 | 2274 job lines equal | hard equal (0) | wall user 1.51 3.48 | equal
+h441: verified 880436 46472 b6c69ecbf2133fec | 46472 0 0 1424707 21396 | 2625 job lines equal | hard equal (0) | wall user 2.36 5.19 | equal
+h443: verified 203061 14537 0751614a51dd7cb1 | 14537 0 0 322521 6269 | 1046 job lines equal | hard equal (0) | wall user 0.42 1.17 | equal
+h445: verified 1 0 0000000000000000 | 0 0 0 0 0 | 0 job lines equal | hard equal (0) | wall user 0.00 0.01 | equal
+h446: verified 291452 18125 334dbc0750f463cb | 18125 0 0 249590 9338 | 289 job lines equal | hard equal (0) | wall user 0.54 0.78 | equal
+DONE 2026-12-13 15:52:43
+DONE 2026-12-13 15:50:53
+DONE 2026-12-13 15:51:13

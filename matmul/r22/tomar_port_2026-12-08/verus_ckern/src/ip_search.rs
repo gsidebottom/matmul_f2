@@ -7,6 +7,7 @@
 //! candidate u forbids at `forb[d * nx + u]`.
 
 use vstd::prelude::*;
+use vstd::iset::*;
 #[cfg(verus_keep_ghost)]
 use crate::bits::{wbit, passed, lemma_passed_step, lemma_split64, lemma_wbit_and};
 use crate::ip_bits::*;
@@ -15,7 +16,7 @@ use crate::ip_seq::*;
 use crate::ip_canon::*;
 use crate::ip_leaf::IpLeaf;
 #[cfg(verus_keep_ghost)]
-use crate::ip_leaf::{leaves_done, lemma_done_mono, lemma_done_insert, lemma_same_refl, lemma_same_trans};
+use crate::ip_leaf::{leaves_done, lemma_done_mono, lemma_done_insert, lemma_done_job, ext, lemma_same_refl, lemma_same_trans};
 #[cfg(verus_keep_ghost)]
 use crate::kterm::ccount;
 #[cfg(verus_keep_ghost)]
@@ -94,8 +95,8 @@ pub struct IpSearch {
     pub pool_at: Vec<M256>,
     pub nodes: u64,
     pub nleaves: u64,
-    /// The leaves reached.
-    pub leaves: Ghost<Set<Seq<int>>>,
+    /// The leaves reached (with a split, also every sequence that extends a job).
+    pub leaves: Ghost<ISet<Seq<int>>>,
 }
 
 impl IpSearch {
@@ -228,7 +229,7 @@ impl IpSearch {
 
     /// forb[d][u] for every candidate u: the union of the rows of depth d with one place left that hold u.
     #[verifier::loop_isolation(false)]
-    fn fill_forb(&mut self, md: &IpModel, d: usize, cand: &M256)
+    pub(crate) fn fill_forb(&mut self, md: &IpModel, d: usize, cand: &M256)
         requires
             md.model_ok(),
             old(self).node_ok(md, d as int),
@@ -762,10 +763,10 @@ impl IpSearch {
     // ------------------------------------------------------------ the rows of the child
 
     /// The rows of depth d + 1 after taking u (ipenum's loop over act[d]): a full row, a row with room for all that
-    /// can still come, and a row that cannot take more than its room are left out; a row that cannot take what cannot
-    /// go outside it makes the child dead.
+    /// can still come, and a row that cannot take more than its room are left out; with check_dead, a row that cannot
+    /// take what cannot go outside it makes the child dead (the look-ahead of dfs; ipenum's run_job does not test it).
     #[verifier::loop_isolation(false)]
-    fn child_rows(&mut self, md: &IpModel, d: usize, u: usize, cu: &M256, cnt: u32) -> (dead: bool)
+    pub(crate) fn child_rows(&mut self, md: &IpModel, d: usize, u: usize, cu: &M256, cnt: u32, check_dead: bool) -> (dead: bool)
         requires
             md.model_ok(),
             old(self).node_ok(md, d as int),
@@ -788,6 +789,7 @@ impl IpSearch {
             !dead ==> forall|k: int|
                 0 <= k < old(self).act_len[d as int] ==> final(self).in_act(md, d + 1, #[trigger] old(self).act_at(md, d as int, k).0 as int)
                     || Self::row_safe(md, old(self).prefix().push(u as int), *cu, old(self).act_at(md, d as int, k).0 as int, md.r - d - 1),
+            dead ==> check_dead,
             dead ==> forall|f: Seq<int>|
                 #[trigger] extends(f, old(self).prefix()) && md.feasible(f) && f[d as int] == u as int && (forall|t: int|
                     d < t < md.r ==> #[trigger] ibit(*cu, f[t])) ==> false,
@@ -824,6 +826,7 @@ impl IpSearch {
                 forall|i: int| 0 <= i < (d + 1) * md.rows.len() ==> #[trigger] self.act[i] == s0.act[i],
                 k <= alen,
                 n_out <= k,
+                dead ==> check_dead,
                 !dead ==> forall|k2: int| 0 <= k2 < n_out ==> #[trigger] self.act_entry_ok(md, di + 1, k2, pu),
                 !dead ==> forall|k1: int|
                     0 <= k1 < k ==> (exists|k2: int|
@@ -880,7 +883,7 @@ impl IpSearch {
                         assert(Self::row_safe(md, pu, *cu, ri as int, need2 as int));
                     }
                     k = k + 1;
-                } else if need2 > (cnt - inc + res2 as u32) as usize {
+                } else if check_dead && need2 > (cnt - inc + res2 as u32) as usize {
                     proof {
                         assert forall|f: Seq<int>|
                             #[trigger] extends(f, p) && md.feasible(f) && f[di] == u as int && (forall|t: int|
@@ -972,6 +975,7 @@ impl IpSearch {
             old(cn).sizes_ok(md),
             d < md.r ==> old(cn).canon_ok(md, d as int, old(self).prefix()),
             old(lf).inv(md),
+            old(lf).split > 0 ==> d <= old(lf).split < md.r,
             leaves_done(old(self).leaves@, old(lf)),
         ensures
             final(self).sizes_ok(md),
@@ -985,6 +989,7 @@ impl IpSearch {
             forall|x: int| #[trigger] ibit(final(cn).fm, x) <==> ibit(old(cn).fm, x),
             final(lf).inv(md),
             final(lf).same(old(lf)),
+            final(lf).split == old(lf).split,
             leaves_done(final(self).leaves@, final(lf)),
         decreases md.r - d,
     {
@@ -1016,6 +1021,19 @@ impl IpSearch {
                 self.leaves = Ghost(l0.insert(p));
                 assert forall|f: Seq<int>| #[trigger] extends(f, p) && md.feasible(f) implies self.leaves@.contains(f) by {
                     assert(f =~= f.subrange(0, p.len() as int));
+                }
+            }
+            return;
+        }
+        if lf.split > 0 && d == lf.split {
+            // a node of depth D (ipenum's --split): a job; every sequence that extends it counts as reached
+            let ghost l0 = self.leaves@;
+            lf.job(md, &self.set);
+            proof {
+                lemma_done_job(l0, p, &lf0, lf);
+                self.leaves = Ghost(l0.union(ext(p)));
+                assert forall|f: Seq<int>| #[trigger] extends(f, p) && md.feasible(f) && canonical(md, f) implies self.leaves@.contains(f) by {
+                    assert(ext(p).contains(f));
                 }
             }
             return;
@@ -1093,6 +1111,7 @@ impl IpSearch {
                 old(self).leaves@.subset_of(self.leaves@),
                 lf.inv(md),
                 lf.same(&lf0),
+                lf.split == old(lf).split,
                 leaves_done(self.leaves@, lf),
                 forall|f: Seq<int>|
                     #[trigger] extends(f, p) && md.feasible(f) && canonical(md, f) && f[di] / 64 < w ==> self.leaves@.contains(f),
@@ -1134,6 +1153,7 @@ impl IpSearch {
                     old(self).leaves@.subset_of(self.leaves@),
                     lf.inv(md),
                     lf.same(&lf0),
+                    lf.split == old(lf).split,
                     leaves_done(self.leaves@, lf),
                     forall|f: Seq<int>|
                         #[trigger] extends(f, p) && md.feasible(f) && canonical(md, f) && passed(f[di], w as int, bits) ==> self.leaves@.contains(f),
@@ -1207,7 +1227,7 @@ impl IpSearch {
                     }
                 }
                 if ok && need2 > 0 {
-                    let dead = self.child_rows(md, d, u, &cu, cnt);
+                    let dead = self.child_rows(md, d, u, &cu, cnt, true);
                     if dead {
                         proof {
                             assert forall|f: Seq<int>|
@@ -1351,7 +1371,7 @@ impl IpSearch {
             s.sizes_ok(md),
             s.set.len() == 0,
             s.node_ok(md, 0),
-            s.leaves@ == Set::<Seq<int>>::empty(),
+            s.leaves@ == ISet::<Seq<int>>::empty(),
     {
         let r = md.r;
         let nr = md.rows.len();
@@ -1436,7 +1456,7 @@ impl IpSearch {
             pool_at,
             nodes: 0,
             nleaves: 0,
-            leaves: Ghost(Set::empty()),
+            leaves: Ghost(ISet::empty()),
         };
         proof {
             let p = s.prefix();

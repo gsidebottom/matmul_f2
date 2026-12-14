@@ -1,0 +1,19 @@
+split_job_not_listed exit 1 verification results:: 836 verified, 1 errors error lines 2  | first: precondition not satisfied at src/ip_search.rs:1032:17
+split_leaves_not_added exit 1 verification results:: 836 verified, 1 errors error lines 3  | first: assertion failed at src/ip_search.rs:1034:115
+split_adds_sequences_of_no_job exit 1 verification results:: 836 verified, 1 errors error lines 2  | first: postcondition not satisfied at src/ip_search.rs:993:13
+split_one_depth_late exit 1 verification results:: 836 verified, 1 errors error lines 2  | first: precondition not satisfied at src/ip_search.rs:1311:21
+job_not_in_jset exit 1 verification results:: 836 verified, 1 errors error lines 3  | first: postcondition not satisfied at src/ip_leaf.rs:994:13
+job_prefix_one_short exit 1 verification results:: 836 verified, 1 errors error lines 2  | first: assertion failed at src/ip_leaf.rs:1021:20
+inv_allows_split_with_complete exit 1 verification results:: 836 verified, 1 errors error lines 2  | first: postcondition not satisfied at src/ip_leaf.rs:996:13
+same_without_split exit 1 verification results:: 835 verified, 2 errors error lines 5  | first: assertion failed at src/ip_leaf.rs:1252:74
+done_insert_without_job exit 1 verification results:: 836 verified, 1 errors error lines 2  | first: assertion failed at src/ip_leaf.rs:1196:84
+replay_no_legality_test exit 1 verification results:: 836 verified, 1 errors error lines 3  | first: precondition not satisfied at src/ip_job.rs:253:13
+replay_no_canonicity_test exit 1 verification results:: 836 verified, 1 errors error lines 2  | first: precondition not satisfied at src/ip_job.rs:368:21
+replay_pool_of_root exit 1 verification results:: 836 verified, 1 errors error lines 3  | first: assertion failed at src/ip_job.rs:304:78
+replay_rows_not_rebuilt exit 1 verification results:: 836 verified, 1 errors error lines 3  | first: assertion failed at src/ip_job.rs:295:24
+lcp_without_compare exit 1 verification results:: 836 verified, 1 errors error lines 2  | first: assertion failed at src/ip_job.rs:417:68
+keep_one_depth_too_many exit 1 verification results:: 836 verified, 1 errors error lines 2  | first: invariant not satisfied before loop at src/ip_job.rs:459:17
+fm_not_rebuilt exit 1 verification results:: 836 verified, 1 errors error lines 2  | first: assertion failed at src/ip_job.rs:478:20
+whole_search_without_jobs exit 1 verification results:: 836 verified, 1 errors error lines 2  | first: assertion failed at src/ip_job.rs:677:24
+EXPECT_ACCEPT_replay_from_root exit 0 verification results:: 837 verified, 0 errors error lines 0 
+DONE

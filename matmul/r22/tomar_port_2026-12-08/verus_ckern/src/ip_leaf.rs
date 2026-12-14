@@ -15,8 +15,13 @@
 //!   to the hard list;
 //! - `run_search`: the search from the root; `theorem_leaves`: for every solution over the labels whose elements
 //!   are canonical, the instance has no completion, or the elements are in the hard list.
+//!
+//! Stage 6 adds the other end of a search: with ipenum's --split D, the search stops at the nodes of depth D and
+//! lists them as jobs (`IpLeaf::job`).  `leaves_done` then also says that every leaf extends a job.  The leaf also
+//! keeps ipenum's check value (`hash`), a statistic.
 
 use vstd::prelude::*;
+use vstd::iset::*;
 use crate::linalg::*;
 use crate::kern::Kern;
 use crate::target::Target;
@@ -674,11 +679,26 @@ pub struct IpLeaf {
     pub k: Ghost<int>,
     /// The leaves of the hard list.
     pub hset: Ghost<Set<Seq<int>>>,
+    /// ipenum's check value: the sum over the leaves of the FNV-1a hash of the vectors of their labels.
+    pub hash: u64,
+    /// The vector of the label of each element, for the check value.
+    pub evec: Vec<u32>,
+    /// ipenum's --split D (0: none): the search stops at the nodes of depth D and lists them as jobs.
+    pub split: usize,
+    /// The nodes of depth D, as their elements, in the order of the search.
+    pub jobs: Vec<Vec<u16>>,
+    /// The jobs, as a set.
+    pub jset: Ghost<Set<Seq<int>>>,
 }
 
 /// s is in the hard list.
 pub open spec fn hard_has(hard: Seq<Vec<u16>>, s: Seq<int>) -> bool {
     exists|i: int| 0 <= i < hard.len() && as_ints(#[trigger] hard[i]@) == s
+}
+
+/// s is in the list of jobs.
+pub open spec fn jobs_has(jobs: Seq<Vec<u16>>, s: Seq<int>) -> bool {
+    exists|i: int| 0 <= i < jobs.len() && as_ints(#[trigger] jobs[i]@) == s
 }
 
 impl IpLeaf {
@@ -696,6 +716,9 @@ impl IpLeaf {
         &&& forall|x: int| 0 <= x < md.nx ==> 1 <= #[trigger] self.ival[x] < self.kern.tg.xl
         &&& self.complete ==> md.r <= 32
         &&& forall|s: Seq<int>| #[trigger] self.hset@.contains(s) ==> hard_has(self.hard@, s)
+        &&& self.evec.len() == md.nx
+        &&& self.split > 0 ==> !self.complete
+        &&& forall|s: Seq<int>| #[trigger] self.jset@.contains(s) ==> jobs_has(self.jobs@, s)
     }
 
     /// The parts that the search keeps; the hard list only grows.  Opaque, as inv.
@@ -707,11 +730,19 @@ impl IpLeaf {
         &&& self.fx@ == o.fx@
         &&& self.k@ == o.k@
         &&& o.hset@.subset_of(self.hset@)
+        &&& self.split == o.split
+        &&& o.jset@.subset_of(self.jset@)
     }
 
     /// The instance of s has no completion on the kernel's target, or s is in the hard list.
     pub open spec fn done(&self, s: Seq<int>) -> bool {
         !has_completion(self.kern.tg.ts@, inst_of(self.ival@, s)) || self.hset@.contains(s)
+    }
+
+    /// With a split: the first D elements of s are a job.
+    pub open spec fn in_job(&self, s: Seq<int>) -> bool {
+        &&& self.split <= s.len()
+        &&& self.jset@.contains(s.subrange(0, self.split as int))
     }
 
     /// The map, the target and the values as `new` makes them, from the labels of the elements (elab), the vectors
@@ -744,6 +775,7 @@ impl IpLeaf {
                 &&& lf.hard.len() == 0
                 &&& lf.hset@ == Set::<Seq<int>>::empty()
                 &&& lf.meaning(elab@, vecs@, e@)
+                &&& lf.split == 0
             },
     {
         if md.r > 32 {
@@ -778,6 +810,7 @@ impl IpLeaf {
         }
         let nx = md.nx;
         let mut ival: Vec<u16> = Vec::new();
+        let mut evec: Vec<u32> = Vec::new();
         for x in 0..nx
             invariant
                 nx == md.nx,
@@ -786,6 +819,7 @@ impl IpLeaf {
                 1 <= k <= 9,
                 2 <= xl <= 512,
                 ival.len() == x,
+                evec.len() == x,
                 forall|x2: int| 0 <= x2 < x ==> 1 <= #[trigger] ival[x2] < xl,
                 forall|x2: int| 0 <= x2 < x ==> (#[trigger] elab@[x2] as int) < vecs@.len() && vecs[elab[x2] as int] < 512,
                 forall|x2: int| 0 <= x2 < x ==> #[trigger] ival[x2] == qval(fx@, k as int, vecs[elab[x2] as int] as u16),
@@ -804,6 +838,7 @@ impl IpLeaf {
             }
             let ghost ival0 = ival@;
             ival.push(q);
+            evec.push(v);
             proof {
                 assert(v == vecs@[elab@[x as int] as int]);
                 assert forall|x2: int| 0 <= x2 < x + 1 implies #[trigger] ival[x2] == qval(
@@ -843,6 +878,11 @@ impl IpLeaf {
             fx: Ghost(fx@),
             k: Ghost(k as int),
             hset: Ghost(Set::empty()),
+            hash: 0,
+            evec,
+            split: 0,
+            jobs: Vec::new(),
+            jset: Ghost(Set::empty()),
         };
         proof {
             reveal(IpLeaf::inv);
@@ -855,11 +895,15 @@ impl IpLeaf {
 
     /// Without --complete: the leaves are only counted.  The kernel is that of a trivial target and is not called.
     #[verifier::loop_isolation(false)]
-    pub fn counting(md: &IpModel) -> (lf: IpLeaf)
+    pub fn counting(md: &IpModel, elab: &Vec<u16>, vecs: &Vec<u32>) -> (lf: IpLeaf)
+        requires
+            elab.len() == md.nx,
         ensures
             lf.inv(md),
             !lf.complete,
             lf.hard.len() == 0,
+            lf.split == 0,
+            lf.jobs.len() == 0,
     {
         let mut tt: Vec<u8> = Vec::new();
         for j in 0..729usize
@@ -880,6 +924,16 @@ impl IpLeaf {
         {
             ival.push(1u16);
         }
+        let mut evec: Vec<u32> = Vec::new();
+        for x in 0..nx
+            invariant
+                nx == md.nx,
+                elab.len() == nx,
+                evec.len() == x,
+        {
+            let l = elab[x] as usize;
+            evec.push(if l < vecs.len() { vecs[l] } else { 0 });
+        }
         let lf = IpLeaf {
             kern,
             ival,
@@ -894,11 +948,91 @@ impl IpLeaf {
             fx: Ghost(Seq::empty()),
             k: Ghost(0),
             hset: Ghost(Set::empty()),
+            hash: 0,
+            evec,
+            split: 0,
+            jobs: Vec::new(),
+            jset: Ghost(Set::empty()),
         };
         proof {
             reveal(IpLeaf::inv);
         }
         lf
+    }
+
+    /// The top search of ipenum's --split D, for 0 < D < r: the leaves are not reached, the nodes of depth D are
+    /// listed as jobs.
+    pub fn splitter(md: &IpModel, elab: &Vec<u16>, vecs: &Vec<u32>, split: usize) -> (lf: IpLeaf)
+        requires
+            elab.len() == md.nx,
+            0 < split < md.r,
+        ensures
+            lf.inv(md),
+            !lf.complete,
+            lf.split == split,
+            lf.jobs.len() == 0,
+    {
+        let mut lf = IpLeaf::counting(md, elab, vecs);
+        proof {
+            reveal(IpLeaf::inv);
+        }
+        lf.split = split;
+        proof {
+            reveal(IpLeaf::inv);
+        }
+        lf
+    }
+
+    /// A node of depth D (ipenum's split): its prefix goes to the jobs.
+    #[verifier::loop_isolation(false)]
+    pub fn job(&mut self, md: &IpModel, set: &Vec<u16>)
+        requires
+            old(self).inv(md),
+            old(self).split > 0,
+            set.len() == old(self).split,
+        ensures
+            final(self).inv(md),
+            final(self).same(old(self)),
+            final(self).split == old(self).split,
+            !final(self).complete,
+            final(self).jset@.contains(as_ints(set@)),
+    {
+        proof {
+            reveal(IpLeaf::inv);
+            reveal(IpLeaf::same);
+        }
+        let ghost s = as_ints(set@);
+        let ghost jset0 = self.jset@;
+        let ghost jobs0 = self.jobs@;
+        let n = set.len();
+        let mut h: Vec<u16> = Vec::new();
+        for t in 0..n
+            invariant
+                n == set.len(),
+                h@ == set@.subrange(0, t as int),
+        {
+            h.push(set[t]);
+            proof {
+                assert(h@ =~= set@.subrange(0, t + 1));
+            }
+        }
+        self.jobs.push(h);
+        proof {
+            assert(h@ =~= set@);
+            let n0 = jobs0.len() as int;
+            assert(self.jobs@ == jobs0.push(h));
+            assert(as_ints(self.jobs@[n0]@) == s);
+            assert(jobs_has(self.jobs@, s));
+            assert forall|s2: Seq<int>| #[trigger] jset0.insert(s).contains(s2) implies jobs_has(self.jobs@, s2) by {
+                if s2 != s {
+                    assert(jset0.contains(s2));
+                    assert(jobs_has(jobs0, s2));
+                    let i = choose|i: int| 0 <= i < jobs0.len() && as_ints(#[trigger] jobs0[i]@) == s2;
+                    assert(self.jobs@[i] == jobs0[i]);
+                }
+            }
+            self.jset = Ghost(jset0.insert(s));
+        }
     }
 
     /// ipenum's leaf with --complete: the instance of the leaf (the value of each of its elements), the verified
@@ -912,12 +1046,23 @@ impl IpLeaf {
         ensures
             final(self).inv(md),
             final(self).same(old(self)),
+            final(self).split == old(self).split,
             final(self).complete ==> final(self).done(as_ints(set@)),
     {
         proof {
             reveal(IpLeaf::inv);
             reveal(IpLeaf::same);
         }
+        // ipenum's check value: FNV-1a over the vectors of the labels
+        let mut hv: u64 = 0xcbf29ce484222325;
+        for t in 0..set.len()
+            invariant
+                self.evec.len() == md.nx,
+                forall|t2: int| 0 <= t2 < set.len() ==> (#[trigger] set[t2] as int) < md.nx,
+        {
+            hv = (hv ^ self.evec[set[t] as usize] as u64).wrapping_mul(0x100000001b3);
+        }
+        self.hash = self.hash.wrapping_add(hv);
         if !self.complete {
             return;
         }
@@ -999,10 +1144,12 @@ impl IpLeaf {
     }
 }
 
-/// With the completion search, every leaf reached is refuted or in the hard list.  Opaque, as IpLeaf::inv.
+/// With the completion search, every leaf reached is refuted or in the hard list; with a split, every leaf extends a
+/// job.  Opaque, as IpLeaf::inv.
 #[verifier::opaque]
-pub open spec fn leaves_done(leaves: Set<Seq<int>>, lf: &IpLeaf) -> bool {
-    lf.complete ==> forall|s: Seq<int>| #[trigger] leaves.contains(s) ==> lf.done(s)
+pub open spec fn leaves_done(leaves: ISet<Seq<int>>, lf: &IpLeaf) -> bool {
+    &&& lf.complete ==> forall|s: Seq<int>| #[trigger] leaves.contains(s) ==> lf.done(s)
+    &&& lf.split > 0 ==> forall|s: Seq<int>| #[trigger] leaves.contains(s) ==> lf.in_job(s)
 }
 
 pub proof fn lemma_same_refl(a: &IpLeaf)
@@ -1024,16 +1171,17 @@ pub proof fn lemma_same_trans(a: &IpLeaf, b: &IpLeaf, c: &IpLeaf)
 
 pub proof fn lemma_done_empty(lf: &IpLeaf)
     ensures
-        leaves_done(Set::<Seq<int>>::empty(), lf),
+        leaves_done(ISet::<Seq<int>>::empty(), lf),
 {
     reveal(leaves_done);
 }
 
 /// One more leaf, refuted or in the hard list.
-pub proof fn lemma_done_insert(leaves: Set<Seq<int>>, p: Seq<int>, lf: &IpLeaf)
+pub proof fn lemma_done_insert(leaves: ISet<Seq<int>>, p: Seq<int>, lf: &IpLeaf)
     requires
         leaves_done(leaves, lf),
         lf.complete ==> lf.done(p),
+        lf.split > 0 ==> lf.in_job(p),
     ensures
         leaves_done(leaves.insert(p), lf),
 {
@@ -1045,10 +1193,46 @@ pub proof fn lemma_done_insert(leaves: Set<Seq<int>>, p: Seq<int>, lf: &IpLeaf)
             }
         }
     }
+    if lf.split > 0 {
+        assert forall|s: Seq<int>| #[trigger] leaves.insert(p).contains(s) implies lf.in_job(s) by {
+            if s != p {
+                assert(leaves.contains(s));
+            }
+        }
+    }
+}
+
+/// The sequences that extend p.
+pub open spec fn ext(p: Seq<int>) -> ISet<Seq<int>> {
+    ISet::new(|f: Seq<int>| extends(f, p))
+}
+
+/// A job: every sequence that extends it counts as reached, and extends a job.
+pub proof fn lemma_done_job(leaves: ISet<Seq<int>>, p: Seq<int>, lf0: &IpLeaf, lf1: &IpLeaf)
+    requires
+        leaves_done(leaves, lf0),
+        lf1.same(lf0),
+        lf1.split > 0,
+        !lf1.complete,
+        p.len() == lf1.split,
+        lf1.jset@.contains(p),
+    ensures
+        leaves_done(leaves.union(ext(p)), lf1),
+{
+    reveal(leaves_done);
+    reveal(IpLeaf::same);
+    assert forall|s: Seq<int>| #[trigger] leaves.union(ext(p)).contains(s) implies lf1.in_job(s) by {
+        if leaves.contains(s) {
+            assert(lf0.in_job(s));
+        } else {
+            assert(ext(p).contains(s));
+            assert(extends(s, p));
+        }
+    }
 }
 
 /// A leaf of an earlier state stays done: the target and the values are kept, and the hard list only grows.
-pub proof fn lemma_done_mono(leaves: Set<Seq<int>>, lf0: &IpLeaf, lf1: &IpLeaf)
+pub proof fn lemma_done_mono(leaves: ISet<Seq<int>>, lf0: &IpLeaf, lf1: &IpLeaf)
     requires
         leaves_done(leaves, lf0),
         lf1.same(lf0),
@@ -1065,6 +1249,11 @@ pub proof fn lemma_done_mono(leaves: Set<Seq<int>>, lf0: &IpLeaf, lf1: &IpLeaf)
             }
         }
     }
+    if lf1.split > 0 {
+        assert forall|s: Seq<int>| #[trigger] leaves.contains(s) implies lf1.in_job(s) by {
+            assert(lf0.in_job(s));
+        }
+    }
 }
 
 // ---------------------------------------------------------------- the search with its leaves
@@ -1076,6 +1265,7 @@ pub fn run_search(md: &IpModel, lf: &mut IpLeaf) -> (s: IpSearch)
         md.model_ok(),
         md.group_ok(),
         old(lf).inv(md),
+        old(lf).split == 0,
     ensures
         final(lf).inv(md),
         final(lf).same(old(lf)),

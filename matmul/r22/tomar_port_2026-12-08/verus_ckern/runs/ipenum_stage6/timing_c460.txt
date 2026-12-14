@@ -1,0 +1,10 @@
+# Class 460 split into jobs as in the route (--split 6, his order o_tighta, --complete --E 161,68,10, --maxnodes 1000000), on
+# 10 threads: ipenum (../../../classes/ipenum.rs, rustc -O -C target-cpu=native) and examples/ipenum_v.rs (cargo build
+# --release) in turn, two pairs, by timing_c460.sh, 2026-12-13 16:02:49 to 16:04:50, a TIMED pass in the shared load file
+# (no other job listed; the load before it was 2.37).  /usr/bin/time -l: real s, user s, sys s.  Every run: 3,201 jobs,
+# 10,989,005 nodes, 2,037,189 solutions, check value 68f89886b999e8bd, all refuted, 50,551,201 nodes of the completion
+# search, 1,168,514 solutions with at most one node.
+pair 1 ipenum: nodes 10989005 solutions 2037189 check 68f89886b999e8bd | real 30.03 user 141.05 sys 0.13
+pair 1 verified: nodes 10989005 solutions 2037189 check 68f89886b999e8bd | real 30.23 user 142.29 sys 0.08
+pair 2 ipenum: nodes 10989005 solutions 2037189 check 68f89886b999e8bd | real 30.04 user 143.25 sys 0.12
+pair 2 verified: nodes 10989005 solutions 2037189 check 68f89886b999e8bd | real 30.51 user 145.22 sys 0.12

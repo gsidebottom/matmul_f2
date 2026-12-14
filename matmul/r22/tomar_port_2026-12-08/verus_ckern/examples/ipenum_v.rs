@@ -11,18 +11,46 @@
 // --hard-out FILE gets the leaves that the kernel did not refute, one a line, as the vectors of their labels (as
 // ipenum's --hard-out).  The driver also checks the value of every element against a copy of ipenum's table lt.
 //
+// With --split D (stage 6, 0 < D < r) the search runs as ipenum's: the verified top search (src/ip_job.rs,
+// run_split) lists the nodes of depth D as jobs, and threads (--threads N, or IPENUM_THREADS; 1 by default) take the
+// jobs one at a time, each thread with its own search, kernel and hard list.  Each job is run by the verified
+// run_job, which keeps the depths that the job shares with the thread's previous job.  --job-stats FILE gets one
+// line a job, as ipenum's job log: "index name nodes leaves check seconds 1 refuted satisfiable over-the-limit
+// kernel-nodes", in the order of the jobs.  With --whole the split search runs on one thread through the verified
+// run_split_search instead, which proves the jobs together cover the search; it writes no job lines.  The threads,
+// the order in which they take the jobs, and the files stay outside the proof.
+//
 // usage: ipenum_v IPFILE [--order FILE | --orbit-order a,b,...] [--check-model] [--build-only]
 //                [--complete --E e1,e2,.. [--maxnodes N] [--hard-out FILE]]
-// output: the size of the model and the time of the build, then the nodes and leaves of the search and its time,
-// and with --complete the counts of the completion search, in ipenum's words.
+//                [--split D [--threads N] [--job-stats FILE] [--whole]]
+// output: the size of the model and the time of the build, then the nodes and leaves of the search, its check
+// value (ipenum's) and its time, and with --complete the counts of the completion search, in ipenum's words.
 use ckern_verified::ip_bits::M256;
 use ckern_verified::ip_build::{build, IpFile};
+use ckern_verified::ip_canon::IpCanon;
+use ckern_verified::ip_job::{run_split, run_split_search};
 use ckern_verified::ip_leaf::{run_search, IpLeaf};
+use ckern_verified::ip_search::IpSearch;
 use ckern_verified::ip_spec::{IpModel, NONE};
 use std::collections::HashMap;
 use std::env;
 use std::fs;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
+
+// What a job gave: ipenum's job line, and the leaves that the kernel did not refute (as elements).
+struct JobRec {
+    index: usize,
+    nodes: u64,
+    leaves: u64,
+    hash: u64,
+    secs: f64,
+    unsat: u64,
+    sat: u64,
+    abort: u64,
+    kn_nodes: u64,
+    hard: Vec<Vec<u16>>,
+}
 
 fn parse_ints<T: std::str::FromStr>(s: &str) -> Vec<T> {
     s.split(|c: char| c.is_whitespace() || c == ',').filter(|t| !t.is_empty()).filter_map(|t| t.parse::<T>().ok()).collect()
@@ -309,6 +337,10 @@ fn main() {
     let mut e_list: Option<Vec<u16>> = None;
     let mut maxnodes = u64::MAX;
     let mut hard_file: Option<String> = None;
+    let mut split = 0usize;
+    let mut threads: usize = env::var("IPENUM_THREADS").ok().and_then(|v| v.parse().ok()).unwrap_or(1);
+    let mut job_file: Option<String> = None;
+    let mut whole = false;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
@@ -335,6 +367,19 @@ fn main() {
                 i += 1;
                 hard_file = Some(args[i].clone());
             }
+            "--split" => {
+                i += 1;
+                split = args[i].parse().expect("bad --split");
+            }
+            "--threads" => {
+                i += 1;
+                threads = args[i].parse().expect("bad --threads");
+            }
+            "--job-stats" => {
+                i += 1;
+                job_file = Some(args[i].clone());
+            }
+            "--whole" => whole = true,
             _ => ip_path = Some(args[i].clone()),
         }
         i += 1;
@@ -402,19 +447,126 @@ fn main() {
         }
         lf
     } else {
-        IpLeaf::counting(&md)
+        IpLeaf::counting(&md, &elab, &vecs)
     };
     let t3 = Instant::now();
-    let s = run_search(&md, &mut lf);
-    println!("verified search: nodes {} leaves {} in {:.3} s", s.nodes, s.nleaves, t3.elapsed().as_secs_f64());
+    // the hard leaves, as elements, and the counts: (nodes, leaves, check, refuted, satisfiable, over, kernel nodes,
+    // at most one node)
+    let mut hard_all: Vec<Vec<u16>> = Vec::new();
+    let counts: (u64, u64, u64, u64, u64, u64, u64, u64);
+    if split == 0 || split >= md.r {
+        // ipenum with --split 0 or D >= r: the top search does all
+        let s = run_search(&md, &mut lf);
+        counts = (s.nodes, s.nleaves, lf.hash, lf.n_unsat, lf.n_sat, lf.n_abort, lf.kn_nodes, lf.n_le1);
+        hard_all = lf.hard.clone();
+    } else if whole {
+        let (st, s, nj) = run_split_search(&md, &elab, &vecs, &mut lf, split);
+        println!("top: {} jobs; the search on one thread (run_split_search)", nj);
+        let nodes = st.nodes.wrapping_sub(nj as u64).wrapping_add(s.nodes);
+        counts = (nodes, s.nleaves, lf.hash, lf.n_unsat, lf.n_sat, lf.n_abort, lf.kn_nodes, lf.n_le1);
+        hard_all = lf.hard.clone();
+    } else {
+        let mut tl = IpLeaf::splitter(&md, &elab, &vecs, split);
+        let top = run_split(&md, &mut tl);
+        let jobs = std::mem::take(&mut tl.jobs);
+        let njobs = jobs.len();
+        // the root of each job is counted when the job runs (as ipenum)
+        let top_nodes = top.nodes.wrapping_sub(njobs as u64);
+        eprintln!("top: {} jobs, {} nodes above them; {:.1} s", njobs, top_nodes, t3.elapsed().as_secs_f64());
+        let next = AtomicUsize::new(0);
+        let e = e_list.clone().unwrap_or_default();
+        let nth = threads.max(1);
+        let outs: Vec<(Vec<JobRec>, usize, u64)> = std::thread::scope(|sc| {
+            let mut hs = Vec::new();
+            for _ in 0..nth {
+                let (mdr, elabr, vecsr, er, jr, nr) = (&md, &elab, &vecs, &e, &jobs, &next);
+                hs.push(sc.spawn(move || {
+                    let mut s = IpSearch::new(mdr);
+                    let mut cn = IpCanon::new(mdr);
+                    let mut lf = if complete {
+                        IpLeaf::new(mdr, elabr, vecsr, er, maxnodes).expect("the leaf setup was accepted once")
+                    } else {
+                        IpLeaf::counting(mdr, elabr, vecsr)
+                    };
+                    let mut per: Vec<JobRec> = Vec::new();
+                    let mut not_nodes = 0usize;
+                    loop {
+                        let j = nr.fetch_add(1, Ordering::Relaxed);
+                        if j >= jr.len() {
+                            break;
+                        }
+                        let tj = Instant::now();
+                        let (n0, l0, h0) = (s.nodes, s.nleaves, lf.hash);
+                        let (u0, s0, a0, k0, hl0) = (lf.n_unsat, lf.n_sat, lf.n_abort, lf.kn_nodes, lf.hard.len());
+                        if !s.run_job(mdr, &mut cn, &mut lf, &jr[j]) {
+                            not_nodes += 1;
+                        }
+                        per.push(JobRec {
+                            index: j,
+                            nodes: s.nodes.wrapping_sub(n0),
+                            leaves: s.nleaves.wrapping_sub(l0),
+                            hash: lf.hash.wrapping_sub(h0),
+                            secs: tj.elapsed().as_secs_f64(),
+                            unsat: lf.n_unsat - u0,
+                            sat: lf.n_sat - s0,
+                            abort: lf.n_abort - a0,
+                            kn_nodes: lf.kn_nodes.wrapping_sub(k0),
+                            hard: lf.hard[hl0..].to_vec(),
+                        });
+                    }
+                    (per, not_nodes, lf.n_le1)
+                }));
+            }
+            hs.into_iter().map(|h| h.join().unwrap()).collect()
+        });
+        let mut per_all: Vec<JobRec> = Vec::new();
+        let mut not_nodes = 0usize;
+        let mut le1 = 0u64;
+        for (per, nn, l1) in outs {
+            per_all.extend(per);
+            not_nodes += nn;
+            le1 += l1;
+        }
+        per_all.sort_by_key(|p| p.index);
+        assert!(per_all.len() == njobs && per_all.iter().enumerate().all(|(k, p)| p.index == k), "a job was not run once");
+        let (mut nodes, mut leaves, mut hash) = (top_nodes, 0u64, 0u64);
+        let (mut un, mut sa, mut ab, mut kn) = (0u64, 0u64, 0u64, 0u64);
+        let mut log = String::new();
+        let secs: f64 = per_all.iter().map(|p| p.secs).sum();
+        for p in per_all.iter() {
+            nodes = nodes.wrapping_add(p.nodes);
+            leaves += p.leaves;
+            hash = hash.wrapping_add(p.hash);
+            un += p.unsat;
+            sa += p.sat;
+            ab += p.abort;
+            kn = kn.wrapping_add(p.kn_nodes);
+            hard_all.extend(p.hard.iter().cloned());
+            log.push_str(&format!(
+                "{} {} {} {} {:016x} {:.3} 1 {} {} {} {}\n",
+                p.index, p.index, p.nodes, p.leaves, p.hash, p.secs, p.unsat, p.sat, p.abort, p.kn_nodes
+            ));
+        }
+        println!("jobs: {} in all, {} run once each on {} threads; seconds on their threads {:.1}", njobs, per_all.len(), nth, secs);
+        if not_nodes > 0 {
+            println!("      {} prefixes are not nodes of this search", not_nodes);
+        }
+        if let Some(jf) = &job_file {
+            fs::write(jf, log).expect("cannot write the job file");
+        }
+        counts = (nodes, leaves, hash, un, sa, ab, kn, le1);
+    }
+    let (nodes, leaves, hash, un, sa, ab, kn, le1) = counts;
+    println!("verified search: nodes {} leaves {} in {:.3} s", nodes, leaves, t3.elapsed().as_secs_f64());
+    println!("check value {:016x}", hash);
     if complete {
         println!(
             "verified completion search on every solution: {} refuted, {} SATISFIABLE, {} over the node limit; {} nodes; {} with at most one node",
-            lf.n_unsat, lf.n_sat, lf.n_abort, lf.kn_nodes, lf.n_le1
+            un, sa, ab, kn, le1
         );
         if let Some(hf) = hard_file {
             let mut out = String::new();
-            for h in lf.hard.iter() {
+            for h in hard_all.iter() {
                 let line: Vec<String> = h.iter().map(|&x| vecs[elab[x as usize] as usize].to_string()).collect();
                 out.push_str(&line.join(","));
                 out.push('\n');
