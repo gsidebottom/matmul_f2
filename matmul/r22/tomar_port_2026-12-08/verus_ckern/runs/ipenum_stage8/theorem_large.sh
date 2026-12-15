@@ -11,8 +11,9 @@
 # no TOTAL line (the route stopped that run to split its last job by hand, classes/runs/full/j639), so its
 # reference comes from its job log: the nodes of the top search (--jobs-only, less the roots of the jobs) plus the
 # nodes of the jobs, and the wrapping sum of the check values of the jobs.  In the 20 classes with a TOTAL line,
-# these sums equal the TOTAL line (nodes_check.sh).  A log of the builds before the final driver has no check value;
-# for those, nodes_check.sh compares the nodes.
+# these sums equal the TOTAL line (nodes_check.sh for the nodes, ../ipenum_entry/check_values.sh for the check
+# values).  A log of the builds before the final driver has no check value; for those, nodes_check.sh compares the
+# nodes.
 #   bash theorem_large.sh [TH]   TH threads (default 13); ONLY="420 460" restricts the run; ORDER="..." sets the order;
 #                                MODE=rr gives each thread a fixed share of the jobs (--round-robin; then use about four
 #                                times as many threads as cores, under nice); the default takes the jobs from a shared

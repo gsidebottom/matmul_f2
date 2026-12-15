@@ -15,6 +15,36 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **STEP 3, THE ENTRY POINT: THE 21 LARGE CLASSES PROVED THROUGH IT, SO
+  ONE BUILD PROVED ALL 88 IPS OF PARTS 2 TO 4 (2026-12-15, 02:36;
+  matmul_f2 session)**: The second part of
+  verus_ckern/runs/ipenum_entry/run_all.sh ran from 15:15:04 on
+  2026-12-14 to 02:36:21: the 21 large classes, one at a time, the
+  smallest first, 14 threads at nice 10, the jobs from the shared
+  counter, with the build of the sources of 87cf44a (923 items). 21 of
+  21 PROVED (theorem_large.log). In all 21, five counts equal the
+  route's records (the leaves, the leaves refuted inside the node limit,
+  no satisfiable leaf, the leaves over the limit, the nodes of the
+  completion search), and the nodes of the search and the check value
+  equal ipenum's: the TOTAL line of its route log in 20 classes, and the
+  sums over its job log in class 487, whose route log has no TOTAL line.
+  check_values.sh and check_values.txt (new) support that reference: the
+  sum modulo 2^64 of the check values of the jobs equals the check value
+  of the TOTAL line in 20 of 20 classes, and the check value of the
+  entry point's run in 21 of 21. Sums: 6,180,960,325 leaves,
+  6,180,960,269 refuted inside the limit, 56 over it and refuted with
+  the limit 2,000,000,000; 127,772,690,511 nodes of the completion
+  search; 45,035,596,500 nodes of the search; 361 group elements, all
+  passed the verified check; 5,090,907 jobs after 218 heavy jobs were
+  split again. TIME: 11.35 hours on the machine and 153.2 CPU-h (stage
+  8: 12.55 and 152.2; ipenum in the route: 16 and 152.6); classes 485,
+  490 and 487 took 4,952 s, 13,097 s and 13,149 s (stage 8: 5,702 s,
+  13,616 s and 15,695 s). ALL 88 IPS through the entry point, with the
+  first part (theorem_small_point.log): 88 PROVED by one build, 162.1
+  CPU-h (stage 8: 161.3; ipenum in the route: 161.0), 12.4 hours on the
+  machine with one IP at a time. The README section "The entry point"
+  of verus_ckern has the table. No source changed, so no Verus run.
+  Committed and pushed on Greg's "Yes, commit and push" (2026-12-15).
 - **STEP 3, THE ENTRY POINT: ONE VERIFIED CALL WITH NO PRECONDITION
   BUILDS THE MODEL OF AN IP, SETS UP THE LEAF, CHECKS THE GROUP AND RUNS
   THE THEOREM; THE 66 SMALL CLASSES, CLASS 460 AND THE POINT PROVED

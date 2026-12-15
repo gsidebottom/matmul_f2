@@ -1025,7 +1025,8 @@ five counts equal ipenum's:
 
 The check value equals ipenum's for the point, class 460 and the 66
 small classes.  The builds that ran the 21 large classes did not print
-it.
+it.  The runs through the entry point print it for all 88 IPs (see
+"The entry point").
 
 **How the large classes ran** (`runs/ipenum_stage8`).  Each class ran
 alone, with the route's order of the labels and the route's split.  The
@@ -1144,13 +1145,31 @@ class, the search finds no witness, and the theorem is not proved.
 **Effort.**  `ip_entry.rs` has 200 verified lines.  Verus verified it at
 the first run: 923 items, 0 errors.
 
-**Runs** (`runs/ipenum_entry`).  `run_all.sh` runs all 88 IPs of parts 2
-to 4 through the entry point, on 14 threads with the shared counter.
-The 66 small classes, class 460 and the point are done
-(`theorem_small_point.log`), and all 68 are PROVED.  Four results equal
-ipenum's route records in every run: the nodes of the search, the
-leaves, the check value, and the counts of the completion search.
+**Runs** (`runs/ipenum_entry`).  `run_all.sh` ran all 88 IPs of parts 2
+to 4 through the entry point, from 14:14 on 2026-12-14 to 02:36 on
+2026-12-15.  It ran one IP at a time on 14 threads with the shared
+counter, at low priority.  One build ran them all: the build of the
+sources of commit 87cf44a (923 items).  All 88 runs printed PROVED.
 
-The point took 26.5 minutes, against 27.5 minutes for ipenum in the
-route.  The 66 small classes took 34 minutes.  The 21 large classes run
-since 15:15 on 2026-12-14, and their record will be `theorem_large.log`.
+| Part of the route | IPs | Leaves | CPU-hours | Time on the machine | Record |
+|---|---|---|---|---|---|
+| 2: the point | 1 | 7,409,768 | 5.3 | 26.5 minutes | `theorem_small_point.log` |
+| 3: the large classes | 21 | 6,180,960,325 | 153.2 | 11.35 hours | `theorem_large.log` |
+| 4: the small classes | 66 | 16,528,928 | 3.6 | 34 minutes | `theorem_small_point.log` |
+
+**Against ipenum's records from the route.**  Four results equal
+ipenum's in each of the 88 runs: the nodes of the search, the leaves,
+the check value, and the counts of the completion search.  The route's
+log of class 487 has no total, so its job log gives the reference of
+that class.  Its nodes are the nodes of the top search plus the nodes of
+the jobs, as in stage 8.  Its check value is the sum of the check values
+of the jobs, modulo 2^64.
+
+`check_values.txt` supports that reference.  In the other 20 large
+classes, the same sum equals the check value of the route's total.
+
+**Time.**  The 88 runs took 162.1 CPU-hours, against 161.3 in stage 8
+and 161.0 for ipenum in the route.  The 21 large classes took 11.35
+hours on the machine.  They took 12.5 hours in stage 8 and 16 hours for
+ipenum in the route.  The point took 26.5 minutes, against 27.5 minutes
+for ipenum in the route.
