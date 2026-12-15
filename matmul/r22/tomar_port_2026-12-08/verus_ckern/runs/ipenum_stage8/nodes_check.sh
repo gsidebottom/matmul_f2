@@ -13,6 +13,9 @@
 # (the final driver counts them).  For a class with such jobs this script adds them: --jobs-only prints the nodes of
 # the top search and of the searches below the heavy jobs, with and without --refine, and the difference is what the
 # log's count leaves out.
+# The order of a class: classes/runs/full/order_C.chosen holds the path of the order file on the machine of the
+# route's run.  The part of that path after the folder of this port names the same file in any copy of the
+# repository, and ordfile gives it.
 #   WORK=<the logs> bash nodes_check.sh
 # Output: one line a class, then the number of classes whose total equals ipenum's.
 set -u
@@ -20,6 +23,7 @@ R=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$R/../../.." && pwd)
 V=${V:-$P/verus_ckern/target/release/examples/ipenum_v}
 F=$P/classes/runs/full
+ordfile() { echo "$P/$(sed 's|.*tomar_port_2026-12-08/||' "$F/order_$1.chosen")"; }
 REFINE_SECS=${REFINE_SECS:-300}
 n=0
 eq=0
@@ -34,14 +38,14 @@ for log in "$WORK"/c*.log; do
   h=$(grep '^verified search' "$log" | sed 's/.* \([0-9]*\) heavy jobs split again.*/\1/')
   q=$(grep '^verified search' "$log" | sed 's/.*): nodes \([0-9]*\) leaves.*/\1/')
   tot=$(grep -h '^TOTAL' "$F"/c$c.*.log | tail -1 | sed 's/,//g' | awk '{print $6}')
-  a0=$("$V" "$d/ipns" --order "$(cat "$F/order_$c.chosen")" --complete --E "$(awk '{print $1}' "$d/eb")" --theorem \
+  a0=$("$V" "$d/ipns" --order "$(ordfile "$c")" --complete --E "$(awk '{print $1}' "$d/eb")" --theorem \
       --split $sp --threads 2 --jobs-only 2>&1 | grep '^jobs' | sed 's/.*: //')
   nj=$(awk 'END {print NR}' "$F/c$c.jobs")
   js=$(awk '{s += $3} END {printf "%d", s}' "$F/c$c.jobs")
   tj=$((a0 - nj + js))
   extra=0
   if [ "$h" != 0 ]; then
-    a1=$("$V" "$d/ipns" --order "$(cat "$F/order_$c.chosen")" --complete --E "$(awk '{print $1}' "$d/eb")" --theorem \
+    a1=$("$V" "$d/ipns" --order "$(ordfile "$c")" --complete --E "$(awk '{print $1}' "$d/eb")" --theorem \
         --split $sp --threads 2 --jobs-only --refine "$F/c$c.jobs" --refine-secs "$REFINE_SECS" 2>&1 | grep '^jobs' | sed 's/.*: //')
     extra=$((a1 - a0))
   fi

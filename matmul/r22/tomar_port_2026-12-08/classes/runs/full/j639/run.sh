@@ -12,7 +12,10 @@ R=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$R/../../../.." && pwd)
 F=$P/classes/runs/full
 IPD=$P/inputs/e1g/ip/hcap/run/c487
-ORD=$(cat "$F/order_487.chosen")
+# order_487.chosen holds the path of the order file on the machine of the class run.  The part of that path after
+# the folder of this port names the same file in any copy of the repository.  (The run itself read the path as it
+# stands, with ORD=$(cat "$F/order_487.chosen"); this line is of 2026-12-15.)
+ORD=$P/$(sed 's|.*tomar_port_2026-12-08/||' "$F/order_487.chosen")
 echo "start $(date '+%Y-%m-%d %H:%M:%S') threads 13" >> "$R/launches.txt"
 IPENUM_THREADS=13 caffeinate -i /usr/bin/time -l "$F/ipenum_bin" search "$IPD/ipns" --order "$ORD" --prefixes "$R/j639_d9.txt" \
     --complete --E 84,10 --maxnodes 1000000 --hard-out "$R/c487_j639.hard" --job-stats "$R/c487_j639.jobs" \

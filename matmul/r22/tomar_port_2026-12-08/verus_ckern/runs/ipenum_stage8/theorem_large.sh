@@ -19,6 +19,9 @@
 #                                times as many threads as cores, under nice); the default takes the jobs from a shared
 #                                counter; SUMMARIZE=1 runs nothing and prints the lines of the logs in $WORK
 # Output: one line a class, then DONE.  The logs go to $WORK.
+# The order of a class: classes/runs/full/order_C.chosen holds the path of the order file on the machine of the
+# route's run.  The part of that path after the folder of this port names the same file in any copy of the
+# repository, and ordfile gives it.
 set -u
 R=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$R/../../.." && pwd)
@@ -30,6 +33,7 @@ RR=""
 [ "$MODE" = rr ] && RR=--round-robin
 WORK=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/ipenum_large.XXXXXX")}
 F=$P/classes/runs/full
+ordfile() { echo "$P/$(sed 's|.*tomar_port_2026-12-08/||' "$F/order_$1.chosen")"; }
 mkdir -p "$WORK" || exit 1
 # the classes, the smallest route time first
 LIST=${ORDER:-$(awk '{for (i = 1; i <= NF; i++) if ($i == "thread-s") print $1, $(i + 1)}' "$F/results.txt" | sort -k2,2 -g | awk '{print $1}')}
@@ -40,7 +44,7 @@ for c in $LIST; do
   case $c in 485|487|490) sp=5;; *) sp=6;; esac
   log=$WORK/c$c.log
   if [ -z "${SUMMARIZE:-}" ]; then
-    /usr/bin/time -p "$V" "$d/ipns" --order "$(cat "$F/order_$c.chosen")" --complete --E "$(awk '{print $1}' "$d/eb")" \
+    /usr/bin/time -p "$V" "$d/ipns" --order "$(ordfile "$c")" --complete --E "$(awk '{print $1}' "$d/eb")" \
         --maxnodes 1000000 --theorem --split "$sp" --threads "$TH" $RR --refine "$F/c$c.jobs" \
         --refine-secs "$REFINE_SECS" > "$log" 2>&1
   fi
@@ -60,7 +64,7 @@ for c in $LIST; do
     vt=$(grep '^verified search on' "$log" | sed 's/[;,()]//g' | awk '{for (i = 1; i <= NF; i++) { if ($i == "nodes" && n == "") n = $(i + 1); if ($i == "value") h = $(i + 1) } print n, h}')
     rt=$(grep -h '^TOTAL' "$F"/c$c.*.log 2>/dev/null | tail -1 | sed 's/,//g' | awk '{print $6, $11}')
     if [ -z "$rt" ]; then
-      a0=$("$V" "$d/ipns" --order "$(cat "$F/order_$c.chosen")" --complete --E "$(awk '{print $1}' "$d/eb")" --theorem \
+      a0=$("$V" "$d/ipns" --order "$(ordfile "$c")" --complete --E "$(awk '{print $1}' "$d/eb")" --theorem \
           --split "$sp" --threads 2 --jobs-only 2>&1 | grep '^jobs' | sed 's/.*: //')
       rt=$(python3 -c 'import sys
 s = 0; n = 0; k = 0

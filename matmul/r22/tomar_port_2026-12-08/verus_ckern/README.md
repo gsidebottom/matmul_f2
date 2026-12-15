@@ -1173,3 +1173,71 @@ and 161.0 for ipenum in the route.  The 21 large classes took 11.35
 hours on the machine.  They took 12.5 hours in stage 8 and 16 hours for
 ipenum in the route.  The point took 26.5 minutes, against 27.5 minutes
 for ipenum in the route.
+
+### The run scripts work from any copy (2026-12-15)
+
+Greg: "Yes, change the five scripts and test them".
+
+**The defect.**  An order record of the route,
+`../classes/runs/full/order_C.chosen`, holds the path of the order file
+of class C.  It is the path on the machine of the route's run.  Four scripts gave that path to the programs as it stands.
+So they ran only in that folder of that machine:
+- `runs/ipenum_stage7/group_all.sh`;
+
+- `runs/ipenum_stage8/theorem_large.sh`, which
+  `runs/ipenum_entry/run_all.sh` also runs;
+
+- `runs/ipenum_stage8/nodes_check.sh`;
+
+- `../classes/runs/full/j639/run.sh`, the run of job 639 of class 487 in
+  parts.
+
+A fifth script reads these records, `runs/ipenum_stage4/compare.sh`.  It
+already mapped the path, so it needed no change.
+
+**The change.**  Each of the four scripts now takes the part of the
+recorded path after the folder of this port.  That part names the same
+file in any copy of the repository.  The order records are unchanged.
+For 16 classes the order file is a file of this repository.  For the
+other 5 it is Tomar's order file under `inputs/`.
+
+**The test** (`runs/any_copy/test.sh`, `test.txt`).  It runs the five
+scripts in three places:
+- the repository itself;
+
+- a clone at another path, with the records as they are;
+
+- a clone whose order records name a folder that does not exist.  That
+  is the state of a reader's machine.
+
+Each result is compared with a committed record.  In the third place,
+the four scripts of the commit before the change are the control.
+
+All 20 checks passed:
+- **The theorem on class 460:** PROVED in the three places, with the
+  line of `runs/ipenum_entry/theorem_large.log`.  In the first clone it
+  ran through `run_all.sh`.
+
+- **The node check** on those logs: equal to its record.  The check of
+  the check values passes on the log of the first clone.
+
+- **The group check on all 88 files:** equal to the record of stage 7
+  in the three places.
+
+- **The models of all 88 IPs** (`compare.sh models`): equal to the
+  record of stage 4 in the three places.
+
+- **Job 639 of class 487:** in both clones the script reads its 6,050
+  finished parts back and gives the route's total.  Without its job log
+  it searches.  The test stopped it after 25 s, and the 33 parts that it
+  had finished equal the route's lines.
+
+- **The controls:** in the third place, each of the four old scripts
+  fails.  The programs cannot read the order file.
+
+The script `j639/run.sh` writes into its own folder, so the test runs it
+in the clones only.
+
+**What a clone needs.**  The test gives the clones what a reader
+provides: the inputs, the job log of class 460 from its compressed copy,
+and the two programs.

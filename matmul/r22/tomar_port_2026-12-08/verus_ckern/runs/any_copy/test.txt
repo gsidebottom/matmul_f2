@@ -1,0 +1,30 @@
+# test.sh 10 (2026-12-15, 08:29:37 to 08:33:02), under nice 10, with the driver of the sources of 87cf44a and the
+# ipenum binary of the class run.  The lines are those of the script.  "here" is the repository, "copy" a clone at
+# another path, "moved" a clone whose order records name a folder that does not exist; the control is the four
+# scripts of 57f1a15, the commit before the change.
+# 20 of 20 checks passed.  The search of the last j639 line ran for 25 s, so the number of its parts depends on the
+# machine.
+start 2026-12-15 08:29:37; the scripts of the test: 57f1a15 with the changes of the working tree; the control: 57f1a15
+moved: 21 of 21 order records name a file that does not exist
+here: theorem_large.sh on class 460 against ../ipenum_entry/theorem_large.log: ok (1 PROVED)
+here: nodes_check.sh on that log against ../ipenum_stage8/nodes_check.txt: ok
+copy: run_all.sh, the large part on class 460: ok (1 PROVED)
+copy: nodes_check.sh on that log: ok
+copy: check_values.sh on that log: ok
+moved: theorem_large.sh on class 460: ok (1 PROVED)
+moved: nodes_check.sh on that log: ok
+control, moved: the theorem_large.sh of 57f1a15 proves nothing: ok (1 order file not read)
+control, moved: the nodes_check.sh of 57f1a15 gets another sum of the top search and the jobs: ok
+here: ../ipenum_stage4/compare.sh models against its record compare_models.log: ok (88 models equal to ipenum's)
+copy: ../ipenum_stage4/compare.sh models against its record compare_models.log: ok (88 models equal to ipenum's)
+moved: ../ipenum_stage4/compare.sh models against its record compare_models.log: ok (88 models equal to ipenum's)
+copy: j639/run.sh reads its 6,050 finished parts back and gives the route's total: ok (ended by itself; 1 line with 6050 finished before)
+control, moved: the j639/run.sh of 57f1a15 cannot read the order file: ok (ended by itself)
+moved: j639/run.sh reads its finished parts back and gives the route's total: ok (ended by itself)
+moved: j639/run.sh without its job log searches, and its parts equal the route's lines but for the seconds: ok (searching after 25 s, stopped; 33 parts finished, 33 equal, 2356175 nodes)
+here: group_all.sh on all 88 files against ../ipenum_stage7/group_all.log: ok (88 lines)
+copy: group_all.sh on all 88 files against ../ipenum_stage7/group_all.log: ok (88 lines)
+moved: group_all.sh on all 88 files against ../ipenum_stage7/group_all.log: ok (88 lines)
+control, moved: the group_all.sh of 57f1a15 fails on the 21 large classes only: ok (21 large classes fail, 21 with exit 101, 0 other lines differ)
+20 of 20 checks passed
+DONE 2026-12-15 08:33:02

@@ -27,6 +27,12 @@ nodes below it.  The check value of a job is the wrapping sum of the
 values of its leaves, so the check value of job 639 is the wrapping sum
 over the parts.
 
+The order is the file that `../order_487.chosen` names.  That record
+holds the path on the machine of the class run.  Since 2026-12-15,
+`run.sh` takes the part of that path after the folder of this port.  So
+it works from any copy of the repository, and
+`verus_ckern/runs/any_copy` has the test.
+
 ## The check on finished jobs (`check_on_finished_jobs.txt`)
 
 Jobs 637, 636, 649 and 642 of the class run were cut the same way at

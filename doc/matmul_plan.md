@@ -15,6 +15,51 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE RUN SCRIPTS OF STEP 3 WORK FROM ANY COPY OF THE REPOSITORY; THE
+  HOME-FOLDER PATHS IN THE OLDER RECORDS STAY (2026-12-15, 08:34;
+  matmul_f2 session)**: After the push of 57f1a15 I told Greg that about
+  400 lines of older records and scripts hold the home-folder path.
+  Greg: "what should we do about" them? FACTS: 401 lines (443 places) in
+  122 tracked files; only the short user name and folder names (the
+  repository, Tomar's clone, logic, the Verus and Lean tools); no
+  address, no machine name, no secret in any tracked file; the top
+  README already says that the scripts under runs/ are records and hold
+  the paths of the machine. MY ANSWER: no rewrite of the history (every
+  commit hash that the documents cite would change, for a name that the
+  account and the commits show), the 95 log and result files stay, and
+  one real defect gets a fix. THE DEFECT: the 21 order records
+  matmul/r22/tomar_port_2026-12-08/classes/runs/full/order_C.chosen hold
+  the absolute path of the chosen order file, and four scripts gave it
+  to the programs as it stands, so they ran only in this folder of this
+  machine: classes/runs/full/j639/run.sh and, in verus_ckern/runs,
+  ipenum_stage7/group_all.sh, ipenum_stage8/theorem_large.sh (also run
+  by ipenum_entry/run_all.sh) and ipenum_stage8/nodes_check.sh. Greg:
+  "Yes, change the five scripts and test them". A fifth reader,
+  ipenum_stage4/compare.sh, already mapped the path; I had counted it
+  before reading it, so four scripts changed. THE CHANGE: each takes the
+  part of the recorded path after the folder of the port, which names
+  the same file in any copy (16 order files are files of the repository,
+  5 are Tomar's o_tighta under inputs/); the order records are
+  unchanged. THE TEST (verus_ckern/runs/any_copy/test.sh, test.txt): the
+  five scripts in the repository, in a clone at another path, and in a
+  clone whose order records name a folder that does not exist (a
+  reader's machine), each result against a committed record; the four
+  scripts of 57f1a15 are the control in the third place. 20 of 20 checks
+  passed: class 460 PROVED in the three places with the line of
+  ipenum_entry/theorem_large.log (in the first clone through
+  run_all.sh); the node check; the group check on all 88 files; the
+  models of all 88 IPs; j639/run.sh reads its 6,050 finished parts back
+  with the route's total and, without its job log, searches (stopped
+  after 25 s, 33 parts equal to the route's lines); the four old scripts
+  fail, because the programs cannot read the order file. A first pass
+  from the scratchpad stopped the helper process of caffeinate instead
+  of the search, which then ran on in a clone until I stopped it by its
+  PID after 3.4 minutes (218 parts, all equal); the test of the
+  repository stops the descendant that runs ipenum_bin. ALSO TOLD GREG,
+  his call, nothing changed: three load records of the Lean session
+  (leancal/runs/time_*/load.txt) name the apps that were open on the
+  machine, names only. No source changed, so no Verus run. Committed and
+  pushed on Greg's "Yes, commit and push" (2026-12-15).
 - **STEP 3, THE ENTRY POINT: THE 21 LARGE CLASSES PROVED THROUGH IT, SO
   ONE BUILD PROVED ALL 88 IPS OF PARTS 2 TO 4 (2026-12-15, 02:36;
   matmul_f2 session)**: The second part of
