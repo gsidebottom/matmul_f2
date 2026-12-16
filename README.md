@@ -184,7 +184,10 @@ It is not a proof.
 - In the run without the line cap, his count covers only the sets that
   respect the line cap, 16% of the final sets.
 - The mathematics of his paper and the table of Rudich and Rousseau are
-  taken as given.
+  taken as given. That includes his Corollary 4.6 on the ranks of the
+  first factors, which the search of case II uses as his search does
+  (`admis --typecut`). The corollary rests on a computation of his
+  (Proposition 4.5) that these programs do not repeat.
 
 ## Layout
 

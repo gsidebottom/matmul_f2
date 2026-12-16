@@ -3,7 +3,10 @@
 //!
 //! - `reduction` (open): every decomposition of <3,3,3> with at most 22 terms, none with a zero factor, gives a
 //!   completion of an instance of one of the five parts of the route.  It holds the mathematics of Tomar's paper and
-//!   the completeness of the enumerations of the route's programs.
+//!   the completeness of the enumerations of the route's programs.  Since 2026-12-15, reduce.rs proves the rank
+//!   bound from smaller premises in its place (`theorem_reduction`; stages R1 to R4 of PLAN_reduction.md): the
+//!   table of Rudich and Rousseau, the types that Tomar's Corollary 4.6 excludes, the completeness of the search
+//!   for the admissible sets, and premise 2 for the sets that the search lists.
 //! - `refuted`, one for each part (open for the programs, proved for each instance): no instance of the part has a
 //!   completion.  `Kern::solve` proves it for each instance it refutes, and `refute_all` for a list of instances.
 //!   That the programs gave every instance of a part to the kernel is not proved.  For parts 2 to 4, whose instances
@@ -107,8 +110,11 @@ pub open spec fn nparts() -> int {
 /// gives a completion of an instance of some part.  This premise holds the mathematics of Tomar's paper: the classes
 /// of Rudich and Rousseau's table with their lower bounds, the capacities those bounds give, and the cases I, I' and
 /// II.  His Lean development checks it for his route, with the line cap and the L479 tier
-/// (R22B.FinalRun.rankGe23_of); this route searches case II without the line cap and uses no L479 tier.  The premise
-/// also holds the completeness of the enumerations of admis, the two ipenum programs and decode_lean_ip.py.
+/// (R22B.FinalRun.rankGe23_of); this route searches case II without the line cap and uses no L479 tier.  Its search
+/// of case II does use the types of his Corollary 4.6 (admis --typecut): it drops a set with 14 or more matrices of
+/// rank one whose numbers of matrices of rank two and three have an excluded type.  This route does not prove that
+/// corollary again; reduce.rs names it as the premise `types_ok`.  The premise also holds the completeness of the
+/// enumerations of admis, the two ipenum programs and decode_lean_ip.py.
 pub open spec fn reduction(parts: spec_fn(int) -> Set<(Seq<u16>, Seq<u16>)>) -> bool {
     forall|ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u16>, r: int|
         is_mm3(ts) && 0 <= r <= 22 && #[trigger] decomp_of(ts, a, b, c, r) && nonzero_terms(a, b, c, r) ==> exists|

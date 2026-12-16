@@ -1,0 +1,1 @@
+points: 511 points; (class, points) [(492, 49), (493, 294), (494, 168)]; without a class 0

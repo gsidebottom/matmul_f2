@@ -1,0 +1,12 @@
+M1 theorem_reduction without the bound of the points: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+M2 theorem_closure without distinct entries of the list: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 2 previous errors
+M3 lemma_cap_transport without a one-to-one P: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 2 previous errors
+M4 lemma_inj_count without a one-to-one map: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 2 previous errors
+M5 theorem_reduction without the premise that no listed sequence has a completion: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+M12 theorem_reduction without the premise on the types: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+M6 closure_class that passes every closure test: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+M7 closure_class with a capacity of a sub-list that is one too small: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+M8 list_cap that accepts a row with neither reason: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+M9 points_check with the bound 20: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+M10 kept_check that skips the rows: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+M11 reduction_check without the points: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error

@@ -15,6 +15,78 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **PREMISE 1, STAGES R3 AND R4: THE LADDER OF CLASS RAISES AND THE MAIN
+  THEOREM; PREMISE 1 NOW RESTS ON RR'S TABLE, TOMAR'S TYPES AND THE
+  COMPLETENESS OF THE SEARCH (2026-12-15 evening and 2026-12-16 morning;
+  matmul_f2 session)**: Greg: "Yes, commit and push both, then start
+  stage R3". THE DATA: Tomar's class table decoded
+  (classes/decode_class_table.py, class_table.tsv): 496 classes with a
+  representative, his bound and RR's; 111 raised; each of the 87 class
+  IPs has E = the representative and R + 1 = the table's bound.
+  classes/rowcls.rs (not verified) finds, for every row of a capacity
+  table, its class and a group element onto the representative: all
+  3,781,613 kept rows (8 s) and all 595,806 rows of the 88 IPs; every
+  capacity agrees with the class table, but for 40,992 kept rows of
+  five classes (363, 375, 400, 409, 452, capacities 3, 4, 2, 3, 1):
+  Tomar's closure classes. `rowcls mono` finds his 23 monotone classes,
+  each with his larger class. STAGE R3 (src/ladder.rs, 35 items): the
+  premise RR (Ladder::rr_ok: every representative has RR's bound);
+  row_bound (a class and a symmetry give a row its bound: sym_tables,
+  maps_onto, lemma_lb_transport); rows_bounded (the rows of an IP,
+  row_mask); raise (check_raise, the rows, E = the representative,
+  ip_prove, theorem_raise); mono (lemma_lb_sub: a bound of a subspace
+  is a bound of every subspace inside). RUNS (runs/ladder): the dry
+  run with the table's bounds: 88 of 88 IPs with every row bounded, and
+  3,740,621 kept rows; THE LADDER FROM RR'S BOUNDS ON THE SMALL
+  CLASSES: 66 classes RAISED by their IPs (21 of dimension 5, then 36
+  of dimension 4, then 9 of dimension 3) and 22 by monotonicity, 0
+  steps failed, all 88 at the bound of Tomar's table; class 245 goes
+  from RR's 16 to 18 in one step; in all 66 runs the nodes, leaves,
+  check value and kernel counts equal the record of the entry point
+  (compare.py); 56.5 minutes on 12 threads and 3.32 CPU-hours (the
+  run of 2026-12-16 from the final build; a run of 2026-12-15 from an
+  earlier build gave the same lines). STAGE R4 (src/reduce.rs 19 items,
+  src/reduce_run.rs 13 items): cap_ok (capacities for distinct first
+  factors), lemma_distinct (from the bound 21 of the points; Tomar's
+  Corollary 3.2), lemma_cap_transport, theorem_closure (the closure
+  classes, by a pigeonhole lemma), theorem_reduction: rank_ge_23 from
+  the points, the kept rows, a table of symmetries, the premise on the
+  types, and two premises on the search: admis_complete (every
+  admissible sequence has a symmetry whose image is listed) and
+  listed_refuted (premise 2 for parts 0 and 1). At run time
+  (runs/reduce), with the table's bounds: the 56,448 symmetries, the
+  five closure classes, the 511 points and the 3,781,613 kept rows are
+  checked in 6 s and reduction_check returns true. THE TYPE CONDITION:
+  Tomar's Definition 6.1 has it in case II (condition (c), his
+  Corollary 4.6), and the route's search of case II has it too (admis
+  --typecut, 295,465 subtrees cut; cases I and I' ran without it). So
+  the route differs from his search by the line cap only, as written.
+  But the route does not repeat the computation behind that corollary
+  (his Proposition 4.5), and the lists of what premise 1 rests on did
+  not name it. My first `admissible` lacked it; now it has the flag tc,
+  and types_ok is a premise. The comments of top.rs and the top README
+  name it now; the paper (a fork's file) does not yet. Verus: 1,081
+  verified, 0 errors (1,014 before); 21 negative controls rejected (9
+  for the ladder, 12 for the reduction), on the final code. A
+  CORRECTION: I had cited the types as Corollary 4.7 and the distinct
+  first factors as Corollary 3.3 (the second in PLAN_reduction.md of
+  32fa979); they are 4.6 and 3.2 in paper/main.pdf of his repository.
+  NOT DONE: the raises of the 21 large classes, of the point and of
+  class 479 in the ladder (they need the 158 CPU-hours of their IPs:
+  stage R6); one verified call for the whole ladder (now the driver
+  calls the steps); the premise RR is in the kernel's form, and its
+  match with RR's Lean statement is on paper. AN EXPERIMENT FOR R5
+  (scratch): the search at rank 22 of case I as an IP of the zero
+  subspace (511 labels, the kept rows, the group of 56,448) through
+  ipenum built for 512 elements: 6,975,195 nodes and 20,880 solutions,
+  the nodes and sets of admis, in 303 CPU-seconds (admis: 102 to 147).
+  With the rows of the five closure classes at their class capacity:
+  50,213,329 nodes. So the main search is one more IP, node for node in
+  case I, and R5 can start from the verified IP search, widened to 512
+  elements. Its cost on case II, where admis has a two-row bound and
+  merged rows in the rank-one phase, is not measured. Committed with
+  this entry on Greg's "Yes, commit and push, then start stage R5".
+
 - **THE PAPER, REVISED: THE DEFINITIONS THAT A PERSON MUST READ, AN
   APPENDIX WITH THE STATEMENT OF THE RANK BOUND, CODE IN EDITOR COLORS,
   AND A SCHEME WITH 11 TERMS FOR <2,2,3> (2026-12-16, 08:36; a session

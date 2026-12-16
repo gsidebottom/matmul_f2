@@ -1,0 +1,8 @@
+reduce: the premise on the bounds is the bound of Tomar's table for each of the 496 classes
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors
+closure class 363 (dimension 4): HAS the capacity 3 at 22 terms, from 50 subspaces inside (22 minus the bound of the class is 5)
+closure class 375 (dimension 4): HAS the capacity 4 at 22 terms, from 50 subspaces inside (22 minus the bound of the class is 5)
+closure class 400 (dimension 4): HAS the capacity 2 at 22 terms, from 50 subspaces inside (22 minus the bound of the class is 4)
+closure class 409 (dimension 4): HAS the capacity 3 at 22 terms, from 50 subspaces inside (22 minus the bound of the class is 5)
+closure class 452 (dimension 3): HAS the capacity 1 at 22 terms, from 7 subspaces inside (22 minus the bound of the class is 4)
+reduction: 3781613 rows of the kept table and 511 points: CHECKED: with the premise on the bounds, the premise on the types (no decomposition into 22 terms has a type that Tomar's Corollary 4.6 excludes), the completeness of the search for the admissible sets on this table and group with the type condition in case II, and no listed set with a completion, <3,3,3> has no decomposition with 22 terms or fewer

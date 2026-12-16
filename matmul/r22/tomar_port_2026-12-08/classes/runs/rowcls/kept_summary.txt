@@ -1,0 +1,7 @@
+kept: 3781613 rows, 231 classes, 0 without a class
+bound 22 - capacity: at most RR's bound for 2278167 rows; above RR's and at most the table's (a raise) for 1462454; above the table's bound for 40992; below the table's bound for 35280
+  class 363 (dim 4, RR 17, table 17): 18816 rows with capacity 3 need the bound 19
+  class 375 (dim 4, RR 17, table 17): 9408 rows with capacity 4 need the bound 18
+  class 400 (dim 4, RR 18, table 18): 9408 rows with capacity 2 need the bound 20
+  class 409 (dim 4, RR 17, table 17): 2688 rows with capacity 3 need the bound 19
+  class 452 (dim 3, RR 18, table 18): 672 rows with capacity 1 need the bound 21

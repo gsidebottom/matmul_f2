@@ -393,3 +393,66 @@ the last five runs, a job of another session used one core
 node limit.  Since 2026-12-12 it also prints each scheme that it finds,
 with two checks (../kernel/README.md, section "Printing a found
 scheme").
+
+## The class of every row (`rowcls.rs`, `class_table.tsv`, 2026-12-15)
+
+Stage R3 of the proof of premise 1 (`../verus_ckern/PLAN_reduction.md`)
+needs, for every row of a capacity table, a reason for its capacity.
+A row is a subspace U of the 3x3 matrices with a capacity.  Its reason is
+the class c of U in Wang's table of 496 classes, and a group element g
+with g(U) = K_c, the representative of the class: then a bound of the
+class is a bound of U.  Tomar's Lean row table holds the same two things
+for each row (lean/RT/Defs.lean of rank333-f2).  Here a separate
+program finds them, and the verified ladder checks them
+(`../verus_ckern/src/ladder.rs`).
+
+**The class table** (`decode_class_table.py`, `class_table.tsv`).  His
+Lean development holds the table of the search at rank 22 as one number
+(RT.K3eD_Cls.CL): for each class, functionals that span the annihilator
+of the representative, and his bound.  The decoder writes one line a
+class, with the bound of Rudich and Rousseau (HC/RRData.lean) beside it.
+- 496 classes: 1, 3, 14, 68, 162, 162, 68, 14, 3 and 1 of dimension 0
+  to 9.
+- 111 classes have a bound above RR's.  They are his 111 raised classes
+  (HC/Asm.lean), and the bounds equal those of his route table for the
+  110 classes that it lists.
+- For each of the 87 class IPs here, the span of the vectors of `eb` is
+  the representative of its class, and the table's bound is R + 1.  The
+  point's E, {0, 1}, is the representative of class 492.
+
+**The search** (`rowcls.rs`, not verified).  For a subspace U it tries
+the classes with the dimension and the rank counts of U.  It takes an
+element u of U and writes g = h_k s h_u^-1: h_x sends the base matrix of
+the rank of u to x, k is an element of K_c of that rank, and s is in the
+stabilizer of the base matrix (1,152, 192 or 336 elements).  It checks
+each g that it returns from the definition.
+
+**Results** (`run_rowcls.sh`, records in `runs/rowcls/`).
+
+| table | rows | with a class | classes | bound at most RR's | needs a raise | above the table's bound |
+|---|---|---|---|---|---|---|
+| kept table of the search at rank 22 | 3,781,613 | all | 231 | 2,278,167 | 1,462,454 | 40,992 |
+| the 88 IPs | 595,806 | all | | 539,013 | 56,793 | 0 |
+
+- The bound that a row needs is 22 minus its capacity in the kept table,
+  and R minus its capacity in an IP.  One row of an IP needs the bound 0.
+- The 40,992 rows above the table's bound are the rows of five classes:
+  363, 375, 400, 409 and 452, with the capacities 3, 4, 2, 3 and 1.  They
+  are the five classes of his paper for which the capacity comes from the
+  capacities of the subspaces inside, for distinct first factors
+  (Section 6.1).  His Lean table calls them the closure classes 496 to
+  500, with the same capacities.  Stage R4 proves them.
+- 29 of the 88 IPs need no raise: all their rows have RR's bound.  The IP
+  of class 487 needs the most, 81 raised classes.
+- `rowcls mono`: 23 raised classes lie in a class of larger dimension
+  with at least their bound.  They are his 23 classes raised by
+  monotonicity, each with the larger class of his route table.  No class
+  with an IP has such a larger class.
+- The search takes 8 s for the kept table on 10 threads (44 CPU-seconds
+  with the read), and 1 s for the largest IP, the point's 417,198 rows.
+- `rowcls points` and `rowcls closure` write the witnesses of stage R4.
+  The 511 points: 49, 294 and 168 of them in the classes 492, 493 and
+  494.  The closure classes: the lines and planes inside each
+  representative, with their classes.  These are 50 subspaces in each
+  of the four classes of dimension 4 (35 lines and 15 planes), and the
+  7 lines of class 452.

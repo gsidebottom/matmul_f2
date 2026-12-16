@@ -1,0 +1,90 @@
+ladder: the premise is the bound of Rudich and Rousseau for each of the 496 classes
+class 150 (dimension 5): R 16, 65 rows: RAISED: bound 17 (RR 16, table 17); search nodes 3365 leaves 462 check value d6a1f01692d7b66e, 462 refuted, 4010028 kernel nodes
+class 159 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 13005 leaves 986 check value ce6369a9fecf9a7e, 985 refuted, 12206073 kernel nodes
+class 185 (dimension 5): R 16, 65 rows: RAISED: bound 17 (RR 16, table 17); search nodes 167484 leaves 57262 check value 7f042899b8c5a04a, 57262 refuted, 31092457 kernel nodes
+class 202 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 13793 leaves 2269 check value 56d3b52c40df65bb, 2269 refuted, 12579203 kernel nodes
+class 203 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 7723 leaves 895 check value 8477cd188eaacdc5, 886 refuted, 17614102 kernel nodes
+class 204 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 11574 leaves 2693 check value 01d58c52c05c81fd, 2684 refuted, 16114488 kernel nodes
+class 205 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 8647 leaves 1174 check value 3993256366bcb200, 1171 refuted, 13436505 kernel nodes
+class 206 (dimension 5): R 16, 65 rows: RAISED: bound 17 (RR 16, table 17); search nodes 23878 leaves 7067 check value 6a01a8e08661f3f5, 7067 refuted, 2008180 kernel nodes
+class 207 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 116769 leaves 29962 check value 33335ec153fa1166, 29953 refuted, 42371900 kernel nodes
+class 212 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 121974 leaves 30887 check value c67b3913f844c55d, 30883 refuted, 76037801 kernel nodes
+class 213 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 240847 leaves 60057 check value 7dcf8b87672c229d, 60049 refuted, 141059124 kernel nodes
+class 218 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 132636 leaves 35174 check value d16e668af231b7a2, 35170 refuted, 74099213 kernel nodes
+class 232 (dimension 5): R 16, 65 rows: RAISED: bound 17 (RR 16, table 17); search nodes 13997 leaves 1644 check value 502815ed2bbce938, 1644 refuted, 594884 kernel nodes
+class 234 (dimension 5): R 16, 65 rows: RAISED: bound 17 (RR 16, table 17); search nodes 42771 leaves 11403 check value 6e6a82de6604d01f, 11403 refuted, 1181111 kernel nodes
+class 236 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 334473 leaves 89383 check value 0d1cfb46572c2ab7, 89374 refuted, 184438759 kernel nodes
+class 237 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 42185 leaves 9943 check value 3c0d35b04b9fdf59, 9940 refuted, 30249476 kernel nodes
+class 239 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 10865 leaves 839 check value b02370520cefadce, 839 refuted, 677504 kernel nodes
+class 242 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 8677 leaves 1298 check value 704fef8fa4400b27, 1298 refuted, 625096 kernel nodes
+class 244 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 6639 leaves 682 check value 6fe595dda63ae672, 682 refuted, 419078 kernel nodes
+class 245 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 16, table 18); search nodes 15354 leaves 2051 check value be3eb8f0aee8b339, 2050 refuted, 1594934 kernel nodes
+class 246 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 22410 leaves 2989 check value 141a16d27c392ef2, 2989 refuted, 1089838 kernel nodes
+class 267 (dimension 4): R 16, 372 rows: RAISED: bound 17 (RR 16, table 17); search nodes 884054 leaves 206230 check value 5d8971d9405853e2, 206230 refuted, 7418896 kernel nodes
+class 279 (dimension 4): R 17, 372 rows: RAISED: bound 18 (RR 17, table 18); search nodes 205514 leaves 15273 check value d7ff140efde30f1d, 15273 refuted, 20673166 kernel nodes
+class 281 (dimension 4): R 16, 372 rows: RAISED: bound 17 (RR 16, table 17); search nodes 16894 leaves 440 check value 8025b108b35906cc, 440 refuted, 52558 kernel nodes
+class 284 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 261008 leaves 55903 check value 31b4829f716db9e5, 55884 refuted, 192590465 kernel nodes
+class 291 (dimension 4): R 17, 372 rows: RAISED: bound 18 (RR 17, table 18); search nodes 206446 leaves 34069 check value 4fab28161d9a18d1, 34069 refuted, 1091249 kernel nodes
+class 292 (dimension 4): R 16, 372 rows: RAISED: bound 17 (RR 16, table 17); search nodes 12608 leaves 516 check value 191ed2250a2cab3e, 516 refuted, 7356 kernel nodes
+class 295 (dimension 4): R 17, 372 rows: RAISED: bound 18 (RR 17, table 18); search nodes 90654 leaves 6888 check value d484600c8828afe8, 6888 refuted, 293859 kernel nodes
+class 297 (dimension 4): R 17, 372 rows: RAISED: bound 18 (RR 17, table 18); search nodes 2621060 leaves 275850 check value bdbba4cf6a88ccf4, 275850 refuted, 19996486 kernel nodes
+class 303 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 21247534 leaves 7351222 check value 534ad2b2a9c1bb46, 7351130 refuted, 2319378675 kernel nodes
+class 304 (dimension 4): R 17, 372 rows: RAISED: bound 18 (RR 17, table 18); search nodes 138881 leaves 17199 check value 9478c7c3c3cafd5b, 17199 refuted, 919036 kernel nodes
+class 311 (dimension 4): R 17, 372 rows: RAISED: bound 18 (RR 17, table 18); search nodes 2128528 leaves 429207 check value 6ea6e6b5a65d6d4d, 429207 refuted, 29590036 kernel nodes
+class 313 (dimension 4): R 17, 372 rows: RAISED: bound 18 (RR 17, table 18); search nodes 199384 leaves 29840 check value 291a6ea17ef33be2, 29840 refuted, 3176272 kernel nodes
+class 321 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 10087867 leaves 3024829 check value 015406bc7b40ea33, 3024792 refuted, 2322161797 kernel nodes
+class 324 (dimension 4): R 16, 372 rows: RAISED: bound 17 (RR 16, table 17); search nodes 31361 leaves 2455 check value 12d41d7b1ed1440d, 2455 refuted, 15500 kernel nodes
+class 334 (dimension 4): R 17, 372 rows: RAISED: bound 18 (RR 17, table 18); search nodes 1770132 leaves 251871 check value 5a026728c50fbd77, 251871 refuted, 8926556 kernel nodes
+class 335 (dimension 4): R 17, 372 rows: RAISED: bound 18 (RR 17, table 18); search nodes 3722707 leaves 737817 check value e090704bf02cf975, 737817 refuted, 16635466 kernel nodes
+class 336 (dimension 4): R 16, 372 rows: RAISED: bound 17 (RR 16, table 17); search nodes 8372 leaves 121 check value 0656c45429a33b03, 121 refuted, 5191 kernel nodes
+class 339 (dimension 4): R 17, 372 rows: RAISED: bound 18 (RR 17, table 18); search nodes 3528361 leaves 780531 check value 862028488da8829d, 780531 refuted, 23359876 kernel nodes
+class 343 (dimension 4): R 17, 372 rows: RAISED: bound 18 (RR 17, table 18); search nodes 7489869 leaves 1609793 check value 0c4e74a711a385ad, 1609793 refuted, 58487021 kernel nodes
+class 361 (dimension 4): R 17, 372 rows: RAISED: bound 18 (RR 17, table 18); search nodes 3492 leaves 223 check value 8d641b3c871f8e65, 223 refuted, 2035 kernel nodes
+class 378 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 28578 leaves 2866 check value f3a3e32c6fa6a581, 2866 refuted, 8315480 kernel nodes
+class 379 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 7062 leaves 590 check value 57a786835c87a78c, 590 refuted, 245116 kernel nodes
+class 382 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 304829 leaves 55838 check value 360995a35d22cfa7, 55838 refuted, 19405959 kernel nodes
+class 384 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 1793437 leaves 363771 check value 647d955f832bd764, 363771 refuted, 36770919 kernel nodes
+class 386 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 158797 leaves 41247 check value 998fd0d653347e69, 41247 refuted, 5371451 kernel nodes
+class 387 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 267075 leaves 59079 check value c98eee8e4121bca2, 59079 refuted, 4796808 kernel nodes
+class 390 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 422097 leaves 93385 check value 59ec77a1f3c77aea, 93385 refuted, 12730609 kernel nodes
+class 392 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 177551 leaves 43985 check value d7ff3bdf85fd7beb, 43985 refuted, 10405346 kernel nodes
+class 394 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 1367721 leaves 357141 check value 85d03289e26eaffe, 357138 refuted, 64207922 kernel nodes
+class 395 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 98697 leaves 18100 check value 8b3603f7ede58a2b, 18100 refuted, 3058448 kernel nodes
+class 401 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 66505 leaves 13576 check value 1145055c9eec6906, 13576 refuted, 1208815 kernel nodes
+class 402 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 524657 leaves 112201 check value 0592a5e87baa33f1, 112201 refuted, 11939590 kernel nodes
+class 404 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 2224 leaves 337 check value 05b12e02b6a9cce9, 337 refuted, 1478334 kernel nodes
+class 406 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 20 leaves 1 check value b29911785e239683, 1 refuted, 36706 kernel nodes
+class 407 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 4722 leaves 739 check value 8baa06bcf1557594, 739 refuted, 1173413 kernel nodes
+class 408 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 21939 leaves 5702 check value 29a3726f1a628601, 5702 refuted, 1245948 kernel nodes
+class 298 (dimension 4): BOUND BY MONOTONICITY from class 185 (dimension 5): bound 17 (RR 16, table 17)
+class 300 (dimension 4): BOUND BY MONOTONICITY from class 159 (dimension 5): bound 18 (RR 17, table 18)
+class 317 (dimension 4): BOUND BY MONOTONICITY from class 206 (dimension 5): bound 17 (RR 16, table 17)
+class 318 (dimension 4): BOUND BY MONOTONICITY from class 207 (dimension 5): bound 18 (RR 17, table 18)
+class 338 (dimension 4): BOUND BY MONOTONICITY from class 185 (dimension 5): bound 17 (RR 16, table 17)
+class 355 (dimension 4): BOUND BY MONOTONICITY from class 236 (dimension 5): bound 18 (RR 17, table 18)
+class 356 (dimension 4): BOUND BY MONOTONICITY from class 236 (dimension 5): bound 18 (RR 17, table 18)
+class 364 (dimension 4): BOUND BY MONOTONICITY from class 218 (dimension 5): bound 18 (RR 17, table 18)
+class 365 (dimension 4): BOUND BY MONOTONICITY from class 207 (dimension 5): bound 18 (RR 17, table 18)
+class 369 (dimension 4): BOUND BY MONOTONICITY from class 213 (dimension 5): bound 18 (RR 17, table 18)
+class 370 (dimension 4): BOUND BY MONOTONICITY from class 207 (dimension 5): bound 18 (RR 17, table 18)
+class 371 (dimension 4): BOUND BY MONOTONICITY from class 236 (dimension 5): bound 18 (RR 17, table 18)
+class 374 (dimension 4): BOUND BY MONOTONICITY from class 237 (dimension 5): bound 18 (RR 17, table 18)
+class 391 (dimension 4): BOUND BY MONOTONICITY from class 204 (dimension 5): bound 18 (RR 17, table 18)
+class 422 (dimension 3): R 18, 2823 rows: RAISED: bound 19 (RR 18, table 19); search nodes 1 leaves 0 check value 0000000000000000, 0 refuted, 0 kernel nodes
+class 435 (dimension 3): R 18, 2823 rows: RAISED: bound 19 (RR 18, table 19); search nodes 526648 leaves 37557 check value 8c9681e0d9609145, 37557 refuted, 624930 kernel nodes
+class 436 (dimension 3): R 18, 2823 rows: RAISED: bound 19 (RR 18, table 19); search nodes 512335 leaves 30265 check value 4759cc33e9c4031f, 30265 refuted, 313320 kernel nodes
+class 438 (dimension 3): R 18, 2823 rows: RAISED: bound 19 (RR 18, table 19); search nodes 1 leaves 0 check value 0000000000000000, 0 refuted, 0 kernel nodes
+class 439 (dimension 3): R 18, 2823 rows: RAISED: bound 19 (RR 18, table 19); search nodes 663032 leaves 34017 check value 87fde0917971427d, 34017 refuted, 925134 kernel nodes
+class 441 (dimension 3): R 18, 2823 rows: RAISED: bound 19 (RR 18, table 19); search nodes 880436 leaves 46472 check value b6c69ecbf2133fec, 46472 refuted, 1424707 kernel nodes
+class 443 (dimension 3): R 18, 2823 rows: RAISED: bound 19 (RR 18, table 19); search nodes 203061 leaves 14537 check value 0751614a51dd7cb1, 14537 refuted, 322521 kernel nodes
+class 445 (dimension 3): R 18, 2823 rows: RAISED: bound 19 (RR 18, table 19); search nodes 1 leaves 0 check value 0000000000000000, 0 refuted, 0 kernel nodes
+class 446 (dimension 3): R 18, 2823 rows: RAISED: bound 19 (RR 18, table 19); search nodes 291452 leaves 18125 check value 334dbc0750f463cb, 18125 refuted, 249590 kernel nodes
+class 418 (dimension 3): BOUND BY MONOTONICITY from class 284 (dimension 4): bound 19 (RR 18, table 19)
+class 421 (dimension 3): BOUND BY MONOTONICITY from class 303 (dimension 4): bound 19 (RR 18, table 19)
+class 423 (dimension 3): BOUND BY MONOTONICITY from class 303 (dimension 4): bound 19 (RR 18, table 19)
+class 425 (dimension 3): BOUND BY MONOTONICITY from class 284 (dimension 4): bound 19 (RR 18, table 19)
+class 426 (dimension 3): BOUND BY MONOTONICITY from class 321 (dimension 4): bound 19 (RR 18, table 19)
+class 444 (dimension 3): BOUND BY MONOTONICITY from class 303 (dimension 4): bound 19 (RR 18, table 19)
+class 447 (dimension 3): BOUND BY MONOTONICITY from class 321 (dimension 4): bound 19 (RR 18, table 19)
+class 448 (dimension 3): BOUND BY MONOTONICITY from class 321 (dimension 4): bound 19 (RR 18, table 19)
+ladder: 66 classes raised by their IPs, 22 by monotonicity, 0 steps failed; 88 classes now have a bound above RR's, 88 of them the table's bound

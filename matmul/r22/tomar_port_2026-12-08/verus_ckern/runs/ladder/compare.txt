@@ -1,0 +1,5 @@
+raised by their IPs: 66 by dimension [(3, 9), (4, 36), (5, 21)] ; by monotonicity: 22 by dimension [(3, 8), (4, 14)]
+raised by more than 1 over the bound of RR (class, RR, table): [(245, 16, 18)]
+classes compared with the earlier record: 66 ; not in it: [] ; different: []
+totals of the ladder: search nodes 64336670 leaves 16528928 kernel nodes 5874532316
+earlier record of these classes: search nodes 64336670 leaves 16528928 kernel nodes 5874532316 ; leaves with a scheme 0 ; leaves over the first node limit 211

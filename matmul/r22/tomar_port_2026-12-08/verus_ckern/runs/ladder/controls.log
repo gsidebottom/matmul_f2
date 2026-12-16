@@ -1,0 +1,9 @@
+L1 bound_tabs without the test of the bound against the class's bound: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+L2 sym_tables without the test that P is one to one: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+L3 sym_tables without the check of the symmetry: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+L4 maps_onto that tests the images only: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+L5 raise without the theorem of the IP: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+L6 raise without the comparison of E with the representative: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+L7 rows_bounded that skips the rows with a capacity below R: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+L8 mono with the two classes exchanged in the test: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error
+L9 row_mask without the cosets of the labels: REJECTED; verification results:: 1080 verified, 1 errors; error: aborting due to 1 previous error

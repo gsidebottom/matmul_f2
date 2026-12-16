@@ -1,0 +1,5 @@
+closure class 363 (dimension 4, table bound 17): capacity 3, 50 subspaces inside
+closure class 375 (dimension 4, table bound 17): capacity 4, 50 subspaces inside
+closure class 400 (dimension 4, table bound 18): capacity 2, 50 subspaces inside
+closure class 409 (dimension 4, table bound 17): capacity 3, 50 subspaces inside
+closure class 452 (dimension 3, table bound 18): capacity 1, 7 subspaces inside

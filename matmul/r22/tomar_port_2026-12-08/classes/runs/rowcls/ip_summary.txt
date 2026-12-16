@@ -1,0 +1,264 @@
+== c150
+ip: R 16 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c159
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c185
+ip: R 16 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c202
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c203
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c204
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c205
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c206
+ip: R 16 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c207
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c212
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c213
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c218
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c232
+ip: R 16 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c234
+ip: R 16 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c236
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c237
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c239
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c242
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c244
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c245
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c246
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c267
+ip: R 16 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 372; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c279
+ip: R 17 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 368; above RR's and at most the table's for 4 (classes raised:bound(rows) 150:17(4)); above the table's bound for 0
+== c281
+ip: R 16 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 372; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c284
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 364; above RR's and at most the table's for 8 (classes raised:bound(rows) 150:17(4) 159:18(4)); above the table's bound for 0
+== c291
+ip: R 17 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 368; above RR's and at most the table's for 4 (classes raised:bound(rows) 185:17(4)); above the table's bound for 0
+== c292
+ip: R 16 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 372; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c295
+ip: R 17 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 370; above RR's and at most the table's for 2 (classes raised:bound(rows) 185:17(2)); above the table's bound for 0
+== c297
+ip: R 17 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 372; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c303
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 368; above RR's and at most the table's for 4 (classes raised:bound(rows) 206:17(2) 207:18(2)); above the table's bound for 0
+== c304
+ip: R 17 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 366; above RR's and at most the table's for 6 (classes raised:bound(rows) 185:17(4) 206:17(2)); above the table's bound for 0
+== c311
+ip: R 17 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 371; above RR's and at most the table's for 1 (classes raised:bound(rows) 185:17(1)); above the table's bound for 0
+== c313
+ip: R 17 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 371; above RR's and at most the table's for 1 (classes raised:bound(rows) 206:17(1)); above the table's bound for 0
+== c321
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 362; above RR's and at most the table's for 10 (classes raised:bound(rows) 150:17(1) 185:17(4) 202:18(1) 204:18(1) 207:18(1) 218:18(2)); above the table's bound for 0
+== c324
+ip: R 16 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 372; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c334
+ip: R 17 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 370; above RR's and at most the table's for 2 (classes raised:bound(rows) 232:17(2)); above the table's bound for 0
+== c335
+ip: R 17 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 368; above RR's and at most the table's for 4 (classes raised:bound(rows) 234:17(4)); above the table's bound for 0
+== c336
+ip: R 16 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 372; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c339
+ip: R 17 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 368; above RR's and at most the table's for 4 (classes raised:bound(rows) 185:17(2) 234:17(2)); above the table's bound for 0
+== c343
+ip: R 17 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 372; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c361
+ip: R 17 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 368; above RR's and at most the table's for 4 (classes raised:bound(rows) 185:17(2) 234:17(2)); above the table's bound for 0
+== c378
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 368; above RR's and at most the table's for 4 (classes raised:bound(rows) 237:18(4)); above the table's bound for 0
+== c379
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 362; above RR's and at most the table's for 10 (classes raised:bound(rows) 203:18(1) 206:17(1) 212:18(6) 242:18(2)); above the table's bound for 0
+== c382
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 366; above RR's and at most the table's for 6 (classes raised:bound(rows) 150:17(1) 212:18(2) 239:18(1) 242:18(2)); above the table's bound for 0
+== c384
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 369; above RR's and at most the table's for 3 (classes raised:bound(rows) 244:18(3)); above the table's bound for 0
+== c386
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 362; above RR's and at most the table's for 10 (classes raised:bound(rows) 159:18(1) 207:18(2) 218:18(4) 232:17(1) 245:18(2)); above the table's bound for 0
+== c387
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 362; above RR's and at most the table's for 10 (classes raised:bound(rows) 159:18(1) 212:18(1) 218:18(1) 236:18(2) 242:18(1) 244:18(1) 246:18(3)); above the table's bound for 0
+== c390
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 363; above RR's and at most the table's for 9 (classes raised:bound(rows) 159:18(1) 204:18(1) 207:18(1) 218:18(2) 242:18(2) 246:18(2)); above the table's bound for 0
+== c392
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 364; above RR's and at most the table's for 8 (classes raised:bound(rows) 207:18(2) 232:17(1) 239:18(1) 246:18(4)); above the table's bound for 0
+== c394
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 364; above RR's and at most the table's for 8 (classes raised:bound(rows) 185:17(1) 213:18(1) 236:18(1) 239:18(1) 244:18(1) 245:18(1) 246:18(2)); above the table's bound for 0
+== c395
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 361; above RR's and at most the table's for 11 (classes raised:bound(rows) 212:18(1) 213:18(1) 218:18(2) 234:17(1) 236:18(3) 239:18(1) 246:18(2)); above the table's bound for 0
+== c401
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 359; above RR's and at most the table's for 13 (classes raised:bound(rows) 185:17(2) 213:18(3) 218:18(1) 234:17(1) 236:18(3) 237:18(1) 246:18(2)); above the table's bound for 0
+== c402
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 360; above RR's and at most the table's for 12 (classes raised:bound(rows) 185:17(1) 207:18(1) 212:18(1) 213:18(1) 218:18(1) 234:17(2) 236:18(2) 242:18(1) 245:18(1) 246:18(1)); above the table's bound for 0
+== c404
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 360; above RR's and at most the table's for 12 (classes raised:bound(rows) 202:18(1) 205:18(1) 213:18(4) 236:18(4) 246:18(2)); above the table's bound for 0
+== c406
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 347; above RR's and at most the table's for 25 (classes raised:bound(rows) 203:18(1) 206:17(2) 213:18(8) 218:18(4) 232:17(1) 234:17(8) 239:18(1)); above the table's bound for 0
+== c407
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 357; above RR's and at most the table's for 15 (classes raised:bound(rows) 212:18(2) 213:18(4) 232:17(1) 234:17(4) 236:18(4)); above the table's bound for 0
+== c408
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 356; above RR's and at most the table's for 16 (classes raised:bound(rows) 207:18(3) 212:18(6) 234:17(6) 237:18(1)); above the table's bound for 0
+== c422
+ip: R 18 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2761; above RR's and at most the table's for 62 (classes raised:bound(rows) 185:17(16) 212:18(8) 213:18(16) 218:18(8) 291:18(2) 295:18(4) 311:18(8)); above the table's bound for 0
+== c435
+ip: R 18 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2823; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== c436
+ip: R 18 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2763; above RR's and at most the table's for 60 (classes raised:bound(rows) 185:17(8) 232:17(4) 234:17(16) 236:18(16) 237:18(4) 267:17(1) 291:18(1) 295:18(2) 324:17(2) 355:18(4) 356:18(2)); above the table's bound for 0
+== c438
+ip: R 18 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2743; above RR's and at most the table's for 80 (classes raised:bound(rows) 185:17(24) 234:17(24) 236:18(8) 267:17(2) 291:18(2) 295:18(4) 339:18(8) 343:18(4) 361:18(4)); above the table's bound for 0
+== c439
+ip: R 18 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2762; above RR's and at most the table's for 61 (classes raised:bound(rows) 150:17(2) 159:18(2) 185:17(8) 207:18(2) 212:18(4) 213:18(8) 218:18(4) 234:17(8) 236:18(4) 292:17(2) 297:18(2) 298:17(2) 324:17(1) 343:18(1) 355:18(2) 361:18(1) 364:18(2) 365:18(2) 369:18(2) 370:18(2)); above the table's bound for 0
+== c441
+ip: R 18 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2771; above RR's and at most the table's for 52 (classes raised:bound(rows) 150:17(1) 185:17(6) 207:18(1) 212:18(2) 213:18(4) 218:18(2) 232:17(1) 234:17(6) 236:18(10) 237:18(2) 292:17(2) 297:18(2) 318:18(1) 324:17(2) 355:18(2) 356:18(2) 369:18(2) 370:18(2) 371:18(2)); above the table's bound for 0
+== c443
+ip: R 18 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2742; above RR's and at most the table's for 81 (classes raised:bound(rows) 150:17(1) 185:17(16) 207:18(2) 212:18(3) 213:18(6) 218:18(3) 232:17(2) 234:17(16) 236:18(8) 237:18(1) 267:17(1) 291:18(1) 297:18(1) 298:17(2) 311:18(2) 324:17(1) 335:18(1) 338:17(1) 339:18(1) 355:18(2) 356:18(1) 361:18(2) 364:18(1) 365:18(2) 369:18(2) 370:18(2)); above the table's bound for 0
+== c445
+ip: R 18 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2724; above RR's and at most the table's for 99 (classes raised:bound(rows) 185:17(16) 206:17(5) 212:18(2) 213:18(4) 218:18(2) 232:17(4) 234:17(28) 236:18(8) 237:18(2) 304:18(3) 311:18(4) 317:17(1) 334:18(2) 335:18(4) 336:17(2) 339:18(4) 343:18(6) 374:18(2)); above the table's bound for 0
+== c446
+ip: R 18 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2781; above RR's and at most the table's for 42 (classes raised:bound(rows) 202:18(3) 203:18(3) 206:17(9) 212:18(18) 237:18(6) 281:17(3)); above the table's bound for 0
+== c420
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2727; above RR's and at most the table's for 96 (classes raised:bound(rows) 150:17(24) 159:18(24) 202:18(16) 203:18(4) 204:18(4) 205:18(8) 279:18(6) 284:19(6) 300:18(4)); above the table's bound for 0
+== c450
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2750; above RR's and at most the table's for 73 (classes raised:bound(rows) 150:17(4) 202:18(4) 203:18(4) 206:17(4) 212:18(24) 237:18(8) 239:18(6) 242:18(8) 279:18(1) 378:19(2) 379:19(4) 382:19(4)); above the table's bound for 0
+== c451
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2765; above RR's and at most the table's for 58 (classes raised:bound(rows) 150:17(6) 202:18(3) 203:18(3) 206:17(1) 212:18(18) 237:18(6) 239:18(6) 242:18(8) 281:17(1) 382:19(6)); above the table's bound for 0
+== c454
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2685; above RR's and at most the table's for 138 (classes raised:bound(rows) 150:17(1) 159:18(1) 185:17(12) 202:18(1) 205:18(1) 207:18(3) 212:18(6) 213:18(18) 218:18(6) 232:17(1) 234:17(8) 236:18(20) 237:18(3) 239:18(3) 242:18(3) 244:18(4) 245:18(4) 246:18(15) 295:18(2) 298:17(1) 324:17(1) 355:18(1) 356:18(1) 361:18(1) 365:18(1) 369:18(3) 370:18(1) 371:18(1) 384:19(1) 387:19(1) 392:19(1) 394:19(4) 395:19(2) 401:19(4) 402:19(2)); above the table's bound for 0
+== c455
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2723; above RR's and at most the table's for 100 (classes raised:bound(rows) 159:18(5) 185:17(2) 202:18(1) 205:18(1) 207:18(2) 212:18(4) 213:18(14) 218:18(4) 234:17(2) 236:18(10) 237:18(1) 239:18(3) 242:18(3) 244:18(11) 245:18(4) 246:18(15) 292:17(1) 297:18(2) 355:18(2) 364:18(1) 365:18(2) 384:19(4) 387:19(2) 394:19(2) 395:19(2)); above the table's bound for 0
+== c456
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2657; above RR's and at most the table's for 166 (classes raised:bound(rows) 150:17(1) 159:18(4) 185:17(14) 202:18(1) 204:18(1) 207:18(7) 212:18(8) 213:18(16) 218:18(14) 232:17(2) 234:17(14) 236:18(18) 237:18(2) 239:18(3) 242:18(6) 244:18(2) 245:18(6) 246:18(12) 291:18(2) 297:18(2) 321:19(1) 343:18(1) 364:18(2) 365:18(2) 369:18(2) 370:18(4) 382:19(1) 386:19(2) 387:19(2) 390:19(2) 394:19(2) 395:19(4) 401:19(2) 402:19(4)); above the table's bound for 0
+== c458
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2698; above RR's and at most the table's for 125 (classes raised:bound(rows) 159:18(3) 185:17(9) 207:18(3) 212:18(6) 213:18(12) 218:18(6) 234:17(6) 236:18(15) 237:18(3) 239:18(3) 242:18(3) 244:18(9) 245:18(4) 246:18(15) 298:17(3) 355:18(3) 370:18(3) 371:18(3) 384:19(1) 387:19(3) 394:19(6) 401:19(3) 402:19(3)); above the table's bound for 0
+== c460
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2689; above RR's and at most the table's for 134 (classes raised:bound(rows) 159:18(6) 202:18(4) 206:17(4) 207:18(12) 218:18(48) 232:17(6) 245:18(8) 300:18(1) 303:19(6) 334:18(3) 364:18(24) 386:19(12)); above the table's bound for 0
+== c463
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2632; above RR's and at most the table's for 191 (classes raised:bound(rows) 150:17(2) 159:18(2) 185:17(16) 202:18(4) 203:18(1) 204:18(5) 205:18(2) 206:17(4) 207:18(24) 213:18(32) 218:18(8) 232:17(2) 234:17(16) 236:18(16) 239:18(6) 242:18(8) 246:18(8) 303:19(2) 321:19(4) 334:18(1) 365:18(16) 390:19(4) 392:19(2) 404:19(4) 406:19(2)); above the table's bound for 0
+== c464
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2696; above RR's and at most the table's for 127 (classes raised:bound(rows) 150:17(2) 159:18(4) 202:18(1) 203:18(2) 204:18(1) 205:18(2) 206:17(2) 207:18(2) 212:18(10) 213:18(16) 218:18(12) 232:17(1) 234:17(8) 236:18(20) 239:18(3) 242:18(4) 244:18(2) 245:18(2) 246:18(14) 313:18(1) 317:17(1) 355:18(4) 379:19(1) 382:19(1) 386:19(1) 387:19(2) 390:19(2) 395:19(4) 404:19(1) 406:19(1)); above the table's bound for 0
+== c465
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2695; above RR's and at most the table's for 128 (classes raised:bound(rows) 185:17(6) 202:18(7) 205:18(3) 212:18(9) 213:18(18) 218:18(9) 234:17(6) 236:18(18) 237:18(3) 239:18(6) 244:18(4) 245:18(6) 246:18(18) 394:19(6) 395:19(6) 404:19(3)); above the table's bound for 0
+== c469
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2641; above RR's and at most the table's for 182 (classes raised:bound(rows) 150:17(3) 159:18(3) 185:17(24) 202:18(3) 204:18(3) 207:18(18) 212:18(15) 213:18(6) 218:18(21) 232:17(3) 234:17(24) 236:18(6) 237:18(3) 242:18(4) 245:18(6) 246:18(6) 321:19(3) 336:17(1) 339:18(3) 361:18(6) 370:18(6) 386:19(3) 390:19(3) 402:19(6) 408:19(3)); above the table's bound for 0
+== c470
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2672; above RR's and at most the table's for 151 (classes raised:bound(rows) 150:17(3) 159:18(3) 185:17(8) 207:18(6) 212:18(13) 213:18(14) 218:18(9) 232:17(2) 234:17(12) 236:18(18) 237:18(3) 239:18(5) 242:18(4) 244:18(4) 245:18(4) 246:18(12) 311:18(2) 318:18(1) 338:17(1) 355:18(4) 356:18(2) 364:18(1) 382:19(2) 386:19(1) 387:19(2) 392:19(1) 394:19(4) 395:19(4) 401:19(2) 402:19(2) 407:19(1) 408:19(1)); above the table's bound for 0
+== c471
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2642; above RR's and at most the table's for 181 (classes raised:bound(rows) 159:18(2) 185:17(20) 202:18(2) 203:18(2) 206:17(3) 207:18(4) 212:18(8) 213:18(28) 218:18(12) 232:17(4) 234:17(24) 236:18(16) 237:18(4) 239:18(2) 242:18(2) 244:18(2) 245:18(8) 246:18(10) 304:18(1) 317:17(1) 361:18(4) 365:18(4) 386:19(2) 394:19(4) 401:19(4) 402:19(4) 406:19(2) 407:19(2)); above the table's bound for 0
+== c472
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2656; above RR's and at most the table's for 167 (classes raised:bound(rows) 150:17(3) 159:18(3) 185:17(12) 207:18(12) 212:18(9) 213:18(24) 218:18(9) 232:17(3) 234:17(18) 236:18(18) 239:18(3) 242:18(9) 244:18(1) 245:18(6) 246:18(3) 336:17(1) 355:18(6) 369:18(6) 370:18(6) 382:19(3) 386:19(3) 402:19(6) 407:19(3)); above the table's bound for 0
+== c473
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2627; above RR's and at most the table's for 196 (classes raised:bound(rows) 185:17(20) 202:18(3) 203:18(1) 205:18(2) 206:17(5) 212:18(6) 213:18(32) 218:18(16) 232:17(6) 234:17(36) 236:18(28) 237:18(2) 239:18(2) 246:18(8) 304:18(1) 339:18(2) 343:18(2) 369:18(4) 374:18(2) 395:19(4) 401:19(4) 404:19(4) 406:19(2) 407:19(4)); above the table's bound for 0
+== c475
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2670; above RR's and at most the table's for 153 (classes raised:bound(rows) 185:17(15) 212:18(9) 213:18(24) 218:18(9) 232:17(3) 234:17(18) 236:18(27) 237:18(10) 239:18(3) 246:18(12) 311:18(3) 369:18(3) 371:18(1) 378:19(1) 395:19(6) 401:19(6) 407:19(3)); above the table's bound for 0
+== c476
+ip: R 19 labels 63 E dim 3 rows 2823; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 2659; above RR's and at most the table's for 164 (classes raised:bound(rows) 185:17(12) 202:18(3) 205:18(3) 207:18(3) 212:18(15) 213:18(24) 218:18(3) 232:17(3) 234:17(24) 236:18(30) 237:18(7) 242:18(1) 245:18(4) 246:18(9) 311:18(3) 343:18(3) 365:18(3) 371:18(1) 401:19(3) 402:19(3) 404:19(3) 407:19(3) 408:19(1)); above the table's bound for 0
+== c485
+ip: R 20 labels 127 E dim 2 rows 29210; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 26782; above RR's and at most the table's for 2428 (classes raised:bound(rows) 150:17(24) 159:18(48) 185:17(144) 202:18(12) 204:18(4) 205:18(8) 207:18(48) 212:18(72) 213:18(192) 218:18(96) 232:17(12) 234:17(96) 236:18(192) 237:18(24) 239:18(36) 242:18(48) 244:18(104) 245:18(56) 246:18(168) 284:19(6) 291:18(12) 292:17(48) 295:18(24) 297:18(48) 298:17(48) 318:18(12) 321:19(12) 324:17(24) 343:18(12) 355:18(48) 356:18(24) 361:18(12) 364:18(24) 365:18(48) 369:18(48) 370:18(48) 371:18(24) 382:19(12) 384:19(80) 386:19(12) 387:19(48) 390:19(12) 391:18(4) 392:19(12) 394:19(96) 395:19(48) 401:19(48) 402:19(48) 418:19(3) 435:19(3) 439:19(12) 441:19(12) 447:19(4) 454:20(24) 455:20(24) 456:20(12) 458:20(8)); above the table's bound for 0
+== c487
+ip: R 20 labels 127 E dim 2 rows 29210; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 25879; above RR's and at most the table's for 3331 (classes raised:bound(rows) 150:17(28) 159:18(32) 185:17(256) 202:18(20) 203:18(6) 204:18(10) 205:18(4) 206:17(32) 207:18(112) 212:18(152) 213:18(256) 218:18(176) 232:17(42) 234:17(336) 236:18(240) 237:18(32) 239:18(30) 242:18(56) 244:18(16) 245:18(48) 246:18(96) 267:17(8) 279:18(2) 291:18(24) 292:17(8) 297:18(24) 298:17(16) 300:18(2) 303:19(20) 304:18(24) 311:18(32) 313:18(16) 317:17(8) 318:18(4) 321:19(28) 324:17(8) 334:18(9) 335:18(24) 336:17(16) 338:17(32) 339:18(40) 343:18(24) 355:18(48) 356:18(16) 361:18(40) 364:18(64) 365:18(64) 369:18(64) 370:18(112) 374:18(16) 378:19(2) 379:19(8) 382:19(20) 386:19(40) 387:19(24) 390:19(28) 392:19(4) 394:19(32) 395:19(64) 401:19(48) 402:19(96) 404:19(12) 406:19(12) 407:19(48) 408:19(24) 421:19(1) 423:19(2) 439:19(8) 443:19(16) 444:19(8) 445:19(4) 448:19(4) 450:20(1) 456:20(16) 460:20(2) 463:20(2) 469:20(8) 470:20(8) 471:20(4) 472:20(8) 473:20(4)); above the table's bound for 0
+== c490
+ip: R 20 labels 127 E dim 2 rows 29210; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 26042; above RR's and at most the table's for 3168 (classes raised:bound(rows) 150:17(18) 159:18(18) 185:17(276) 202:18(33) 203:18(6) 204:18(9) 205:18(18) 206:17(24) 207:18(72) 212:18(126) 213:18(288) 218:18(144) 232:17(39) 234:17(312) 236:18(288) 237:18(42) 239:18(27) 242:18(36) 244:18(18) 245:18(42) 246:18(126) 267:17(12) 281:17(3) 291:18(12) 295:18(24) 297:18(12) 298:17(36) 303:19(6) 304:18(15) 311:18(48) 313:18(9) 317:17(9) 321:19(24) 324:17(12) 334:18(3) 335:18(12) 336:17(8) 338:17(18) 339:18(48) 343:18(48) 355:18(24) 356:18(18) 361:18(48) 364:18(18) 365:18(84) 369:18(48) 370:18(48) 371:18(12) 374:18(12) 379:19(3) 382:19(3) 384:19(4) 386:19(15) 387:19(18) 390:19(24) 392:19(6) 394:19(48) 395:19(60) 401:19(72) 402:19(72) 404:19(39) 406:19(15) 407:19(42) 408:19(14) 426:19(3) 438:19(6) 443:19(12) 444:19(6) 445:19(3) 446:19(1) 447:19(6) 454:20(12) 456:20(6) 463:20(3) 464:20(3) 465:20(6) 469:20(6) 471:20(6) 473:20(9) 476:20(12)); above the table's bound for 0
+== point
+ip: R 20 labels 255 E dim 1 rows 417198; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 1 rows; at most RR's bound for 372624; above RR's and at most the table's for 44573 (classes raised:bound(rows) 150:17(432) 159:18(144) 185:17(3456) 202:18(96) 203:18(24) 204:18(24) 205:18(48) 206:17(288) 207:18(288) 212:18(576) 213:18(1152) 218:18(576) 232:17(288) 234:17(2304) 236:18(1152) 237:18(192) 267:17(1152) 279:18(108) 281:17(384) 284:19(36) 291:18(576) 292:17(1728) 295:18(1152) 297:18(1152) 298:17(3456) 300:18(24) 303:19(144) 304:18(576) 311:18(2304) 313:18(576) 317:17(864) 318:18(288) 321:19(288) 324:17(1728) 334:18(144) 335:18(576) 336:17(576) 338:17(1728) 339:18(1152) 343:18(1152) 355:18(1152) 356:18(576) 361:18(576) 364:18(576) 365:18(1152) 369:18(1152) 370:18(1152) 371:18(384) 374:18(192) 418:19(36) 420:20(6) 421:19(18) 422:19(144) 423:19(144) 425:19(144) 426:19(288) 435:19(48) 436:19(288) 438:19(144) 439:19(576) 441:19(576) 443:19(1152) 444:19(576) 445:19(288) 446:19(32) 447:19(192) 448:19(96) 479:20(9)); above the table's bound for 0

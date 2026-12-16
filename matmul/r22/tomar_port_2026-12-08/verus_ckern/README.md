@@ -446,7 +446,7 @@ first removes every term with a zero factor (`lemma_drop_zero_terms`).
 | One instance has no completion, at the verdicts 0, 1 and 2 | proved (`Kern::solve`) |
 | No instance of a list has a completion, on one target | proved (`refute_all`, and `refute_all_mm3` for <3,3,3>) |
 | A found scheme is a decomposition | proved (`Kern::solve`, verdict 3) |
-| Premise 1, its mathematics: the classes of Rudich and Rousseau's table and their bounds, the capacities, and the cases I, I' and II | open here; Tomar's Lean development proves it for his route |
+| Premise 1, its mathematics: the classes of Rudich and Rousseau's table and their bounds, the capacities, and the cases I, I' and II | Tomar's Lean development proves it for his route. Here, since 2026-12-15 ("Premise 1, the reduction", below): `theorem_reduction` proves the rank bound from three smaller premises, which are the table of Rudich and Rousseau, the types of Tomar's Corollary 4.6, and the completeness of the search for the admissible sets. The ladder of class raises has run from the bounds of Rudich and Rousseau on the 66 small classes; the 21 large classes and the point are not yet run through it |
 | Premise 1, its enumerations: admis, the two ipenum programs and `decode_lean_ip.py` | open for admis and `decode_lean_ip.py`; closed for ipenum by stage 7 of step 3 (below): the instances of an IP are now those of all its solutions over the labels, not those that a program listed |
 | Premise 2: each program gave every instance of its part to the kernel | for parts 2 to 4, proved at run time for each IP by the verified ipenum (stages 7 and 8 of step 3: all 88 IPs PROVED); open for parts 0 and 1 (admis) |
 | Verus, vstd's specifications, the Rust compiler, and the reading of instance files | trusted |
@@ -1415,3 +1415,200 @@ are subspaces U > E_c with capacities R - lb(U) from his class table,
 so the premises are bounds of classes of higher dimension: RR's bounds
 or other raises.  Stage R3 closes this chain in decreasing order of
 dimension, with a class and a group element for every row.
+
+### Stage R3: the ladder (2026-12-15)
+
+`src/ladder.rs` (35 items), the driver `examples/ladder_v.rs`, and the
+witness finder `../classes/rowcls.rs` with the class table
+`../classes/class_table.tsv` (`../classes/README.md`, section "The class
+of every row").
+
+**The premise RR.**  `Ladder` holds the nonzero elements of a
+representative of each of Wang's 496 classes of subspaces (`reps`), the
+bound of Rudich and Rousseau of each class (`rr`) and the bound proved
+so far (`lb`).  `rr_ok` says that every representative has RR's bound.
+The invariant `inv` says: under `rr_ok`, every representative has the
+bound `lb`.  `Ladder::new` starts with `lb = rr`.  So every result of
+the ladder has one premise, RR's table on these representatives.
+
+**The bound of a row** (`row_bound`, `bound_tabs`).  A row is a subspace
+U, as a set of 9-bit vectors (`mask_is`).  Its witness is a class c and a
+symmetry of <3,3,3> (`SymW`: the nine functionals of the map P on the
+first factors, the images of the unit vectors under the maps on the
+other factors, the swap).  `sym_tables` checks the symmetry (`check_sym`
+of ip_sym.rs) and makes the table of P with an inverse table, which
+shows that P is one to one.  `maps_onto` checks that P maps U onto the
+representative.  Then U has the bound of the class
+(`lemma_row_bound`, by `lemma_lb_transport` of quot.rs).
+
+**The rows of an IP** (`rows_bounded`).  The space of a row is E with the
+cosets of its labels; `row_mask` computes its set, with a proof against
+`row_space` of raise.rs.  Every row with a capacity below R gets the
+bound R minus its capacity by `row_bound`.
+
+**The raise of a class** (`raise`).  The checks of the inputs
+(`check_raise`), the rows (`rows_bounded`), E against the representative
+of the class, the theorem of the IP (`ip_prove`), then `theorem_raise`:
+the class gets the bound R + 1.  The premises of `theorem_raise` on the
+rows are now proved by the ladder, from RR's bounds and the raises
+before.
+
+**Monotonicity** (`mono`, `lemma_lb_sub`).  A bound of a subspace is a
+bound of every subspace inside it: a decomposition modulo the small one
+gives, by the terms outside the large one, a decomposition modulo the
+large one with no more terms.  A class whose representative a symmetry
+maps into the representative of a class c2 gets the bound of c2.  These
+are Tomar's 23 classes raised by monotonicity.
+
+**Runs** (`runs/ladder/run.sh`; records `rows.log`, `ladder_small.log`,
+`times.txt`).
+1. A dry run of the witnesses, with the bounds of Tomar's table as the
+   premise in place of RR's.  `rows_bounded` passes on each of the 88
+   IPs of the route: 595,806 rows, 7.9 s on one thread.  `list_bound`
+   gives the bound 22 minus the capacity to 3,740,621 of the 3,781,613
+   rows of the kept table, in 8.1 s on 12 threads.  The 40,992 other
+   rows are those of the five closure classes, which stage R4 proves.
+2. The ladder from RR's bounds.  A short one: classes 203, 206, 213, 218,
+   232, 234 and 239 of dimension 5 are RAISED by their IPs, and then
+   class 406 of dimension 4 is RAISED to 19; its 25 rows that need
+   those raises have their bounds from the ladder.  Class 406 alone is
+   NOT raised.
+   The full ladder on the small classes (`steps_small.txt`, 88 steps,
+   `ladder_small.log`).  The 66 small classes are RAISED by their IPs:
+   first the 21 of dimension 5, then the 36 of dimension 4, then the 9
+   of dimension 3.  Another 22 classes get their bound by monotonicity.
+   No step failed, and each of the 88 classes has the bound of Tomar's
+   table.  Class 245 goes from RR's 16 to 18 in one step; each other
+   class goes up by one.  In all 66 runs, the nodes of the search, the
+   leaves, the check value and the counts of the kernel equal the
+   record of the entry point (`compare.py`, `compare.txt`, against
+   `runs/ipenum_entry/theorem_small_point.log`).  The run took 56.5
+   minutes on 12 threads, beside other jobs of the session, and 3.32
+   CPU-hours.  The driver does not split the heavy jobs of classes 303
+   and 321 again, so their largest jobs each ran on one thread.  The
+   record is of the run of 2026-12-16 with the final build.  A run of
+   2026-12-15 with an earlier build gave the same lines.
+
+**Negative controls** (`runs/ladder/controls.py`, `controls.log`): nine
+planted changes, each rejected by Verus: `bound_tabs` without the test
+of the bound against the class's bound; `sym_tables` without the test
+that P is one to one, and without the check of the symmetry;
+`maps_onto` that tests the images only; `raise` without the theorem of
+the IP, and without the comparison of E with the representative;
+`rows_bounded` that skips rows; `mono` with the two classes exchanged;
+`row_mask` without the cosets of the labels.
+
+**Limits.**  The 21 large classes, the point and class 479 (which gets
+its bound from the large class 420) need the long runs of their IPs
+(153 CPU-hours for the large classes and 5 for the point); they wait
+for the run of stage R6.  The driver calls
+the steps of the ladder one by one, and nothing checks that it keeps
+their preconditions; stage R6 puts the steps in one verified call, as
+`ip_prove` did for an IP.
+
+### Stage R4: the reduction (2026-12-15)
+
+`src/reduce.rs` (19 items, proofs) and `src/reduce_run.rs` (13 items,
+checks at run time).  Verus: 1,081 verified, 0 errors.
+
+**Capacities.**  `dec_distinct`: a decomposition of <3,3,3> into r terms
+with nonzero factors and pairwise distinct first factors.
+`cap_ok(ts, s, r, k)`: every such decomposition has at most k first
+factors in the list s.
+- `lemma_cap_of_lb`: the bound l of s gives the capacity r - l.
+- `lemma_distinct` (Tomar's Corollary 3.2): when every point has the
+  bound 21 (`points_ok`), the first factors of a decomposition into 22
+  terms with nonzero factors are distinct.
+- `lemma_cap_transport`: a symmetry with a one-to-one P carries a
+  capacity from a list to every list that P maps onto it.
+- `theorem_closure` (his Section 6.1): when every set of more than k
+  entries of s has more than kk[j] entries in some sub-list j of
+  capacity kk[j], s has the capacity k.  The proof counts the first
+  factors against the sets of entries, in both directions, by a
+  pigeonhole lemma (`lemma_inj_count`).
+
+**The theorem** (`theorem_reduction`).  From `points_ok`, the capacities
+of the rows of the kept table at 22 terms (`kept_ok`), a table of
+symmetries with one-to-one maps (`gtab_ok`) and two premises on the
+search for the admissible sets, <3,3,3> has no decomposition with 22
+terms or fewer (`rank_ge_23` of top.rs).  The two premises:
+- `admis_complete`: every admissible sequence (22 distinct nonzero
+  matrices with at most cap of them in each row of the table) has a
+  symmetry in the table whose image is a listed sequence, up to the
+  order of its entries;
+- `listed_refuted`: no listed sequence has a completion (premise 2 of
+  top.rs for parts 0 and 1).
+
+**The type condition, and a third premise.**  Tomar's Definition 6.1 of
+an admissible set has a type condition in case II, and the route's
+search of case II has it too (`admis --typecut`).  It drops the sets
+with 14 or more matrices of rank one whose type his Corollary 4.6
+excludes: the ranks sum to less than 28, or the type is (19,0,3),
+(18,2,2), (17,4,1), (17,3,2) or (18,1,3).  The run cut 295,465 subtrees
+that way (`../admis/README.md`).  Cases I and I' ran without the
+condition.  The route does not repeat the computation behind that
+corollary (his Proposition 4.5); his Lean proof has it.
+
+So the theorem has a flag tc.  With tc, `admissible` has the type
+condition (`type_excluded`, `rank3`, `cnt_rank`), and the theorem needs
+the premise `types_ok`: no decomposition into 22 terms with nonzero
+factors and distinct first factors has an excluded type.  Without tc,
+the theorem is for a search with no type condition, which the route has
+not run.  The first version of this stage lacked the condition.  The
+top README and the comment of top.rs name it since 2026-12-16; the
+paper of 2026-12-15 names only the line cap.
+
+The proof: a decomposition with 22 terms or fewer has no zero factor
+(`lemma_drop_zero_terms`), has a term (<3,3,3> is not zero), and is
+padded to 22 terms (`lemma_pad`).  Its first factors are distinct and
+admissible.  The symmetry sends it to a decomposition whose first
+factors are a listed sequence in another order (`lemma_transport`,
+`lemma_completion_same`).  So a listed sequence has a completion.
+
+**At run time** (`reduce_run.rs`).  `SymTab::new` (ladder.rs) checks
+each symmetry of a table and keeps the table of its P.
+`closure_class` proves the capacity of the representative of a closure
+class: each subspace inside it gets its capacity from the bound of its
+class, and the closure test runs over every set of its entries.
+`list_cap` gives a row its capacity from the bound of its class, or
+from the capacity of its class's representative.  `points_check` and
+`kept_check` do the 511 points and the rows of the kept table.
+`reduction_check` returns true only when the rank bound follows from
+the premise RR, the premise on the types and the two premises on the
+search.
+
+**Run** (`runs/reduce/run.sh`, `reduce_dry.log`, `times.txt`), with the
+bounds of Tomar's table as the premise on the bounds:
+- the 56,448 elements of the group pass the check of a symmetry of
+  <3,3,3> with a one-to-one map on the first factors (0.6 s);
+- the five closure classes have their capacities at 22 terms: 3 for
+  class 363, 4 for 375, 2 for 400, 3 for 409, each from 50 subspaces
+  inside, and 1 for class 452 from its 7 lines;
+- the 511 points and the 3,781,613 rows of the kept table are checked
+  on one thread, in 1.4 s to read the table and 3.6 s to check it;
+- `reduction_check` returns true with the type condition: CHECKED.
+  The statement holds under the premise on the bounds, the premise on
+  the types, the completeness of the search with the type condition in
+  case II, and no listed set with a completion.
+
+**Negative controls** (`runs/reduce/controls.py`, `controls.log`):
+twelve planted changes, each rejected by Verus: `theorem_reduction`
+without the bound of the points, without the premise that no listed
+sequence has a completion, and without the premise on the types;
+`theorem_closure` without distinct
+entries; `lemma_cap_transport` without a one-to-one P;
+`lemma_inj_count` without a one-to-one map; `closure_class` that passes
+every test, and with a sub-list capacity one too small; `list_cap` that
+accepts a row with neither reason; `points_check` with the bound 20;
+`kept_check` that skips the rows; `reduction_check` without the points.
+
+**What premise 1 is now.**  With the ladder run on every raised class,
+premise 1 of top.rs reduces to three statements that this crate does
+not prove:
+- RR's table (their Lean proof), `Ladder::rr_ok`;
+- the types, `types_ok` (Tomar's Corollary 4.6, his Lean proof), as long
+  as the search of case II has the type condition;
+- `admis_complete`: the search for the admissible sets misses none, up
+  to the group.
+`listed_refuted` is premise 2 for parts 0 and 1.  A verified search
+(stage R5) proves both `admis_complete` and `listed_refuted`.
