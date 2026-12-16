@@ -1,0 +1,6 @@
+C1 theorem_raise without the nonzero slice: REJECTED; verification results:: 1013 verified, 1 errors; error: aborting due to 2 previous errors
+C2 row_space without the elements of E: REJECTED; verification results:: 1012 verified, 2 errors; error: aborting due to 4 previous errors
+C3 labels_cover without the coset equation: REJECTED; verification results:: 1013 verified, 1 errors; error: aborting due to 1 previous error
+C5 span_exec keeps the zero combination: REJECTED; verification results:: 1013 verified, 1 errors; error: aborting due to 1 previous error
+C6 nonzero_exec accepts a zero slice: REJECTED; verification results:: 1013 verified, 1 errors; error: aborting due to 1 previous error
+C8 raise_prove without the theorem of the IP: REJECTED; verification results:: 1013 verified, 1 errors; error: aborting due to 1 previous error

@@ -15,6 +15,51 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **PREMISE 1, THE REDUCTION: THE PLAN AND ITS FIRST TWO STAGES, THE
+  MATHEMATICS IN VERUS AND THE RAISE OF A CLASS (2026-12-15, 21:55;
+  matmul_f2 session)**: Greg: "Can you work on 'Not proved: premise 1
+  (the reduction)' from our agenda?" while he reads the paper. Read
+  Tomar's paper (Sections 2, 3 and 6), the top of his Lean proof
+  (Top/Base, R22B/FinalRun; RT/Defs: each row of his capacity table
+  carries a class and a group element that maps the row into the
+  class's subspace), our kept table (3,781,613 rows: 8,232 of dimension
+  2 to 511 hyperplanes; no points) and the 88 IP files (rows carry their
+  dimension). THE PLAN (verus_ckern/PLAN_reduction.md): premise 1 is the
+  mathematics (lemma cap, padding, the coset profiles, the point and
+  distinctness, admissible sets, the orbit argument), facts about the
+  input files, and the completeness of admis; refined into premises RR
+  (their table, external), raises (proved here from ip_proved), rows
+  (from RR and the raises by transport, one class and one group element
+  a row), points, the group (checked at run time), admis (a verified
+  copy later) and refuted (the kernel on the 470,178,295 sets). Stages
+  R1 the mathematics, R2 the raise theorem, R3 the ladder, R4 the main
+  theorem, R5 a verified admis, R6 the theorem in one run. STAGE R1 DONE
+  (src/quot.rs, 49 items): decomp_mod (a decomposition modulo a
+  subspace, given by its nonzero elements: T(X) for the functionals X
+  that kill it), lb_ok (Tomar's R(S) >= l), lemma cap (dropping the
+  terms in a larger subspace), padding (a term splits), the quotient
+  target, the transport of a decomposition modulo S along a symmetry
+  witness in three steps (P by the quotient target and the adjoint
+  identity, the swap, Q and R), avoid under an injective P, and
+  lemma_lb_transport (a bound of one subspace holds for every image of
+  it under the group). STAGE R2 DONE (src/raise.rs, 42 items):
+  theorem_raise: ip_proved, the structure of the inputs (span_list,
+  labels_cover, slice_nonzero) and the bounds R - cap of the rows'
+  spaces give lb_ok(E, R + 1); the counts of the labels of the first
+  factors form a solution (lemma_lsum_count), whose instance is a
+  rearrangement of the quotient of the decomposition (lemma_inst_perm);
+  check_raise tests the structure at run time; raise_prove = ip_prove +
+  check_raise; examples/ipenum_v.rs --raise. RUNS (runs/raise): classes
+  150 and 406 RAISED to Tomar's 17 and 19 under their rows' bounds;
+  <2,2,3> at R 10 RAISED to 11 WITH NO PREMISE (its IP has no rows: the
+  rank of <2,2,3> is at least 11 for schemes with nonzero factors, on
+  the trust base of the kernel), R 11 not raised. 6 negative controls
+  rejected. Verus: 1,014 verified, 0 errors (923 before). Decoded
+  Tomar's class table for R3: 496 classes, 111 raised, bounds equal to
+  his routes.tsv. NEXT: R3, the ladder (RR's table as data and premise,
+  a class and a group element for each of about 4.7 million rows, the
+  raises in decreasing order of dimension). Committed and pushed on
+  Greg's "Yes, commit and push both, then start stage R3".
 - **A PAPER ON THE VERIFIED CODE (doc/verus_rank23.tex and .pdf), WITH
   TWO NEW SMALL RUNS: THE VERIFIED CODE DECIDES <2,2,2> (RANK 7) AND
   <2,2,3> (RANK 11) WITH NO CHANGE (2026-12-15, 09:45; matmul_f2

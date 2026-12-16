@@ -1301,3 +1301,117 @@ the leaf with ipenum: 18 labels, the label with the vector 2 twice.
 verified function returns no counts.  The driver's line of counts then
 shows zeros and a wrong node count.  `runs/mm223/run.sh` takes the
 counts of such a run from the search without `--theorem`.
+
+## Premise 1, the reduction (started 2026-12-15)
+
+Greg: "Can you work on 'Not proved: premise 1 (the reduction)' from our
+agenda?"  `PLAN_reduction.md` has the plan: the mathematics of Tomar's
+paper in the kernel's words (stage R1), the bound of a class from the
+theorem of its IP (R2), the capacity table from RR's table and the
+raises (R3), the main theorem (R4), a verified admis (R5) and the
+theorem in one run (R6).
+
+### Stage R1: the mathematics (2026-12-15)
+
+`src/quot.rs`, 49 items.  A subspace is a list of its nonzero elements.
+- `decomp_mod(ts, s, a, b, c, r)`: (a, b, c) is a decomposition of the
+  target modulo the subspace s: T(X) is the sum of the terms with
+  dot(a_t, X) = 1 for every functional X that kills s (Tomar's
+  decomposition of the quotient tensor T_S).  With s empty it is
+  `is_decomp32` (`lemma_mod_of_decomp`, `lemma_decomp_of_mod`).
+- `lb_ok(ts, s, l)`: every decomposition modulo s whose first factors
+  avoid s (nonzero 9-bit vectors not in s), with nonzero second and third
+  factors, has at least l terms (Tomar's R(S) >= l).
+- `lemma_cap` (his Lemma 2.1): dropping the terms whose first factor is
+  in a list u that holds s gives a decomposition modulo u
+  (`lemma_drop_in`), so at most r - l first factors lie in u when
+  `lb_ok(ts, u, l)`.
+- `lemma_pad`: a decomposition modulo s with 1 <= r <= n terms and
+  nonzero factors gives one with n terms (a term splits as
+  a (x) b (x) c' + a (x) b (x) (c + c')).
+- `lemma_quotient_mod`: a decomposition modulo e gives a decomposition
+  of the quotient target by functionals that kill e, with the images of
+  the first factors (the general form of `lemma_quotient`).
+- `lemma_transport`: a symmetry witness `sym_wit` with k = 9 (P by its
+  nine functionals, Q and R by the images of the unit vectors, the swap)
+  sends a decomposition modulo s to one modulo P(s) with the first
+  factors P(a); in three steps, each the modulo-s form of a lemma of
+  ip_sym.rs: `lemma_mod_first` (P, by the quotient target and the
+  adjoint identity dot(v, comb(prow, X)) = dot(P(v), X)),
+  `lemma_mod_swap`, `lemma_mod_second` (Q and R, by the contraction over
+  y of the functional slices and the exchange of the two sums).
+- `lemma_avoid_map`: when P is one to one on the 9-bit vectors
+  (`injective9`), the images of first factors that avoid s avoid P(s).
+- `lemma_lb_transport`: a bound of a subspace k holds for every list u
+  that a symmetry with a one-to-one P maps onto k (as sets).  This is
+  how a bound proved for one subspace of a class reaches every subspace
+  of the class.
+
+Verus: 972 verified, 0 errors (923 before).  No run-time code yet.
+
+### Stage R2: the raise of a class (2026-12-15)
+
+`src/raise.rs`, 42 items; 1,014 verified, 0 errors.  Tomar's Section 3.1
+in Verus: the bound of a subspace E from the theorem of its IP.
+
+**The theorem** (`theorem_raise`).  For the target <3,3,3>, an IP for E
+with R terms, the vectors of its labels and vectors e that span E:
+`ip_proved` (the entry point's conclusion), `span_list` (elist holds
+the nonzero combinations of e), `labels_cover` (every nonzero vector
+outside E lies in the coset of a label), `slice_nonzero` (some slice
+T(X) with X killing E is nonzero) and the bound R - cap of every row
+for its space give `lb_ok(ts, elist, R + 1)`: every decomposition of
+<3,3,3> modulo E with first factors outside E has more than R terms.
+The space of a row (`row_space`) is E with the cosets of the labels of
+the row; its bound is a premise here, which stage R3 proves from RR's
+table and the other raises.
+
+**The proof.**  A decomposition modulo E with r <= R terms has r >= 1
+(the nonzero slice) and is padded to R terms (`lemma_pad`).  Each first
+factor gets the label of its coset (`labof`); the counts of the labels
+(`lcount`) form a solution of the IP: the sum over the labels of a row
+is the number of terms whose first factor lies in the row's space
+(`lemma_lsum_count`), at most the capacity by lemma cap.  The quotient
+of the decomposition (`lemma_quotient_mod`) completes the instance of
+that solution, once the terms are put in the order of the elements
+(`lemma_inst_perm`: the term of element x is the copy off(x) of its
+label, a bijection by the strict order of `selq`); `ip_proved` says
+there is no such completion.
+
+**At run time.**  `check_raise` tests the three structural premises:
+`span_exec` lists the nonzero combinations of e (`is_comb`),
+`cover_exec` finds a label and a combination for every nonzero 9-bit
+vector outside E, `nonzero_exec` finds a functional that kills e with a
+nonzero row of T(X) on the rows of <3,3,3> (`mm3_rows`, equal for every
+target that is <3,3,3>: `lemma_mm3_unique`).  `raise_prove` runs
+`ip_prove` and `check_raise`; it returns the elements of E only when,
+on <3,3,3>, the bounds of the rows' spaces give the bound R + 1 of E.
+The driver `examples/ipenum_v.rs --raise` calls it in place of
+`ip_prove` and prints RAISED or NOT raised.
+
+**Runs** (`runs/raise/run.sh`, `run.log`; 4 threads, 5 s in all):
+- class 150 (dimension 5, R 16): RAISED to 17 under the bounds of its
+  65 rows; Tomar's table gives 17;
+- class 406 (dimension 4, R 18): RAISED to 19 under the bounds of its
+  372 rows; his table gives 19;
+- <2,2,3> as the quotient of <3,3,3> by five matrix units (the IP of
+  `runs/mm223`, no rows), R 10: RAISED to 11 with no premise.  So every
+  scheme of <2,2,3> with nonzero factors has at least 11 terms, with
+  the trust base of the kernel alone; Hopcroft and Kerr's rank is 11;
+- the same at R 11: NOT raised (the theorem of the IP fails, as some
+  multisets of 11 first factors have a scheme).
+
+**Negative controls** (`runs/raise/controls.py`, `controls.log`): six
+planted changes, each rejected by Verus: the theorem without the
+nonzero slice; the row space without the elements of E; `labels_cover`
+without the coset equation; `span_exec` keeping the zero combination;
+`nonzero_exec` accepting a zero slice; `raise_prove` without the
+theorem of the IP.
+
+**What a raise now rests on.**  For a raised class c with the IP of
+Tomar's run (the 88 IPs of the route), `raise_prove` gives
+`lb_ok(ts, E_c, lb(c))` under the bounds of the IP's rows.  The rows
+are subspaces U > E_c with capacities R - lb(U) from his class table,
+so the premises are bounds of classes of higher dimension: RR's bounds
+or other raises.  Stage R3 closes this chain in decreasing order of
+dimension, with a class and a group element for every row.

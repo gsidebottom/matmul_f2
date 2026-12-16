@@ -53,6 +53,7 @@ use ckern_verified::ip_canon::IpCanon;
 use ckern_verified::ip_job::{run_split, run_split_search};
 use ckern_verified::ip_leaf::{run_search, IpLeaf};
 use ckern_verified::ip_entry::{ip_prove, GroupWit};
+use ckern_verified::raise::raise_prove;
 use ckern_verified::ip_orbit::GroupCheck;
 use ckern_verified::ip_threads::make_jobs;
 use ckern_verified::ip_search::IpSearch;
@@ -367,6 +368,7 @@ fn main() {
     let mut job_file: Option<String> = None;
     let mut whole = false;
     let mut theorem = false;
+    let mut raise = false;
     let mut hardmax: u64 = 2_000_000_000;
     let mut group_only = false;
     let mut spoil_rows = false;
@@ -416,6 +418,10 @@ fn main() {
             }
             "--whole" => whole = true,
             "--theorem" => theorem = true,
+            "--raise" => {
+                theorem = true;
+                raise = true;
+            }
             "--group-only" => group_only = true,
             "--spoil-rows" => spoil_rows = true,
             "--spoil-sym" => spoil_sym = true,
@@ -573,7 +579,16 @@ fn main() {
         // the entry point (src/ip_entry.rs): one verified call builds the model again, sets up the leaf, checks the
         // group with the witnesses and runs the theorem.  It has no precondition.
         let t6 = Instant::now();
-        let (ok, rep) = ip_prove(&ip, &order, &vecs, &e, maxnodes, &gw, split, &heavy, s2, nth, round_robin, hardmax);
+        // --raise: raise_prove (src/raise.rs) runs ip_prove and then checks the inputs of the raise (the elements of
+        // E, the labels against the cosets of E, a nonzero slice of <3,3,3> modulo E); when all pass, the bound R + 1
+        // of E follows from the bounds R - cap of the rows' spaces (stage R2 of PLAN_reduction.md).
+        let (ok, rep, elist) = if raise {
+            let (res, rep) = raise_prove(&ip, &order, &vecs, &e, maxnodes, &gw, split, &heavy, s2, nth, round_robin, hardmax);
+            (res.is_some(), rep, res)
+        } else {
+            let (ok, rep) = ip_prove(&ip, &order, &vecs, &e, maxnodes, &gw, split, &heavy, s2, nth, round_robin, hardmax);
+            (ok, rep, None)
+        };
         let t_all = t6.elapsed().as_secs_f64();
         println!("entry point: ip_prove ran the build, the leaf setup, the check of the group and the theorem in one verified call");
         if rep.stage == 0 {
@@ -600,6 +615,29 @@ fn main() {
                 if split > 0 && split < md.r { format!(" (split {})", split) } else { String::new() },
                 st.unsat, st.sat, st.abort, st.kn_nodes, st.hard, hardmax
             );
+        }
+        if raise {
+            match &elist {
+                Some(el) => {
+                    let mut dims = 0usize;
+                    let mut n = el.len() + 1;
+                    while n > 1 {
+                        n /= 2;
+                        dims += 1;
+                    }
+                    println!(
+                        "raise: RAISED: the subspace E of dimension {} ({} nonzero elements) has the bound {} on the target <3,3,3>, when each of the {} rows of the IP has the bound {} minus its capacity for its space (the elements of E and the cosets of its labels) ({:.1} s)",
+                        dims, el.len(), ip.r + 1, ip.rows.len(), ip.r, t_all
+                    );
+                }
+                None => {
+                    println!(
+                        "raise: NOT raised: the theorem of the IP failed, or a check of its inputs (the vectors of E, the labels against the cosets of E, a nonzero slice modulo E) ({:.1} s)",
+                        t_all
+                    );
+                }
+            }
+            std::process::exit(if ok { 0 } else { 1 });
         }
         println!(
             "theorem: {} ({:.1} s)",

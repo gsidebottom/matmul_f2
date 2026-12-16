@@ -1,0 +1,14 @@
+start 2026-12-15 21:43:12 threads 4
+== class 150
+verified search on 4 threads (split 5, 40 jobs, 0 heavy jobs split again at depth 9): nodes 3365 leaves 462 check value d6a1f01692d7b66e; 462 refuted, 0 SATISFIABLE, 0 over the node limit; 4010028 nodes; hard lists of 0 refuted with the node limit 2000000000
+raise: RAISED: the subspace E of dimension 5 (31 nonzero elements) has the bound 17 on the target <3,3,3>, when each of the 65 rows of the IP has the bound 16 minus its capacity for its space (the elements of E and the cosets of its labels)
+== class 406
+verified search on 4 threads (split 5, 2 jobs, 0 heavy jobs split again at depth 9): nodes 20 leaves 1 check value b29911785e239683; 1 refuted, 0 SATISFIABLE, 0 over the node limit; 36706 nodes; hard lists of 0 refuted with the node limit 2000000000
+raise: RAISED: the subspace E of dimension 4 (15 nonzero elements) has the bound 19 on the target <3,3,3>, when each of the 372 rows of the IP has the bound 18 minus its capacity for its space (the elements of E and the cosets of its labels)
+== <2,2,3>, R 10
+verified search on 4 threads (split 3, 680 jobs, 0 heavy jobs split again at depth 7): nodes 3268760 leaves 1961256 check value d067e5bc5e9ce8b0; 1961256 refuted, 0 SATISFIABLE, 0 over the node limit; 636 nodes; hard lists of 0 refuted with the node limit 2000000000
+raise: RAISED: the subspace E of dimension 5 (31 nonzero elements) has the bound 11 on the target <3,3,3>, when each of the 0 rows of the IP has the bound 10 minus its capacity for its space (the elements of E and the cosets of its labels)
+== <2,2,3>, R 11
+verified search on 4 threads (split 3, 680 jobs, 0 heavy jobs split again at depth 7): nodes 18446744073709550936 leaves 0 check value 0000000000000000; 0 refuted, 0 SATISFIABLE, 0 over the node limit; 0 nodes; hard lists of 0 refuted with the node limit 2000000000
+raise: NOT raised: the theorem of the IP failed, or a check of its inputs (the vectors of E, the labels against the cosets of E, a nonzero slice modulo E)
+DONE 2026-12-15 21:43:17
