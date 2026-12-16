@@ -29,7 +29,84 @@
 \urlstyle{same}
 \setlist{itemsep=2pt,topsep=3pt}
 \setlength{\emergencystretch}{3em}
-\DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\footnotesize,frame=single,framesep=4pt,rulecolor=\color{black!35}}
+% Code listings in the colors of an editor (Visual Studio Code, theme Light+): Rust and Verus in Code, shell
+% commands in Shell, data in Plain (no colors).  Output of programs stays in Out (fancyvrb).
+\usepackage{listings}
+\definecolor{lkey}{HTML}{0000FF}   % keywords
+\definecolor{lctl}{HTML}{AF00DB}   % control flow, and the clauses of Verus
+\definecolor{ltype}{HTML}{267F99}  % types
+\definecolor{lfun}{HTML}{795E26}   % functions
+\definecolor{lvar}{HTML}{001080}   % other names
+\definecolor{lcom}{HTML}{008000}   % comments
+\definecolor{lattr}{HTML}{9E880D}  % attributes such as #[trigger]
+\definecolor{lstr}{HTML}{A31515}   % strings
+\definecolor{lnum}{HTML}{098658}   % numbers, such as 512 and 0u16
+% A name that starts with a digit is a number: digits count as letters (alsoletter below), so 0u16 is one token,
+% and \lstidcolor gives a token the color of a number when its first character is a digit.
+\makeatletter
+\@for\lst@d:=0,1,2,3,4,5,6,7,8,9\do{\expandafter\def\csname lstdigit@\lst@d\endcsname{}}
+\def\lstidcolor{\expandafter\lst@idcolor\the\lst@token\@nil}
+\def\lst@idcolor#1#2\@nil{\expandafter\ifx\csname lstdigit@\detokenize{#1}\endcsname\relax
+  \color{lvar}\else\color{lnum}\fi}
+\makeatother
+\lstdefinelanguage{Verus}{
+  sensitive=true,
+  alsoletter={0123456789},
+  morekeywords=[1]{pub,fn,let,mut,struct,impl,use,const,as,mod,crate,self,Self,true,false,
+    open,closed,spec,proof,exec,ghost,tracked},
+  morekeywords=[2]{if,else,return,while,for,in,match,loop,break,continue},
+  morekeywords=[3]{requires,ensures,decreases,invariant,forall,exists,choose,assert,by,implies,
+    old,final},
+  morekeywords=[4]{u8,u16,u32,u64,usize,i64,int,nat,bool,Seq,Set,Vec,spec_fn,IpFile,IpBuilt,
+    IpReport},
+  morekeywords=[5]{bit,build_ok,contains,decomp_of,eseq,has_completion,inst_of,ip_prove,
+    ip_proved,ip_proved_with,is_decomp32,is_mm3,is_quot,kills,len,lfeasible,mm3_row,
+    nonzero_terms,nparts,outer_slices_zero,qval,rank_ge_23,rank_le,reduction,refuted,solve,
+    sterm,target_ok,theorem_rank_ge_23,trow,tsum,unit16},
+  morecomment=[l]{//},
+  morestring=[b]",
+  moredelim=[s][\color{lattr}]{\#[}{]},
+}
+\lstdefinelanguage{Shell}{
+  sensitive=true,
+  alsoletter={./-},
+  morekeywords={sh,bash,cargo},
+  morecomment=[l]\#,
+}
+\lstdefinestyle{framed}{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!35},
+  xleftmargin=4.4pt,
+  xrightmargin=4.4pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+}
+\lstdefinestyle{verus}{
+  style=framed,
+  language=Verus,
+  keywordstyle=[1]\color{lkey},
+  keywordstyle=[2]\color{lctl},
+  keywordstyle=[3]\color{lctl},
+  keywordstyle=[4]\color{ltype},
+  keywordstyle=[5]\color{lfun},
+  identifierstyle=\lstidcolor,
+  commentstyle=\color{lcom}\itshape,
+  stringstyle=\color{lstr},
+}
+\lstdefinestyle{shell}{
+  style=framed,
+  language=Shell,
+  keywordstyle=\color{lkey},
+  commentstyle=\color{lcom}\itshape,
+}
+\lstnewenvironment{Code}{\lstset{style=verus}}{}
+\lstnewenvironment{Shell}{\lstset{style=shell}}{}
+\lstnewenvironment{Plain}{\lstset{style=framed}}{}
 \DefineVerbatimEnvironment{Out}{Verbatim}{fontsize=\scriptsize,frame=leftline,framesep=6pt,rulecolor=\color{black!35}}
 \newcommand{\FF}{\mathbb{F}_2}
 \newcommand{\mm}[3]{\langle #1,#2,#3\rangle}
@@ -484,8 +561,18 @@ A result PROVED rests on these things, which the proofs do not cover:
   Verus's library \code{vstd};
 \item the Rust compiler and the machine;
 \item the driver, which reads the input files;
-\item the definitions in the statement, which a person must read.
+\item the Verus definitions that the statement uses, such as
+  \code{is\_mm3} and \code{decomp\_of}.
 \end{itemize}
+Verus proves that the code meets the statement, but it cannot show that
+the statement says what we mean. Thus a person must read the definitions
+that the statement uses, down to the operations on bits. The rank bound
+\code{rank\_ge\_23} uses only 11 definitions in 53 lines, without blank
+lines and comments (Appendix~\ref{app:defs}). The contract \code{ip\_proved} of the entry point
+uses 58 definitions in 335 lines, because it speaks of the model that
+the build makes. Every formal proof has this limit. The statement of
+Tomar's Lean proof is in a short file of elementary
+definitions~\cite{tomar23}.
 
 \section{What the verified code does}
 \label{sec:code}
@@ -1216,9 +1303,9 @@ Class 406 is one of the 66 small classes. Its subspace $E$ has dimension
 4: it is the span of the vectors 276, 179, 68 and 10. Its IP has $R =
 18$, 31 labels, 372 rows and 8 group elements, one of them the identity.
 A line of the IP file for a row looks like this:
-\begin{Code}
+\begin{Plain}
 C 8 12 15 0 1 2 3 4 13 14 15 16 17 18 19 20 29 30
-\end{Code}
+\end{Plain}
 The letter \code{C} starts a row. The row is a subspace of dimension 8
 with the capacity 12. It holds 15 labels, and the line lists their
 numbers.
@@ -1314,13 +1401,15 @@ $R$ & Solutions & No completion & A scheme found & Nodes of the kernel & Result 
 9 & 817,190 & 817,190 & 0 & 1 & PROVED \\
 10 & 1,961,256 & 1,961,256 & 0 & 636 & PROVED \\
 \midrule
-11 & 4,457,400 & 4,456,878 & 522 & 142,531 & NOT proved \\
+11 & 4,457,400 & 4,456,878 & 522 & 142,531 & schemes found \\
 \bottomrule
 \end{tabular}
 \caption{The entry point on the IPs for $\mm223$. The 11 runs took 5
 seconds in all on the four efficiency cores of the machine. For $R = 11$
-the counts come from a run of the verified search without the theorem,
-because a run that is not proved keeps no counts.}
+the entry point does not return PROVED, and this is correct: 522
+multisets have a scheme. The counts for $R = 11$ come from a run of the
+verified search without the theorem, because a run that is not proved
+keeps no counts.}
 \label{tab:mm223}
 \end{table}
 
@@ -1330,10 +1419,48 @@ Section~\ref{sec:ex222}, a scheme with 10 terms or fewer gives such a
 multiset after the removal of its zero terms. Thus $\mm223$ has no
 scheme with 10 terms or fewer.
 
-\paragraph{Eleven terms are enough.} For $R = 11$ the result is ``NOT
-proved'', and this is correct: 522 of the 4,457,400 multisets have a
-scheme. Thus the rank of $\mm223$ over $\FF$ is 11. This agrees with the
-result of Hopcroft and Kerr for this shape~\cite{hopcroft}.
+\paragraph{Eleven terms are enough.} For $R = 11$ the entry point does
+not return PROVED, and this is correct: 522 of the 4,457,400 multisets
+have a scheme. Thus the rank of $\mm223$ over $\FF$ is 11. This agrees
+with the result of Hopcroft and Kerr for this shape~\cite{hopcroft}.
+
+\paragraph{A scheme with 11 terms.} The verified search finds a scheme
+for 522 multisets, but its driver does not print the schemes. The
+program \ipenum{}, which is not verified, lists the same multisets and
+finds a scheme for the same 522. With the option
+\code{-{}-schemes-out}, it prints the first 100 schemes.
+Table~\ref{tab:mm223scheme} shows the first one. A script multiplied
+matrices with each of the 100 schemes, and each product was correct
+(Appendix~\ref{app:run}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}crrrll@{}}
+\toprule
+Term $t$ & $a_t$ & $b_t$ & $c_t$ & The product $m_t$ & Entries that get $m_t$ \\
+\midrule
+1 & 1 & 1 & 1 & $x_{00}\,y_{00}$ & $z_{00}$ \\
+2 & 1 & 6 & 64 & $x_{00}\,(y_{01} + y_{02})$ & $z_{02}$ \\
+3 & 2 & 8 & 1 & $x_{01}\,y_{10}$ & $z_{00}$ \\
+4 & 2 & 48 & 24 & $x_{01}\,(y_{11} + y_{12})$ & $z_{01}, z_{11}$ \\
+5 & 8 & 1 & 2 & $x_{10}\,y_{00}$ & $z_{10}$ \\
+6 & 8 & 36 & 128 & $x_{10}\,(y_{02} + y_{12})$ & $z_{12}$ \\
+7 & 16 & 8 & 2 & $x_{11}\,y_{10}$ & $z_{10}$ \\
+8 & 18 & 18 & 16 & $(x_{01} + x_{11})(y_{01} + y_{11})$ & $z_{11}$ \\
+9 & 24 & 32 & 216 & $(x_{10} + x_{11})\,y_{12}$ & $z_{01}, z_{02}, z_{11}, z_{12}$ \\
+10 & 26 & 34 & 88 & $(x_{01} + x_{10} + x_{11})(y_{01} + y_{12})$ & $z_{01}, z_{02}, z_{11}$ \\
+11 & 27 & 2 & 72 & $(x_{00} + x_{01} + x_{10} + x_{11})\,y_{01}$ & $z_{01}, z_{02}$ \\
+\bottomrule
+\end{tabular}
+\caption{A scheme with 11 terms for the product of a $2\times 2$ and a
+$2\times 3$ matrix over $\FF$. The columns $a_t$, $b_t$ and $c_t$ give
+the three factors as numbers, as in Table~\ref{tab:strassen}. The scheme
+gives $z_{00} = m_1 + m_3$, $z_{01} = m_4 + m_9 + m_{10} + m_{11}$,
+$z_{02} = m_2 + m_9 + m_{10} + m_{11}$, $z_{10} = m_5 + m_7$,
+$z_{11} = m_4 + m_8 + m_9 + m_{10}$ and $z_{12} = m_6 + m_9$.}
+\label{tab:mm223scheme}
+\end{table}
 
 \paragraph{What is proved here.} Each result PROVED is the statement
 of Listing~\ref{lst:ipproved} for one IP file. Two steps are not in
@@ -1832,14 +1959,14 @@ The commands run in the folder
 repository~\cite{matmulf2}. The file \code{README.md} there names the
 version of Verus.
 
-\begin{Code}
+\begin{Shell}
 sh build.sh                                   # Verus proves the 923 items
 cargo build --release --example mm2 --example ipenum_v --example top_check
 bash runs/mm2/run.sh                          # Section 5.1; record: runs/mm2/mm2.log
 bash runs/c406/run.sh 4                       # Section 5.3; record: runs/c406/c406.log
 bash runs/mm223/run.sh 4                      # Section 5.4; record: runs/mm223/run.log
 bash runs/ipenum_entry/run_all.sh 14          # the 88 IPs; records: runs/ipenum_entry
-\end{Code}
+\end{Shell}
 
 Section~\ref{sec:exladerman} is the example \code{top\_check}. Its
 records are \path{runs/found_side/top_check.out} and, for the counts of
@@ -1854,6 +1981,146 @@ logs of the route. The repository holds them in compressed form, and
 The script \path{doc/verus_rank23_examples.py} makes
 Table~\ref{tab:strassen} from the output of \path{runs/mm2/run.sh}. It
 also multiplies the 256 pairs of matrices.
+
+The script \path{doc/verus_rank23_specs.py} counts the definitions that
+a statement uses (Section~\ref{sec:verus}). Run it at the top of the
+repository. With \code{-{}-rev 21d4e2f} it reads the crate of this note.
+
+The record \path{doc/verus_rank23_scheme223.txt} holds the commands
+that printed the schemes of Table~\ref{tab:mm223scheme}, and the 100
+schemes. The script \path{doc/verus_rank23_scheme223.py} checks each of
+them: for every pair of matrices, the scheme must give their product. It
+also prints Table~\ref{tab:mm223scheme}.
+
+\section{The statement of the rank bound in Verus}
+\label{app:defs}
+
+The statement \code{rank\_ge\_23} uses the 11 definitions below
+(Section~\ref{sec:verus}). A person who reads them can check that the
+statement is the rank bound of this note. Each definition uses only
+definitions above it. The text is from the files \code{linalg.rs},
+\code{kterm.rs}, \code{tensor.rs} and \code{top.rs} of the crate at
+commit 21d4e2f. Only the line breaks are changed.
+
+\paragraph{How to read the code.}
+\begin{itemize}
+\item \code{Seq<u16>} is a finite sequence of 16-bit numbers. A factor
+  is a number below 512, which holds a 9-bit vector.
+\item An \code{open spec fn} defines a function of the mathematics of
+  the proof. It does not run, and the proofs can see its body.
+\item \code{spec\_fn(int) -> u16} is the type of such a function, from
+  the integers to the 16-bit numbers.
+\item \code{\&\&\&} starts one clause of a conjunction, and \code{==>}
+  means ``implies''.
+\item The marks \code{\#[trigger]} help the prover to find proofs. They
+  do not change the meaning of a definition.
+\item The clause \code{decreases} shows that the recursion of
+  \code{tsum} ends.
+\end{itemize}
+
+\begin{Code}
+/// Bit s of k is set.
+pub open spec fn bit(k: u16, s: int) -> bool {
+    (k >> (s as u16)) & 1u16 == 1u16
+}
+
+/// The xor of f(t) over t in [lo, hi).
+pub open spec fn tsum(f: spec_fn(int) -> u16, lo: int, hi: int) -> u16
+    decreases hi - lo,
+{
+    if hi <= lo {
+        0u16
+    } else {
+        tsum(f, lo, hi - 1) ^ f(hi - 1)
+    }
+}
+
+/// The contribution of term t to row y of slice x.
+pub open spec fn sterm(a: Seq<u16>, b: Seq<u16>, c: Seq<u16>, x: int, y: int)
+    -> spec_fn(int) -> u16
+{
+    |t: int| if bit(a[t], x) && bit(b[t], y) { c[t] } else { 0u16 }
+}
+
+/// Row y of slice x of the target.
+pub open spec fn trow(ts: Seq<u16>, x: int, y: int) -> u16 {
+    ts[9 * x + y]
+}
+
+/// The r terms (a, b, c) are a decomposition of the target (r <= 32).
+pub open spec fn is_decomp32(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u16>, r: int)
+    -> bool
+{
+    &&& ts.len() == 81
+    &&& r <= a.len()
+    &&& r <= b.len()
+    &&& r <= c.len()
+    &&& forall|x: int, y: int| 0 <= x < 9 && 0 <= y < 9 ==>
+            #[trigger] trow(ts, x, y) == tsum(sterm(a, b, c, x, y), 0, r)
+}
+
+/// (a, b, c) is a decomposition of ts into r terms a_t (x) b_t (x) c_t; each factor is a
+/// 9-bit vector, a 3x3 matrix over F2.  Zero factors are allowed.
+pub open spec fn decomp_of(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u16>, r: int)
+    -> bool
+{
+    &&& 0 <= r
+    &&& a.len() == r
+    &&& b.len() == r
+    &&& c.len() == r
+    &&& forall|t: int| 0 <= t < r ==> #[trigger] a[t] < 512 && b[t] < 512 && c[t] < 512
+    &&& is_decomp32(ts, a, b, c, r)
+}
+
+/// ts has a decomposition into r terms.
+pub open spec fn rank_le(ts: Seq<u16>, r: int) -> bool {
+    exists|a: Seq<u16>, b: Seq<u16>, c: Seq<u16>| #[trigger] decomp_of(ts, a, b, c, r)
+}
+
+/// The unit vector of slice i.
+pub open spec fn unit16(i: int) -> u16 {
+    1u16 << (i as u16)
+}
+
+/// Row y of slice x of <3,3,3>, as ckern builds it: slice x = 3 i + j, row y = 3 j + k,
+/// bit z = 3 k + i, for i, j, k < 3.  The row is nonzero when x and y share j, and then it
+/// holds the one bit 3 k + i.
+pub open spec fn mm3_row(x: int, y: int) -> u16 {
+    if x % 3 == y / 3 {
+        unit16(3 * (y % 3) + x / 3)
+    } else {
+        0u16
+    }
+}
+
+/// ts is <3,3,3> over F2, in the kernel's rows (row 9 x + y holds the bits z).
+pub open spec fn is_mm3(ts: Seq<u16>) -> bool {
+    &&& ts.len() == 81
+    &&& forall|x: int, y: int| 0 <= x < 9 && 0 <= y < 9 ==>
+            #[trigger] trow(ts, x, y) == mm3_row(x, y)
+}
+
+/// **The theorem**: <3,3,3> over F2 has no decomposition into 22 terms or fewer, so its
+/// rank is at least 23.
+pub open spec fn rank_ge_23() -> bool {
+    forall|ts: Seq<u16>, r: int| is_mm3(ts) && 0 <= r <= 22 ==> !#[trigger] rank_le(ts, r)
+}
+\end{Code}
+
+\paragraph{How the definitions give the rank bound.} The target
+\code{ts} has 81 rows of 9 bits. Bit $z$ of row $9x+y$ is the entry
+$(x, y, z)$ of the target. \code{tsum} is a sum over $\FF$, and
+\code{sterm} is the share of one term in row $y$ of slice $x$. Thus
+\code{is\_decomp32} says that entry $(x, y, z)$ of the target is
+$\sum_t a_t[x]\, b_t[y]\, c_t[z]$, where $a_t[x]$ is bit $x$ of $a_t$.
+This is equation~(\ref{eq:scheme}), entry by entry.
+
+\code{mm3\_row} gives the entry 1 exactly at
+$(x, y, z) = (3i+j,\ 3j+k,\ 3k+i)$ with $i, j, k < 3$. These are the
+bits of $x_{ij}$, $y_{jk}$ and $z_{ik}$ in Section~\ref{sec:schemes}, so
+\code{is\_mm3} holds for $\mm333$ and for no other target. Thus
+\code{rank\_ge\_23} says that $\mm333$ has no scheme with 22 terms or
+fewer. The factors may be zero, and $r$ may be any number from 0 to 22.
 
 \section{The names in this note}
 \label{app:names}

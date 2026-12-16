@@ -15,6 +15,47 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE PAPER, REVISED: THE DEFINITIONS THAT A PERSON MUST READ, AN
+  APPENDIX WITH THE STATEMENT OF THE RANK BOUND, CODE IN EDITOR COLORS,
+  AND A SCHEME WITH 11 TERMS FOR <2,2,3> (2026-12-16, 08:36; a session
+  forked from the matmul_f2 session)**: Greg's questions on the paper,
+  in turn. (1) The worked example of <2,2,2> now uses zero-based
+  indices, as the bit rule does; the factors stay 9-bit numbers, the
+  size of a 3x3 matrix (committed with the paper in 21d4e2f). (2) "the
+  definitions in the statement, which a person must read" means the
+  Verus spec functions that a statement uses: Verus proves that the
+  code meets the statement, not that the statement says what we mean.
+  Section 2.3 now says so and gives their size: rank_ge_23 uses 11
+  definitions in 53 lines, ip_proved 58 in 335 (it speaks of the built
+  model); doc/verus_rank23_specs.py counts them (it follows the spec
+  functions that a body calls, tells methods from free functions, and
+  reads a git revision with --rev; the same counts at 21d4e2f and
+  32fa979). A first version matched names as words and counted a free
+  function kept_ok of the uncommitted reduce.rs (66 definitions in 382
+  lines). (3) New Appendix B: the 11 definitions of rank_ge_23 (the same
+  957 tokens as the source, only the line breaks changed), how to read
+  the code, and how the definitions give the rank bound; the names are
+  now Appendix C. (4) The code listings are in the colors of Visual
+  Studio Code (Light+), with the package listings: Rust and Verus in
+  Code, shell commands in Shell, data in Plain; a token that starts
+  with a digit is a number, so 0u16 is one literal and u16 stays a type.
+  (5) <2,2,3> at R = 11: the cell of Table 12 says "schemes found" (was
+  "NOT proved"), and a new Table 13 shows a scheme with 11 terms. The
+  verified driver counts the 522 schemes but does not print them, so
+  ipenum (not verified; the source of 50137ad, built again) printed
+  them with --schemes-out on one thread: the same counts (4,456,878
+  refuted, 522 with a scheme, 142,531 kernel nodes), the first 100
+  schemes in the same order in two runs and two builds
+  (doc/verus_rank23_scheme223.txt). doc/verus_rank23_scheme223.py checks
+  all 100 by multiplying matrices (16 x 512 pairs modulo E, 16 x 64 as
+  <2,2,3>; 3 s) and prints Table 13; two controls with one changed bit
+  fail. NOT DONE: printing the schemes from the verified driver; its
+  file examples/ipenum_v.rs still holds uncommitted changes of the
+  matmul_f2 session (311 lines moved to examples/common/), so this
+  session left it alone. The paper has 27 pages. Committed on Greg's
+  "add this scheme to Section 5.4 of the paper, change the R = 11 cell
+  of Table 12, put the run's record and the check script beside the
+  paper, and rebuild the PDF, and commit." Not pushed.
 - **PREMISE 1, THE REDUCTION: THE PLAN AND ITS FIRST TWO STAGES, THE
   MATHEMATICS IN VERUS AND THE RAISE OF A CLASS (2026-12-15, 21:55;
   matmul_f2 session)**: Greg: "Can you work on 'Not proved: premise 1
