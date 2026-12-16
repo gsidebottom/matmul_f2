@@ -395,7 +395,7 @@ pub proof fn lemma_drop(md: &IpModel, s: Seq<int>, g: int, c: int)
 
 /// The least element m of the symmetric difference of g(s) and s, for s = the prefix + u, and whether it lies in g(s);
 /// None when g(s) = s (ipenum's first_diff on s2 = set + u, m2 = fm + u).
-pub fn first_diff(md: &IpModel, g: usize, set: &Vec<u16>, u: usize, m2: &M256) -> (r: Option<(usize, bool)>)
+pub fn first_diff(md: &IpModel, g: usize, set: &Vec<u16>, u: usize, m2: &MSet) -> (r: Option<(usize, bool)>)
     requires
         md.model_ok(),
         md.group_ok(),
@@ -498,9 +498,9 @@ pub fn first_diff(md: &IpModel, g: usize, set: &Vec<u16>, u: usize, m2: &M256) -
         }
     }
     let mut k: usize = 0;
-    while k < 4
+    while k < IW
         invariant
-            k <= 4,
+            k <= IW,
             gi == g as int,
             s == as_ints(set@).push(u as int),
             forall|y: int| #[trigger] ibit(gm, y) <==> imem(md, gi, s, y),
@@ -512,7 +512,7 @@ pub fn first_diff(md: &IpModel, g: usize, set: &Vec<u16>, u: usize, m2: &M256) -
             g < md.ng,
             u < md.nx,
             forall|t2: int| 0 <= t2 < set.len() ==> (#[trigger] set[t2] as int) < md.nx,
-        decreases 4 - k,
+        decreases IW - k,
     {
         let a = gm[k];
         let b = m2[k];
@@ -574,7 +574,7 @@ pub fn first_diff(md: &IpModel, g: usize, set: &Vec<u16>, u: usize, m2: &M256) -
         assert forall|x: int| #[trigger] imem(md, gi, s, x) <==> mem(s, x) by {
             assert(ibit(gm, x) <==> imem(md, gi, s, x));
             assert(ibit(*m2, x) <==> mem(s, x));
-            if 0 <= x < 256 {
+            if 0 <= x < INB {
                 assert(ibit(gm, x) <==> ibit(*m2, x));
             } else {
                 if imem(md, gi, s, x) {
@@ -649,7 +649,7 @@ pub proof fn lemma_harmless_ext(md: &IpModel, p: Seq<int>, u: int, g: int)
 
 /// The live lists by depth (ipenum's Search.live), flat: entry k of depth d at d * ng + k; fm is the prefix as a set.
 pub struct IpCanon {
-    pub fm: M256,
+    pub fm: MSet,
     pub live: Vec<(u32, u16)>,
     pub live_len: Vec<usize>,
 }

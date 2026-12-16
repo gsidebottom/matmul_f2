@@ -1,0 +1,10 @@
+# bash ab_width.sh BEFORE AFTER 10 3, on 2026-12-16 (the run of the scratch copy of this script).  BEFORE: examples/ipenum_v of commit a6e37ab.
+# AFTER: the same driver with the width change of src/ip_bits.rs, without the feature wide.  No other job of the sessions ran.
+start 2026-12-16 09:38:58 threads 10 pairs 3; load before: 3.24 7.16 15.10
+round 1 before: nodes 10989005 leaves 2037189 check value 68f89886b999e8bd | 1 PROVED | real 30.53 user 142.67
+round 1 after: nodes 10989005 leaves 2037189 check value 68f89886b999e8bd | 1 PROVED | real 30.47 user 142.03
+round 2 before: nodes 10989005 leaves 2037189 check value 68f89886b999e8bd | 1 PROVED | real 30.47 user 143.27
+round 2 after: nodes 10989005 leaves 2037189 check value 68f89886b999e8bd | 1 PROVED | real 30.55 user 144.45
+round 3 before: nodes 10989005 leaves 2037189 check value 68f89886b999e8bd | 1 PROVED | real 30.65 user 146.89
+round 3 after: nodes 10989005 leaves 2037189 check value 68f89886b999e8bd | 1 PROVED | real 30.86 user 148.03
+DONE 2026-12-16 09:42:02; load after: 6.50 7.24 13.59

@@ -1,7 +1,9 @@
 #!/bin/sh
 # Verify the pilot with Verus.
 #
-#   sh build.sh            verify every module, with --no-cheating
+#   sh build.sh                            verify every module, with --no-cheating
+#   sh build.sh --cfg 'feature="wide"'     the same for the build with sets of 512 elements in the IP search
+#                                          (src/ip_bits.rs; the search at rank 22, src/main_search.rs)
 #
 # Needs Verus 0.2026.11.22.1ce6a59 (the release of ../../../../and_i_try/verus)
 # and the Rust toolchain it pins.  Set VERUS to the verus binary if it is not

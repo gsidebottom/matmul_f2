@@ -1,8 +1,13 @@
-//! ipenum's sets of 256 elements (its build without `--cfg wide`: W = 4 words of 64 bits), the number of their
-//! elements, and the number of terms of a strictly increasing sequence inside a set (stage 1 of PLAN_ipenum.md).
+//! ipenum's sets of elements, the number of their elements, and the number of terms of a strictly increasing
+//! sequence inside a set (stage 1 of PLAN_ipenum.md).
+//!
+//! A set has `IW` words of 64 bits and holds the elements 0 to `INB` - 1.  The crate has two builds, as ipenum
+//! has: IW = 4 (256 elements; ipenum without `--cfg wide`), and IW = 8 (512 elements; ipenum with `--cfg wide`)
+//! with the cargo feature `wide`.  The class IPs of the route have at most 256 elements.  The search at rank 22,
+//! as an IP of the zero subspace, has 511 (stage R5 of PLAN_reduction.md).  Verus verifies each build.
 //!
 //! - `ibit(m, i)`: element i is in m; `mcount(m, n)`: the number of elements of m below n.
-//! - `i_pop` returns `mcount(m, 256)`: vstd's `count_ones` of a word is the number of its set bits
+//! - `i_pop` returns `mcount(m, INB)`: vstd's `count_ones` of a word is the number of its set bits
 //!   (`lemma_count_ones`).
 //! - `lemma_scount_le`: a strictly increasing sequence below b has at most `ccount(q, b)` terms with p, when p
 //!   implies q on its terms.
@@ -17,21 +22,35 @@ use vstd::std_specs::bits::nat_count_ones;
 
 verus! {
 
-/// A set of the elements 0 to 255: element i is bit i % 64 of word i / 64.
-pub type M256 = [u64; 4];
+/// The number of 64-bit words of a set.
+#[cfg(not(feature = "wide"))]
+pub const IW: usize = 4;
+
+#[cfg(feature = "wide")]
+pub const IW: usize = 8;
+
+/// The number of elements that a set can hold.
+pub const INB: usize = 64 * IW;
+
+/// A set of the elements 0 to INB - 1: element i is bit i % 64 of word i / 64.
+pub type MSet = [u64; IW];
+
+/// The name of the set type before the crate had two builds; examples/ipenum_v.rs, a driver of the build for 256
+/// elements, uses it.
+pub type M256 = MSet;
 
 /// Is i in the set m?
-pub open spec fn ibit(m: M256, i: int) -> bool {
-    0 <= i < 256 && wbit(m[i / 64], i % 64)
+pub open spec fn ibit(m: MSet, i: int) -> bool {
+    0 <= i < INB && wbit(m[i / 64], i % 64)
 }
 
 /// The elements of m, as a predicate.
-pub open spec fn mpred(m: M256) -> spec_fn(int) -> bool {
+pub open spec fn mpred(m: MSet) -> spec_fn(int) -> bool {
     |x: int| ibit(m, x)
 }
 
 /// The number of elements of m below n.
-pub open spec fn mcount(m: M256, n: int) -> nat {
+pub open spec fn mcount(m: MSet, n: int) -> nat {
     ccount(mpred(m), n)
 }
 
@@ -145,7 +164,7 @@ pub proof fn lemma_count_ones(x: u64)
 // ---------------------------------------------------------------- counts of a set
 
 /// The popcount of the first k words of m.
-pub open spec fn wpop(m: M256, k: int) -> nat
+pub open spec fn wpop(m: MSet, k: int) -> nat
     decreases k,
 {
     if k <= 0 {
@@ -156,9 +175,9 @@ pub open spec fn wpop(m: M256, k: int) -> nat
 }
 
 /// The elements below 64 w + j: those of the words before w, and the bits below j of word w.
-proof fn lemma_mcount_word(m: M256, w: int, j: int)
+proof fn lemma_mcount_word(m: MSet, w: int, j: int)
     requires
-        0 <= w < 4,
+        0 <= w < IW,
         0 <= j <= 64,
     ensures
         mcount(m, 64 * w + j) == mcount(m, 64 * w) + bcount(m[w], j),
@@ -172,9 +191,9 @@ proof fn lemma_mcount_word(m: M256, w: int, j: int)
 }
 
 /// The elements of m below 64 w are the popcount of its first w words.
-pub proof fn lemma_mcount_wpop(m: M256, w: int)
+pub proof fn lemma_mcount_wpop(m: MSet, w: int)
     requires
-        0 <= w <= 4,
+        0 <= w <= IW,
     ensures
         mcount(m, 64 * w) == wpop(m, w),
     decreases w,
@@ -376,14 +395,14 @@ pub proof fn lemma_scount_le(s: Seq<int>, p: spec_fn(int) -> bool, q: spec_fn(in
 // ---------------------------------------------------------------- the operations of the search
 
 /// The empty set.
-pub fn i_zero() -> (m: M256)
+pub fn i_zero() -> (m: MSet)
     ensures
         forall|i: int| !#[trigger] ibit(m, i),
 {
-    let m: M256 = [0u64; 4];
+    let m: MSet = [0u64; IW];
     proof {
         assert forall|i: int| !#[trigger] ibit(m, i) by {
-            if 0 <= i < 256 {
+            if 0 <= i < INB {
                 let s = (i % 64) as u64;
                 assert(m[i / 64] == 0u64);
                 assert((0u64 >> s) & 1u64 == 0u64) by (bit_vector);
@@ -395,9 +414,9 @@ pub fn i_zero() -> (m: M256)
 
 /// Is v in the set? (ipenum's m_get)
 #[inline(always)]
-pub fn i_get(m: &M256, v: usize) -> (r: bool)
+pub fn i_get(m: &MSet, v: usize) -> (r: bool)
     requires
-        v < 256,
+        v < INB,
     ensures
         r == ibit(*m, v as int),
 {
@@ -412,9 +431,9 @@ pub fn i_get(m: &M256, v: usize) -> (r: bool)
 
 /// Add v to the set (ipenum's m_set).
 #[inline(always)]
-pub fn i_set(m: &mut M256, v: usize)
+pub fn i_set(m: &mut MSet, v: usize)
     requires
-        v < 256,
+        v < INB,
     ensures
         forall|i: int| #[trigger] ibit(*final(m), i) <==> ibit(*old(m), i) || i == v,
 {
@@ -428,7 +447,7 @@ pub fn i_set(m: &mut M256, v: usize)
     m[w] = m[w] | (1u64 << s);
     proof {
         assert forall|i: int| #[trigger] ibit(*m, i) <==> ibit(m0, i) || i == v by {
-            if 0 <= i < 256 {
+            if 0 <= i < INB {
                 let k = i / 64;
                 let t = (i % 64) as u64;
                 let x = m0[k];
@@ -450,9 +469,9 @@ pub fn i_set(m: &mut M256, v: usize)
 
 /// Remove v from the set (ipenum's fm[uw] &= !ubit).
 #[inline(always)]
-pub fn i_unset(m: &mut M256, v: usize)
+pub fn i_unset(m: &mut MSet, v: usize)
     requires
-        v < 256,
+        v < INB,
     ensures
         forall|i: int| #[trigger] ibit(*final(m), i) <==> ibit(*old(m), i) && i != v,
 {
@@ -466,7 +485,7 @@ pub fn i_unset(m: &mut M256, v: usize)
     m[w] = m[w] & !(1u64 << s);
     proof {
         assert forall|i: int| #[trigger] ibit(*m, i) <==> ibit(m0, i) && i != v by {
-            if 0 <= i < 256 {
+            if 0 <= i < INB {
                 let k = i / 64;
                 let t = (i % 64) as u64;
                 let x = m0[k];
@@ -488,13 +507,13 @@ pub fn i_unset(m: &mut M256, v: usize)
 
 /// The number of elements of the set (ipenum's m_pop).
 #[inline(always)]
-pub fn i_pop(a: &M256) -> (r: u32)
+pub fn i_pop(a: &MSet) -> (r: u32)
     ensures
-        r as nat == mcount(*a, 256),
-        r <= 256,
+        r as nat == mcount(*a, INB as int),
+        r <= INB,
 {
     let mut s: u32 = 0;
-    for k in 0..4
+    for k in 0..IW
         invariant
             s as nat == wpop(*a, k as int),
             s <= 64 * k,
@@ -505,21 +524,27 @@ pub fn i_pop(a: &M256) -> (r: u32)
         s = s + a[k].count_ones();
     }
     proof {
-        lemma_mcount_wpop(*a, 4);
+        lemma_mcount_wpop(*a, IW as int);
     }
     s
 }
 
 /// a and b.
 #[inline(always)]
-pub fn i_and(a: &M256, b: &M256) -> (c: M256)
+pub fn i_and(a: &MSet, b: &MSet) -> (c: MSet)
     ensures
         forall|i: int| #[trigger] ibit(c, i) == (ibit(*a, i) && ibit(*b, i)),
 {
-    let c: M256 = [a[0] & b[0], a[1] & b[1], a[2] & b[2], a[3] & b[3]];
+    let mut c: MSet = [0u64; IW];
+    for k in 0..IW
+        invariant
+            forall|j: int| 0 <= j < k ==> #[trigger] c[j] == a[j] & b[j],
+    {
+        c[k] = a[k] & b[k];
+    }
     proof {
         assert forall|i: int| #[trigger] ibit(c, i) == (ibit(*a, i) && ibit(*b, i)) by {
-            if 0 <= i < 256 {
+            if 0 <= i < INB {
                 let k = i / 64;
                 let t = (i % 64) as u64;
                 let x = a[k];
@@ -535,14 +560,20 @@ pub fn i_and(a: &M256, b: &M256) -> (c: M256)
 
 /// a and b and not f (ipenum's cu = pool & above[u] & !forb[u]).
 #[inline(always)]
-pub fn i_and_andn(a: &M256, b: &M256, f: &M256) -> (c: M256)
+pub fn i_and_andn(a: &MSet, b: &MSet, f: &MSet) -> (c: MSet)
     ensures
         forall|i: int| #[trigger] ibit(c, i) == (ibit(*a, i) && ibit(*b, i) && !ibit(*f, i)),
 {
-    let c: M256 = [a[0] & b[0] & !f[0], a[1] & b[1] & !f[1], a[2] & b[2] & !f[2], a[3] & b[3] & !f[3]];
+    let mut c: MSet = [0u64; IW];
+    for k in 0..IW
+        invariant
+            forall|j: int| 0 <= j < k ==> #[trigger] c[j] == a[j] & b[j] & !f[j],
+    {
+        c[k] = a[k] & b[k] & !f[k];
+    }
     proof {
         assert forall|i: int| #[trigger] ibit(c, i) == (ibit(*a, i) && ibit(*b, i) && !ibit(*f, i)) by {
-            if 0 <= i < 256 {
+            if 0 <= i < INB {
                 let k = i / 64;
                 let t = (i % 64) as u64;
                 let x = a[k];
@@ -559,18 +590,21 @@ pub fn i_and_andn(a: &M256, b: &M256, f: &M256) -> (c: M256)
 
 /// f gains the elements of r (ipenum's f[k] |= row[k]).
 #[inline(always)]
-pub fn i_or_into(f: &mut M256, r: &M256)
+pub fn i_or_into(f: &mut MSet, r: &MSet)
     ensures
         forall|i: int| #[trigger] ibit(*final(f), i) == (ibit(*old(f), i) || ibit(*r, i)),
 {
     let ghost f0 = *f;
-    f[0] = f[0] | r[0];
-    f[1] = f[1] | r[1];
-    f[2] = f[2] | r[2];
-    f[3] = f[3] | r[3];
+    for k in 0..IW
+        invariant
+            forall|j: int| 0 <= j < k ==> #[trigger] f[j] == f0[j] | r[j],
+            forall|j: int| k <= j < IW ==> #[trigger] f[j] == f0[j],
+    {
+        f[k] = f[k] | r[k];
+    }
     proof {
         assert forall|i: int| #[trigger] ibit(*f, i) == (ibit(f0, i) || ibit(*r, i)) by {
-            if 0 <= i < 256 {
+            if 0 <= i < INB {
                 let k = i / 64;
                 let t = (i % 64) as u64;
                 let x = f0[k];

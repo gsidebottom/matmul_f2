@@ -1,0 +1,24 @@
+box_12_22_22: start 2026-12-16 09:49:31 threads 8 split 4
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (0.7 s)
+kept table: 3781613 rows (1.3 s to read)
+model: 511 elements, 3781614 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (2.2 s)
+box (12, 22, 22): PROVED (54.2 s)
+real 58.75 user 294.35 sys 1.34
+peak memory 8.4 GB
+box_12_22_22: DONE 2026-12-16 09:50:30 exit 0
+box_13_22_22: start 2026-12-16 09:50:30 threads 12 split 5
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (0.7 s)
+kept table: 3781613 rows (1.3 s to read)
+model: 511 elements, 3781614 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (2.3 s)
+box (13, 22, 22): PROVED (511.8 s)
+real 516.16 user 3040.67 sys 6.25
+peak memory 11.3 GB
+box_13_22_22: DONE 2026-12-16 09:59:06 exit 0
+box_18_0_4: start 2026-12-16 13:37:07 threads 12 split 7
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (0.6 s)
+kept table: 3781613 rows (1.3 s to read)
+model: 217 elements, 3458866 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (1.9 s)
+box (18, 0, 4): PROVED (991.4 s)
+real 995.28 user 8767.50 sys 15.81
+peak memory 9.4 GB
+box_18_0_4: DONE 2026-12-16 13:53:42 exit 0

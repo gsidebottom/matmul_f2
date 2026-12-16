@@ -68,7 +68,10 @@ For an IP and a group, after the search:
 - One crate: the modules `ip_*.rs` go into this crate, beside the
   verified kernel that the leaves call.
 - Sets of 256 elements, as the route's builds (`W = 4`).  The wide build
-  (`W = 8`) can follow with the same proofs.
+  (`W = 8`) can follow with the same proofs.  It did on 2026-12-16
+  (stage R5 of PLAN_reduction.md): `ip_bits.rs` has the number of words
+  as the constant `IW`, 8 with the cargo feature `wide`, and Verus
+  verifies each build.
 - `--dual` is left out: the route never used it.
 - The driver stays outside the proof: reading the files, the threads,
   the job files, the statistics and the time limits.  The driver splits

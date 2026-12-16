@@ -1,0 +1,18 @@
+N1 theorem_ip_sel without the semantic premise: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error
+N2 GroupCheckSel::check without the check of the selected rows: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error
+N3 GroupCheckSel::check without the check of the symmetry of the target: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error
+N4 check_rows_sel without the comparison of the capacities: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error
+N5 lemma_sem0 without the capacities of the kept table: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error
+N6 box_ok without the capacities of the kept table as its premise: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error
+N7 lpre without the selected rows: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 2 previous errors
+N8 box_prove without the test that the value of an element is the matrix of its label: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error
+N9 box_prove without the comparison of the target with trows: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error
+N10 box_prove without the test that every group element passed: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 2 previous errors
+N11 ip0_make with the row of rank two in the place of rank one: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 3 previous errors
+N12 ip0_make with the capacity 2 for the row of a label: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 2 previous errors
+N13 ip0_make with the label v in place of v - 1 in a row of the kept table: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error
+N14 cover_check that goes on when a type is in no box: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error
+N15 theorem_main without the cover of the boxes: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error
+N16 theorem_main without the premise on the types: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error
+N17 theorem_main without the bound of the points: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error
+N18 rank3_exec that calls a matrix of rank two a matrix of rank one: REJECTED; verification results:: 1127 verified, 1 errors; error: aborting due to 1 previous error

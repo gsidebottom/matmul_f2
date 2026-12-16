@@ -631,7 +631,7 @@ impl GroupCheck {
             final(self).good(ip, b, trows@, ival@),
             ok ==> g < b.md.ng && final(self).ok[g as int],
     {
-        if g >= b.md.ng || p >= ip.perms.len() || k > 9 || ip.nl > 256 || prow.len() != 9 {
+        if g >= b.md.ng || p >= ip.perms.len() || k > 9 || ip.nl > INB || prow.len() != 9 {
             return false;
         }
         if !check_lift(ip, b, g, p) {
@@ -674,7 +674,7 @@ impl GroupCheck {
 
 /// Is group element g of the model the lift of permutation p of the file?
 #[verifier::loop_isolation(false)]
-fn check_lift(ip: &IpFile, b: &IpBuilt, g: usize, p: usize) -> (ok: bool)
+pub(crate) fn check_lift(ip: &IpFile, b: &IpBuilt, g: usize, p: usize) -> (ok: bool)
     requires
         build_ok(ip, b),
         g < b.md.ng,
@@ -717,7 +717,7 @@ fn check_lift(ip: &IpFile, b: &IpBuilt, g: usize, p: usize) -> (ok: bool)
 }
 
 /// Is pinv the inverse of the permutation perm of the nl labels?
-fn check_pinv(perm: &Vec<u16>, pinv: &Vec<u16>, nl: usize) -> (ok: bool)
+pub(crate) fn check_pinv(perm: &Vec<u16>, pinv: &Vec<u16>, nl: usize) -> (ok: bool)
     ensures
         ok ==> pinv_ok(nl as int, perm@, pinv@),
 {
@@ -756,7 +756,7 @@ fn check_rows(ip: &IpFile, perm: &Vec<u16>, pinv: &Vec<u16>, wit: &Vec<usize>) -
     requires
         ip.rows.len() == ip.caps.len(),
         forall|i: int| 0 <= i < ip.rows.len() ==> #[trigger] ip.row_ok(i),
-        ip.nl <= 256,
+        ip.nl <= INB,
         pinv_ok(ip.nl as int, perm@, pinv@),
     ensures
         ok ==> rows_kept(ip, perm@, pinv@, wit@),
@@ -792,7 +792,7 @@ fn check_rows(ip: &IpFile, perm: &Vec<u16>, pinv: &Vec<u16>, wit: &Vec<usize>) -
                 assert(ip.rlab(j as int)[t as int] == rj[t as int] as int);
             }
             let q = pinv[rj[t] as usize];
-            if q as usize >= 256 || !i_get(&mi, q as usize) {
+            if q as usize >= INB || !i_get(&mi, q as usize) {
                 return false;
             }
         }
@@ -805,7 +805,7 @@ fn check_rows(ip: &IpFile, perm: &Vec<u16>, pinv: &Vec<u16>, wit: &Vec<usize>) -
                 assert(ip.rlab(i as int)[t as int] == ri[t as int] as int);
             }
             let q = perm[ri[t] as usize];
-            if q as usize >= 256 || !i_get(&mj, q as usize) {
+            if q as usize >= INB || !i_get(&mj, q as usize) {
                 return false;
             }
         }
@@ -821,7 +821,7 @@ fn check_rows(ip: &IpFile, perm: &Vec<u16>, pinv: &Vec<u16>, wit: &Vec<usize>) -
 
 /// The image of each element under group element g of the model.
 #[verifier::loop_isolation(false)]
-fn image_of(b: &IpBuilt, g: usize) -> (img: Vec<u16>)
+pub(crate) fn image_of(b: &IpBuilt, g: usize) -> (img: Vec<u16>)
     requires
         b.md.group_ok(),
         g < b.md.ng,
@@ -845,10 +845,10 @@ fn image_of(b: &IpBuilt, g: usize) -> (img: Vec<u16>)
     img
 }
 
-/// The labels of a row, as a set (labels below 256).
-fn label_mask(row: &Vec<u16>, nl: usize) -> (m: M256)
+/// The labels of a row, as a set (labels below INB).
+pub(crate) fn label_mask(row: &Vec<u16>, nl: usize) -> (m: MSet)
     requires
-        nl <= 256,
+        nl <= INB,
         forall|t: int| 0 <= t < row.len() ==> (#[trigger] row[t] as int) < nl,
     ensures
         forall|l: int| #[trigger] ibit(m, l) <==> lin(as_ints(row@), l),
@@ -856,7 +856,7 @@ fn label_mask(row: &Vec<u16>, nl: usize) -> (m: M256)
     let mut m = i_zero();
     for t in 0..row.len()
         invariant
-            nl <= 256,
+            nl <= INB,
             forall|t2: int| 0 <= t2 < row.len() ==> (#[trigger] row[t2] as int) < nl,
             forall|l: int| #[trigger] ibit(m, l) <==> (exists|t2: int| 0 <= t2 < t && row[t2] as int == l),
     {
@@ -894,14 +894,14 @@ fn label_mask(row: &Vec<u16>, nl: usize) -> (m: M256)
 // ---------------------------------------------------------------- the theorem at run time
 
 #[verifier::loop_isolation(false)]
-/// The theorem of an IP at run time: the search from the root (split at depth split on one thread when
-/// 0 < split < r), the hard list refuted by the kernel with the node limit hardmax, and the group checked (gc).
-/// true: no solution over the labels has an instance with a completion on the kernel's target.
-pub fn ip_theorem_run(
+/// The search of an IP at run time, on one thread: the search from the root (split at depth split when
+/// 0 < split < r), and the hard list refuted by the kernel with the node limit hardmax.  true: no feasible
+/// canonical sequence of elements has an instance with a completion on the kernel's target.  `ip_theorem_run` adds
+/// the group argument.
+pub fn ip_canon_run(
     ip: &IpFile,
     b: &IpBuilt,
     lf: &mut IpLeaf,
-    gc: &GroupCheck,
     elab: &Vec<u16>,
     vecs: &Vec<u32>,
     split: usize,
@@ -912,24 +912,18 @@ pub fn ip_theorem_run(
         old(lf).inv(&b.md),
         old(lf).complete,
         old(lf).split == 0,
-        gc.good(ip, b, old(lf).kern.tg.ts@, old(lf).ival@),
         elab.len() == b.md.nx,
     ensures
         final(lf).kern.tg == old(lf).kern.tg,
         final(lf).ival@ == old(lf).ival@,
-        ok ==> forall|c: Seq<int>| #[trigger] ip.lfeasible(c) ==> !has_completion(
-            old(lf).kern.tg.ts@,
-            inst_of(old(lf).ival@, eseq(&b.md, &b.lay, c)),
-        ),
+        ok ==> forall|f: Seq<int>| #[trigger]
+            b.md.feasible(f) && canonical(&b.md, f) ==> !has_completion(old(lf).kern.tg.ts@, inst_of(old(lf).ival@, f)),
 {
     let ghost lf0 = *lf;
     proof {
         reveal(IpLeaf::inv);
     }
     let md = &b.md;
-    if !gc.all() {
-        return false;
-    }
     if split > 0 && split < md.r {
         let _res = run_split_search(md, elab, vecs, lf, split);
     } else {
@@ -996,14 +990,57 @@ pub fn ip_theorem_run(
                 assert(insts[i]@ == inst_of(ival, f));
             }
         }
-        assert forall|g: int| 0 <= g < b.md.ng implies #[trigger] g_good(ip, b, ts, ival, g) by {
-            assert(gc.ok[g]);
-        }
-        assert forall|c: Seq<int>| #[trigger] ip.lfeasible(c) implies !has_completion(ts, inst_of(ival, eseq(&b.md, &b.lay, c))) by {
-            theorem_ip(ip, b, ts, ival, c);
-        }
     }
     true
+}
+
+/// The theorem of an IP at run time, on one thread: `ip_canon_run` with the group checked (gc).  true: no solution
+/// over the labels has an instance with a completion on the kernel's target (`theorem_ip`).
+pub fn ip_theorem_run(
+    ip: &IpFile,
+    b: &IpBuilt,
+    lf: &mut IpLeaf,
+    gc: &GroupCheck,
+    elab: &Vec<u16>,
+    vecs: &Vec<u32>,
+    split: usize,
+    hardmax: u64,
+) -> (ok: bool)
+    requires
+        build_ok(ip, b),
+        old(lf).inv(&b.md),
+        old(lf).complete,
+        old(lf).split == 0,
+        gc.good(ip, b, old(lf).kern.tg.ts@, old(lf).ival@),
+        elab.len() == b.md.nx,
+    ensures
+        final(lf).kern.tg == old(lf).kern.tg,
+        final(lf).ival@ == old(lf).ival@,
+        ok ==> forall|c: Seq<int>| #[trigger] ip.lfeasible(c) ==> !has_completion(
+            old(lf).kern.tg.ts@,
+            inst_of(old(lf).ival@, eseq(&b.md, &b.lay, c)),
+        ),
+{
+    let ghost ts = lf.kern.tg.ts@;
+    let ghost ival = lf.ival@;
+    proof {
+        reveal(IpLeaf::inv);
+    }
+    if !gc.all() {
+        return false;
+    }
+    let ok = ip_canon_run(ip, b, lf, elab, vecs, split, hardmax);
+    proof {
+        if ok {
+            assert forall|g: int| 0 <= g < b.md.ng implies #[trigger] g_good(ip, b, ts, ival, g) by {
+                assert(gc.ok[g]);
+            }
+            assert forall|c: Seq<int>| #[trigger] ip.lfeasible(c) implies !has_completion(ts, inst_of(ival, eseq(&b.md, &b.lay, c))) by {
+                theorem_ip(ip, b, ts, ival, c);
+            }
+        }
+    }
+    ok
 }
 
 // ---------------------------------------------------------------- premise 2 of top.rs for the IPs of parts 2 to 4

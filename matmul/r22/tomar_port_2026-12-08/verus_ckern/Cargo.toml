@@ -21,3 +21,16 @@ opt-level = 3
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+
+[features]
+# Sets of 512 elements in the verified IP search (ip_bits.rs), for the search at rank 22 as an IP of the zero
+# subspace (src/main_search.rs).  Without it the sets have 256 elements, as for the 88 class IPs.  Verus verifies
+# each build: sh build.sh, and sh build.sh --cfg 'feature="wide"'.
+wide = []
+
+# The driver of the search at rank 22 needs the sets of 512 elements:
+#   cargo build --release --features wide --example main_v
+# The drivers ipenum_v and ladder_v are built without the feature.
+[[example]]
+name = "main_v"
+required-features = ["wide"]

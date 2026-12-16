@@ -15,6 +15,60 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **PREMISE 1, STAGE R5 STARTED: THE SEARCH AT RANK 22 AS VERIFIED IPs
+  OF THE ZERO SUBSPACE; CASE I PROVED WITH ADMIS'S COUNTS (2026-12-16;
+  matmul_f2 session)**: Greg: "Yes, commit and push, then start stage
+  R5". THE IDEA: the search for the admissible sets is an IP of the
+  zero subspace: 511 labels (the nonzero matrices), the 3,781,613 kept
+  rows, a row of capacity 1 for each label, three rows for the ranks
+  (a BOX: at most r1, r2, r3 matrices of rank one, two, three), the
+  group of 56,448. So the verified IP search of step 3 can do the work
+  of admis. THREE CHANGES: (1) two builds: the sets of ip_bits.rs have
+  IW words, 4 as before and 8 with the cargo feature wide; Verus
+  verifies each build; class 460 takes 30.5 s before and after (3
+  pairs). (2) src/ip_sem.rs: the orbit theorem with SEMANTIC ROWS: only
+  the 514 rows of the labels and ranks have witnesses under the group;
+  the kept rows hold because a set with a completion is the set of
+  first factors of a decomposition (sem_ok; theorem_ip_sel;
+  GroupCheckSel). Without this the group check would need 2e11 row
+  witnesses. The searches now come without the group argument too
+  (ip_canon_run, ip_canon_threads, ip_canon_queue). (3)
+  src/main_search.rs: box_ok (no decomposition into 22 terms with
+  distinct first factors has its ranks in the box, given kept_ok),
+  lemma_box, ip0_make (the IP built in verified code), box_prove (one
+  call), boxes_cover and cover_check, theorem_main (rank_ge_23 from
+  points_ok, kept_ok, the boxes, and types_ok when the boxes leave out
+  Tomar's excluded types). Driver examples/main_v.rs. Verus: 1,128
+  verified, 0 errors in each build (1,081 before); 18 negative
+  controls rejected (runs/main/controls.py).
+  THE FIRST RUN: the box (12,22,22) = case I: PROVED; 56,447 group
+  elements passed; 6,975,195 nodes and 20,880 leaves, the nodes and
+  sets of admis; the check value of ipenum for 512 elements; 20,880
+  refuted by the verified kernel; 59 s on 8 threads, 294 CPU-seconds
+  (admis 102 to 147), 8.4 GB. THE BOX (13,22,22) = cases I and I'
+  together: PROVED; 224,361,702 nodes and 960,065 leaves = the 20,880
+  + 939,185 sets of admis; all refuted; 516 s on 12 threads, 3,041
+  CPU-seconds (admis about 1,200), 11.3 GB. THE FIRST TYPE OF CASE II,
+  the box (18,0,4): PROVED; 1,265,731,329 nodes and 27,879,311 leaves,
+  the sets of admis with 18 matrices of rank one (its run of the same
+  day: 728,578,236 nodes with its two-row bound, 4,897 CPU-seconds);
+  995 s on 12 threads, 8,783 CPU-seconds: 1.8 times admis. THE BOXES
+  OF THE ROUTE:
+  (13,22,22) for cases I and I'; case II is 28 exact types (9, 8, 7, 3,
+  1 types with 14 to 18 matrices of rank one; none with more), each a
+  box of its own; cover_check HOLDS for these 29 boxes. NOT DONE:
+  the other 27 boxes of case II (admis: 2,896,155,411 sets and 289
+  CPU-hours for the 28; about 520 CPU-hours here at the ratio of the
+  first); one verified call that joins the boxes with the
+  ladder (stage R6); the ladder on the 21 large classes and the point.
+  WHEN THE BOXES ARE PROVED, premise 1 rests on the table of Rudich
+  and Rousseau and on Tomar's Corollary 4.6 alone, and premise 2 holds
+  for parts 0 and 1. COMMITTED AND PUSHED on Greg's word of 16:20:
+  "commit stage R5 so far to the main branch and push it to GitHub";
+  he wants the search on the other 27 types to start on this
+  machine, two boxes at a time, and asks for a stop and a restart
+  that lose no work.
+
 - **PREMISE 1, STAGES R3 AND R4: THE LADDER OF CLASS RAISES AND THE MAIN
   THEOREM; PREMISE 1 NOW RESTS ON RR'S TABLE, TOMAR'S TYPES AND THE
   COMPLETENESS OF THE SEARCH (2026-12-15 evening and 2026-12-16 morning;

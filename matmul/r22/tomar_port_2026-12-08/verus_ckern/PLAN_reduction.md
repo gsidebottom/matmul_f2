@@ -104,8 +104,41 @@ element maps the row into the class's subspace (lean/RT/Defs.lean).
 | R2 | The raise theorem (6): the structure of an IP file checked at run time (every nonzero coset of E has a label; every row is a list of first-factor vectors closed under E, holding the vectors of its labels), `theorem_raise`: `ip_proved` and the bounds of the rows give `lb_ok(ts, E, R + 1)`. Test: class 406, the mm223 runs (R(<2,2,3>) = 11), the 66 small classes. | done 2026-12-15 21:50 (src/raise.rs, 42 items; 1,014 verified, 0 errors; `raise_prove` = the entry point plus the checks; runs/raise: classes 150 and 406 RAISED to Tomar's 17 and 19 under the bounds of their rows, <2,2,3> at R 10 RAISED to 11 with no premise, R 11 not; 6 negative controls rejected) |
 | R3 | The ladder: RR's table as data (496 representatives and bounds, from their Lean table) with the premise RR; a program (not verified) that finds, for every row of the 88 IPs and of the kept table, its class and a group element onto the representative; the verified check of each witness; the order of the raises by dimension; the classes raised by monotonicity. Gate: the capacities against the class table. | done 2026-12-15 (src/ladder.rs, 35 items; ../classes/rowcls.rs, class_table.tsv; examples/ladder_v.rs): every row of the kept table and of the 88 IPs has a class and a group element, and its capacity agrees with the class table, but for the 40,992 rows of the five closure classes; `Ladder::raise` and `mono`; the ladder from RR's bounds on the small classes: 66 classes RAISED by their IPs and 22 by monotonicity, 0 steps failed, all 88 at the bound of Tomar's table, with the counts of the earlier record in all 66 runs (56.5 minutes on 12 threads, 3.32 CPU-hours); 9 negative controls rejected. The 21 large classes, the point and class 479 wait for the run of R6. |
 | R4 | The main theorem (7, 8, 9): capacities for distinct first factors (`cap_ok`); distinctness from the points; the closure classes (a pigeonhole argument); `admissible`; the group table; `theorem_reduction`: the rank bound from the points, the kept rows, the group, and the two premises on the search (`admis_complete`, `listed_refuted`). | done 2026-12-15 (src/reduce.rs, 19 items; src/reduce_run.rs, 13 items; 1,081 verified): with the table's bounds as the premise, verified code checks the 56,448 symmetries, the five closure classes, the 511 points and the 3,781,613 kept rows in 7 s, and `reduction_check` returns true, under the premises on the bounds, on the types and on the search; 12 negative controls rejected. |
-| R5 | A verified admis: the search for the canonical admissible sets with the kernel at the leaves, as the verified ipenum (stages 1 to 8 of PLAN_ipenum.md). Replaces the premise admis, and the run gives premise 2 for parts 0 and 1. | |
+| R5 | The verified search for the admissible sets, with the kernel at the leaves. As built: the search at rank 22 is an IP of the zero subspace for the verified IP search of PLAN_ipenum.md, in a build for 512 elements, one IP for each box of rank counts. Replaces the premise admis, and its runs give premise 2 for parts 0 and 1. | started 2026-12-16 ("Stage R5 as built", below): the build for 512 elements, the orbit theorem with semantic rows (src/ip_sem.rs), the theorem of a box and the main theorem (src/main_search.rs), the driver examples/main_v.rs; 1,128 verified in each build; 18 negative controls rejected; PROVED with the counts of admis: the box of case I, and the box of cases I and I' together (runs/main). The first of the 28 types of case II, (18, 0, 4), is PROVED too: 27,879,311 leaves, the sets of admis, at 1.8 times its CPU time. Not done: the other 27 types (about 520 CPU-hours at that ratio). |
 | R6 | The theorem in one run: the ladder on the 88 IPs, the kept table, the verified admis; about 450 CPU-hours. | |
+
+## Stage R5 as built (2026-12-16)
+
+Way (b) of the notes below, with three changes to the verified code.
+
+1. **Two builds.**  The sets of the IP search have `IW` words (ip_bits.rs):
+   4 for the 88 class IPs, and 8 with the cargo feature `wide`, for the
+   511 labels of the zero subspace.  Verus verifies each build.
+2. **Semantic rows** (ip_sem.rs).  The orbit theorem of ip_orbit.rs wants
+   a witness row for every row under every group element.  Here only
+   514 rows have witnesses: the row of each label and the three rows of
+   the ranks.  The rows of the kept table are semantic: a set whose
+   instance has a completion is the set of first factors of a
+   decomposition, so it respects their capacities (`kept_ok` of
+   reduce.rs).  `theorem_ip_sel` is the descent of `theorem_ip` with
+   that premise (`sem_ok`).
+3. **Boxes** (main_search.rs).  A box (r1, r2, r3) is an IP with three
+   more rows: at most r1, r2 and r3 matrices of rank one, two and three.
+   `box_prove` builds the IP in verified code, checks that the map
+   modulo the zero subspace is the identity, checks the 56,447 group
+   elements of the model, and runs the search.  Its result is `box_ok`:
+   no decomposition into 22 terms with distinct first factors has its
+   ranks in the box.  `theorem_main` joins boxes that hold every open
+   type (`boxes_cover`, checked by `cover_check`).
+
+The cases of the route are boxes.  Case I is (12, 22, 22).  Cases I and
+I' together are (13, 22, 22).  In case II the type condition leaves 28
+types.  None has 19 or more matrices of rank one.  A box whose numbers
+add up to 22 holds one type, so the 28 types are 28 boxes that share no
+set, and each run is short.  With (13, 22, 22) they hold every open
+type.  (The three boxes (16, 22, 22), (17, 2, 5) and (18, 0, 4) also
+do, but they share sets: (17, 2, 5) holds types with 15 and 16
+matrices of rank one too.)
 
 ## Notes for stage R5 (2026-12-15)
 
@@ -134,7 +167,8 @@ for case I.  It takes 303 CPU-seconds; admis takes 102 to 147.  So the
 main search is an IP of the zero subspace, node for node, and the IP
 search costs about 2 to 3 times admis there.  The verified IP modules
 use sets of 256 elements through one type (`M256` of ip_bits.rs, 66
-uses) and the bound `nx <= 256`.
+uses) and the bound `nx <= 256`.  (Since 2026-12-16 the type is `MSet`
+with `IW` words; see "Stage R5 as built".)
 
 ## Sizes
 

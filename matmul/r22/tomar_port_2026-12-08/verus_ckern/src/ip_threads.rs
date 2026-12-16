@@ -358,15 +358,14 @@ pub fn thread_work(md: &IpModel, jobs: &Vec<Vec<u16>>, parts: &LeafParts, t: usi
     st
 }
 
-/// The theorem of an IP on threads: the jobs of the split at depth split, nt threads, the hard lists refuted with
-/// the node limit hardmax, and the group checked (gc).  ok: no solution over the labels has an instance with a
-/// completion on the target of lf.  Also the summed counts of the threads.
+/// The search of an IP on threads: the jobs of the split at depth split, nt threads, the hard lists refuted with
+/// the node limit hardmax.  ok: no feasible canonical sequence of elements has an instance with a completion on
+/// the target of lf.  Also the summed counts of the threads.  `ip_theorem_threads` adds the group argument.
 #[verifier::loop_isolation(false)]
-pub fn ip_theorem_threads(
+pub fn ip_canon_threads(
     ip: &IpFile,
     b: IpBuilt,
     lf: &IpLeaf,
-    gc: &GroupCheck,
     elab: &Vec<u16>,
     vecs: &Vec<u32>,
     split: usize,
@@ -379,16 +378,13 @@ pub fn ip_theorem_threads(
         build_ok(ip, &b),
         lf.inv(&b.md),
         lf.complete,
-        gc.good(ip, &b, lf.kern.tg.ts@, lf.ival@),
         elab.len() == b.md.nx,
     ensures
-        res.0 ==> forall|c: Seq<int>| #[trigger] ip.lfeasible(c) ==> !has_completion(
-            lf.kern.tg.ts@,
-            inst_of(lf.ival@, eseq(&b.md, &b.lay, c)),
-        ),
+        res.0 ==> forall|f: Seq<int>| #[trigger]
+            b.md.feasible(f) && canonical(&b.md, f) ==> !has_completion(lf.kern.tg.ts@, inst_of(lf.ival@, f)),
 {
     let zero = ThreadStats { ok: false, nodes: 0, leaves: 0, unsat: 0, sat: 0, abort: 0, kn_nodes: 0, hard: 0, hash: 0 };
-    if !gc.all() || nt == 0 || split == 0 || split >= b.md.r {
+    if nt == 0 || split == 0 || split >= b.md.r {
         return (false, zero, 0);
     }
     proof {
@@ -551,14 +547,59 @@ pub fn ip_theorem_threads(
             assert(job_refuted(mdg, ts, ival, as_ints(job_at(jg, t, m, n)@)));
             assert(extends(f, pf));
         }
-        assert forall|g: int| 0 <= g < bg.md.ng implies #[trigger] g_good(ip, &bg, ts, ival, g) by {
-            assert(gc.ok[g]);
-        }
-        assert forall|c: Seq<int>| #[trigger] ip.lfeasible(c) implies !has_completion(ts, inst_of(ival, eseq(&bg.md, &bg.lay, c))) by {
-            theorem_ip(ip, &bg, ts, ival, c);
-        }
     }
     (true, sum, njobs)
+}
+
+/// `ip_canon_threads` with the group checked (gc): no solution over the labels has an instance with a completion on
+/// the target of lf (`theorem_ip`).
+pub fn ip_theorem_threads(
+    ip: &IpFile,
+    b: IpBuilt,
+    lf: &IpLeaf,
+    gc: &GroupCheck,
+    elab: &Vec<u16>,
+    vecs: &Vec<u32>,
+    split: usize,
+    heavy: &Vec<bool>,
+    split2: usize,
+    nt: usize,
+    hardmax: u64,
+) -> (res: (bool, ThreadStats, usize))
+    requires
+        build_ok(ip, &b),
+        lf.inv(&b.md),
+        lf.complete,
+        gc.good(ip, &b, lf.kern.tg.ts@, lf.ival@),
+        elab.len() == b.md.nx,
+    ensures
+        res.0 ==> forall|c: Seq<int>| #[trigger] ip.lfeasible(c) ==> !has_completion(
+            lf.kern.tg.ts@,
+            inst_of(lf.ival@, eseq(&b.md, &b.lay, c)),
+        ),
+{
+    if !gc.all() {
+        let zero = ThreadStats { ok: false, nodes: 0, leaves: 0, unsat: 0, sat: 0, abort: 0, kn_nodes: 0, hard: 0, hash: 0 };
+        return (false, zero, 0);
+    }
+    let ghost bg = b;
+    proof {
+        reveal(IpLeaf::inv);
+    }
+    let res = ip_canon_threads(ip, b, lf, elab, vecs, split, heavy, split2, nt, hardmax);
+    proof {
+        if res.0 {
+            let ts = lf.kern.tg.ts@;
+            let ival = lf.ival@;
+            assert forall|g: int| 0 <= g < bg.md.ng implies #[trigger] g_good(ip, &bg, ts, ival, g) by {
+                assert(gc.ok[g]);
+            }
+            assert forall|c: Seq<int>| #[trigger] ip.lfeasible(c) implies !has_completion(ts, inst_of(ival, eseq(&bg.md, &bg.lay, c))) by {
+                theorem_ip(ip, &bg, ts, ival, c);
+            }
+        }
+    }
+    res
 }
 
 // ---------------------------------------------------------------- the jobs taken from a shared counter
@@ -823,14 +864,14 @@ pub fn thread_work_queue(md: &IpModel, jobs: &Vec<Vec<u16>>, parts: &LeafParts, 
     ThreadOut { st, ran }
 }
 
-/// The theorem of an IP on threads that take the jobs from a shared counter: as `ip_theorem_threads`, but a free
+/// The search of an IP on threads that take the jobs from a shared counter: as `ip_canon_threads`, but a free
 /// thread takes the next job.  After the joins, the main thread checks that every job is in the list of a thread.
+/// `ip_theorem_queue` adds the group argument.
 #[verifier::loop_isolation(false)]
-pub fn ip_theorem_queue(
+pub fn ip_canon_queue(
     ip: &IpFile,
     b: IpBuilt,
     lf: &IpLeaf,
-    gc: &GroupCheck,
     elab: &Vec<u16>,
     vecs: &Vec<u32>,
     split: usize,
@@ -843,16 +884,13 @@ pub fn ip_theorem_queue(
         build_ok(ip, &b),
         lf.inv(&b.md),
         lf.complete,
-        gc.good(ip, &b, lf.kern.tg.ts@, lf.ival@),
         elab.len() == b.md.nx,
     ensures
-        res.0 ==> forall|c: Seq<int>| #[trigger] ip.lfeasible(c) ==> !has_completion(
-            lf.kern.tg.ts@,
-            inst_of(lf.ival@, eseq(&b.md, &b.lay, c)),
-        ),
+        res.0 ==> forall|f: Seq<int>| #[trigger]
+            b.md.feasible(f) && canonical(&b.md, f) ==> !has_completion(lf.kern.tg.ts@, inst_of(lf.ival@, f)),
 {
     let zero = ThreadStats { ok: false, nodes: 0, leaves: 0, unsat: 0, sat: 0, abort: 0, kn_nodes: 0, hard: 0, hash: 0 };
-    if !gc.all() || nt == 0 || split == 0 || split >= b.md.r {
+    if nt == 0 || split == 0 || split >= b.md.r {
         return (false, zero, 0);
     }
     proof {
@@ -1003,14 +1041,59 @@ pub fn ip_theorem_queue(
             assert(done[j]);
         }
         lemma_jobs_refuted(mdg, ts, ival, jg);
-        assert forall|g: int| 0 <= g < bg.md.ng implies #[trigger] g_good(ip, &bg, ts, ival, g) by {
-            assert(gc.ok[g]);
-        }
-        assert forall|c: Seq<int>| #[trigger] ip.lfeasible(c) implies !has_completion(ts, inst_of(ival, eseq(&bg.md, &bg.lay, c))) by {
-            theorem_ip(ip, &bg, ts, ival, c);
-        }
     }
     (true, sum, njobs)
+}
+
+/// `ip_canon_queue` with the group checked (gc): no solution over the labels has an instance with a completion on
+/// the target of lf (`theorem_ip`).
+pub fn ip_theorem_queue(
+    ip: &IpFile,
+    b: IpBuilt,
+    lf: &IpLeaf,
+    gc: &GroupCheck,
+    elab: &Vec<u16>,
+    vecs: &Vec<u32>,
+    split: usize,
+    heavy: &Vec<bool>,
+    split2: usize,
+    nt: usize,
+    hardmax: u64,
+) -> (res: (bool, ThreadStats, usize))
+    requires
+        build_ok(ip, &b),
+        lf.inv(&b.md),
+        lf.complete,
+        gc.good(ip, &b, lf.kern.tg.ts@, lf.ival@),
+        elab.len() == b.md.nx,
+    ensures
+        res.0 ==> forall|c: Seq<int>| #[trigger] ip.lfeasible(c) ==> !has_completion(
+            lf.kern.tg.ts@,
+            inst_of(lf.ival@, eseq(&b.md, &b.lay, c)),
+        ),
+{
+    if !gc.all() {
+        let zero = ThreadStats { ok: false, nodes: 0, leaves: 0, unsat: 0, sat: 0, abort: 0, kn_nodes: 0, hard: 0, hash: 0 };
+        return (false, zero, 0);
+    }
+    let ghost bg = b;
+    proof {
+        reveal(IpLeaf::inv);
+    }
+    let res = ip_canon_queue(ip, b, lf, elab, vecs, split, heavy, split2, nt, hardmax);
+    proof {
+        if res.0 {
+            let ts = lf.kern.tg.ts@;
+            let ival = lf.ival@;
+            assert forall|g: int| 0 <= g < bg.md.ng implies #[trigger] g_good(ip, &bg, ts, ival, g) by {
+                assert(gc.ok[g]);
+            }
+            assert forall|c: Seq<int>| #[trigger] ip.lfeasible(c) implies !has_completion(ts, inst_of(ival, eseq(&bg.md, &bg.lay, c))) by {
+                theorem_ip(ip, &bg, ts, ival, c);
+            }
+        }
+    }
+    res
 }
 
 } // verus!

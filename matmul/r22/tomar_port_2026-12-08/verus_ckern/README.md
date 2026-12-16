@@ -1612,3 +1612,159 @@ not prove:
   to the group.
 `listed_refuted` is premise 2 for parts 0 and 1.  A verified search
 (stage R5) proves both `admis_complete` and `listed_refuted`.
+
+### Stage R5: the search at rank 22 as IPs of the zero subspace (started 2026-12-16)
+
+Greg: "Yes, commit and push, then start stage R5".  This stage replaces
+the premise `admis_complete` and proves `listed_refuted`: no admissible
+set has a completion.  The route's program admis is not verified.  Here
+the verified IP search of step 3 does its work.
+
+**The search is an IP.**  Take the zero subspace as E.  The labels are
+the 511 nonzero matrices, and the target is <3,3,3> itself.  The rows
+are the 3,781,613 rows of the kept table, a row of capacity 1 for each
+label, and three rows for the ranks: at most r1, r2 and r3 matrices of
+rank one, two and three.  The three numbers are a *box*.  The group is
+the 56,448 symmetries of stage R4.  A solution of this IP is a set of
+22 distinct matrices that respects the kept table and lies in the box.
+
+Three changes to the verified code make the IP search fit.
+
+**1. Two builds** (`src/ip_bits.rs`).  A set of the IP search had 256
+elements.  Now it has `IW` words of 64 bits: 4 as before, and 8 with
+the cargo feature `wide`.  Verus verifies each build:
+
+    sh build.sh                            # 256 elements
+    sh build.sh --cfg 'feature="wide"'     # 512 elements
+
+A planted claim `IW == 8` passes with the feature and fails without it.
+The build for 256 elements gives the lines of `runs/raise` again.  It
+is as fast as before: class 460 through the entry point takes 30.5 s
+on 10 threads with the build of commit a6e37ab and with the new build,
+in three pairs of runs, with the same counts (`runs/main/ab_width.sh`,
+`ab_width.txt`).
+
+**2. Semantic rows** (`src/ip_sem.rs`).  The orbit theorem of
+`ip_orbit.rs` needs, for each group element, a witness row for every
+row of the file.  With 3.78 million rows and 56,448 group elements that
+is too much.  So the rows are of two kinds.
+- The *selected* rows have witnesses, as before.  Here they are the 514
+  rows of the labels and of the ranks.
+- The other rows are *semantic* (`sem_ok`): a set that keeps the
+  selected rows, and whose instance has a completion, keeps every row.
+`theorem_ip_sel` is the descent of `theorem_ip` with that premise.  The
+image of a solution under a group element keeps the selected rows by
+the witnesses.  It has a completion by the symmetry of the target.  So
+it keeps the other rows by `sem_ok`, and the descent goes on.
+`GroupCheckSel` checks a group element with witnesses for the selected
+rows only.  The searches now come without the group argument too
+(`ip_canon_run`, `ip_canon_threads`, `ip_canon_queue`: every feasible
+canonical sequence is refuted); the theorem functions of step 3 call
+them and then `theorem_ip`.
+
+**3. The theorem of a box, and the main theorem**
+(`src/main_search.rs`).
+- `box_ok(ts, rows, caps, r1, r2, r3)`: with the capacities of the kept
+  table (`kept_ok` of stage R4), no decomposition into 22 terms with
+  nonzero factors and distinct first factors has its numbers of ranks
+  in the box.
+- `lemma_box` proves it from the search.  The rows of the kept table are
+  semantic (`lemma_sem0`): a completion of 22 distinct matrices is a
+  decomposition with distinct first factors, and `kept_ok` gives its
+  capacities.  A decomposition in the box gives a solution of the IP
+  with the same matrices (`lemma_fwd0`).
+- `ip0_make` builds the IP in verified code from the kept table, and
+  `box_prove` runs all of it: the build, the leaf, a check that the
+  target is <3,3,3> and that the value of each element is the matrix of
+  its label, the group, the search.  It returns true only when `box_ok`
+  holds.
+- `theorem_main`: <3,3,3> has no decomposition with 22 terms or fewer,
+  from the bound 21 of the points, `kept_ok`, the theorems of boxes
+  that hold every open type (`boxes_cover`), and, when the boxes leave
+  out the types of Tomar's Corollary 4.6, the premise `types_ok`.
+  `cover_check` tests the boxes at run time.
+
+**The cases of the route are boxes.**  Case I is the box (12, 22, 22).
+Cases I and I' together are (13, 22, 22).  In case II the type
+condition leaves 28 types: 9, 8, 7, 3 and 1 types with 14, 15, 16, 17
+and 18 matrices of rank one, and none with more.  A box whose three
+numbers add up to 22 holds one type only, so the 28 types are 28 boxes
+that share no set.  With (13, 22, 22) they hold every open type.
+
+**The driver** `examples/main_v.rs` (not verified; build it with
+`--features wide`).  It makes the symmetries and the order of the
+labels (rank three, two, one, as admis), reads the kept table, and
+finds for each group element of the model its symmetry.
+
+**Runs** (2026-12-16; `runs/main/run.sh`, records `box_*.log` and
+`times.txt`).  The box (12, 22, 22) of case I is PROVED.
+- All 56,447 group elements of the model passed the check.
+- The search has 6,975,195 nodes and 20,880 leaves.  These are the nodes
+  and the sets of admis in case I.  The check value is that of ipenum,
+  built for 512 elements, on the same IP.
+- The verified kernel refuted all 20,880 leaves, with 248,948 nodes.
+- With the jobs at depth 4 (626 jobs): 58.8 s on 8 threads, 294
+  CPU-seconds (admis: 102 to 147), 8.4 GB.  The search above the jobs
+  runs on one thread.  With the jobs at depths 5 and 6 (1,730 and 2,491
+  jobs) the counts are the same, and the runs take 77 s and 106 s.
+
+The box (13, 22, 22), cases I and I' together, is PROVED too.
+- The search has 224,361,702 nodes and 960,065 leaves, in 2,219 jobs at
+  depth 5.  admis lists 20,880 sets in case I and 939,185 in case I':
+  960,065 in all.
+- The verified kernel refuted all 960,065 leaves, with 4,186,567 nodes.
+- 516 s on 12 threads, 3,041 CPU-seconds (admis: about 1,200 for the
+  two cases), 11.3 GB.
+
+`runs/main/summary.py` prints the records as a table, with the gates
+against the counts of admis (`summary.txt`).
+
+The first type of case II, the box (18, 0, 4), is PROVED: 18 matrices
+of rank one and 4 of rank three.
+- The search has 1,265,731,329 nodes and 27,879,311 leaves, in 4,831
+  jobs at depth 7.  admis, with the route's options and 18 matrices of
+  rank one, lists 27,879,311 sets.
+- The verified kernel refuted all the leaves, with 271,990,597 nodes.
+- 995 s on 12 threads, 8,783 CPU-seconds, 9.4 GB.  admis takes 4,897
+  CPU-seconds there, and walks 728,578,236 nodes: it has a bound from
+  two rows (`--dual2`) that the verified search does not have.
+
+So the verified search costs 1.8 times admis on this type.  If the other
+27 types of case II behave like it, they cost about 520 CPU-hours
+(admis: 289 for all 28).
+
+`main_v cover`: the box (13,22,22) and the 28 boxes of the types of
+case II HOLD every open type.  So do the three boxes (16,22,22),
+(17,2,5), (18,0,4).  The check fails when one of the 28 is left out,
+with (17,2,4) in place of (17,2,5), and without the type condition.
+
+**Negative controls** (`runs/main/controls.py`, `controls.log`): 18
+planted changes, each rejected by Verus.
+- In `ip_sem.rs`: `theorem_ip_sel` without the semantic premise; the
+  check of a group element without the selected rows, and without the
+  symmetry of the target; `check_rows_sel` without the comparison of
+  the capacities; `lpre` without the selected rows.
+- In the proofs of `main_search.rs`: `lemma_sem0` without `kept_ok`;
+  `box_ok` without `kept_ok` as its premise; `theorem_main` without the
+  cover, without the premise on the types, and without the bound of the
+  points.
+- In its code: `box_prove` without the test of the values, without the
+  comparison of the target, and without the test that every group
+  element passed; `ip0_make` with two rank rows exchanged, with the
+  capacity 2 for the row of a label, and with the label v for the
+  matrix v; `cover_check` that goes on when a type is in no box;
+  `rank3_exec` that calls rank two rank one.
+
+**What the boxes give.**  `theorem_main` needs the bound of the points,
+the capacities of the kept table, the cover, and a proved box for each
+box of the list.  The points and the kept table come from the ladder
+(stage R4, under the premise RR).  So when the 28 boxes of case II are
+proved too, the rank bound rests on two statements from outside: the
+table of Rudich and Rousseau, and Tomar's Corollary 4.6 on the types.
+The premise `admis_complete` is then not needed, and premise 2 holds
+for parts 0 and 1: the verified kernel refutes every leaf inside the
+verified search.
+
+**Not done yet:** 27 of the 28 boxes of case II; one verified call that
+joins the boxes with the ladder (stage R6).  Each box is a run of its
+own, so the boxes are joined by their records, as the 88 IPs are.

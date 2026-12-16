@@ -195,7 +195,7 @@ impl IpLayout {
 }
 
 /// m (with capacity cap) holds the copies of the labels of file row i, and cap is its capacity.
-pub open spec fn kept_row(ip: &IpFile, lay: &IpLayout, nx: int, m: M256, cap: u8, i: int) -> bool {
+pub open spec fn kept_row(ip: &IpFile, lay: &IpLayout, nx: int, m: MSet, cap: u8, i: int) -> bool {
     &&& 0 <= i < ip.rows.len()
     &&& cap as int == ip.caps[i] as int
     &&& forall|x: int| #[trigger] ibit(m, x) <==> (0 <= x < nx && lin(ip.rlab(i), lay.lab(x)))
@@ -1134,9 +1134,9 @@ fn label_bounds(ip: &IpFile) -> (ub: Vec<u8>)
 }
 
 /// What layout ensures.
-pub open spec fn layout_post(nl: int, ub: Seq<u8>, lay: IpLayout, first: M256, next: Seq<u16>) -> bool {
+pub open spec fn layout_post(nl: int, ub: Seq<u8>, lay: IpLayout, first: MSet, next: Seq<u16>) -> bool {
     let nx = lay.elab.len() as int;
-    &&& nx <= 256
+    &&& nx <= INB
     &&& lay.ub@ == ub
     &&& lay.layout_ok(nl, nx)
     &&& next.len() == nx
@@ -1151,7 +1151,7 @@ pub open spec fn layout_post(nl: int, ub: Seq<u8>, lay: IpLayout, first: M256, n
 
 /// The copies of the labels in the given order (ipenum's elab, elem_of, first and next).
 #[verifier::loop_isolation(false)]
-fn layout(ip: &IpFile, ub: Vec<u8>, order: &Vec<usize>) -> (res: Option<(IpLayout, M256, Vec<u16>)>)
+fn layout(ip: &IpFile, ub: Vec<u8>, order: &Vec<usize>) -> (res: Option<(IpLayout, MSet, Vec<u16>)>)
     requires
         ub.len() == ip.nl,
         ip.nl <= 0x1_0000,
@@ -1180,7 +1180,7 @@ fn layout(ip: &IpFile, ub: Vec<u8>, order: &Vec<usize>) -> (res: Option<(IpLayou
     }
     let mut elab: Vec<u16> = Vec::new();
     let mut next: Vec<u16> = Vec::new();
-    let mut first: M256 = i_zero();
+    let mut first: MSet = i_zero();
     let mut j: usize = 0;
     while j < nl
         invariant
@@ -1188,7 +1188,7 @@ fn layout(ip: &IpFile, ub: Vec<u8>, order: &Vec<usize>) -> (res: Option<(IpLayou
             seen.len() == nl,
             fst.len() == nl,
             elab.len() == next.len(),
-            elab.len() <= 256,
+            elab.len() <= INB,
             forall|e: int|
                 0 <= e < elab.len() ==> (#[trigger] elab[e] as int) < nl && seen[elab[e] as int] && inb(
                     fst@,
@@ -1247,7 +1247,7 @@ fn layout(ip: &IpFile, ub: Vec<u8>, order: &Vec<usize>) -> (res: Option<(IpLayou
                 f <= elab.len(),
                 elab.len() == f + k,
                 next.len() == f + k,
-                elab.len() <= 256,
+                elab.len() <= INB,
                 seen[l as int],
                 fst[l as int] == f,
                 forall|e: int|
@@ -1269,7 +1269,7 @@ fn layout(ip: &IpFile, ub: Vec<u8>, order: &Vec<usize>) -> (res: Option<(IpLayou
             decreases u - k,
         {
             let e = elab.len();
-            if e >= 256 {
+            if e >= INB {
                 return None;
             }
             if k == 0 {
@@ -1319,13 +1319,13 @@ fn layout(ip: &IpFile, ub: Vec<u8>, order: &Vec<usize>) -> (res: Option<(IpLayou
 /// The rows that can bind, over the elements (ipenum: a row of more than one label, with more copies than its
 /// capacity and a capacity below r).
 #[verifier::loop_isolation(false)]
-fn kept_rows(ip: &IpFile, lay: &IpLayout, nx: usize) -> (res: (Vec<M256>, Vec<u8>, Ghost<Seq<int>>, Ghost<Seq<int>>))
+fn kept_rows(ip: &IpFile, lay: &IpLayout, nx: usize) -> (res: (Vec<MSet>, Vec<u8>, Ghost<Seq<int>>, Ghost<Seq<int>>))
     requires
         1 <= ip.r <= 64,
         ip.rows.len() == ip.caps.len(),
         forall|i: int| 0 <= i < ip.rows.len() ==> #[trigger] ip.row_ok(i),
         lay.layout_ok(ip.nl as int, nx as int),
-        nx <= 256,
+        nx <= INB,
         forall|l: int| 0 <= l < ip.nl ==> #[trigger] lay.ub[l] as int == ip.ubmin(l, ip.rows.len() as int),
     ensures
         res.0.len() == res.1.len(),
@@ -1345,7 +1345,7 @@ fn kept_rows(ip: &IpFile, lay: &IpLayout, nx: usize) -> (res: (Vec<M256>, Vec<u8
     let n = ip.rows.len();
     let r = ip.r;
     let nl = ip.nl;
-    let mut rows: Vec<M256> = Vec::new();
+    let mut rows: Vec<MSet> = Vec::new();
     let mut cap: Vec<u8> = Vec::new();
     let ghost mut krow: Seq<int> = Seq::empty();
     let ghost mut rk: Seq<int> = Seq::empty();
@@ -1381,7 +1381,7 @@ fn kept_rows(ip: &IpFile, lay: &IpLayout, nx: usize) -> (res: (Vec<M256>, Vec<u8
         proof {
             assert(ip.row_ok(i as int));
         }
-        let mut m: M256 = i_zero();
+        let mut m: MSet = i_zero();
         let mut tot: usize = 0;
         let mut t: usize = 0;
         while t < len
@@ -1417,7 +1417,7 @@ fn kept_rows(ip: &IpFile, lay: &IpLayout, nx: usize) -> (res: (Vec<M256>, Vec<u8
                 invariant
                     k <= u,
                     f + u <= nx,
-                    nx <= 256,
+                    nx <= INB,
                     forall|x: int|
                         #[trigger] ibit(m, x) <==> ((0 <= x < nx && pin(row@, t as int, lay.lab(x))) || (f <= x < f
                             + k)),
@@ -1517,7 +1517,7 @@ fn repeat(gperm: &Vec<u16>, ng: usize, nx: usize, q: &Vec<u16>) -> bool
 fn lift_group(ip: &IpFile, lay: &IpLayout, nx: usize) -> (res: Option<(Vec<u16>, usize, Ghost<Seq<int>>)>)
     requires
         lay.layout_ok(ip.nl as int, nx as int),
-        nx <= 256,
+        nx <= INB,
         ip.nl <= 0x1_0000,
     ensures
         res matches Some(x) ==> {
@@ -1749,20 +1749,20 @@ fn suffix_min(gperm: &Vec<u16>, ng: usize, nx: usize) -> (gsuf: Vec<u16>)
 }
 
 /// above (the elements after u, for each u) and pool0 (all elements).
-fn above_sets(nx: usize) -> (res: (Vec<M256>, M256))
+fn above_sets(nx: usize) -> (res: (Vec<MSet>, MSet))
     requires
-        nx <= 256,
+        nx <= INB,
     ensures
         res.0.len() == nx,
         forall|u: int, x: int| 0 <= u < nx ==> (#[trigger] ibit(res.0[u], x) <==> (u < x < nx)),
         forall|x: int| #[trigger] ibit(res.1, x) <==> (0 <= x < nx),
 {
-    let mut above: Vec<M256> = Vec::new();
+    let mut above: Vec<MSet> = Vec::new();
     let mut u: usize = 0;
     while u < nx
         invariant
             u <= nx,
-            nx <= 256,
+            nx <= INB,
             above.len() == u,
             forall|u2: int, x: int| 0 <= u2 < u ==> (#[trigger] ibit(above[u2], x) <==> (u2 < x < nx)),
         decreases nx - u,
@@ -1772,7 +1772,7 @@ fn above_sets(nx: usize) -> (res: (Vec<M256>, M256))
         while x < nx
             invariant
                 u + 1 <= x <= nx,
-                nx <= 256,
+                nx <= INB,
                 forall|y: int| #[trigger] ibit(m, y) <==> (u < y < x),
             decreases nx - x,
         {
@@ -1787,7 +1787,7 @@ fn above_sets(nx: usize) -> (res: (Vec<M256>, M256))
     while x < nx
         invariant
             x <= nx,
-            nx <= 256,
+            nx <= INB,
             forall|y: int| #[trigger] ibit(pool0, y) <==> (0 <= y < x),
         decreases nx - x,
     {

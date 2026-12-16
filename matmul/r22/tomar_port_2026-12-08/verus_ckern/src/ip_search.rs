@@ -68,9 +68,9 @@ pub proof fn lemma_mul_le(d: int, m: int, n: int)
 }
 
 /// At the start of word w the elements of m that are passed are those of earlier words; at its end, those up to w.
-pub proof fn lemma_passed_word256(m: M256, w: int, v: int)
+pub proof fn lemma_passed_word256(m: MSet, w: int, v: int)
     requires
-        0 <= w < 4,
+        0 <= w < IW,
         ibit(m, v),
     ensures
         passed(v, w, m[w]) == (v / 64 < w),
@@ -90,9 +90,9 @@ pub struct IpSearch {
     pub act: Vec<(u32, u8)>,
     pub act_len: Vec<usize>,
     /// What taking candidate u at depth d forbids: at d * nx + u.
-    pub forb: Vec<M256>,
+    pub forb: Vec<MSet>,
     /// The pool of depth d.
-    pub pool_at: Vec<M256>,
+    pub pool_at: Vec<MSet>,
     pub nodes: u64,
     pub nleaves: u64,
     /// The leaves reached (with a split, also every sequence that extends a job).
@@ -115,7 +115,7 @@ impl IpSearch {
         self.act[d * md.rows.len() + k]
     }
 
-    pub open spec fn forb_at(&self, md: &IpModel, d: int, u: int) -> M256 {
+    pub open spec fn forb_at(&self, md: &IpModel, d: int, u: int) -> MSet {
         self.forb[d * md.nx + u]
     }
 
@@ -139,8 +139,8 @@ impl IpSearch {
 
     /// No completion from the pool can break row i: what is left of its capacity covers the elements of the pool in
     /// it, or the elements still needed.
-    pub open spec fn row_safe(md: &IpModel, p: Seq<int>, pool: M256, i: int, need: int) -> bool {
-        md.rcount(p, i) + imin(need, ccount(andp(mpred(pool), md.rowp(i)), 256) as int) <= md.cap[i] as int
+    pub open spec fn row_safe(md: &IpModel, p: Seq<int>, pool: MSet, i: int, need: int) -> bool {
+        md.rcount(p, i) + imin(need, ccount(andp(mpred(pool), md.rowp(i)), INB as int) as int) <= md.cap[i] as int
     }
 
     pub open spec fn rows_ok(&self, md: &IpModel, d: int, p: Seq<int>) -> bool {
@@ -200,7 +200,7 @@ impl IpSearch {
     // ------------------------------------------------------------ the candidates
 
     /// What can be taken now: a first copy from the pool, or the next copy of the element taken last.
-    fn candidates(&self, md: &IpModel, d: usize) -> (cand: M256)
+    fn candidates(&self, md: &IpModel, d: usize) -> (cand: MSet)
         requires
             md.model_ok(),
             self.node_ok(md, d as int),
@@ -229,7 +229,7 @@ impl IpSearch {
 
     /// forb[d][u] for every candidate u: the union of the rows of depth d with one place left that hold u.
     #[verifier::loop_isolation(false)]
-    pub(crate) fn fill_forb(&mut self, md: &IpModel, d: usize, cand: &M256)
+    pub(crate) fn fill_forb(&mut self, md: &IpModel, d: usize, cand: &MSet)
         requires
             md.model_ok(),
             old(self).node_ok(md, d as int),
@@ -253,7 +253,7 @@ impl IpSearch {
         let ghost s0 = *self;
         let ghost di = d as int;
         // clear the entries of the candidates
-        for w in 0..4
+        for w in 0..IW
             invariant
                 md.model_ok(),
                 self.sizes_ok(md),
@@ -280,7 +280,7 @@ impl IpSearch {
                     nx == md.nx,
                     nr == md.rows.len(),
                     d < md.r,
-                    w < 4,
+                    w < IW,
                     self.set@ == s0.set@,
                     self.act@ == s0.act@,
                     self.act_len@ == s0.act_len@,
@@ -338,7 +338,7 @@ impl IpSearch {
         let alen = self.act_len[d];
         proof {
             assert forall|u: int, x: int| #[trigger] ibit(*cand, u) implies !#[trigger] ibit(self.forb_at(md, di, u), x) by {
-                assert(u / 64 < 4);
+                assert(u / 64 < IW);
             }
         }
         for k in 0..alen
@@ -377,7 +377,7 @@ impl IpSearch {
             if res == 1 {
                 let row = md.rows[ri as usize];
                 let ghost fk = self.forb;
-                for w in 0..4
+                for w in 0..IW
                     invariant
                         md.model_ok(),
                         self.sizes_ok(md),
@@ -429,7 +429,7 @@ impl IpSearch {
                             d < md.r,
                             alen == self.act_len[di],
                             k < alen,
-                            w < 4,
+                            w < IW,
                             self.set@ == s0.set@,
                             self.act@ == s0.act@,
                             self.act_len@ == s0.act_len@,
@@ -538,7 +538,7 @@ impl IpSearch {
                     ) by {
                         if k2 == k as int {
                             assert(ibit(row, u2) && ibit(row, x));
-                            assert(u2 / 64 < 4);
+                            assert(u2 / 64 < IW);
                         }
                     }
                 }
@@ -637,7 +637,7 @@ impl IpSearch {
     // ------------------------------------------------------------ the tests, proved
 
     /// The later elements of a solution that takes u after the prefix lie in cu = pool & above[u] & !forb[u].
-    pub proof fn lemma_in_cu(&self, md: &IpModel, d: int, u: int, cu: M256, f: Seq<int>)
+    pub proof fn lemma_in_cu(&self, md: &IpModel, d: int, u: int, cu: MSet, f: Seq<int>)
         requires
             md.model_ok(),
             self.node_ok(md, d),
@@ -673,32 +673,32 @@ impl IpSearch {
     }
 
     /// Too few elements left: cnt < need2 leaves no solution that takes u.
-    pub proof fn lemma_count_prune(md: &IpModel, d: int, f: Seq<int>, cu: M256)
+    pub proof fn lemma_count_prune(md: &IpModel, d: int, f: Seq<int>, cu: MSet)
         requires
             md.model_ok(),
             md.feasible(f),
             0 <= d < md.r,
-            (mcount(cu, 256) as int) < md.r - d - 1,
+            (mcount(cu, INB as int) as int) < md.r - d - 1,
             forall|t: int| d < t < md.r ==> #[trigger] ibit(cu, f[t]),
         ensures
             false,
     {
         let x = f.subrange(d + 1, md.r as int);
         lemma_incr_sub(f, d + 1, md.r as int);
-        assert forall|t: int| 0 <= t < x.len() implies 0 <= #[trigger] x[t] < 256 by {
+        assert forall|t: int| 0 <= t < x.len() implies 0 <= #[trigger] x[t] < INB by {
             assert(x[t] == f[d + 1 + t]);
         }
         assert forall|t: int| 0 <= t < x.len() && #[trigger] truep()(x[t]) implies mpred(cu)(x[t]) by {
             assert(x[t] == f[d + 1 + t]);
         }
-        lemma_scount_le(x, truep(), mpred(cu), 256);
+        lemma_scount_le(x, truep(), mpred(cu), INB as int);
         assert forall|t: int| 0 <= t < x.len() implies #[trigger] truep()(x[t]) by {
         }
         lemma_scount_all(x, truep());
     }
 
     /// A row that cannot take what cannot go outside it: no solution takes u.
-    pub proof fn lemma_dead(md: &IpModel, p: Seq<int>, d: int, u: int, f: Seq<int>, cu: M256, ri: int, res: int)
+    pub proof fn lemma_dead(md: &IpModel, p: Seq<int>, d: int, u: int, f: Seq<int>, cu: MSet, ri: int, res: int)
         requires
             md.model_ok(),
             md.feasible(f),
@@ -709,7 +709,7 @@ impl IpSearch {
             0 <= ri < md.rows.len(),
             res + md.rcount(p, ri) == md.cap[ri] as int,
             forall|t: int| d < t < md.r ==> #[trigger] ibit(cu, f[t]),
-            md.r - d - 1 > (mcount(cu, 256) as int) - ccount(andp(mpred(cu), md.rowp(ri)), 256) + (res - if ibit(
+            md.r - d - 1 > (mcount(cu, INB as int) as int) - ccount(andp(mpred(cu), md.rowp(ri)), INB as int) + (res - if ibit(
                 md.rows[ri],
                 u,
             ) {
@@ -725,20 +725,20 @@ impl IpSearch {
         lemma_incr_sub(f, d + 1, md.r as int);
         lemma_scount_parts(f, d, rp);
         assert(f.subrange(0, d) == p);
-        assert forall|t: int| 0 <= t < x.len() implies 0 <= #[trigger] x[t] < 256 by {
+        assert forall|t: int| 0 <= t < x.len() implies 0 <= #[trigger] x[t] < INB by {
             assert(x[t] == f[d + 1 + t]);
         }
         assert forall|t: int| 0 <= t < x.len() && #[trigger] notp(rp)(x[t]) implies andnp(mpred(cu), rp)(x[t]) by {
             assert(x[t] == f[d + 1 + t]);
         }
-        lemma_scount_le(x, notp(rp), andnp(mpred(cu), rp), 256);
-        lemma_ccount_split(mpred(cu), rp, 256);
+        lemma_scount_le(x, notp(rp), andnp(mpred(cu), rp), INB as int);
+        lemma_ccount_split(mpred(cu), rp, INB as int);
         lemma_scount_compl(x, rp);
         assert(md.rcount(f, ri) <= md.cap[ri] as nat);
     }
 
     /// A row that is safe stays safe in the child that takes u from the pool.
-    pub proof fn lemma_safe_step(md: &IpModel, p: Seq<int>, pool: M256, i: int, need: int, u: int, cu: M256)
+    pub proof fn lemma_safe_step(md: &IpModel, p: Seq<int>, pool: MSet, i: int, need: int, u: int, cu: MSet)
         requires
             0 <= i < md.rows.len(),
             need >= 1,
@@ -751,12 +751,12 @@ impl IpSearch {
         lemma_scount_push(p, u, md.rowp(i));
         let qc = andp(mpred(cu), md.rowp(i));
         let qp = andp(mpred(pool), md.rowp(i));
-        assert forall|x: int| 0 <= x < 256 && #[trigger] qc(x) implies qp(x) by {
+        assert forall|x: int| 0 <= x < INB && #[trigger] qc(x) implies qp(x) by {
         }
         if ibit(md.rows[i], u) {
-            lemma_ccount_sub_strict(qc, qp, 256, u);
+            lemma_ccount_sub_strict(qc, qp, INB as int, u);
         } else {
-            lemma_ccount_sub(qc, qp, 256);
+            lemma_ccount_sub(qc, qp, INB as int);
         }
     }
 
@@ -766,13 +766,13 @@ impl IpSearch {
     /// can still come, and a row that cannot take more than its room are left out; with check_dead, a row that cannot
     /// take what cannot go outside it makes the child dead (the look-ahead of dfs; ipenum's run_job does not test it).
     #[verifier::loop_isolation(false)]
-    pub(crate) fn child_rows(&mut self, md: &IpModel, d: usize, u: usize, cu: &M256, cnt: u32, check_dead: bool) -> (dead: bool)
+    pub(crate) fn child_rows(&mut self, md: &IpModel, d: usize, u: usize, cu: &MSet, cnt: u32, check_dead: bool) -> (dead: bool)
         requires
             md.model_ok(),
             old(self).node_ok(md, d as int),
             d + 2 <= md.r,
             u < md.nx,
-            cnt as nat == mcount(*cu, 256),
+            cnt as nat == mcount(*cu, INB as int),
             forall|x: int| #[trigger] ibit(*cu, x) ==> !ibit(old(self).forb_at(md, d as int, u as int), x),
             old(self).forb_ok(md, d as int, u as int),
         ensures
@@ -859,12 +859,12 @@ impl IpSearch {
                 proof {
                     if res2 == 0 {
                         // a full row: its elements are forbidden, so cu holds none of them
-                        assert forall|x: int| 0 <= x < 256 implies !#[trigger] andp(mpred(*cu), md.rowp(ri as int))(x) by {
+                        assert forall|x: int| 0 <= x < INB implies !#[trigger] andp(mpred(*cu), md.rowp(ri as int))(x) by {
                             if ibit(*cu, x) && ibit(row, x) {
                                 assert(s0.forb_reason(md, di, k as int, u as int, x));
                             }
                         }
-                        lemma_ccount_none(andp(mpred(*cu), md.rowp(ri as int)), 256);
+                        lemma_ccount_none(andp(mpred(*cu), md.rowp(ri as int)), INB as int);
                     }
                     assert(Self::row_safe(md, pu, *cu, ri as int, need2 as int));
                 }
@@ -873,10 +873,10 @@ impl IpSearch {
                 let c = i_and(&row, cu);
                 let inc = i_pop(&c);
                 proof {
-                    assert forall|x: int| 0 <= x < 256 implies #[trigger] mpred(c)(x) == andp(mpred(*cu), md.rowp(ri as int))(x) by {
+                    assert forall|x: int| 0 <= x < INB implies #[trigger] mpred(c)(x) == andp(mpred(*cu), md.rowp(ri as int))(x) by {
                     }
-                    lemma_ccount_agree(mpred(c), andp(mpred(*cu), md.rowp(ri as int)), 256);
-                    lemma_ccount_split(mpred(*cu), md.rowp(ri as int), 256);
+                    lemma_ccount_agree(mpred(c), andp(mpred(*cu), md.rowp(ri as int)), INB as int);
+                    lemma_ccount_split(mpred(*cu), md.rowp(ri as int), INB as int);
                 }
                 if inc <= res2 as u32 {
                     proof {
@@ -1077,7 +1077,7 @@ impl IpSearch {
                 }
             }
         }
-        for w in 0..4
+        for w in 0..IW
             invariant
                 md.model_ok(),
                 s0.node_ok(md, di),
@@ -1126,7 +1126,7 @@ impl IpSearch {
                     nx == md.nx,
                     nr == md.rows.len(),
                     d < md.r,
-                    w < 4,
+                    w < IW,
                     need2 == r - d - 1,
                     pool == s0.pool_at[di],
                     self.set@ == s0.set@,
@@ -1355,7 +1355,7 @@ impl IpSearch {
         }
         proof {
             assert forall|f: Seq<int>| #[trigger] extends(f, p) && md.feasible(f) && canonical(md, f) implies self.leaves@.contains(f) by {
-                assert(f[di] / 64 < 4);
+                assert(f[di] / 64 < IW);
             }
             lemma_mul_le(di, di + 1, nx as int);
         }
@@ -1381,7 +1381,7 @@ impl IpSearch {
                 requires
                     r <= 64,
                     nr < 0x100_0000,
-                    nx <= 256,
+                    nx <= INB,
             ;
         }
         let r1 = r + 1;
@@ -1424,7 +1424,7 @@ impl IpSearch {
             act_len.push(if j == 0 { nr } else { 0 });
             j = j + 1;
         }
-        let mut forb: Vec<M256> = Vec::new();
+        let mut forb: Vec<MSet> = Vec::new();
         let mut i2: usize = 0;
         while i2 < n_forb
             invariant
@@ -1432,10 +1432,10 @@ impl IpSearch {
                 i2 <= n_forb,
             decreases n_forb - i2,
         {
-            forb.push([0u64; 4]);
+            forb.push([0u64; IW]);
             i2 = i2 + 1;
         }
-        let mut pool_at: Vec<M256> = Vec::new();
+        let mut pool_at: Vec<MSet> = Vec::new();
         pool_at.push(md.pool0);
         let mut j2: usize = 1;
         while j2 < r2
@@ -1445,7 +1445,7 @@ impl IpSearch {
                 pool_at[0] == md.pool0,
             decreases r2 - j2,
         {
-            pool_at.push([0u64; 4]);
+            pool_at.push([0u64; IW]);
             j2 = j2 + 1;
         }
         let s = IpSearch {

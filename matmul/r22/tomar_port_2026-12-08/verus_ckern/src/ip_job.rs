@@ -457,7 +457,7 @@ impl IpSearch {
             invariant
                 t <= lcp,
                 lcp == self.set.len(),
-                md.nx <= 256,
+                md.nx <= INB,
                 forall|t2: int| 0 <= t2 < self.set.len() ==> (#[trigger] self.set[t2] as int) < md.nx,
                 forall|x: int| #[trigger] ibit(fm, x) <==> mem(self.prefix().subrange(0, t as int), x),
             decreases lcp - t,

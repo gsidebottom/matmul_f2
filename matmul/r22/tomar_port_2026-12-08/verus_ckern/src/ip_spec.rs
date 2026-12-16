@@ -17,14 +17,14 @@ pub const NONE: u16 = 0xFFFF;
 pub struct IpModel {
     /// The size of a solution.
     pub r: usize,
-    /// The number of elements, at most 256.
+    /// The number of elements, at most INB (256, or 512 with the feature `wide`).
     pub nx: usize,
     /// The first copies.
-    pub first: M256,
+    pub first: MSet,
     /// element -> the next copy of its label, or NONE.
     pub next: Vec<u16>,
     /// The rows that can bind, over elements, and their capacities.
-    pub rows: Vec<M256>,
+    pub rows: Vec<MSet>,
     pub cap: Vec<u8>,
     /// The group elements other than the identity, without repeats: g * nx + e -> the image of e.
     pub ng: usize,
@@ -32,9 +32,9 @@ pub struct IpModel {
     /// g * nx + e -> the smallest image of an element after e, or NONE.
     pub gsuf: Vec<u16>,
     /// above[u]: the elements after u.
-    pub above: Vec<M256>,
+    pub above: Vec<MSet>,
     /// All elements.
-    pub pool0: M256,
+    pub pool0: MSet,
 }
 
 impl IpModel {
@@ -62,7 +62,7 @@ impl IpModel {
     /// The model as ipenum builds it (the group's tables come in stage 3).
     pub open spec fn model_ok(&self) -> bool {
         &&& 1 <= self.r <= 64
-        &&& self.nx <= 256
+        &&& self.nx <= INB
         &&& self.copies_ok()
         &&& self.sets_ok()
     }
