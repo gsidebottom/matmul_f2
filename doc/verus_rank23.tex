@@ -1,0 +1,1890 @@
+% verus_rank23: what the Rust code verified with Verus proves about the rank of
+% 3x3 matrix multiplication over F2, what it costs, and where it applies.
+% Build: tectonic -C doc/verus_rank23.tex   (packages from the cache only)
+% Worked example of sec:ex222: doc/verus_rank23_examples.py on the output of
+%   matmul/r22/tomar_port_2026-12-08/verus_ckern/runs/mm2/run.sh
+% Written 2026-12-15 from the records of the repository at commit 2637d10 and
+% from the runs of that day (runs/mm2 and runs/mm223 of verus_ckern).
+% The prose follows the writing rules of Simplified Technical English
+% (ASD-STE100): sentences of 25 words at most, six sentences at most in a
+% paragraph, the active voice, simple tenses, lists for complex text, one name
+% for one thing.  Check: python3 ~/projects/and_i_try/doc/ste_check.py FILE -v
+\documentclass[10pt]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{fancyvrb}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{float}
+\newfloat{listing}{H}{lol}
+\floatname{listing}{Listing}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{3em}
+\DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\footnotesize,frame=single,framesep=4pt,rulecolor=\color{black!35}}
+\DefineVerbatimEnvironment{Out}{Verbatim}{fontsize=\scriptsize,frame=leftline,framesep=6pt,rulecolor=\color{black!35}}
+\newcommand{\FF}{\mathbb{F}_2}
+\newcommand{\mm}[3]{\langle #1,#2,#3\rangle}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ckern}{\code{ckern}}
+\newcommand{\ipenum}{\code{ipenum}}
+\newcommand{\admis}{\code{admis}}
+\definecolor{vgreen}{RGB}{198,232,201}
+\definecolor{vopen}{RGB}{250,214,165}
+\definecolor{vgray}{RGB}{226,226,226}
+\definecolor{vblue}{RGB}{203,221,243}
+\tikzset{
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, font=\small,
+    execute at begin node=\hyphenpenalty10000\exhyphenpenalty10000\relax},
+  vbox/.style={box, fill=vgreen},
+  obox/.style={box, fill=vopen},
+  gbox/.style={box, fill=vgray},
+  bbox/.style={box, fill=vblue},
+  arr/.style={-{Stealth[length=5pt]}, line width=0.6pt},
+}
+% a 2x2 grid of cells: \grid{x}{y}{b11}{b12}{b21}{b22} with 0 or 1 for each cell
+\newcommand{\gridcell}[4]{%
+  \ifnum#4=1
+    \fill[black!70, draw=black, line width=0.4pt] (#1,#2) rectangle ++(#3,-#3);
+  \else
+    \fill[white, draw=black, line width=0.4pt] (#1,#2) rectangle ++(#3,-#3);
+  \fi}
+\newcommand{\grid}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \gridcell{0}{0}{0.36}{#3}
+    \gridcell{0.36}{0}{0.36}{#4}
+    \gridcell{0}{-0.36}{0.36}{#5}
+    \gridcell{0.36}{-0.36}{0.36}{#6}
+  \end{scope}}
+
+\title{\bfseries Verified Rust Code for the Rank of\\
+  $3\times 3$ Matrix Multiplication over $\FF$:\\
+  What It Proves and What It Costs}
+\author{Greg Sidebottom}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-3em}
+\begin{center}
+\itshape This is a research note from the matmul\_f2
+repository~\cite{matmulf2}. Its date is 2026-12-15.
+\end{center}
+
+\section*{Abstract}
+
+The rank of $3\times 3$ matrix multiplication over the field with two
+elements, $\FF$, is 23. Laderman gave a scheme with 23
+multiplications~\cite{laderman}. Tomar proved in 2026 that no scheme has 22
+or fewer~\cite{tomar23}. His proof is a computer search. The proof
+assistant Lean verifies its certificates.
+
+This note describes a second program for a large part of that search. The
+program is Rust code. The tool Verus~\cite{verus} proves the properties of
+the code before the code runs.
+
+The verified program proves the result of each of the 88 enumerations of
+Tomar's proof again. These enumerations are the point and 87 class raises,
+with 6,204,899,021 leaves in all. They are 93\% of the instances that our
+searches give to the completion search. The program does not prove the two
+searches at rank 22, and it does not prove the mathematics that joins the
+parts. A theorem in Verus names these two parts as open premises and
+proves the rank bound from them.
+
+The 88 proofs took 162.3 CPU-hours on one desktop machine. That is 0.8\%
+more than the same searches without verification. Verus proves the 923
+items of the code in 10 seconds. With the searches at rank 22, which are
+not verified, the full sequence of searches takes 451.9 CPU-hours. With
+the GPU it takes 218.8 CPU-hours and 5.05 GPU-hours.
+
+The verified code works without a change on each tensor that fits in
+$9\times 9\times 9$ bits and 32 terms. This note shows two such tensors.
+For the $2\times 2$ product, the kernel refutes each list of 6 or fewer
+first factors, and it finds schemes with 7 terms. For the product of a
+$2\times 2$ and a $2\times 3$ matrix, the IP search refutes each list of
+10 or fewer. It finds schemes with 11. Larger shapes, such as $\mm334$, $\mm336$ and $\mm444$, need wider
+vectors in the code and new tables in the mathematics.
+
+\section{The answers in brief}
+\label{sec:brief}
+
+Table~\ref{tab:brief} gives a short answer to each of the five questions
+of this note. Each row names the section with the full answer.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.61\textwidth}l@{}}
+\toprule
+Question & Short answer & Section \\
+\midrule
+What does the verified code do?
+ & It decides if a list of first factors has a completion, and it proves
+   the answer. It also lists the solutions of an integer program of
+   Tomar's proof, one for each orbit, and proves that it misses none.
+ & \ref{sec:code} \\[3pt]
+How much of Tomar's result does it prove again?
+ & The result of all 88 enumerations of his class raises. It does not
+   prove the searches at rank 22 and the reduction to these searches.
+ & \ref{sec:howmuch} \\[3pt]
+Which Verus theorems join the mathematics to the code?
+ & A chain of 14 statements, from the rank bound down to one call of the
+   kernel. Two premises of the top theorem are open.
+ & \ref{sec:chain} \\[3pt]
+How long does it take?
+ & The 88 proofs: 162.3 CPU-hours, 12.4 hours on one machine, no GPU.
+   All searches: 451.9 CPU-hours, or 218.8 CPU-hours and 5.05 GPU-hours.
+ & \ref{sec:cost} \\[3pt]
+Does it work for other shapes, and does it find schemes?
+ & Without a change: each tensor inside $9\times 9\times 9$ bits, such as
+   $\mm222$ and $\mm223$. It finds a scheme when one exists for the
+   first factors that it gets. $\mm334$, $\mm336$ and $\mm444$ need
+   new code, new proofs and new mathematics.
+ & \ref{sec:shapes} \\
+\bottomrule
+\end{tabular}
+\caption{The five questions of this note and their short answers.}
+\label{tab:brief}
+\end{table}
+
+\section{Background}
+\label{sec:background}
+
+\subsection{Schemes, terms and rank}
+\label{sec:schemes}
+
+Let $X$ be an $n\times m$ matrix and $Y$ an $m\times p$ matrix. Their
+product $Z = XY$ has the entries $z_{ik} = \sum_j x_{ij}\,y_{jk}$. The
+plain method uses $nmp$ multiplications.
+
+A \emph{scheme} computes $Z$ with fewer multiplications. Each
+multiplication of a scheme is the product of two sums: a sum of entries
+of $X$ and a sum of entries of $Y$. Each entry of $Z$ is then a sum of
+some of these products. Over $\FF$, a sum is a set of entries, because
+$1 + 1 = 0$.
+
+A \emph{term} is one multiplication of a scheme. It has three factors:
+\begin{itemize}
+\item the \emph{first factor} $a$: the set of entries of $X$ in the first sum;
+\item the \emph{second factor} $b$: the set of entries of $Y$ in the second sum;
+\item the \emph{third factor} $c$: the set of entries of $Z$ that get the product.
+\end{itemize}
+
+The tensor $\mm nmp$ is the table of the plain method. Its entry for
+$(x_{ij}, y_{j'k}, z_{i'k'})$ is 1 when $j = j'$, $k = k'$ and $i = i'$,
+and 0 for each other triple. A list of terms is a scheme exactly when
+the sum of the terms is this table:
+\begin{equation}
+\label{eq:scheme}
+\sum_{t=1}^{r} a_t\otimes b_t\otimes c_t \;=\; \mm nmp .
+\end{equation}
+Here $a\otimes b\otimes c$ is the table with a 1 for each triple of an
+entry of $a$, an entry of $b$ and an entry of $c$. The sum is over $\FF$.
+The \emph{rank} of $\mm nmp$ over $\FF$ is the smallest number $r$ of
+terms of a scheme.
+
+\paragraph{Factors as bit vectors.} The code keeps every factor as a
+vector of 9 bits, the size of a $3\times 3$ matrix. The indices $i$, $j$
+and $k$ go from 0 to 2:
+\begin{itemize}
+\item bit $3i+j$ of a first factor is 1 when the sum has $x_{ij}$;
+\item bit $3j+k$ of a second factor is 1 when the sum has $y_{jk}$;
+\item bit $3k+i$ of a third factor is 1 when $z_{ik}$ gets the product.
+\end{itemize}
+This note writes a vector as the number that its bits make. For example,
+the first factor $x_{00} + x_{11}$ has the bits 0 and 4, thus it is the
+number $1 + 16 = 17$. A $2\times 2$ product is the $3\times 3$ product
+with a zero third row and column. So its factors use the bits 0, 1, 3
+and 4 only: $x_{00} = 1$, $x_{01} = 2$, $x_{10} = 8$ and $x_{11} = 16$.
+
+\paragraph{Worked example: seven terms for the $2\times 2$ product.}
+Table~\ref{tab:strassen} shows a scheme for $\mm222$ with 7 terms. The
+verified code found it (Section~\ref{sec:ex222}). Its first factors are
+those of Strassen's algorithm~\cite{strassen}.
+Figure~\ref{fig:term} shows term 5 as three grids.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}crrrll@{}}
+\toprule
+Term $t$ & $a_t$ & $b_t$ & $c_t$ & The product $m_t$ & Entries that get $m_t$ \\
+\midrule
+1 & 1 & 9 & 3 & $x_{00}\,(y_{00} + y_{10})$ & $z_{00}, z_{10}$ \\
+2 & 3 & 8 & 9 & $(x_{00} + x_{01})\,y_{10}$ & $z_{00}, z_{01}$ \\
+3 & 9 & 3 & 2 & $(x_{00} + x_{10})(y_{00} + y_{01})$ & $z_{10}$ \\
+4 & 16 & 18 & 24 & $x_{11}\,(y_{01} + y_{11})$ & $z_{01}, z_{11}$ \\
+5 & 17 & 10 & 10 & $(x_{00} + x_{11})(y_{01} + y_{10})$ & $z_{01}, z_{10}$ \\
+6 & 18 & 24 & 8 & $(x_{01} + x_{11})(y_{10} + y_{11})$ & $z_{01}$ \\
+7 & 24 & 2 & 18 & $(x_{10} + x_{11})\,y_{01}$ & $z_{10}, z_{11}$ \\
+\bottomrule
+\end{tabular}
+\caption{A scheme with 7 terms for the $2\times 2$ product over $\FF$.
+The columns $a_t$, $b_t$ and $c_t$ give the three factors as numbers.
+The scheme gives $z_{00} = m_1 + m_2$, $z_{01} = m_2 + m_4 + m_5 + m_6$,
+$z_{10} = m_1 + m_3 + m_5 + m_7$ and $z_{11} = m_4 + m_7$. A script
+multiplied all 256 pairs of $2\times 2$ matrices with it, and each
+product was correct.}
+\label{tab:strassen}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\grid{0}{0}{1}{0}{0}{1}
+\node[font=\small] at (0.36,-1.05) {$a_5 = 17$};
+\node[font=\small] at (0.36,0.3) {entries of $X$};
+\node at (1.35,-0.36) {$\otimes$};
+\grid{2.0}{0}{0}{1}{1}{0}
+\node[font=\small] at (2.36,-1.05) {$b_5 = 10$};
+\node[font=\small] at (2.36,0.3) {entries of $Y$};
+\node at (3.35,-0.36) {$\otimes$};
+\grid{4.0}{0}{0}{1}{1}{0}
+\node[font=\small] at (4.36,-1.05) {$c_5 = 10$};
+\node[font=\small] at (4.36,0.3) {entries of $Z$};
+\node[font=\small, align=left, anchor=west] at (5.6,-0.36)
+  {$m_5 = (x_{00} + x_{11})(y_{01} + y_{10})$\\ goes to $z_{01}$ and $z_{10}$};
+\end{tikzpicture}
+\caption{Term 5 of Table~\ref{tab:strassen}. A dark cell is an entry
+that the factor holds. The grid of $c_5$ shows the entries of $Z$ in
+their usual places. The bits of $c_5$ store them with the two indices
+in the opposite order.}
+\label{fig:term}
+\end{figure}
+
+\paragraph{The best bounds that we know of.} Table~\ref{tab:bounds}
+lists them for five shapes, in December 2026. The rank does not change
+when $n$, $m$ and $p$ change places.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Shape & Lower bound & Upper bound \\
+\midrule
+$\mm222$ & 7 \cite{winograd} & 7 \cite{strassen} \\
+$\mm333$ & 23 \cite{tomar23} & 23 \cite{laderman} \\
+$\mm334$ & 27 \cite{tomar35} & 29 \cite{fawzi} \\
+$\mm344$ & 32 \cite{wupeng} & 38 \cite{fawzi} \\
+$\mm444$ & 39 \cite{wupeng} & 47 \cite{fawzi} \\
+\bottomrule
+\end{tabular}
+\caption{The best bounds on the rank over $\FF$ that we know of. The
+repository's README~\cite{matmulf2} has the sources of the last four
+rows.}
+\label{tab:bounds}
+\end{table}
+
+\subsection{Tomar's proof and our route}
+\label{sec:route}
+
+Tomar's proof assumes a scheme of $\mm333$ with 22 terms and derives a
+contradiction~\cite{tomar23}. This section gives only the parts of the
+proof that the rest of this note needs.
+
+\paragraph{Instances and completions.} An \emph{instance} is a target
+tensor and a list of first factors $a_1,\dots,a_r$. A \emph{completion}
+of the instance gives a second factor and a third factor to each term.
+No factor of a completion is zero. With these factors,
+equation~\eqref{eq:scheme} holds for the target.
+
+The \emph{completion search} decides if an instance has a completion.
+Its program in Tomar's proof is \code{tsolve4}. Our program for the same
+search is \ckern{}, which is short for completion kernel.
+
+\paragraph{Quotients and capacities.} The first factors of $\mm333$ are
+the vectors of a space of dimension 9. Let $E$ be a subspace of this
+space. The \emph{quotient} of the tensor by $E$ is the tensor that reads
+each first factor only modulo $E$. A term whose first factor is in $E$
+becomes zero in the quotient.
+
+Assume that each scheme of the quotient by $E$ has $b$ terms or more.
+Then a scheme of $\mm333$ with $r$ terms has a maximum of $r - b$ first
+factors in $E$. This number is the \emph{capacity} of $E$. A table of
+Rudich and Rousseau~\cite{rudich} gives such a bound $b$ for each of 496
+classes of subspaces. Two subspaces are in one class when a symmetry of
+the tensor maps one to the other.
+
+\paragraph{The search at rank 22.} The 22 first factors of the assumed
+scheme are a set $F$ that respects each capacity. The symmetries of the
+tensor act on the first factors as a group of 56,448 elements. An
+\emph{orbit} of a set is the family of its images under the group. The
+search lists one set of each orbit. The completion search then shows that no set $F$ has a
+completion.
+
+Tomar splits the search into three cases by the number $k$ of first
+factors of rank one in $F$: case I ($k\le 12$), case I$'$ ($k = 13$)
+and case II ($k\ge 14$).
+
+\paragraph{Class raises.} The capacities of the table are not small
+enough for this search. Thus Tomar first raises the bound of 111
+classes: 88 by an enumeration and 23 by a monotonicity argument. The
+enumeration for a class takes a subspace $E$ of the class and a
+number~$R$:
+\begin{itemize}
+\item A \emph{label} is a nonzero coset of $E$. A first factor that is
+  not in $E$ has one label.
+\item A \emph{row} is a set of labels with a capacity. A row comes from
+  a subspace above $E$.
+\item A \emph{solution} gives a number of terms to each label, $R$ terms
+  in all. Each row holds a maximum of its capacity of these terms.
+\end{itemize}
+The labels, the rows and $R$ are an \emph{integer program}, or IP. The
+enumeration lists each solution of the IP once for each orbit of a
+group. This note calls a listed solution a \emph{leaf}. The completion
+search shows that the instance of each leaf has no completion on the
+quotient by $E$. Thus the quotient has no scheme with $R$ terms, and
+the proof raises the bound of the class above $R$.
+
+The first of the 88 enumerations is \emph{the point}: $E$ is the span
+of one matrix of rank one, $R$ is 20, and the result is Tomar's
+Theorem~3.1. The other 87 are for 3 classes of lines, 27 of planes, 36
+of dimension 4 and 21 of dimension 5.
+
+\paragraph{Our route.} The \emph{route} is our sequence of searches for
+this proof. Our programs for it are a second implementation, written
+from Tomar's paper and gated on his exact counts~\cite{matmulf2}.
+The route has five parts (Table~\ref{tab:parts},
+Figure~\ref{fig:route}). The program \admis{} lists the admissible sets
+of the search at rank 22. The program \ipenum{}, which is short for IP
+enumeration, lists the solutions of an IP.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}clllr@{}}
+\toprule
+Part & Search & Programs & An instance is & Instances \\
+\midrule
+0 & Rank 22, case II, without the line cap & \admis{}, \ckern{} & a final set & 470,028,396 \\
+1 & Rank 22, cases I and I$'$ & \admis{}, \ckern{} & an admissible set & 149,899 \\
+2 & The point (1 IP) & \ipenum{}, \ckern{} & a leaf & 7,409,768 \\
+3 & 21 large classes (21 IPs) & \ipenum{}, \ckern{} & a leaf & 6,180,960,325 \\
+4 & 66 small classes (66 IPs) & \ipenum{}, \ckern{} & a leaf & 16,528,928 \\
+\midrule
+ & All parts & & & 6,675,077,316 \\
+\bottomrule
+\end{tabular}
+\caption{The five parts of the route. The last two columns give what
+each part gives to the completion search. Part 1 has 3,580 sets of case I
+and 146,319 sets of case I$'$. Each leaf count of parts 2 to 4 is equal
+to the count of Tomar's run.}
+\label{tab:parts}
+\end{table}
+
+One difference from Tomar's proof is in part 0. His Theorem~5.1 gives
+one more capacity, the \emph{line cap}: a maximum of one element of $F$
+on each of 441 lines. Our route runs case II without the line cap. Thus
+it has 470,028,396 final sets where his search has 75,177,701, and it
+does not need the proof of his Theorem~5.1.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+\node[obox, text width=12.97cm] (red) {\textbf{The reduction} (premise 1, open in Verus)\\
+  Each scheme with 22 terms or fewer gives a completion of an instance of one of the five parts.\\
+  It holds the table of 496 classes, the capacities and the cases I, I$'$ and II.};
+\node[obox, below=8mm of red.south west, anchor=north west, text width=2.9cm] (p0) {\textbf{Part 0}\\ rank 22, case II\\ 470,028,396 sets\\ \admis{} + \ckern{}};
+\node[obox, right=3mm of p0, text width=2.5cm] (p1) {\textbf{Part 1}\\ cases I and I$'$\\ 149,899 sets\\ \admis{} + \ckern{}};
+\node[vbox, right=3mm of p1, text width=1.75cm] (p2) {\textbf{Part 2}\\ the point\\ 1 IP};
+\node[vbox, right=3mm of p2, text width=1.75cm] (p3) {\textbf{Part 3}\\ 21 large classes};
+\node[vbox, right=3mm of p3, text width=1.75cm] (p4) {\textbf{Part 4}\\ 66 small classes};
+\node[vbox, below=8mm of p3, text width=6.0cm] (ipp) {\textbf{The verified IP search} (\code{ip\_prove})\\ lists the solutions of an IP, one for each orbit; 88 IPs, 6,204,899,021 leaves};
+\node[vbox, below=30mm of p0.south west, anchor=north west, text width=12.97cm] (ker) {\textbf{The verified kernel} (\code{Kern::solve})\\ decides one instance: no completion, or a scheme};
+\draw[arr] (red.south -| p0) -- (p0);
+\draw[arr] (red.south -| p1) -- (p1);
+\draw[arr] (red.south -| p2) -- (p2);
+\draw[arr] (red.south -| p3) -- (p3);
+\draw[arr] (red.south -| p4) -- (p4);
+\draw[arr] (p2.south) -- (p2.south |- ipp.north);
+\draw[arr] (p3) -- (ipp);
+\draw[arr] (p4.south) -- (p4.south |- ipp.north);
+\draw[arr] (ipp) -- (ipp.south |- ker.north);
+\draw[arr, dashed] (p0.south) -- (p0.south |- ker.north);
+\draw[arr, dashed] (p1.south) -- (p1.south |- ker.north);
+\end{tikzpicture}
+\caption{The route and the verified code. Green: proved by the Rust
+code verified with Verus, for each of the 88 IPs. Orange: not proved in
+Verus. The dashed arrows show that parts 0 and 1 ran with \ckern{}, the
+program that the verified kernel copies. The verified kernel gives the
+same answers and node counts as \ckern{} on each test
+(Section~\ref{sec:kernel}).}
+\label{fig:route}
+\end{figure}
+
+\subsection{Verus, and what PROVED means in this note}
+\label{sec:verus}
+
+Verus~\cite{verus} is a tool for Rust programs. The programmer adds a
+\emph{contract} to a function. The contract has a precondition
+(\code{requires}) and a postcondition (\code{ensures}). Verus proves
+that each call that starts with the precondition true ends with the
+postcondition true. For the steps of logic it calls Z3, a solver for
+satisfiability modulo theories (SMT).
+
+The contracts, the definitions that they use and the proofs are
+\emph{ghost} code. The compiler removes ghost code. The program that
+runs is plain compiled Rust, thus a proved contract costs no run time.
+We run Verus with the option \code{--no-cheating}. With it, Verus
+refuses each assumed fact in the code (\code{assume}, \code{admit} and
+\code{external\_body}).
+
+This note uses three names for the code:
+\begin{itemize}
+\item A \emph{verified function} is a Rust function whose contract Verus
+  proved.
+\item The \emph{verified program} is the set of all verified functions,
+  the crate \code{ckern\_verified}.
+\item A \emph{driver} is Rust code without a contract. It reads the
+  files, calls verified functions and prints the results.
+\end{itemize}
+
+\paragraph{A proof at run time.} Some contracts have this form: if the
+function returns true, then a mathematical statement about its inputs
+holds. Verus proves this implication before the run, for each input.
+The run then gives the value. When the run returns true, the statement
+holds for the inputs of that run. This note writes PROVED for such a
+result (Figure~\ref{fig:proved}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm and 7mm]
+\node[bbox, text width=3.6cm] (src) {Rust source with contracts and proofs};
+\node[vbox, right=of src, text width=3.9cm] (ver) {Verus proves each contract, for all inputs\\ (923 items, 10 s)};
+\node[gbox, right=of ver, text width=3.5cm] (bin) {The compiler removes the ghost code and makes the binary};
+\node[bbox, below=9mm of src, text width=3.6cm] (inp) {The IP file, the vectors of the labels, the vectors of $E$};
+\node[gbox, right=of inp, text width=3.9cm] (run) {The binary runs \code{ip\_prove} on these inputs\\ (seconds to hours)};
+\node[vbox, right=of run, text width=3.5cm] (res) {It returns true:\\ PROVED for these inputs};
+\draw[arr] (src) -- (ver);
+\draw[arr] (ver) -- (bin);
+\draw[arr] (inp) -- (run);
+\draw[arr] (run) -- (res);
+\draw[arr] (bin.south) -- ++(0,-2.5mm) -| (run.north);
+\node[font=\small\itshape, anchor=east] at ($(src.west)+(-2mm,0)$) {before the run};
+\node[font=\small\itshape, anchor=east] at ($(inp.west)+(-2mm,0)$) {the run};
+\end{tikzpicture}
+\caption{A proof at run time. Verus proves the contract
+``true implies the statement'' once. Each run then proves the statement
+for its inputs when it returns true.}
+\label{fig:proved}
+\end{figure}
+
+A result PROVED rests on these things, which the proofs do not cover:
+\begin{itemize}
+\item Verus, Z3 and the specifications of the Rust library functions in
+  Verus's library \code{vstd};
+\item the Rust compiler and the machine;
+\item the driver, which reads the input files;
+\item the definitions in the statement, which a person must read.
+\end{itemize}
+
+\section{What the verified code does}
+\label{sec:code}
+
+The verified program is the Rust crate \code{ckern\_verified}. It is in
+the folder \code{verus\_ckern} of the repository~\cite{matmulf2}. It
+has 20,777 lines of code and proofs,
+without blank lines and comments. Verus proves its 923 items in 10
+seconds. The program has two halves: the kernel and the IP search
+(Table~\ref{tab:modules}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}r>{\raggedright\arraybackslash}p{0.42\textwidth}@{}}
+\toprule
+Group of modules & Modules & Lines & What Verus proves there \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{The kernel: 11,348 lines}} \\
+Bit sets, linear algebra & \code{bits linalg info rank2 dim dimgen} & 2,409
+  & a set as a mask of 512 bits; the rank; echelon bases; row rank is equal to column rank \\
+Tensors and terms & \code{tensor kterm resid} & 899
+  & sums of terms; the residual of a target after some terms \\
+Tomar's rules & \code{tight rules filters order} & 1,067
+  & each rule removes no pair of a completion \\
+Symmetry & \code{sym symtab} & 552
+  & the symmetry of the second and third factors maps a scheme to a scheme \\
+State and candidates & \code{kern cands} & 2,396
+  & each cached rank and mask is that of the current residual \\
+Search and setup & \code{ksearch target kload} & 3,068
+  & the search misses no completion; the theorem of the kernel \\
+Pilots and controls & \code{search controls lib} & 565
+  & the small search of an early pilot; instances for two lemmas \\
+The theorem of the route & \code{top} & 392
+  & the rank bound from two premises \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{The IP search: 9,429 lines}} \\
+Counts and sequences & \code{ip\_spec ip\_seq ip\_bits} & 680
+  & the number of set bits of a word; sorted sequences in a set \\
+The model & \code{ip\_build} & 1,747
+  & the model has exactly the solutions of the IP file \\
+The search & \code{ip\_search ip\_canon} & 2,403
+  & each canonical solution below a node reaches a leaf \\
+The leaves & \code{ip\_leaf} & 1,326
+  & the map modulo $E$; each leaf is refuted or is in the hard list \\
+Jobs and threads & \code{ip\_job ip\_threads} & 1,564
+  & the jobs cover each canonical solution; the threads refute each job \\
+The group & \code{ip\_sym ip\_orbit} & 1,509
+  & a checked group element keeps solutions and completions; the theorem of an IP \\
+The entry point & \code{ip\_entry} & 200
+  & all steps of an IP in one call without a precondition \\
+\bottomrule
+\end{tabular}
+\caption{The modules of the verified program. A line is a line of Rust
+or of proof code that is not blank and not a comment.}
+\label{tab:modules}
+\end{table}
+
+\subsection{The kernel}
+\label{sec:kernel}
+
+The \emph{kernel} is the verified completion search, the function
+\code{Kern::solve}. It is \ckern{} with proofs. Its inputs are a target
+of $9\times 9\times 9$ entries and a list of first factors
+$a_1,\dots,a_r$ with $r\le 32$. It makes three steps.
+
+\paragraph{Step 1: the hyperplane count.} A \emph{functional} $X$ is a
+vector of 9 bits. Its value $X(a)$ on a first factor $a$ is the parity
+of the bits that $X$ and $a$ share. A target has 9 layers, one for each
+bit of the first factor, and each layer is a $9\times 9$ matrix. The
+matrix $T(X)$ is the sum of the layers that $X$ picks.
+
+In a completion, $T(X)$ is the sum of the matrices $b_t\,c_t^{\mathsf T}$
+over the terms $t$ with $X(a_t) = 1$. Each of these matrices has rank
+one. Thus the rank of $T(X)$ is a maximum of the number of these terms.
+The hyperplane count makes sure of this for each of the 511 functionals.
+When it fails for one functional, the instance has no completion.
+
+\paragraph{Step 2: the root test.} For each term, the kernel looks for
+one pair $(b, c)$ that passes Tomar's rules for that term alone. When
+one term has no such pair, the instance has no completion.
+
+\paragraph{Step 3: the search.} A depth-first search gives a pair
+$(b_t, c_t)$ to one term after the other. After each choice it
+subtracts the term from each $T(X)$. Tomar's rules remove the pairs that
+no completion uses. The kernel counts one \emph{node} for the start of
+the search and one for each choice. When each term has its pair and
+each $T(X)$ is zero, the pairs are a completion.
+
+The result of \code{Kern::solve} is one of five verdicts
+(Table~\ref{tab:verdicts}). Section~\ref{sec:solve} gives the contract
+that Verus proved for them.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+Verdict & Meaning & What the contract proves \\
+\midrule
+0 & the hyperplane count fails & the instance has no completion \\
+1 & the root test fails & the instance has no completion \\
+2 & the search ends without a scheme & the instance has no completion \\
+3 & the search finds a completion & the first factors with the found pairs are a scheme \\
+4 & the search stops at its node limit & nothing \\
+\bottomrule
+\end{tabular}
+\caption{The verdicts of the kernel.}
+\label{tab:verdicts}
+\end{table}
+
+\paragraph{The gate against \ckern{}.} The kernel and \ckern{} ran on
+the same instances in three families (Table~\ref{tab:gate}). On each
+instance they gave the same verdict and the same number of nodes. In
+these runs the kernel took 0.6\% to 1.7\% more time than \ckern{}.
+Timed rounds on the first two families gave 1.1\% and 0.8\%.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Family of instances & Instances & Nodes, both programs & \ckern{} & The kernel \\
+\midrule
+The tensor $\mm333$ & 3,000 & 64,060 & 0.590 s & 0.600 s \\
+Class 460, a sample & 20,000 & 189,937 & 0.520 s & 0.523 s \\
+Class 460, the first 4 jobs & 306,094 & 4,083,291 & 12.099 s & 12.181 s \\
+\bottomrule
+\end{tabular}
+\caption{The kernel against \ckern{}. Class 460 is one of the 21 large
+classes. The times are of one run on one thread.}
+\label{tab:gate}
+\end{table}
+
+\subsection{The IP search}
+\label{sec:ipsearch}
+
+The IP search is the verified copy of \ipenum{}. Figure~\ref{fig:pipeline}
+shows its steps for one IP.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm and 5mm]
+\node[bbox, text width=2.5cm] (file) {IP file:\\ $R$, labels, rows, group};
+\node[gbox, right=of file, text width=2.2cm] (drv) {The driver reads the file};
+\node[vbox, right=of drv, text width=2.6cm] (bld) {\textbf{1. Build}\\ the model: elements, rows, group};
+\node[vbox, right=of bld, text width=2.7cm] (grp) {\textbf{2. Group}\\ a check of each element with its witnesses};
+\node[vbox, below=10mm of grp, text width=2.7cm] (top) {\textbf{3. Top search}\\ to depth $D$: the jobs};
+\node[vbox, left=of top, text width=2.6cm] (job) {\textbf{4. Threads}\\ each takes jobs and searches below them};
+\node[vbox, left=of job, text width=2.2cm] (leaf) {\textbf{5. Leaf}\\ the label vectors modulo $E$ are an instance};
+\node[vbox, left=of leaf, text width=2.5cm] (ker) {\textbf{6. Kernel}\\ on the quotient by $E$};
+\node[vbox, below=10mm of ker, text width=2.5cm] (hard) {\textbf{7. Hard list}\\ again, with a node limit of $2\cdot 10^9$};
+\node[vbox, right=of hard, text width=8.6cm] (thm) {\textbf{8. The theorem of the IP}\\ no solution over the labels has an instance with a completion};
+\draw[arr] (file) -- (drv);
+\draw[arr] (drv) -- (bld);
+\draw[arr] (bld) -- (grp);
+\draw[arr] (grp) -- (top);
+\draw[arr] (top) -- (job);
+\draw[arr] (job) -- (leaf);
+\draw[arr] (leaf) -- (ker);
+\draw[arr] (ker) -- (hard);
+\draw[arr] (hard) -- (thm);
+\end{tikzpicture}
+\caption{The steps of the IP search for one IP. Green: verified
+functions. Grey: the driver. The entry point \code{ip\_prove} runs steps
+1 to 8 in one verified call.}
+\label{fig:pipeline}
+\end{figure}
+
+\paragraph{Step 1: the model.} A solution can use a label more than
+once. Thus the model has \emph{elements}: the copies of the labels. A
+label that can occur $u$ times has $u$ copies, and a solution takes its
+first copies. A solution is then a set of $R$ elements. The model keeps
+only the rows that can bind.
+
+\paragraph{Step 2: the group.} The IP file gives the group elements as
+permutations of the labels, without a proof that they are symmetries.
+Thus the driver finds \emph{witnesses} for each element: a matching of
+the rows, and a symmetry of the quotient tensor. A verified function
+does a check of the witnesses (Section~\ref{sec:ipchain}).
+
+\paragraph{Steps 3 and 4: the search.} The search adds one element
+after the other, in increasing order. A \emph{node} of the search is a
+set of elements that passed the tests. At each node the search makes
+three tests on the next element:
+\begin{itemize}
+\item the count test: the elements that are left can fill the set;
+\item the canonicity test, which the next paragraph defines;
+\item the look-ahead: no row that can still bind gets too many elements.
+\end{itemize}
+The top search stops at depth $D$, the \emph{split}, and lists its
+nodes there as \emph{jobs}. Each thread then takes jobs and searches
+below them.
+
+\paragraph{Canonical solutions.} The group of the IP has permutations
+of the labels. Two solutions that a group element maps to each other
+have the same answer. Thus the search lists only one solution of each
+orbit, the \emph{canonical} one. Two sets compare by the least element
+that only one of them holds: the set with that element is the smaller.
+A solution is canonical when no group element maps it to a smaller set.
+
+\paragraph{Steps 5 to 7: the leaves.} A leaf is a canonical solution.
+Its instance has one first factor for each element: the vector of the
+label modulo $E$. The kernel runs on this instance with the quotient of
+$\mm333$ by $E$ as its target. At a leaf it runs without the root test
+(\code{Kern::solve\_noroot}), as \ipenum{} calls \ckern{}.
+
+With verdict 0 or 2 the leaf is refuted. With verdict 3 or 4 the leaf
+goes to the \emph{hard list}. At the end, the kernel runs on the hard
+list again with a higher node limit.
+
+\subsection{The entry point}
+\label{sec:entry}
+
+The function \code{ip\_prove} runs steps 1 to 8 for one IP in one
+verified call. Its inputs are the things that the driver reads or
+finds:
+\begin{itemize}
+\item the IP, the order of the labels and the vector of each label;
+\item the vectors that span $E$;
+\item the witnesses of the group elements;
+\item the node limits, and the numbers for the split, the heavy jobs
+  and the threads.
+\end{itemize}
+The function has no precondition. Thus a driver cannot call it in a
+wrong way.
+
+Its contract is \code{res.0 ==> ip\_proved(ip, vecs@, e@)}: when the first
+result is true, the statement \code{ip\_proved} holds. That statement
+names only the IP, the vectors of the labels and the vectors of $E$
+(Section~\ref{sec:ipchain}).
+
+\section{From the mathematical result to the code}
+\label{sec:chain}
+
+This section gives the statements that Verus proved, from the rank
+bound down to one call of the kernel. Figure~\ref{fig:chain} shows how
+they depend on each other. Table~\ref{tab:chain} gives each statement in
+words.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[vbox, text width=6.6cm] (top) at (8.4,0) {\textbf{1} \code{theorem\_rank\_ge\_23}:\\ $\mm333$ has no scheme with 22 terms or fewer};
+\node[vbox, text width=2.6cm] (aux) at (1.8,0) {\textbf{2} zero terms can be removed};
+\node[obox, text width=2.6cm] (p1) at (1.8,-1.7) {Premise 1,\\ the reduction: \emph{open}};
+\node[vbox, text width=5.6cm] (p2) at (8.4,-1.7) {Premise 2: no instance of a part has a completion\\ \textbf{4} \code{lemma\_ip\_refuted} for one IP};
+\node[obox, text width=2.0cm] (p01) at (14.5,-1.7) {parts 0 and 1: \emph{open}};
+\node[vbox, text width=2.0cm] (r3) at (14.5,-3.6) {\textbf{3} a list of instances on $\mm333$};
+\node[vbox, text width=5.6cm] (ipp) at (8.4,-3.3) {\textbf{5} \code{ip\_prove}: true implies \code{ip\_proved}\\ (88 runs returned true)};
+\node[vbox, text width=5.6cm] (tip) at (8.4,-4.8) {\textbf{6} \code{theorem\_ip}: from the canonical solutions to all solutions};
+\node[vbox, text width=3.4cm] (grp) at (3.4,-6.3) {\textbf{7} the check of the group};
+\node[vbox, text width=3.4cm] (quo) at (3.4,-7.6) {\textbf{13} the quotient by $E$ keeps schemes};
+\node[vbox, text width=3.7cm] (thr) at (11.8,-6.3) {\textbf{8} the threads refute each job};
+\node[vbox, text width=3.7cm] (jobs) at (11.8,-7.6) {\textbf{9} the jobs cover each canonical solution};
+\node[vbox, text width=3.7cm] (dfs) at (11.8,-8.9) {\textbf{10} the search reaches each canonical solution};
+\node[vbox, text width=2.6cm] (bld) at (7.6,-8.9) {\textbf{11} the model has the solutions of the file};
+\node[vbox, text width=3.7cm] (leaf) at (11.8,-10.2) {\textbf{12} each leaf is refuted or in the hard list};
+\node[vbox, text width=3.7cm] (ker) at (11.8,-11.5) {\textbf{14} the kernel: the verdict is right};
+\draw[arr] (aux) -- (top);
+\draw[arr] (p1.north) -- ++(0,3mm) -| ($(top.south west)+(6mm,0)$);
+\draw[arr] (p2) -- (top);
+\draw[arr] (p01) -- (p2);
+\draw[arr, dashed] (r3) -- (p01);
+\draw[arr] (ipp) -- (p2);
+\draw[arr] (tip) -- (ipp);
+\draw[arr] (grp.north) -- ++(0,3.5mm) -| ($(tip.south)+(-16mm,0)$);
+\draw[arr] (thr.north) -- ++(0,3.5mm) -| ($(tip.south)+(16mm,0)$);
+\draw[arr] (quo) -- (grp);
+\draw[arr] (jobs) -- (thr);
+\draw[arr] (dfs) -- (jobs);
+\draw[arr] (bld.north) -- (bld.north |- tip.south);
+\draw[arr] (bld.south) |- (leaf.west);
+\draw[arr] (leaf) -- (dfs);
+\draw[arr] (ker) -- (leaf);
+\draw[arr] (ker.east) -| (r3.south);
+\end{tikzpicture}
+\caption{The chain of statements. An arrow goes from a statement to a
+statement that uses it. Green: proved by Verus. Orange: open. The
+numbers are the rows of Table~\ref{tab:chain}. The dashed arrow shows
+that statement 3 is ready for parts 0 and 1, and that the route did not
+use it there.}
+\label{fig:chain}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}@{}}
+\toprule
+ & Verus item (file) & The statement in words \\
+\midrule
+1 & \code{theorem\_rank\_ge\_23} (\code{top.rs})
+  & From premises 1 and 2, $\mm333$ has no scheme with 22 terms or fewer. \\
+2 & \code{lemma\_drop\_zero\_terms} (\code{top.rs})
+  & A scheme with a zero factor gives a scheme with fewer terms and no zero factor. \\
+3 & \code{lemma\_target\_mm3}, \code{refute\_all\_mm3} (\code{top.rs})
+  & A target that passes the test \code{check\_mm3} is the $\mm333$ of statement 1.
+    When \code{refute\_all\_mm3} returns true, no instance of its list has a completion on it. \\
+4 & \code{lemma\_ip\_refuted} (\code{ip\_orbit.rs})
+  & When the theorem of an IP holds, premise 2 holds for the instances of that IP. \\
+5 & \code{ip\_prove}, \code{lemma\_ip\_proved} (\code{ip\_entry.rs})
+  & When \code{ip\_prove} returns true, the theorem of the IP holds for its inputs. \\
+6 & \code{theorem\_ip} (\code{ip\_orbit.rs})
+  & When each group element passed its check and no canonical solution has a
+    completion, no solution has a completion. \\
+7 & \code{GroupCheck::check}, \code{lemma\_sym\_completion}, \code{lemma\_lfeasible\_act} (\code{ip\_orbit.rs}, \code{ip\_sym.rs})
+  & A group element that passes the check maps solutions to solutions, and it keeps
+    the property ``has a completion''. \\
+8 & \code{ip\_theorem\_queue}, \code{thread\_work\_queue} (\code{ip\_threads.rs})
+  & After the threads end, each job is refuted: no canonical solution below it has a
+    completion. \\
+9 & \code{run\_split}, \code{run\_job}, \code{refine} (\code{ip\_job.rs}, \code{ip\_threads.rs})
+  & Each canonical solution is below one job. This stays true when a job is split again. \\
+10 & \code{IpSearch::dfs} (\code{ip\_search.rs}, \code{ip\_canon.rs})
+  & Each canonical solution below a node of the search reaches a leaf. \\
+11 & \code{theorem\_lfeasible}, \code{theorem\_efeasible} (\code{ip\_build.rs})
+  & The sets of elements that the model allows are exactly the solutions of the IP file. \\
+12 & \code{IpLeaf::leaf}, \code{theorem\_leaves} (\code{ip\_leaf.rs})
+  & The kernel refutes the instance of a leaf, or the leaf is in the hard list. \\
+13 & \code{lemma\_quotient}, \code{lemma\_coset} (\code{ip\_leaf.rs})
+  & A scheme of a target gives a scheme of its quotient by $E$; statement 7 uses this.
+    The instance of a solution depends only on the cosets. \\
+14 & \code{Kern::solve}, \code{Kern::solve\_noroot} (\code{kload.rs})
+  & Verdicts 0, 1 and 2: the instance has no completion. Verdict 3: the found pairs
+    make a scheme. The leaves call the second function, which has no root test. \\
+\bottomrule
+\end{tabular}
+\caption{The 14 statements of the chain.}
+\label{tab:chain}
+\end{table}
+
+\subsection{The theorem of the route}
+\label{sec:top}
+
+Listing~\ref{lst:top} is the statement of the rank bound in Verus, from
+\code{top.rs}. A target \code{ts} has 81 rows of 9 bits. A factor is a
+number below 512.
+
+\begin{listing}[H]
+\begin{Code}
+pub open spec fn rank_le(ts: Seq<u16>, r: int) -> bool {
+    exists|a: Seq<u16>, b: Seq<u16>, c: Seq<u16>| #[trigger] decomp_of(ts, a, b, c, r)
+}
+
+/// The theorem: <3,3,3> over F2 has no decomposition into 22 terms or fewer.
+pub open spec fn rank_ge_23() -> bool {
+    forall|ts: Seq<u16>, r: int| is_mm3(ts) && 0 <= r <= 22 ==> !#[trigger] rank_le(ts, r)
+}
+
+/// Premise 1, the reduction (open).
+pub open spec fn reduction(parts: spec_fn(int) -> Set<(Seq<u16>, Seq<u16>)>) -> bool {
+    forall|ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u16>, r: int|
+        is_mm3(ts) && 0 <= r <= 22 && #[trigger] decomp_of(ts, a, b, c, r)
+            && nonzero_terms(a, b, c, r) ==>
+        exists|p: int, i: (Seq<u16>, Seq<u16>)|
+            0 <= p < nparts() && #[trigger] parts(p).contains(i) && has_completion(i.0, i.1)
+}
+
+/// Premise 2, for one part: no instance of the part has a completion.
+pub open spec fn refuted(insts: Set<(Seq<u16>, Seq<u16>)>) -> bool {
+    forall|i: (Seq<u16>, Seq<u16>)| #[trigger] insts.contains(i) ==> !has_completion(i.0, i.1)
+}
+
+pub proof fn theorem_rank_ge_23(parts: spec_fn(int) -> Set<(Seq<u16>, Seq<u16>)>)
+    requires
+        reduction(parts),
+        forall|p: int| 0 <= p < nparts() ==> #[trigger] refuted(parts(p)),
+    ensures
+        rank_ge_23(),
+\end{Code}
+\caption{The rank bound and its two premises in Verus
+(\code{top.rs}; the line breaks are changed, and some comments are
+shortened or left out). The code says
+``decomposition'' for a scheme. \code{parts(p)} is the set of instances
+of part \code{p}, and \code{nparts()} is 5. An instance is a pair of a
+target and a list of first factors.}
+\label{lst:top}
+\end{listing}
+
+The definitions that the listing uses are short:
+\begin{itemize}
+\item \code{is\_mm3(ts)}: \code{ts} holds the rows of $\mm333$. Entry
+  $(3i+j,\,3j+k,\,3k+i)$ is 1 for $i, j, k < 3$, and each other entry is 0.
+\item \code{decomp\_of(ts, a, b, c, r)}: the $r$ terms are a scheme of
+  \code{ts}. Zero factors are possible.
+\item \code{has\_completion(ts, a)}: some factors \code{b} and \code{c},
+  each one not zero, make \code{a} a scheme of \code{ts}.
+\end{itemize}
+
+The proof of statement 1 has three steps. It takes a scheme with 22
+terms or fewer and removes each term with a zero factor (statement 2).
+Premise 1 then gives an instance of some part with a completion.
+Premise 2 says that this instance has no completion.
+
+\subsection{One instance: the contract of the kernel}
+\label{sec:solve}
+
+Listing~\ref{lst:solve} gives the two main clauses of the contract of
+\code{Kern::solve}. The first clause is statement 14 for the verdicts 0
+to 2. The second clause is the \emph{found side}: a found scheme is a
+scheme.
+
+\begin{listing}[H]
+\begin{Code}
+pub fn solve(&mut self, inst: &Vec<u16>) -> (v: u8)
+    requires
+        old(self).tg.target_ok(),
+        ...
+        inst.len() <= 32,
+        forall|l: int| 0 <= l < inst.len() ==> 1 <= #[trigger] inst[l] < old(self).tg.xl,
+    ensures
+        ...
+        v <= 2 ==> forall|b2: Seq<u16>, c2: Seq<u16>|
+            b2.len() == inst.len() && c2.len() == inst.len()
+            && (forall|t: int| 0 <= t < inst.len() ==> 1 <= #[trigger] b2[t] < 512 && 1 <= c2[t] < 512)
+            ==> !#[trigger] is_decomp32(old(self).tg.ts@, inst@, b2, c2, inst.len() as int),
+        ...
+        v == 3 && outer_slices_zero(old(self).tg.ts@, old(self).tg.xl as int)
+            ==> is_decomp32(old(self).tg.ts@, inst@, final(self).sol_b@, final(self).sol_c@,
+                            inst.len() as int),
+\end{Code}
+\caption{The contract of the kernel (\code{kload.rs}, with the line
+breaks changed). Each ``\code{...}'' marks clauses that are left out:
+the sizes of the kernel's state, the range of the verdict, and a form
+of the last clause for a target with fewer layers. \code{tg.ts} is the
+target, \code{inst} the first factors, and \code{sol\_b} and
+\code{sol\_c} the found pairs. The condition \code{outer\_slices\_zero}
+always holds when \code{xl} is 512.}
+\label{lst:solve}
+\end{listing}
+
+The definition \code{is\_decomp32} is equation~\eqref{eq:scheme} for a
+target of 81 rows. Take the terms $t$ with bit $x$ of $a_t$ and bit $y$
+of $b_t$ set. Row $y$ of layer $x$ is the sum of their third factors
+$c_t$.
+
+The proof of the contract uses Tomar's rules and the symmetry of the
+second and third factors. It also uses an order of the terms with equal
+first factors. Verus proves each rule from the definitions.
+
+The function \code{refute\_all} (\code{top.rs}) runs the kernel on a
+list of instances. When it returns true, no instance of the list has a
+completion. Section~\ref{sec:ex222} uses it.
+
+\subsection{One IP: from the file to premise 2}
+\label{sec:ipchain}
+
+\paragraph{The statement of an IP.} Listing~\ref{lst:ipproved} is the
+statement that \code{ip\_prove} proves at run time. It says that four
+things exist:
+\begin{itemize}
+\item a model \code{b} of the IP;
+\item a linear map, given by its \code{k} functionals \code{fx};
+\item the quotient \code{tq} of $\mm333$ under that map;
+\item the value \code{ival} of each element.
+\end{itemize}
+The last clause is the result. For each solution \code{c} over the
+labels, the instance of \code{c} has no completion on the quotient.
+
+\begin{listing}[H]
+\begin{Code}
+pub open spec fn ip_proved_with(ip: &IpFile, vecs: Seq<u32>, e: Seq<u16>,
+        b: IpBuilt, fx: Seq<u16>, k: int, tq: Seq<u16>, ival: Seq<u16>) -> bool {
+    // the model and the layout of the elements are those of the IP
+    &&& build_ok(ip, &b)
+    // the map has k functionals and is zero on every vector of e, so on E
+    &&& 1 <= k <= 9
+    &&& fx.len() == 9
+    &&& forall|j: int| 0 <= j < e.len() ==> kills(fx, k, #[trigger] e[j])
+    // tq is the quotient of <3,3,3> under the map
+    &&& forall|ts: Seq<u16>| #[trigger] is_mm3(ts) ==> is_quot(ts, fx, k, tq)
+    // the value of an element is the image of the vector of its label
+    &&& ival.len() == b.md.nx
+    &&& forall|x: int| 0 <= x < b.md.nx ==>
+            (#[trigger] b.lay.elab[x] as int) < vecs.len() && vecs[b.lay.elab[x] as int] < 512
+    &&& forall|x: int| 0 <= x < b.md.nx ==>
+            #[trigger] ival[x] == qval(fx, k, vecs[b.lay.elab[x] as int] as u16)
+    // no solution over the labels has an instance with a completion
+    &&& forall|c: Seq<int>| #[trigger] ip.lfeasible(c) ==>
+            !has_completion(tq, inst_of(ival, eseq(&b.md, &b.lay, c)))
+}
+
+pub open spec fn ip_proved(ip: &IpFile, vecs: Seq<u32>, e: Seq<u16>) -> bool {
+    exists|b: IpBuilt, fx: Seq<u16>, k: int, tq: Seq<u16>, ival: Seq<u16>|
+        #[trigger] ip_proved_with(ip, vecs, e, b, fx, k, tq, ival)
+}
+
+pub fn ip_prove(ip: &IpFile, order: &Vec<usize>, vecs: &Vec<u32>, e: &Vec<u16>, ...)
+    -> (res: (bool, IpReport))
+    ensures
+        res.0 ==> ip_proved(ip, vecs@, e@),
+\end{Code}
+\caption{The statement of an IP and the contract of the entry
+point (\code{ip\_entry.rs}; the line breaks are changed, the comments
+above the functions are left out, and ``\code{...}'' stands for eight
+more inputs).
+\code{ip.lfeasible(c)} says that \code{c} is a solution: it gives
+\code{c[l]} terms to label \code{l}, $R$ in all, within the capacity of
+each row of the file.}
+\label{lst:ipproved}
+\end{listing}
+
+\paragraph{From the canonical solutions to all solutions.} The search
+lists only the canonical solutions. Statement 6, \code{theorem\_ip},
+covers the other solutions. Its proof is a descent
+(Figure~\ref{fig:descent}):
+\begin{enumerate}
+\item Take a solution $s_0$ whose instance has a completion.
+\item When $s_0$ is not canonical, a group element $g$ maps it to a
+  smaller set $s_1 = g(s_0)$.
+\item Statement 7 says that $s_1$ is a solution, and that its instance
+  has a completion.
+\item Do steps 2 and 3 again with $s_1$. A number that reads the set as
+  a binary number grows at each step, and it has a bound. Thus the
+  descent ends at a canonical solution.
+\item The search refuted that canonical solution. This is a
+  contradiction.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm and 9mm]
+\node[bbox, text width=2.6cm] (s0) {$s_0$: a solution with a completion, not canonical};
+\node[bbox, right=of s0, text width=2.6cm] (s1) {$s_1 = g(s_0)$: smaller, a solution with a completion};
+\node[bbox, right=of s1, text width=2.2cm] (s2) {$s_2 = g'(s_1)$: smaller again};
+\node[vbox, right=of s2, text width=2.9cm] (sc) {a canonical solution with a completion: the search refuted it};
+\draw[arr] (s0) -- node[above, font=\scriptsize] {$g$} (s1);
+\draw[arr] (s1) -- node[above, font=\scriptsize] {$g'$} (s2);
+\draw[arr, dashed] (s2) -- (sc);
+\end{tikzpicture}
+\caption{The descent in the proof of \code{theorem\_ip}. Each step needs
+the two facts of statement 7 about the group element.}
+\label{fig:descent}
+\end{figure}
+
+\paragraph{The check of a group element.} Statement 7 needs two facts
+about each group element, and the IP file gives no proof of them. Thus
+a verified function, \code{GroupCheck::check}, makes three tests on the
+witnesses that the driver found:
+\begin{itemize}
+\item The element is a permutation of the labels, and a second
+  permutation is its inverse.
+\item The permutation keeps the rows: the labels of each row come from
+  those of a second row, the witness, with a capacity that is not higher.
+\item A symmetry of the quotient tensor maps the value of each element
+  to the value of its image. The symmetry has one linear map for each
+  of the three factors.
+\end{itemize}
+The search for the witnesses is not verified. It does not have to be:
+a wrong witness fails the check, and then \code{ip\_prove} returns
+false.
+
+\paragraph{From one IP to premise 2.} Statement 4,
+\code{lemma\_ip\_refuted}, turns the statement of an IP into premise 2
+for each set of instances of that IP. A second lemma,
+\code{lemma\_refuted\_union}, joins the sets of two IPs. With them, the
+88 results PROVED give premise 2 for parts 2, 3 and 4.
+
+This last step is a step on paper. The result of a run is not a fact
+inside Verus, thus no Verus proof calls the two lemmas.
+
+\subsection{How we know that the statements say something}
+\label{sec:controls}
+
+A proved statement can be empty: its precondition can be impossible, or
+its definitions can be wrong. Three kinds of evidence speak against
+this.
+
+\paragraph{The results agree with known counts.} The runs of the point
+and of the 21 large classes give the leaf count of Tomar's run for each
+IP. The runs of the 66 small classes give his three sums by dimension.
+Each of the 88 runs gives the node counts of our programs without
+verification.
+
+\paragraph{Controls at run time.} Three runs give the code a damaged
+input:
+\begin{itemize}
+\item An example program gives the test \code{check\_mm3} the 729
+  entries of $\mm333$, and the test accepts them. The test refuses each
+  of the 729 tables with one entry changed.
+\item Two options of the driver damage one witness of each group
+  element. Then no element passes the check, and the result is ``NOT
+  proved''.
+\item In a run with the $E$ of a different class, the driver finds no
+  witness, and the result is ``NOT proved''.
+\end{itemize}
+
+\paragraph{Planted bugs.} For each part of the work, we changed the
+verified code in a scratch copy to plant a bug, and ran Verus again.
+Verus refused each of the 128 planted bugs that the records count
+(Table~\ref{tab:bugs}). Eight more changes were planted to make sure
+that Verus accepts a change that is safe, and it accepted each one.
+One example is a change that removes a filter from the root test. The
+test then removes fewer instances, but it never removes a wrong one.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Part of the work & Bugs that Verus refused & Safe changes that Verus accepted \\
+\midrule
+The kernel: the pilot of the search & 3 & 0 \\
+The kernel: changes for speed & 8 & 1 \\
+The kernel: the found side & 7 & 0 \\
+The theorem of the route & 10 & 0 \\
+The IP search: the search and the canonicity test & 16 & 0 \\
+The IP search: the model & 16 & 1 \\
+The IP search: the leaves & 16 & 1 \\
+The IP search: the jobs & 17 & 1 \\
+The IP search: the group and the theorem of an IP & 15 & 1 \\
+The IP search: the threads & 14 & 2 \\
+The entry point & 6 & 1 \\
+\midrule
+All & 128 & 8 \\
+\bottomrule
+\end{tabular}
+\caption{Planted bugs. The eight stages of the kernel itself also had
+planted bugs, and Verus refused each one; the records do not count
+them.}
+\label{tab:bugs}
+\end{table}
+
+\section{Worked examples}
+\label{sec:examples}
+
+Each example in this section is a run of the verified program.
+Appendix~\ref{app:run} gives the commands.
+
+\subsection{The $2\times 2$ product: 6 terms are too few, and 7 are enough}
+\label{sec:ex222}
+
+The kernel takes each target of $9\times 9\times 9$ entries. The tensor
+$\mm222$ fits in it: its 8 entries are the entries of $\mm333$ with
+$i, j, k < 2$, where the indices go from 0. A factor of $\mm222$ then
+has only the bits 0, 1, 3 and 4. There are 15 nonzero first factors, the
+nonzero $2\times 2$ matrices.
+
+Two terms of a scheme can have the same first factor. Thus the first
+factors of a scheme are a \emph{multiset}: a set in which a member can
+occur more than once. The example driver \code{mm2} makes each multiset
+of $r$ first factors, for $r$ from 1 to 7. There are
+$\binom{14+r}{r}$ of them.
+\begin{itemize}
+\item For each $r$ from 1 to 6, it gives the full list to the verified
+  function \code{refute\_all}.
+\item For $r = 7$, it calls \code{Kern::solve} on each multiset.
+\end{itemize}
+Table~\ref{tab:mm2} gives the results.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{No completion, by} & \\
+\cmidrule(lr){3-5}
+$r$ & Multisets & the hyperplane count & the root test & the search & A scheme found \\
+\midrule
+1 & 15 & 15 & 0 & 0 & 0 \\
+2 & 120 & 120 & 0 & 0 & 0 \\
+3 & 680 & 680 & 0 & 0 & 0 \\
+4 & 3,060 & 3,060 & 0 & 0 & 0 \\
+5 & 11,628 & 11,628 & 0 & 0 & 0 \\
+6 & 38,760 & 38,754 & 6 & 0 & 0 \\
+\midrule
+7 & 116,280 & 115,878 & 396 & 0 & 6 \\
+\bottomrule
+\end{tabular}
+\caption{The kernel on each multiset of $r$ nonzero first factors of
+$\mm222$. The run of all 170,543 instances took 0.8 s on one
+efficiency core.}
+\label{tab:mm2}
+\end{table}
+
+\paragraph{Six terms are too few.} \code{refute\_all} returned true for
+each $r$ from 1 to 6. Thus none of the 54,263 multisets has a
+completion.
+
+Now assume a scheme of $\mm222$ with 6 terms or fewer.
+Remove its terms with a zero factor. Its first factors are then a
+multiset of 6 or fewer nonzero matrices with a completion. This is a
+contradiction. Thus the rank of $\mm222$ over $\FF$ is 7 or more.
+
+\paragraph{Seven terms are enough.} For $r = 7$, the kernel found a
+scheme for 6 of the 116,280 multisets, with 48 nodes in all. The contract
+of the kernel proves that each one is a scheme. One of the 6 multisets
+has the first factors of Strassen's algorithm: 1, 3, 9, 16, 17, 18 and
+24. Table~\ref{tab:strassen} in Section~\ref{sec:schemes} is the scheme
+that the kernel found for it, after 8 nodes: the start and one choice
+for each term.
+
+\paragraph{What is proved here.} The kernel's verdict is proved for
+each instance. Three steps are not in Verus:
+\begin{itemize}
+\item the driver's table of the 729 entries of the target;
+\item the driver's list of all multisets;
+\item the short argument of the paragraph ``Six terms are too few''.
+\end{itemize} The result agrees with the known rank 7: Strassen gave a scheme
+with 7 terms~\cite{strassen}, and Winograd proved that 7 are
+necessary~\cite{winograd}.
+
+\subsection{The $3\times 3$ product with Laderman's first factors}
+\label{sec:exladerman}
+
+Laderman's scheme~\cite{laderman} has 23 terms. Its first factors are
+these numbers: 415, 9, 16, 25, 24, 1, 193, 65, 192, 247, 128, 388, 260,
+4, 384, 52, 36, 48, 2, 32, 8, 64 and 256.
+
+\begin{itemize}
+\item With all 23 first factors, \code{Kern::solve} gives verdict 3
+  after 25 nodes. The found scheme also passes a direct comparison with
+  the 729 entries of $\mm333$.
+\item With one first factor removed, 22 are left. For each of the 23
+  such lists, the kernel gives ``no completion'' with 0 nodes: 19 times
+  by the hyperplane count and 4 times by the root test.
+\end{itemize}
+
+The second result does not prove the rank bound. It covers 23 lists of
+22 first factors. The search at rank 22 covers each list that respects
+the capacities. It gives 470,178,295 lists to the completion search.
+
+\subsection{One IP from its file to PROVED: class 406}
+\label{sec:ex406}
+
+Class 406 is one of the 66 small classes. Its subspace $E$ has dimension
+4: it is the span of the vectors 276, 179, 68 and 10. Its IP has $R =
+18$, 31 labels, 372 rows and 8 group elements, one of them the identity.
+A line of the IP file for a row looks like this:
+\begin{Code}
+C 8 12 15 0 1 2 3 4 13 14 15 16 17 18 19 20 29 30
+\end{Code}
+The letter \code{C} starts a row. The row is a subspace of dimension 8
+with the capacity 12. It holds 15 labels, and the line lists their
+numbers.
+
+\paragraph{The model.} The build finds how often each label can occur
+(Table~\ref{tab:c406}). This number is the smallest capacity of the rows
+that hold the label, or $R$ when that is smaller. The 17 labels that can
+occur have 21 copies in all, thus the model has 21 elements. Of the 372
+rows, 16 can bind.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}llcr@{}}
+\toprule
+Orbit of labels & Vectors of the labels & A label can occur & Elements \\
+\midrule
+0 & 16, 17 & once & 2 \\
+1 & 18 & once & 1 \\
+2 & 2, 3 & 3 times & 6 \\
+3 & 33, 35, 36, 39, 48, 50, 52, 55 & once & 8 \\
+4 & 4, 5, 6, 7 & once & 4 \\
+5 to 8 & 14 more labels & never & 0 \\
+\midrule
+All & 31 labels & & 21 \\
+\bottomrule
+\end{tabular}
+\caption{The labels of the IP of class 406. An orbit is a set of labels
+that the group maps to each other. Each label is a coset of $E$; the
+table gives one vector of the coset.}
+\label{tab:c406}
+\end{table}
+
+\paragraph{The search and the leaf.} The search has 20 nodes and finds
+one leaf. The leaf has these 18 labels, written as their vectors:
+\[
+16,\ 17,\ 18,\ 2,\ 2,\ 3,\ 33,\ 35,\ 36,\ 39,\ 48,\ 50,\ 52,\ 55,\ 4,\ 5,\ 6,\ 7 .
+\]
+The label with the vector 2 occurs twice. Each other solution of the IP
+is an image of this leaf under the group.
+
+\paragraph{The kernel and the result.} The kernel runs on the instance
+of the leaf, with the quotient of $\mm333$ by $E$ as its target. It
+gives verdict 2 after 36,706 nodes. All 7 group elements that are not
+the identity pass their check. The run prints these lines, shortened
+here:
+\begin{Out}
+model: r 18, 31 labels, 372 rows in the file, 21 elements, 16 rows that can bind, 7 group elements
+entry point: ip_prove ran the build, the leaf setup, the check of the group and the theorem in one verified call
+group: 7 elements of the model, 7 with witnesses (0.00 s), 7 passed the verified check
+verified search on 4 threads (split 5, 2 jobs, ...): nodes 20 leaves 1 check value b29911785e239683;
+    1 refuted, 0 SATISFIABLE, 0 over the node limit; 36706 nodes
+theorem: PROVED: no solution over the labels has an instance with a completion (0.1 s)
+\end{Out}
+In the output, SATISFIABLE counts the leaves with a scheme. The counts
+are those of \ipenum{} in the route: 20 nodes, 1 leaf and 36,706 nodes
+of the completion search. The result PROVED says that the
+quotient by $E$ has no scheme with 18 terms whose first factors respect
+the rows.
+
+\subsection{The product of a $2\times 2$ and a $2\times 3$ matrix, through the entry point}
+\label{sec:ex223}
+
+The statement of an IP is about a quotient of $\mm333$ by a subspace
+$E$. For some $E$, the quotient is the tensor of a smaller shape. Let
+$E$ be the span of the five matrix units outside the upper left
+$2\times 2$ block: the vectors 4, 32, 64, 128 and 256. The quotient then
+reads only the entries $x_{ij}$ with $i, j < 2$ of the first factor. It
+is $\mm223$, the tensor of the product of a $2\times 2$ and a
+$2\times 3$ matrix.
+
+We wrote an IP file for each $R$ from 1 to 11. Each file has 15 labels,
+the nonzero $2\times 2$ matrices. It has no rows, and its group has only
+the identity. Thus each multiset of $R$ labels is a solution, and there
+are $\binom{14+R}{R}$ of them. The entry point ran on each file
+(Table~\ref{tab:mm223}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+$R$ & Solutions & No completion & A scheme found & Nodes of the kernel & Result \\
+\midrule
+1 & 15 & 15 & 0 & 0 & PROVED \\
+2 & 120 & 120 & 0 & 0 & PROVED \\
+3 & 680 & 680 & 0 & 0 & PROVED \\
+4 & 3,060 & 3,060 & 0 & 0 & PROVED \\
+5 & 11,628 & 11,628 & 0 & 0 & PROVED \\
+6 & 38,760 & 38,760 & 0 & 0 & PROVED \\
+7 & 116,280 & 116,280 & 0 & 0 & PROVED \\
+8 & 319,770 & 319,770 & 0 & 0 & PROVED \\
+9 & 817,190 & 817,190 & 0 & 1 & PROVED \\
+10 & 1,961,256 & 1,961,256 & 0 & 636 & PROVED \\
+\midrule
+11 & 4,457,400 & 4,456,878 & 522 & 142,531 & NOT proved \\
+\bottomrule
+\end{tabular}
+\caption{The entry point on the IPs for $\mm223$. The 11 runs took 5
+seconds in all on the four efficiency cores of the machine. For $R = 11$
+the counts come from a run of the verified search without the theorem,
+because a run that is not proved keeps no counts.}
+\label{tab:mm223}
+\end{table}
+
+\paragraph{Ten terms are too few.} The result is PROVED for each $R$
+from 1 to 10: none of the 3,268,759 multisets has a completion. As in
+Section~\ref{sec:ex222}, a scheme with 10 terms or fewer gives such a
+multiset after the removal of its zero terms. Thus $\mm223$ has no
+scheme with 10 terms or fewer.
+
+\paragraph{Eleven terms are enough.} For $R = 11$ the result is ``NOT
+proved'', and this is correct: 522 of the 4,457,400 multisets have a
+scheme. Thus the rank of $\mm223$ over $\FF$ is 11. This agrees with the
+result of Hopcroft and Kerr for this shape~\cite{hopcroft}.
+
+\paragraph{What is proved here.} Each result PROVED is the statement
+of Listing~\ref{lst:ipproved} for one IP file. Two steps are not in
+Verus. The first is the fact that the quotient by this $E$ is
+$\mm223$. The second is the argument about the zero terms.
+
+This example used the verified program as it is. The only new things
+are 11 small IP files and one option for the vectors of $E$.
+
+\section{How much of Tomar's result the verified program proves}
+\label{sec:howmuch}
+
+Tomar's proof is complete, and Lean verifies it~\cite{tomar23}. The
+verified program proves one large part of it a second time, by
+different means. Table~\ref{tab:howmuch} gives the state of each part.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
+\toprule
+Part of the proof & In Tomar's proof & In our route, without verification & In Verus \\
+\midrule
+The reduction: the table of classes, the capacities, the three cases,
+  23 class raises by monotonicity
+ & proved in Lean, for his route
+ & taken as given
+ & premise 1: open \\[3pt]
+The search at rank 22: cases I, I$'$ and II
+ & a search with certificates that Lean verifies
+ & \admis{} and \ckern{}; his counts in cases I and I$'$; in case II,
+   his 75,177,701 sets are among our 470,028,396
+ & open: the lists of \admis{} (in premise 1) and premise 2 for parts 0
+   and 1 \\[3pt]
+The point: 1 enumeration, 7,409,768 leaves
+ & an enumeration with certificates that Lean verifies
+ & \ipenum{} and \ckern{}; his leaf count
+ & PROVED: 1 IP \\[3pt]
+21 large classes: 6,180,960,325 leaves
+ & the same
+ & the same
+ & PROVED: 21 IPs \\[3pt]
+66 small classes: 16,528,928 leaves
+ & the same
+ & the same
+ & PROVED: 66 IPs \\
+\bottomrule
+\end{tabular}
+\caption{The parts of the proof and their state. ``His counts'' and
+``his leaf count'' mean that our program gives the same number as his
+run. For the 66 small classes, his run gives the leaf count as three
+sums.}
+\label{tab:howmuch}
+\end{table}
+
+\paragraph{In numbers.} The verified program proves:
+\begin{itemize}
+\item 88 of the 88 enumerations of his class raises, with the point
+  as one of them;
+\item premise 2 for 3 of the 5 parts of our route;
+\item 93\% of the instances that our route gives to the completion
+  search: 6,204,899,021 of 6,675,077,316;
+\item the parts that take 36\% of the CPU time of our route: 161.0 of
+  450.6 CPU-hours.
+\end{itemize}
+Figure~\ref{fig:share} shows the last two numbers.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.1cm, y=1cm, font=\small]
+% instances: 93.0 percent verified
+\fill[vgreen, draw=black] (0,1.2) rectangle (92.96,1.7);
+\fill[vopen, draw=black] (92.96,1.2) rectangle (100,1.7);
+\node[anchor=east] at (-1,1.45) {Instances};
+\node at (46.5,1.45) {parts 2 to 4: 6,204,899,021 (93\%)};
+\node[anchor=west] at (101,1.45) {parts 0 and 1: 470,178,295 (7\%)};
+% CPU time: 35.7 percent
+\fill[vgreen, draw=black] (0,0.3) rectangle (35.73,0.8);
+\fill[vopen, draw=black] (35.73,0.3) rectangle (100,0.8);
+\node[anchor=east] at (-1,0.55) {CPU time};
+\node at (17.9,0.55) {161.0 h (36\%)};
+\node at (67.9,0.55) {parts 0 and 1: 289.6 h (64\%)};
+\end{tikzpicture}
+\caption{The share of the route that the verified program proves.
+Green: parts 2 to 4, the 88 IPs. Orange: parts 0 and 1, the search at
+rank 22. The CPU time is that of the route without the GPU and without
+verification.}
+\label{fig:share}
+\end{figure}
+
+\paragraph{What ``a second time, by different means'' covers.}
+\begin{itemize}
+\item \emph{Different programs.} \ipenum{} and \ckern{} are our code,
+  not his. \ckern{} uses the rules of his completion search and visits
+  the same nodes. The verified program is a copy of the two with proofs.
+\item \emph{A different proof tool.} His proof is checked in Lean. This
+  program is verified with Verus.
+\item \emph{A different kind of evidence.} His search keeps a reason for
+  each branch that it discards, and Lean verifies each reason. This
+  program keeps no reasons. Its proof says that the search itself is
+  complete and that each verdict of the kernel is right.
+\end{itemize}
+
+\paragraph{What it does not cover.}
+\begin{itemize}
+\item \emph{The same inputs.} The 88 IPs are his. The files of 22 IPs
+  come from his repository. A script decodes the files of the 66 small
+  classes from the constants of his Lean proof. For 9 classes of planes
+  it also reads tables of his data archive. That these are the right
+  IPs for the class raises is a part of premise 1.
+\item \emph{The search at rank 22.} Two things are open there. No proof
+  says that \admis{} lists each set that respects the capacities; this
+  is a part of premise 1. And the route ran these instances with
+  \ckern{}, not with the kernel; this is premise 2 for parts 0 and 1.
+\item \emph{The line cap.} Our route runs case II without the line cap.
+  Thus its premise 1 is not exactly the reduction that his Lean proof
+  has.
+\end{itemize}
+
+\section{Time and computer resources}
+\label{sec:cost}
+
+All runs were on one desktop machine, an Apple M4 Pro with 10
+performance cores, 4 efficiency cores and a graphics processor (GPU).
+A \emph{CPU-hour} is one hour of one processor core. The numbers are
+the user time plus the system time that the system reports for a
+process. A \emph{GPU-hour} is one hour in which the GPU works for the
+program.
+
+\subsection{The check of the proofs}
+
+Verus proves the 923 items of the program in 10 seconds on the machine.
+It uses 47 CPU-seconds for this. The check ran once more for this note
+on 2026-12-15.
+
+\subsection{The 88 proofs}
+
+Table~\ref{tab:cost88} compares the verified program with \ipenum{}, the
+same search without verification. The verified program ran one IP at a
+time on 14 threads at low priority.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{The verified program} & \multicolumn{2}{c}{\ipenum{} in the route} \\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Part & IPs & Leaves & CPU-hours & On the machine & CPU-hours & On the machine \\
+\midrule
+2: the point & 1 & 7,409,768 & 5.29 & 26.5 min & 4.75 & 27.5 min \\
+3: 21 large classes & 21 & 6,180,960,325 & 153.4 & 11 h 21 min & 152.6 & 16 h 07 min \\
+4: 66 small classes & 66 & 16,528,928 & 3.63 & 34 min & 3.61 & 1 h 29 min \\
+\midrule
+All & 88 & 6,204,899,021 & 162.3 & 12 h 22 min & 161.0 & \\
+\bottomrule
+\end{tabular}
+\caption{The cost of the 88 proofs. No run used the GPU. In the route,
+the small classes ran on 4 threads beside the other parts.}
+\label{tab:cost88}
+\end{table}
+
+\begin{itemize}
+\item The verified program used 0.8\% more CPU time than \ipenum{}:
+  162.3 against 161.0 CPU-hours. The log files of these runs give the
+  user time alone, 162.1 CPU-hours.
+\item In a timed comparison on class 460 with 10 threads, \ipenum{}
+  took 30.5 s and 30.2 s. The verified program took 30.4 s and 30.7 s.
+\item The large classes took less time on the machine than in the
+  route. The verified program splits 218 long jobs again, thus the
+  threads stay busy to the end of a class.
+\item In each of the 88 runs, four results are equal to those of
+  \ipenum{}: the nodes of the search, the leaves, a check value, and
+  the counts of the completion search. The check value is a sum over
+  the leaves of a hash of their labels.
+\end{itemize}
+
+\subsection{The full route, with the CPU alone and with the GPU}
+
+Parts 0 and 1 are not verified. They ran with \admis{} and \ckern{}.
+Part 0 ran twice: on the CPU alone, and with one phase of its search on
+the GPU. The two runs gave the same record of results for each of their
+5,406 jobs. Table~\ref{tab:costroute} and Figure~\ref{fig:cost} give
+the cost of the full route.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Part & Verified & CPU-hours & GPU-hours & On the machine \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{With the CPU alone}} \\
+0: rank 22, case II & no & 289.3 & 0 & 21 h 07 min \\
+1: rank 22, cases I and I$'$ & no & 0.29 & 0 & 6.5 min \\
+2 to 4: the 88 IPs & yes & 162.3 & 0 & 12 h 22 min \\
+The route & & 451.9 & 0 & 33 h 35 min \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{With the GPU for part 0}} \\
+0: rank 22, case II & no & 56.25 & 5.05 & 7 h 18 min \\
+1: rank 22, cases I and I$'$ & no & 0.29 & 0 & 6.5 min \\
+2 to 4: the 88 IPs & yes & 162.3 & 0 & 12 h 22 min \\
+The route & & 218.8 & 5.05 & 19 h 46 min \\
+\bottomrule
+\end{tabular}
+\caption{The cost of the full route. The time on the machine of the
+route is the sum of its parts, which ran at different times.}
+\label{tab:costroute}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.026cm, y=1cm, font=\small]
+% CPU alone: 289.3 + 0.29 + 162.3
+\fill[vopen, draw=black] (0,1.4) rectangle (289.3,1.9);
+\fill[vgreen, draw=black] (289.6,1.4) rectangle (451.9,1.9);
+\node[anchor=east] at (-4,1.65) {CPU alone};
+\node at (144.6,1.65) {part 0: 289.3};
+\node at (370.7,1.65) {parts 2 to 4: 162.3};
+\node[anchor=west] at (456,1.65) {451.9};
+% with the GPU: 56.25 CPU + 5.05 GPU + 0.29 + 162.3
+\fill[vopen, draw=black] (0,0.4) rectangle (56.25,0.9);
+\fill[vblue, draw=black] (56.25,0.4) rectangle (61.3,0.9);
+\fill[vgreen, draw=black] (61.6,0.4) rectangle (223.9,0.9);
+\node[anchor=east] at (-4,0.65) {With the GPU};
+\node at (28.1,0.65) {56.3};
+\node at (142.7,0.65) {parts 2 to 4: 162.3};
+\node[anchor=west] at (228,0.65) {218.8 and 5.05 on the GPU};
+\draw[line width=0.4pt] (58.8,0.4) -- (58.8,0.15) node[below, font=\scriptsize] {GPU: 5.05};
+\draw[line width=0.4pt] (0,-0.35) -- (460,-0.35);
+\foreach \x in {0,100,200,300,400} {\draw (\x,-0.35) -- (\x,-0.43) node[below, font=\scriptsize] {\x};}
+\node[font=\scriptsize, anchor=west] at (462,-0.57) {hours};
+\end{tikzpicture}
+\caption{The CPU-hours and GPU-hours of the full route. Orange: part 0,
+not verified. Blue: the GPU-hours of part 0. Green: the 88 IPs,
+verified. Part 1 (0.29 CPU-hours) is too small to see.}
+\label{fig:cost}
+\end{figure}
+
+\paragraph{The published run of Tomar's proof.} His paper reports
+478,076 hours of virtual CPUs on 139 rented machines~\cite{tomar23}.
+The records of his run give 20.95 hours for it. The number of CPU hours
+covers more work than our route: his
+run also wrote the certificates and verified them in Lean with
+compiled code. Our programs write no certificates. Our route builds on his
+mathematics, his tables and his exact counts, and it does not exist
+without them.
+
+\section{Other shapes, and schemes}
+\label{sec:shapes}
+
+\subsection{What is fixed in the code}
+
+The verified program has these fixed sizes:
+\begin{itemize}
+\item A factor is a vector of 9 bits, and a target has
+  $9\times 9\times 9$ entries.
+\item A set of vectors is a mask of 512 bits.
+\item An instance has a maximum of 32 terms.
+\item The symmetry of the second and third factors is the group of the
+  168 invertible $3\times 3$ matrices over $\FF$.
+\item An IP has a maximum of 256 elements.
+\item The statement of an IP is about a quotient of $\mm333$.
+\end{itemize}
+
+\subsection{What works without a change}
+
+\begin{itemize}
+\item \emph{The kernel} proves its verdict for each target of
+  $9\times 9\times 9$ entries and each list of 32 or fewer first
+  factors. A shape $\mm nmp$ fits when $nm$, $mp$ and $pn$ are 9 or
+  less: $\mm222$, $\mm223$, $\mm224$, $\mm233$ and $\mm333$, with each
+  order of the three numbers.
+\item \emph{The IP search} proves its statement for each IP file within
+  the limits, and for each quotient of $\mm333$. The 88 IPs of the route
+  are data for it, not code.
+\end{itemize}
+Sections~\ref{sec:ex222} and~\ref{sec:ex223} show both on shapes with a
+known rank.
+
+\subsection{Larger shapes}
+
+Table~\ref{tab:shapes} lists what each shape needs. For a shape
+$\mm nmp$, the three factors have $nm$, $mp$ and $pn$ bits.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lcccp{0.47\textwidth}@{}}
+\toprule
+Shape & Bits of the factors & Bounds & Fits now & What a proof with this method needs \\
+\midrule
+$\mm222$ & 4, 4, 4 & 7 & yes & nothing: Section~\ref{sec:ex222} \\
+$\mm223$ & 4, 6, 6 & 11 & yes & nothing: Section~\ref{sec:ex223} \\
+$\mm333$ & 9, 9, 9 & 23 & yes & premises 1 and 2 (Section~\ref{sec:open}) \\
+$\mm334$ & 9, 12, 12 & 27 to 29 & no
+ & second and third factors of 12 bits, with masks of 4,096 bits; a symmetry
+   group of 20,160 matrices; the proofs again for these sizes; Tomar's table of
+   710 classes for this shape~\cite{tomar35} \\
+$\mm336$ & 9, 18, 18 & not listed here & no
+ & factors of 18 bits; a symmetry group of 20,158,709,760 matrices, which is
+   too large for a table; a table of classes for this shape, and we know of none \\
+$\mm344$ & 12, 16, 12 & 32 to 38 & no
+ & factors of 16 bits; up to 37 terms \\
+$\mm444$ & 16, 16, 16 & 39 to 47 & no
+ & factors of 16 bits, with masks of 65,536 bits; 65,535 nonzero first factors;
+   more than 32 terms; capacities for this shape \\
+\bottomrule
+\end{tabular}
+\caption{The shapes and what they need. The bounds are those of
+Table~\ref{tab:bounds}, and the value 11 for $\mm223$ is that of
+Section~\ref{sec:ex223}.}
+\label{tab:shapes}
+\end{table}
+
+The work for a larger shape has three kinds:
+\begin{itemize}
+\item \emph{Code.} The vectors and the masks become wider. For $\mm334$
+  the first factors are the same 511 matrices as for $\mm333$, thus the
+  IP search needs no change of its sizes there.
+\item \emph{Proofs.} The proofs follow the code. The rules of the
+  kernel are statements about vectors over $\FF$, and their proofs have
+  the same form for wider vectors. The proofs about masks of 512 bits,
+  rows of 9 bits and the table of 168 matrices use these sizes. We did
+  not measure the work for new sizes.
+\item \emph{Mathematics.} Premise 1 is different for each shape. It
+  needs a table of classes with their bounds, the capacities and a
+  split into cases. For $\mm334$, Tomar's proof of the bound 27 has a
+  table of 710 classes~\cite{tomar35}.
+\end{itemize}
+We did not measure the run time of the search for a larger shape.
+
+\subsection{How the code finds a scheme}
+
+The kernel answers one question: do these first factors have a
+completion? When the answer is yes, it returns the completion, and its
+contract proves that the result is a scheme. This note shows three
+cases:
+\begin{itemize}
+\item $\mm222$ with 7 terms: 6 multisets of first factors have a
+  scheme, found after 8 nodes each (Section~\ref{sec:ex222});
+\item $\mm333$ with Laderman's 23 first factors: a scheme after 25
+  nodes (Section~\ref{sec:exladerman});
+\item $\mm223$ with 11 terms: 522 multisets have a scheme
+  (Section~\ref{sec:ex223}).
+\end{itemize}
+
+The search over the first factors is a complete search. It finds a
+scheme with $r$ terms when one exists, and it proves that none exists
+when it ends without one. Its cost is the number of lists of first
+factors that it must give to the kernel:
+\begin{itemize}
+\item For $\mm222$ and 7 terms, there are 116,280 multisets. The run
+  takes less than one second.
+\item For $\mm333$ and 22 terms, there are about $10^{38}$ sets of 22
+  matrices. The capacities, the symmetry and Tomar's other conditions
+  leave 470,178,295 instances. Without his capacities the search is not
+  possible.
+\item For $\mm444$ and 46 terms, there are about $10^{164}$ multisets
+  of 46 nonzero $4\times 4$ matrices. The symmetries act on the first
+  factors as a group of about $8\cdot 10^{8}$ elements. Thus they remove
+  a factor of $10^{9}$ at the most.
+\end{itemize}
+
+\paragraph{A scheme with 46 terms for the $4\times 4$ product.} The
+best bounds for $\mm444$ over $\FF$ are 39 and 47
+(Table~\ref{tab:bounds}). Thus the bounds do not exclude a scheme with
+46 terms. The programs of this note cannot decide this question:
+\begin{itemize}
+\item The code has no vectors of 16 bits and no instances of 46 terms.
+\item A complete search needs capacities that cut the $10^{164}$
+  multisets to a number that a computer can list. No such table exists
+  for 46 terms that we know of.
+\item With the first factors given, the question is much smaller: the
+  kernel must only find the second and third factors. A kernel for
+  16 bits can thus decide a guess for the 46 first factors. We did not
+  build it.
+\end{itemize}
+A different method changes a known scheme step by step. The flip
+graph of Kauers and Moosbauer~\cite{kauers} is such a method. The
+repository has no search of this kind yet.
+
+\section{What is open}
+\label{sec:open}
+
+The rank bound in Verus has two open premises
+(Listing~\ref{lst:top}). They are the next work.
+
+\begin{enumerate}
+\item \emph{Premise 1, the reduction.} Each scheme of $\mm333$ with 22
+  terms or fewer gives a completion of an instance of one of the five
+  parts. The premise has two layers:
+  \begin{itemize}
+  \item The mathematics: the table of classes with its bounds, the
+    capacities and the three cases. Tomar's Lean proof has this
+    mathematics for his route.
+  \item The lists: \admis{} lists each set of first factors that
+    respects the capacities, and each IP file is the right IP. A proof
+    for \admis{} needs a verified copy of it, as the IP search is a
+    verified copy of \ipenum{}.
+  \end{itemize}
+\item \emph{Premise 2 for parts 0 and 1.} No instance of the search at
+  rank 22 has a completion. The kernel is ready for this: statement 3 of
+  Table~\ref{tab:chain} proves it for a list of instances. A proof needs
+  a run of the kernel on the 470,178,295 instances, in the place of
+  \ckern{}.
+\end{enumerate}
+
+Two more limits stay when both premises are proved:
+\begin{itemize}
+\item The drivers read the input files, and the proofs start from the
+  data as the drivers read it.
+\item Verus, Z3, the Rust compiler and the machine are trusted.
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{matmulf2}
+G. Sidebottom.
+\newblock matmul\_f2: tools for bounds on the rank of matrix multiplication over $\FF$.
+\newblock \url{https://github.com/gsidebottom/matmul_f2}, commit 2637d10 and the examples of this note, December 2026.
+\newblock The verified program is in \path{matmul/r22/tomar_port_2026-12-08/verus_ckern}.
+
+\bibitem{laderman}
+J. D. Laderman.
+\newblock A noncommutative algorithm for multiplying $3\times 3$ matrices using 23 multiplications.
+\newblock \emph{Bulletin of the American Mathematical Society} 82(1):126--128, 1976.
+\newblock \url{https://doi.org/10.1090/S0002-9904-1976-13988-2}
+
+\bibitem{tomar23}
+T. S. Tomar.
+\newblock The rank of $3\times 3$ matrix multiplication over $\FF$ is 23.
+\newblock 2026. \url{https://arxiv.org/abs/2610.11823}.
+\newblock Programs, data and Lean proofs: \url{https://github.com/tejasvi/rank333-f2},
+  \url{https://github.com/tejasvi/rank333-f2-kernel} and \url{https://doi.org/10.5281/zenodo.23236154}
+
+\bibitem{verus}
+A. Lattuada, T. Hance, C. Cho, M. Brun, I. Subasinghe, Y. Zhou, J. Howell, B. Parno and C. Hawblitzel.
+\newblock Verus: Verifying Rust Programs using Linear Ghost Types.
+\newblock \emph{Proceedings of the ACM on Programming Languages} 7(OOPSLA1):286--315, 2023.
+\newblock \url{https://doi.org/10.1145/3586037}
+
+\bibitem{strassen}
+V. Strassen.
+\newblock Gaussian elimination is not optimal.
+\newblock \emph{Numerische Mathematik} 13(4):354--356, 1969.
+\newblock \url{https://doi.org/10.1007/BF02165411}
+
+\bibitem{winograd}
+S. Winograd.
+\newblock On multiplication of $2\times 2$ matrices.
+\newblock \emph{Linear Algebra and its Applications} 4(4):381--388, 1971.
+\newblock \url{https://doi.org/10.1016/0024-3795(71)90009-7}
+
+\bibitem{tomar35}
+T. S. Tomar.
+\newblock The rank of $4\times 4$ matrix multiplication over $\FF$ is at least 35.
+\newblock 2026. \url{https://hexagonmath.org/2611.00372v2}
+
+\bibitem{fawzi}
+A. Fawzi, M. Balog, A. Huang et al.
+\newblock Discovering faster matrix multiplication algorithms with reinforcement learning.
+\newblock \emph{Nature} 610:47--53, 2022.
+\newblock \url{https://doi.org/10.1038/s41586-022-05172-4}
+
+\bibitem{wupeng}
+Wu and Peng.
+\newblock Lower bounds of 32 and 39 for binary matrix multiplication.
+\newblock 2026. \url{https://hexagonmath.org/2612.00461v1}
+
+\bibitem{rudich}
+I. Rudich and L.-M. Rousseau.
+\newblock Lower Bound of 22 for $3\times 3$ Matrix Multiplication over the Integers.
+\newblock 2026. \url{https://arxiv.org/abs/2610.01639}
+
+\bibitem{hopcroft}
+J. E. Hopcroft and L. R. Kerr.
+\newblock On minimizing the number of multiplications necessary for matrix multiplication.
+\newblock \emph{SIAM Journal on Applied Mathematics} 20(1):30--36, 1971.
+\newblock \url{https://doi.org/10.1137/0120004}
+
+\bibitem{kauers}
+M. Kauers and J. Moosbauer.
+\newblock Flip Graphs for Matrix Multiplication.
+\newblock 2022. \url{https://arxiv.org/abs/2212.01175}
+
+\end{thebibliography}
+
+\appendix
+
+\section{How to run the examples}
+\label{app:run}
+
+The commands run in the folder
+\path{matmul/r22/tomar_port_2026-12-08/verus_ckern} of the
+repository~\cite{matmulf2}. The file \code{README.md} there names the
+version of Verus.
+
+\begin{Code}
+sh build.sh                                   # Verus proves the 923 items
+cargo build --release --example mm2 --example ipenum_v --example top_check
+bash runs/mm2/run.sh                          # Section 5.1; record: runs/mm2/mm2.log
+bash runs/c406/run.sh 4                       # Section 5.3; record: runs/c406/c406.log
+bash runs/mm223/run.sh 4                      # Section 5.4; record: runs/mm223/run.log
+bash runs/ipenum_entry/run_all.sh 14          # the 88 IPs; records: runs/ipenum_entry
+\end{Code}
+
+Section~\ref{sec:exladerman} is the example \code{top\_check}. Its
+records are \path{runs/found_side/top_check.out} and, for the counts of
+the 23 lists, \path{runs/found_side/la_drop22.out}.
+
+The commands for class 406 and for the 88 IPs need Tomar's instance
+files, which are not in the repository. The repository's README says
+where they come from. The command for the 88 IPs also needs the job
+logs of the route. The repository holds them in compressed form, and
+\path{classes/README.md} says how to unpack them.
+
+The script \path{doc/verus_rank23_examples.py} makes
+Table~\ref{tab:strassen} from the output of \path{runs/mm2/run.sh}. It
+also multiplies the 256 pairs of matrices.
+
+\section{The names in this note}
+\label{app:names}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lp{0.74\textwidth}@{}}
+\toprule
+Name & Meaning \\
+\midrule
+\admis{} & our program that lists the admissible sets of the search at rank 22; not verified \\
+\ckern{} & our program for the completion search, short for completion kernel; not verified \\
+\ipenum{} & our program that lists the solutions of an IP, short for IP enumeration; not verified \\
+the kernel & the verified copy of \ckern{}, the function \code{Kern::solve} \\
+the IP search & the verified copy of \ipenum{}, with the entry point \code{ip\_prove} \\
+driver & Rust code without a contract that reads files and calls verified functions \\
+instance & a target tensor and a list of first factors \\
+completion & second and third factors, each not zero, that make an instance a scheme \\
+$E$ & a subspace of the space of first factors; the quotient by $E$ reads first factors modulo $E$ \\
+label & a nonzero coset of $E$ \\
+IP & integer program: the labels, the rows with their capacities, and the number $R$ of terms \\
+leaf & a solution of an IP that the search lists; one for each orbit of the group \\
+hard list & the leaves that the kernel did not refute within its first node limit \\
+job & a node of the top search; a thread searches below it \\
+PROVED & a verified function returned true, thus its statement holds for the inputs of the run \\
+the route & our sequence of searches for the rank bound, in five parts \\
+\bottomrule
+\end{tabular}
+\caption{The names that this note uses.}
+\label{tab:names}
+\end{table}
+
+\end{document}

@@ -1241,3 +1241,63 @@ in the clones only.
 **What a clone needs.**  The test gives the clones what a reader
 provides: the inputs, the job log of class 460 from its compressed copy,
 and the two programs.
+
+### Other tensors with the same verified code (2026-12-15)
+
+Greg asked for a paper on the verified code:
+`doc/verus_rank23.tex` and `doc/verus_rank23.pdf` at the top of the
+repository.  Two runs for the paper use the verified code on tensors
+with a known rank.  No verified source changed, so the 923 items are as
+before.
+
+**<2,2,2> with the kernel alone** (`examples/mm2.rs`, `runs/mm2`).  The
+kernel takes each target of 9 x 9 x 9 entries.  <2,2,2> is in the upper
+left 2x2 block, and a first factor is one of the 15 nonzero 2x2
+matrices.  The driver makes each multiset of r first factors.
+- For each r from 1 to 6, `refute_all` returns true.  So none of the
+  54,263 multisets has a completion, and <2,2,2> has no scheme with 6
+  terms or fewer.
+
+- For r = 7, `Kern::solve` finds a scheme for 6 of the 116,280
+  multisets, with 48 nodes in all.  One of the 6 has the first factors
+  of Strassen's algorithm.
+
+- The run takes 0.8 s on one efficiency core (`mm2.log`).  The driver is
+  not verified: it makes the 729 entries of the target and the
+  multisets.
+
+**<2,2,3> through the entry point** (`runs/mm223`).  <2,2,3> is the
+quotient of <3,3,3> by E, the span of the five matrix units outside the
+upper left 2x2 block of the first factor (`--E 4,32,64,128,256`).
+`make_ip.py` writes an IP for each R from 1 to 11.
+
+Each IP has 15 labels, no rows, and the identity as its only group
+element.  Each multiset of R labels is then a solution.
+- `ip_prove` returns true for each R from 1 to 10.  So none of the
+  3,268,759 multisets has a completion, and <2,2,3> has no scheme with
+  10 terms or fewer.
+
+- For R = 11 it returns false, which is right.  The verified search
+  without `--theorem` finds 522 solutions with a scheme among the
+  4,457,400.
+
+- The 11 runs take 5 seconds on the four efficiency cores.
+
+**Class 406 as a worked example** (`runs/c406`).  The IP of class 406
+has one leaf.  `run.sh` runs it through the entry point, and it lists
+the leaf with ipenum: 18 labels, the label with the vector 2 twice.
+
+**Two numbers for the paper.**
+- Verus checks the 923 items in 10.2 s on the machine, with 46.6
+  CPU-seconds (2026-12-15, beside jobs of another session).
+
+- The CPU-hours of the runs through the entry point, in the section
+  above, are user time: 162.1 for the 88 IPs.  With the system time
+  they are 162.3: 5.29 for the point, 153.4 for the large classes and
+  3.63 for the small classes.  The system time is 18 s, 641 s and 12 s.
+  The route's 161.0 CPU-hours for ipenum are user plus system time.
+
+**A limit of the driver.**  When a threaded run is not proved, the
+verified function returns no counts.  The driver's line of counts then
+shows zeros and a wrong node count.  `runs/mm223/run.sh` takes the
+counts of such a run from the search without `--theorem`.

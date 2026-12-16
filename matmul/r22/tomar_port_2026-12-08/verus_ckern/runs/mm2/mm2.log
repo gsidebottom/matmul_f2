@@ -1,0 +1,19 @@
+# run.sh (2026-12-15), under taskpolicy -b (an efficiency core of the M4 Pro).  The lines are those of the script.
+# refute_all returns true for every r from 1 to 6: none of the 54,263 multisets of 6 or fewer nonzero 2x2 first
+# factors has a completion, so <2,2,2> has no scheme with 6 terms or fewer over F2.  6 of the 116,280 multisets of 7
+# have a scheme: the rank of <2,2,2> over F2 is 7.
+target: <2,2,2> in the 2x2 block, 8 entries equal to 1; first factors: the 15 nonzero 2x2 matrices
+r = 1: 15 multisets; refute_all: true (0.000 s); verdicts: 15 by the hyperplane count, 0 by the root test, 0 by the search, 0 found, 0 stopped; 0 nodes
+r = 2: 120 multisets; refute_all: true (0.000 s); verdicts: 120 by the hyperplane count, 0 by the root test, 0 by the search, 0 found, 0 stopped; 0 nodes
+r = 3: 680 multisets; refute_all: true (0.001 s); verdicts: 680 by the hyperplane count, 0 by the root test, 0 by the search, 0 found, 0 stopped; 0 nodes
+r = 4: 3060 multisets; refute_all: true (0.011 s); verdicts: 3060 by the hyperplane count, 0 by the root test, 0 by the search, 0 found, 0 stopped; 0 nodes
+r = 5: 11628 multisets; refute_all: true (0.060 s); verdicts: 11628 by the hyperplane count, 0 by the root test, 0 by the search, 0 found, 0 stopped; 0 nodes
+r = 6: 38760 multisets; refute_all: true (0.165 s); verdicts: 38754 by the hyperplane count, 6 by the root test, 0 by the search, 0 found, 0 stopped; 0 nodes
+r <= 6: 54263 multisets in all
+r = 7: 116280 multisets; verdicts: 115878 by the hyperplane count, 396 by the root test, 0 by the search, 6 found, 0 stopped; 48 nodes; 0.333 s
+r = 7: 6 of the 6 schemes pass the check of the 729 entries; 6 of them have 7 distinct first factors
+first scheme found (8 nodes): a = [1, 2, 8, 18, 24, 26, 27] b = [1, 8, 27, 18, 24, 26, 2] c = [1, 27, 2, 18, 24, 26, 8]
+Strassen's first factors [1, 3, 9, 16, 17, 18, 24] (8 nodes): b = [9, 8, 3, 18, 10, 24, 2] c = [3, 9, 2, 24, 10, 8, 18]
+real 0.76
+user 0.73
+sys 0.01

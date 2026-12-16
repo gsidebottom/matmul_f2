@@ -15,6 +15,65 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **A PAPER ON THE VERIFIED CODE (doc/verus_rank23.tex and .pdf), WITH
+  TWO NEW SMALL RUNS: THE VERIFIED CODE DECIDES <2,2,2> (RANK 7) AND
+  <2,2,3> (RANK 11) WITH NO CHANGE (2026-12-15, 09:45; matmul_f2
+  session)**: Greg: "Keep these on the agenda \"Not proved: premise 1
+  (the reduction), and premise 2 for the searches of admis in parts 0
+  and 1.\". But first, write me a .tex paper built into .pdf in
+  simplified technical english with lots of figures, tables, and worked
+  examples. Describe what our Verus verified Rust code accomplishes, how
+  much of Tomar's rank > 22 result it independently proves, high level
+  Verus lemmas and theorems that connect the mathematical result to the
+  code proving it, and how long and how much computing resources it
+  takes to do it, CPU and CPU+GPU. Indicate if it is generalizable to
+  other shapes such as 4x4x4, 3x3x4, and 3x3x6 and if and how it finds
+  schemes where the rank is feasible, such as 2x2x2 rank 7 and 4x4x4
+  rank 46 if it exists." THE PAPER: 25 pages, 8 figures, 3 listings, 17
+  tables, 4 worked examples; built with tectonic -C; prose in Simplified
+  Technical English (ste_check: no prose sentence over 25 words, no
+  paragraph over 6 sentences). ITS ANSWERS: the verified program proves
+  the result of all 88 enumerations of his class raises again
+  (6,204,899,021 leaves, 93% of the 6,675,077,316 instances of the
+  route, 36% of its CPU time), not the search at rank 22 and not the
+  reduction; a chain of 14 statements from theorem_rank_ge_23 to
+  Kern::solve, with premise 1 and premise 2 for parts 0 and 1 open, and
+  with the last step from the 88 run results to premise 2 on paper (a
+  run result is not a fact inside Verus); cost: Verus 923 items in 10.2
+  s; the 88 proofs 162.3 CPU-h with the system time (the logs give user
+  time, 162.1), 12 h 22 min on the machine, 0.8% over ipenum's 161.0;
+  the route 451.9 CPU-h, or 218.8 CPU-h and 5.05 GPU-h with case II on
+  the GPU (sums of parts that ran at different times); other shapes: the
+  code is fixed to 9-bit vectors, 9x9x9 targets, 32 terms, 256 elements
+  and GL3, so <3,3,4>, <3,3,6>, <3,4,4> and <4,4,4> need wider code, new
+  proofs and the mathematics of premise 1 for the shape; schemes: the
+  kernel finds a completion when the first factors have one (verdict 3,
+  proved), and a complete search over the lists of first factors is
+  possible only where capacities cut the lists (about 10^164 multisets
+  of 46 first factors for <4,4,4>). NEW RUNS for it, with no change of a
+  verified source: (1) verus_ckern/examples/mm2.rs and runs/mm2: <2,2,2>
+  in the 2x2 block of the kernel's 9x9x9 target; refute_all true on all
+  54,263 multisets of 1 to 6 nonzero 2x2 first factors; 6 of the 116,280
+  multisets of 7 have a scheme (48 nodes), one with Strassen's first
+  factors, and doc/verus_rank23_examples.py multiplies the 256 pairs of
+  matrices with it; 0.8 s on an efficiency core. (2) runs/mm223: <2,2,3>
+  is the quotient of <3,3,3> by the five matrix units outside the 2x2
+  block; ip_prove PROVED for R = 1 to 10 (3,268,759 multisets) and NOT
+  proved for R = 11, where the verified search finds 522 of 4,457,400
+  multisets with a scheme; 5 s on the efficiency cores. (3) runs/c406:
+  class 406 as a worked example (one leaf, 36,706 kernel nodes). A FRESH
+  AGENT fact-checked about 500 numbers and the listings against the
+  records: 25 points, all corrected (three arrows of the chain figure,
+  the place of the completeness of admis in premise 1, CPU-hours with
+  system time, the order of the group check in ip_prove, the group of
+  56,448 elements acts on the first factors). FOUND ON THE WAY: a
+  threaded run of the driver that is not proved prints zero counts and a
+  wrong node count; noted in the README, not changed. AGENDA after the
+  paper, on Greg's word: premise 1 and premise 2 for admis. LATER
+  (21:51) a fork of the session made the worked example and the
+  paragraph on the bit vectors zero-based (x00 to z11), on Greg's word;
+  the example script prints the same names. Committed and pushed on
+  Greg's "Yes, commit and push both, then start stage R3".
 - **THE RUN SCRIPTS OF STEP 3 WORK FROM ANY COPY OF THE REPOSITORY; THE
   HOME-FOLDER PATHS IN THE OLDER RECORDS STAY (2026-12-15, 08:34;
   matmul_f2 session)**: After the push of 57f1a15 I told Greg that about

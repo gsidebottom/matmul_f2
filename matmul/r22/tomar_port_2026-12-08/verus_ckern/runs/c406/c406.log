@@ -1,0 +1,17 @@
+# run.sh 4 (2026-12-15), under taskpolicy -b (efficiency cores of the M4 Pro), with the driver of the sources of
+# 87cf44a.  The lines are those of the script.
+# The entry point proves the IP of class 406: one leaf, refuted by the kernel in 36,706 nodes.  ipenum lists the
+# same leaf: 18 labels, the label with the vector 2 twice.
+== the entry point (verified), 4 threads
+model: r 18, 31 labels, 372 rows in the file, 21 elements, 16 rows that can bind, 7 group elements
+leaf setup: the quotient target has 31 functionals; the value of every element is equal to ipenum's lt
+entry point: ip_prove ran the build, the leaf setup, the check of the group and the theorem in one verified call
+group: 7 elements of the model, 7 with witnesses, 7 passed the verified check
+verified search on 4 threads (split 5, 2 jobs, 0 heavy jobs split again at depth 9): nodes 20 leaves 1 check value b29911785e239683; 1 refuted, 0 SATISFIABLE, 0 over the node limit; 36706 nodes; hard lists of 0 refuted with the node limit 2000000000
+theorem: PROVED: no solution over the labels has an instance with a completion
+== ipenum (not verified): the solutions that the search lists
+model: R 18, 31 labels, 21 elements, 16 of 341 rows can bind, 7 of 8 group elements act (identity and repeats left out)
+search: 20 nodes and 1 solutions in this run
+TOTAL with earlier runs: nodes 20, solutions 1, check value b29911785e239683
+== the vectors of the labels of each listed solution
+16,17,18,2,2,3,33,35,36,39,48,50,52,55,4,5,6,7

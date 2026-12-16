@@ -1,0 +1,18 @@
+# run.sh 4 (2026-12-15), under taskpolicy -b (4 efficiency cores of the M4 Pro), with the driver of the sources of
+# 87cf44a.  The lines are those of the script.
+# PROVED for every R from 1 to 10: no multiset of R nonzero first factors has a completion on <2,2,3>, the quotient
+# of <3,3,3> by E.  So <2,2,3> has no scheme with 10 terms or fewer over F2.  For R = 11, 522 of the 4,457,400
+# multisets have a scheme: the rank of <2,2,3> over F2 is 11.
+start 2026-12-15 09:00:53 threads 4
+R = 1: 15 solutions, equal to C(14 + R, R) | 15 refuted, 0 with a scheme, 0 over the node limit, 0 nodes of the kernel | PROVED: no solution over the labels has an instance with a completion | real 0.03 s user 0.03 s
+R = 2: 120 solutions, equal to C(14 + R, R) | 120 refuted, 0 with a scheme, 0 over the node limit, 0 nodes of the kernel | PROVED: no solution over the labels has an instance with a completion | real 0.04 s user 0.05 s
+R = 3: 680 solutions, equal to C(14 + R, R) | 680 refuted, 0 with a scheme, 0 over the node limit, 0 nodes of the kernel | PROVED: no solution over the labels has an instance with a completion | real 0.04 s user 0.06 s
+R = 4: 3060 solutions, equal to C(14 + R, R) | 3060 refuted, 0 with a scheme, 0 over the node limit, 0 nodes of the kernel | PROVED: no solution over the labels has an instance with a completion | real 0.05 s user 0.06 s
+R = 5: 11628 solutions, equal to C(14 + R, R) | 11628 refuted, 0 with a scheme, 0 over the node limit, 0 nodes of the kernel | PROVED: no solution over the labels has an instance with a completion | real 0.04 s user 0.07 s
+R = 6: 38760 solutions, equal to C(14 + R, R) | 38760 refuted, 0 with a scheme, 0 over the node limit, 0 nodes of the kernel | PROVED: no solution over the labels has an instance with a completion | real 0.02 s user 0.03 s
+R = 7: 116280 solutions, equal to C(14 + R, R) | 116280 refuted, 0 with a scheme, 0 over the node limit, 0 nodes of the kernel | PROVED: no solution over the labels has an instance with a completion | real 0.03 s user 0.05 s
+R = 8: 319770 solutions, equal to C(14 + R, R) | 319770 refuted, 0 with a scheme, 0 over the node limit, 0 nodes of the kernel | PROVED: no solution over the labels has an instance with a completion | real 0.11 s user 0.29 s
+R = 9: 817190 solutions, equal to C(14 + R, R) | 817190 refuted, 0 with a scheme, 0 over the node limit, 1 nodes of the kernel | PROVED: no solution over the labels has an instance with a completion | real 0.21 s user 0.65 s
+R = 10: 1961256 solutions, equal to C(14 + R, R) | 1961256 refuted, 0 with a scheme, 0 over the node limit, 636 nodes of the kernel | PROVED: no solution over the labels has an instance with a completion | real 0.49 s user 1.73 s
+R = 11: 4457400 solutions, equal to C(14 + R, R) | 4456878 refuted, 522 with a scheme, 0 over the node limit, 142531 nodes of the kernel | NOT proved | real 1.34 s user 4.80 s
+DONE 2026-12-15 09:00:58
