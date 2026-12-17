@@ -15,6 +15,71 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **PREMISE 1, STAGE R5: THE RUN OF THE 27 TYPES, AND A BOX JOB BY JOB
+  WITH A CHECKPOINT (2026-12-16, afternoon and evening; matmul_f2
+  session)**: Greg (16:20): "I'd like to start the verified search on
+  the other 27 types of case II on this machine (two at a time, 14
+  threads in all, about 520 CPU-hours, about two days). Will we be able
+  to stop it for other things that come up and restart without losing
+  work?" THE RUN started at 16:47: runs/main/start.sh starts two copies
+  of queue_case2.sh, 7 threads each, at nice 10, with a private copy of
+  the driver; the copies share the list of the 28 types through lock
+  folders. pause.sh and continue.sh stop and continue the drivers with
+  the signals STOP and CONT: no work is lost, and the cores are free in
+  a second. stop.sh ends the run; start.sh starts it again and leaves
+  out the boxes with a record that says PROVED. A test of the scripts
+  (ctl_test.sh) FOUND AN ERROR OF MINE in the lock before the run: ps
+  pads the start time of a process, my comparison failed, and a copy
+  took the lock of a copy that ran. Fixed, and tested again.
+  MY ANSWER then: a pause loses nothing; a stop loses the two boxes
+  that run, because the proof of a box was one verified call. THE
+  SIZES OF THE TYPES are not as I estimated: (17,0,5) has no set,
+  (17,1,4) has 38,615,206 sets (2.6 CPU-hours), and (17,2,3) and
+  (16,6,0) took more than 20 CPU-hours each. Greg (20:09): "Yes build
+  the restart inside a type now, as new verified code, before the
+  large types start tomorrow morning." THE CHECKPOINT (the same
+  evening): main_search.rs: box_prove is split into box_setup (the IP,
+  the model, the leaf, the checks of the target, the values and the
+  group; it ensures all_refuted ==> box_ok) and the search. New
+  src/box_run.rs: BoxShared::new is box_setup and the jobs of the
+  split, each with a FLAG, an atomic of vstd with the invariant "a
+  flag that is set says that its job is refuted"; BoxWorker::run runs
+  one job on the worker's own search and leaf and sets its flag;
+  BoxShared::finish reads the flags and gives box_ok. Verified code
+  cannot write a file, so the driver (main_v box ... --ck FILE) has
+  one worker on each thread and writes the refuted jobs to FILE about
+  every 60 s. A later process of the box calls mark for the jobs of
+  FILE; finish then proves claim() ==> statement(): the box holds if
+  the marked jobs are refuted. TWO RESULTS: PROVED (no job marked: the
+  theorem of box_prove, nothing rests on a file) and PROVED WITH A
+  CHECKPOINT (k of n jobs come from the file: an earlier process
+  proved each of them; this needs the same model and jobs in both
+  processes, which hold for the same program and inputs; the driver
+  compares a check value; Verus does not state it; the file stays as
+  a part of the record). The fields of the two structures are
+  private: the driver cannot break their invariants. Verus: 1,154
+  verified, 0 errors in each build (1,128 before); 32 negative
+  controls rejected (14 new). TESTS: ck_test.sh on case I, 10 checks
+  (a stop by TERM, two stops by KILL with a torn line, the file of
+  another box, a job in two lines; the counts are those of the record
+  each time); ctl_test.sh, 20 checks (pause, stop with checkpoints,
+  new start, locks, one call without the file DRIVER);
+  ck_box_test.sh on the type (18,0,4), stopped by TERM with 1,637 of
+  its 4,831 jobs in the checkpoint and started again: PROVED WITH A
+  CHECKPOINT, with the nodes, leaves, check value and kernel nodes of
+  its record in one call.
+  THE LIVE QUEUE was switched at 20:39 with no stop: the scripts were
+  replaced with mv (bash reads a script as it runs), and the file
+  DRIVER names the new driver for the boxes that start from then on.
+  At 21:45: 3 of 28 types PROVED; (17,2,3) and (16,6,0) run as one
+  call each (about 29 and 26 CPU-hours so far); every type that starts
+  from now on runs job by job.
+  NOT DONE: the other types (the run goes on); stage R6. A job in
+  progress is lost at a stop: the largest job of a large type can be
+  long, and a deeper split or a split of heavy jobs would make it
+  shorter. COMMITTED AND PUSHED on Greg's word of 21:49: "Yes, commit
+  and push".
+
 - **PREMISE 1, STAGE R5 STARTED: THE SEARCH AT RANK 22 AS VERIFIED IPs
   OF THE ZERO SUBSPACE; CASE I PROVED WITH ADMIS'S COUNTS (2026-12-16;
   matmul_f2 session)**: Greg: "Yes, commit and push, then start stage

@@ -1,0 +1,8 @@
+queue copy 86012: start 2026-12-16 16:46:52, 7 threads, jobs at depth 7, driver main_v_run_c1abdcc53fd9 sha256 c1abdcc53fd93bc9
+box_17_1_4: start 2026-12-16 16:46:52
+verified search on 7 threads (split 7, 2213 jobs): nodes 1374350606 leaves 38615206 check value a5de24a935b91e9e; 38615206 refuted, 0 SATISFIABLE, 0 over the node limit; 275550593 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+box (17, 1, 4): PROVED: with the capacities of the kept table, no decomposition of <3,3,3> into 22 terms with distinct first factors has at most these numbers of first factors of rank one, two and three
+box_17_0_5: start 2026-12-16 17:09:21
+verified search on 7 threads (split 7, 0 jobs): nodes 7 leaves 0 check value 0000000000000000; 0 refuted, 0 SATISFIABLE, 0 over the node limit; 0 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+box (17, 0, 5): PROVED: with the capacities of the kept table, no decomposition of <3,3,3> into 22 terms with distinct first factors has at most these numbers of first factors of rank one, two and three
+box_16_6_0: start 2026-12-16 17:09:29

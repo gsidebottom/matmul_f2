@@ -1,0 +1,33 @@
+# ck_test.sh with the driver build main_v_run_182ebc6d1520, 2026-12-16 20:37 to 21:01; the committed source of
+# examples/main_v.rs adds only a print of the longest job (build main_v_run_f0793a17bf4b).
+== A: one process, no stop
+PASS A1 PROVED, with the counts of the record of case I
+PASS A2 the checkpoint of a box proved in one process is removed
+== B: stopped by the signal TERM, then started again
+20 of 626 jobs refuted (0 from the checkpoint of 0 earlier processes); leaves 79 nodes 148941; this process: 73 s, CPU 52 s; earlier processes: CPU 0 s
+PASS B1 the stopped process left a checkpoint with lines of refuted jobs
+job by job with a checkpoint: 626 jobs; 20 come from the record of 1 earlier processes of this box
+box (12, 22, 22): PROVED WITH A CHECKPOINT: 20 of 626 jobs rest on the record of 1 earlier processes of this box (CPU 52 s); with them, with the capac
+PASS B2 PROVED WITH A CHECKPOINT, with the counts of the record of case I
+PASS B3 the checkpoint stays, in its short form: one line of jobs for each of the two processes
+the checkpoint:      367 bytes
+main_v checkpoint 1: box 12 22 22 split 4 split2 8 maxnodes 1000000 hardmax 2000000000 elements 511 rows 3781614 group 56447 jobs 626 check ad1ecc6fbe
+P 1 start 1797471745 ;
+J 1-2 4 6-20 29-30 | 148941 79 79 0 0 169 0 add281e716749503 | 52.3 73.2 ;
+P 2 start 1797471833 ;
+J 0 3 5 21-28 31-625 | 6826137 20801 20801 0 0 248779 0 fc216f1bc2bf589a | 332.7 232.3 ;
+== C: stopped two times by the signal KILL, a torn line at the end, then to the end
+job by job with a checkpoint: 626 jobs; 20 come from the record of 1 earlier processes of this box
+job by job with a checkpoint: 626 jobs; 28 come from the record of 2 earlier processes of this box
+PASS C1 PROVED WITH A CHECKPOINT from two earlier processes, with the counts of the record
+PASS C2 the torn line is not in the checkpoint
+== D: a checkpoint of another box is left out
+checkpoint: the file is left out (its first line is not that of this box, these options and these jobs); it is now d.ck.other
+PASS D1 the file is put aside and the box is PROVED with no job from it
+== E: a job in two lines: the file is left out
+checkpoint: the file is left out (a job is in two lines); it is now e.ck.other
+PASS E1 the file is put aside and the box is PROVED with no job from it
+== F: the driver trusts a checkpoint: a line that lists every job
+box (12, 22, 22): PROVED WITH A CHECKPOINT: 626 of 626 jobs rest on the record of 1 earlier processes of this box (CPU 1 s); with them, with the capac
+PASS F1 the record says PROVED WITH A CHECKPOINT for all 626 jobs, and never PROVED alone
+ALL PASSED

@@ -1,0 +1,39 @@
+# Stage R5: an end-to-end check of the checkpoint on a type of case II, 2026-12-16, 20:32 to 21:32.
+# The box 18,0,4 job by job through run.sh (8 threads, nice 5, the jobs at depth 7, a write to the checkpoint every
+# 30 s), stopped by the signal TERM after about a third of its jobs, then started again.  Its counts must be those
+# of the record of the box proved in one call (box_18_0_4.log).  The machine was shared with other jobs, so the
+# times are long.  The driver was the build main_v_run_182ebc6d1520; the committed source of examples/main_v.rs
+# adds only a print of the longest job (build main_v_run_f0793a17bf4b).
+# Made by the steps of ck_box_test.sh (bash ck_box_test.sh 18,0,4 1500 main_v_run_182ebc6d1520 DIR 8 7), from a
+# scratch copy of it with fixed paths.
+progress at the stop: 1569 of 4831 jobs refuted (0 from the checkpoint of 0 earlier processes); leaves 13894961 nodes 623261330; this process: 2081 s, CPU 5909 s; earlier processes: CPU 0 s
+after the stop: lines of jobs in the checkpoint: 114
+box_18_0_4: start 2026-12-16 20:32:29 threads 8 split 7, driver main_v_run_182ebc6d1520
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (2.2 s)
+kept table: 3781613 rows (4.2 s to read)
+model: 217 elements, 3458866 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (7.6 s)
+job by job with a checkpoint: 4831 jobs; 0 come from the record of 0 earlier processes of this box
+real 2096.22 user 5900.23 sys 11.20
+peak memory 6.3 GB
+box_18_0_4: the process ended before the end of the box; the box starts again from its checkpoint
+box_18_0_4: DONE 2026-12-16 21:07:25 exit 143
+box_18_0_4: start 2026-12-16 21:07:25 threads 8 split 7, driver main_v_run_182ebc6d1520, from its checkpoint
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (1.0 s)
+kept table: 3781613 rows (2.1 s to read)
+model: 217 elements, 3458866 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (4.5 s)
+job by job with a checkpoint: 4831 jobs; 1637 come from the record of 1 earlier processes of this box
+box (18, 0, 4): PROVED WITH A CHECKPOINT: 1637 of 4831 jobs from 1 earlier processes, CPU 5909 s (1463.4 s)
+real 1471.17 user 5465.30 sys 8.05
+peak memory 5.9 GB
+box_18_0_4: DONE 2026-12-16 21:31:57 exit 0
+== the record of the box in one call:
+verified search on N threads (split 7, 4831 jobs): nodes 1265731329 leaves 27879311 check value 7440a120a8903454; 27879311 refuted, 0 SATISFIABLE, 0 over the node limit; 271990597 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+== this run:
+verified search on N threads (split 7, 4831 jobs): nodes 1265731329 leaves 27879311 check value 7440a120a8903454; 27879311 refuted, 0 SATISFIABLE, 0 over the node limit; 271990597 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+box (18, 0, 4): PROVED WITH A CHECKPOINT: 1637 of 4831 jobs rest on the record of 1 earlier processes of this box (CPU 5909 s); with them, with the capacities of the kept
+VALIDATION: EQUAL COUNTS, PROVED WITH A CHECKPOINT
+main_v checkpoint 1: box 18 0 4 split 7 split2 11 maxnodes 1000000 hardmax 2000000000 elements 217 rows 3458866 group 56447 jobs 4831 check 695134674dc9adb5
+P 1 start 1797471178 ;
+J 0 2-5 7-8 10-1639 | 645197473 14385390 14385390 0 0 109595550 0 d84f29f639aba2c2 | 5909.0 2081.2 ;
+P 2 start 1797473261 ;
+J 1 6 9 1640-4830 | 620533241 13493921 13493921 0 0 162395047 0 9bf1772a6ee49192 | 5473.3 1463.3 ;

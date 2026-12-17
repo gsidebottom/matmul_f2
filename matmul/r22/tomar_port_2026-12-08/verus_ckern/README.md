@@ -1738,7 +1738,118 @@ case II HOLD every open type.  So do the three boxes (16,22,22),
 (17,2,5), (18,0,4).  The check fails when one of the 28 is left out,
 with (17,2,4) in place of (17,2,5), and without the type condition.
 
-**Negative controls** (`runs/main/controls.py`, `controls.log`): 18
+**The run of the other 27 types** (`runs/main/start.sh`; started
+2026-12-16 at 16:47 on the M4 Pro).  `start.sh` starts two copies of
+`queue_case2.sh`, each with 7 threads, at the low priority nice 10.
+Each copy takes the next type that has no record and that the other
+copy has not taken.  The copies use a private copy of the driver, so a
+new build does not change the binary in use.  The file `DRIVER` names
+the driver of the boxes that start from now on.  These scripts control
+the run.
+- `status.sh` prints the boxes that are proved, the boxes that run with
+  their times, and the boxes that wait.
+- `pause.sh` stops the drivers where they are, with the signal STOP.
+  They keep their memory, and the cores are free in a second.
+  `continue.sh` ends the pause.  A pause loses no work.  It does not
+  outlive a restart of the machine.
+- `stop.sh` ends the run, and `start.sh` starts it again.  A box with a
+  record that says PROVED keeps it.  A box that ran job by job starts
+  again from its checkpoint (below).  A box that ran as one call starts
+  from its beginning.
+- A copy takes over the lock of a copy that no longer runs.  So
+  `start.sh` is also the restart after a failure of the machine.
+- `watch.sh` waits until a box ends without PROVED or no copy runs.
+
+`ctl_test.sh` tests the scripts on short boxes (`ctl_test.txt`): 20
+checks passed.  A pause stops the CPU time of the two drivers, and
+after `continue.sh` the counts of case I are those of the committed
+record.  After `stop.sh` each stopped box has its checkpoint, and a new
+start proves the boxes from them, case I with the same counts.  The
+first version of the test (14 checks, in the afternoon) found an error
+in the lock: `ps` pads the start time of a process, the comparison
+failed, and a copy took the lock of a copy that ran.  The lock now
+compares the time without the padding, and it also looks for a driver
+of the box.
+
+The list has the types with the most matrices of rank one first.  The
+sizes of the types differ much: (17, 0, 5) has no set, (17, 1, 4) has
+38,615,206 sets and took 2.6 CPU-hours, and (17, 2, 3) and (16, 6, 0)
+took more than 20 CPU-hours each.  These first boxes ran as one call
+each: a stop would have lost their work.
+
+**A box job by job, with a checkpoint** (`src/box_run.rs`; 2026-12-16,
+in the evening, on Greg's word).  `box_prove` proves a box in one call.
+The same proof now also comes in pieces that a driver calls, so that
+the run of a box can stop and start again.
+- `box_setup` (main_search.rs) is the first part of `box_prove`: the
+  IP, the model, the leaf, and the checks of the target, of the values
+  and of the group.  Its result: when a search refutes every feasible
+  canonical sequence of the model (`all_refuted`), `box_ok` holds.
+  `box_prove` is now `box_setup` and the search.
+- `BoxShared::new` is `box_setup` and the list of the jobs
+  (`make_jobs`: every feasible canonical sequence extends a job).
+  Each job has a flag.  A flag is an atomic of vstd with an invariant:
+  a flag that is set says that its job is refuted.
+- `BoxWorker::run` runs one job on the worker's own search and leaf,
+  as a thread of `ip_canon_queue` does.  It sets the flag of the job
+  when no feasible canonical sequence that extends the job has an
+  instance with a completion.  Workers on many threads share the box.
+- `BoxShared::finish` reads the flags.  When every job has its flag,
+  `box_ok` holds, as after `box_prove`.
+
+The driver (`main_v box ... --ck FILE`) has one worker on each thread,
+and a thread takes the next job from a counter.  About every 60 s a
+thread writes the jobs that it refuted to FILE, the checkpoint.  A
+later process of the same box reads FILE and calls `mark` for these
+jobs; its workers leave them out.  `finish` returns the number of
+marked jobs.  What it proves is `claim() ==> statement()`: the box
+holds if the marked jobs are refuted.  So a record has one of two
+results.
+- `PROVED`: no job was marked.  The theorem is that of `box_prove`,
+  and nothing rests on a file.  The driver removes the checkpoint.
+- `PROVED WITH A CHECKPOINT: k of n jobs ...`: k jobs come from the
+  file.  An earlier process of the box proved each of them: `run`
+  returned true before the driver wrote the job.  That claim stands
+  for the later process when both built the same model and the same
+  jobs.  They do when the program and its inputs are the same.  The
+  driver compares the box, the options, and a check value of the model
+  and the jobs (`model_check`); with another value the file is put
+  aside.  Verus does not state this, so it is a premise of such a
+  record, as the join of the boxes by their records is.  The
+  checkpoint stays as a part of the record, in a short form.
+
+The fields of `BoxShared` and `BoxWorker` are private.  The driver is
+not verified, but it cannot make or change such a structure, so it
+cannot break their invariants.  It can call `mark` with no record
+behind it: a line that lists every job gives `PROVED WITH A CHECKPOINT`
+for all jobs, and never `PROVED` (`ck_test.txt`, part F).
+
+Verus: 1,154 verified, 0 errors in each build (1,128 before).
+`runs/main/ck_test.sh` tests the driver on case I (`ck_test.txt`): 10
+checks passed.
+- With no stop the counts are those of the record of case I, and the
+  checkpoint is removed.
+- A process stopped by a signal leaves its checkpoint.  The next
+  process ends with `PROVED WITH A CHECKPOINT` and the same counts.
+  The checkpoint that stays has 367 bytes.
+- The same holds for a box stopped two times, with a torn line at the
+  end of its file.
+- The checkpoint of another box, and a file with a job in two lines,
+  are put aside; the box then starts from its beginning.
+
+An end-to-end check on a type of case II (`ck_box_test.sh`,
+`ck_18_0_4.txt`): the type (18, 0, 4) ran job by job on 8 threads.  It
+was stopped by the signal TERM when 1,637 of its 4,831 jobs were in the
+checkpoint, and then started again.  The record says `PROVED WITH A
+CHECKPOINT`, with the nodes, the leaves, the check value and the kernel
+nodes of the record of the box in one call.
+
+These three tests ran with the driver build `main_v_run_182ebc6d1520`.
+The committed driver adds only a print of the longest job of a process
+(build `main_v_run_f0793a17bf4b`); it proved the box (11, 22, 22) with
+the counts of the build before it.
+
+**Negative controls** (`runs/main/controls.py`, `controls.log`): 32
 planted changes, each rejected by Verus.
 - In `ip_sem.rs`: `theorem_ip_sel` without the semantic premise; the
   check of a group element without the selected rows, and without the
@@ -1754,6 +1865,17 @@ planted changes, each rejected by Verus.
   capacity 2 for the row of a label, and with the label v for the
   matrix v; `cover_check` that goes on when a type is in no box;
   `rank3_exec` that calls rank two rank one.
+- In `box_run.rs`, and in the setup that it shares with `box_prove`
+  (14 controls): the invariant of a flag with no meaning; the lemma
+  for a job with no hard leaf without that premise, and `run` without
+  the lemma; `run` that goes on when the hard leaves are not refuted,
+  that runs on a dead worker, and that sets the flag of another job;
+  `finish` that goes on when a job has no flag, that gives the box
+  without the premise on the marked jobs, and that does not count
+  them; the invariant of the box without the cover by the jobs; `new`
+  with the statement of job 0 behind every flag, and with every job
+  marked; `box_setup` that gives the box without the search;
+  `box_prove` that returns true when the search failed.
 
 **What the boxes give.**  `theorem_main` needs the bound of the points,
 the capacities of the kept table, the cover, and a proved box for each
@@ -1765,6 +1887,8 @@ The premise `admis_complete` is then not needed, and premise 2 holds
 for parts 0 and 1: the verified kernel refutes every leaf inside the
 verified search.
 
-**Not done yet:** 27 of the 28 boxes of case II; one verified call that
-joins the boxes with the ladder (stage R6).  Each box is a run of its
-own, so the boxes are joined by their records, as the 88 IPs are.
+**Not done yet:** 27 of the 28 boxes of case II (they run now); one
+verified call that joins the boxes with the ladder (stage R6).  Each box
+is a run of its own, so the boxes are joined by their records, as the
+88 IPs are.
+

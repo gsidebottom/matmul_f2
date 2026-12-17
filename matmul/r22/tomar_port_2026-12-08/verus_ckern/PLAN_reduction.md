@@ -104,7 +104,7 @@ element maps the row into the class's subspace (lean/RT/Defs.lean).
 | R2 | The raise theorem (6): the structure of an IP file checked at run time (every nonzero coset of E has a label; every row is a list of first-factor vectors closed under E, holding the vectors of its labels), `theorem_raise`: `ip_proved` and the bounds of the rows give `lb_ok(ts, E, R + 1)`. Test: class 406, the mm223 runs (R(<2,2,3>) = 11), the 66 small classes. | done 2026-12-15 21:50 (src/raise.rs, 42 items; 1,014 verified, 0 errors; `raise_prove` = the entry point plus the checks; runs/raise: classes 150 and 406 RAISED to Tomar's 17 and 19 under the bounds of their rows, <2,2,3> at R 10 RAISED to 11 with no premise, R 11 not; 6 negative controls rejected) |
 | R3 | The ladder: RR's table as data (496 representatives and bounds, from their Lean table) with the premise RR; a program (not verified) that finds, for every row of the 88 IPs and of the kept table, its class and a group element onto the representative; the verified check of each witness; the order of the raises by dimension; the classes raised by monotonicity. Gate: the capacities against the class table. | done 2026-12-15 (src/ladder.rs, 35 items; ../classes/rowcls.rs, class_table.tsv; examples/ladder_v.rs): every row of the kept table and of the 88 IPs has a class and a group element, and its capacity agrees with the class table, but for the 40,992 rows of the five closure classes; `Ladder::raise` and `mono`; the ladder from RR's bounds on the small classes: 66 classes RAISED by their IPs and 22 by monotonicity, 0 steps failed, all 88 at the bound of Tomar's table, with the counts of the earlier record in all 66 runs (56.5 minutes on 12 threads, 3.32 CPU-hours); 9 negative controls rejected. The 21 large classes, the point and class 479 wait for the run of R6. |
 | R4 | The main theorem (7, 8, 9): capacities for distinct first factors (`cap_ok`); distinctness from the points; the closure classes (a pigeonhole argument); `admissible`; the group table; `theorem_reduction`: the rank bound from the points, the kept rows, the group, and the two premises on the search (`admis_complete`, `listed_refuted`). | done 2026-12-15 (src/reduce.rs, 19 items; src/reduce_run.rs, 13 items; 1,081 verified): with the table's bounds as the premise, verified code checks the 56,448 symmetries, the five closure classes, the 511 points and the 3,781,613 kept rows in 7 s, and `reduction_check` returns true, under the premises on the bounds, on the types and on the search; 12 negative controls rejected. |
-| R5 | The verified search for the admissible sets, with the kernel at the leaves. As built: the search at rank 22 is an IP of the zero subspace for the verified IP search of PLAN_ipenum.md, in a build for 512 elements, one IP for each box of rank counts. Replaces the premise admis, and its runs give premise 2 for parts 0 and 1. | started 2026-12-16 ("Stage R5 as built", below): the build for 512 elements, the orbit theorem with semantic rows (src/ip_sem.rs), the theorem of a box and the main theorem (src/main_search.rs), the driver examples/main_v.rs; 1,128 verified in each build; 18 negative controls rejected; PROVED with the counts of admis: the box of case I, and the box of cases I and I' together (runs/main). The first of the 28 types of case II, (18, 0, 4), is PROVED too: 27,879,311 leaves, the sets of admis, at 1.8 times its CPU time. Not done: the other 27 types (about 520 CPU-hours at that ratio). |
+| R5 | The verified search for the admissible sets, with the kernel at the leaves. As built: the search at rank 22 is an IP of the zero subspace for the verified IP search of PLAN_ipenum.md, in a build for 512 elements, one IP for each box of rank counts. Replaces the premise admis, and its runs give premise 2 for parts 0 and 1. | started 2026-12-16 ("Stage R5 as built", below): the build for 512 elements, the orbit theorem with semantic rows (src/ip_sem.rs), the theorem of a box and the main theorem (src/main_search.rs), the driver examples/main_v.rs; 1,128 verified in each build; 18 negative controls rejected; PROVED with the counts of admis: the box of case I, and the box of cases I and I' together (runs/main). The first of the 28 types of case II, (18, 0, 4), is PROVED too: 27,879,311 leaves, the sets of admis, at 1.8 times its CPU time. The other 27 types run since 2026-12-16 16:47 (runs/main/start.sh: two boxes at a time, 7 threads each; about 520 CPU-hours at that ratio; pause.sh and continue.sh pause the run with no loss). Since the evening of 2026-12-16 a box runs job by job with a checkpoint (src/box_run.rs; 1,154 verified in each build; 32 negative controls): a box that was stopped starts again from its checkpoint, and its record then says PROVED WITH A CHECKPOINT. The first boxes ran as one call each. |
 | R6 | The theorem in one run: the ladder on the 88 IPs, the kept table, the verified admis; about 450 CPU-hours. | |
 
 ## Stage R5 as built (2026-12-16)
@@ -135,10 +135,33 @@ The cases of the route are boxes.  Case I is (12, 22, 22).  Cases I and
 I' together are (13, 22, 22).  In case II the type condition leaves 28
 types.  None has 19 or more matrices of rank one.  A box whose numbers
 add up to 22 holds one type, so the 28 types are 28 boxes that share no
-set, and each run is short.  With (13, 22, 22) they hold every open
-type.  (The three boxes (16, 22, 22), (17, 2, 5) and (18, 0, 4) also
+set, and each box has a run and a record of its own.  With (13, 22, 22)
+they hold every open type.  (The three boxes (16, 22, 22), (17, 2, 5) and (18, 0, 4) also
 do, but they share sets: (17, 2, 5) holds types with 15 and 16
 matrices of rank one too.)
+
+The run of the 28 types (runs/main): `start.sh` starts copies of
+`queue_case2.sh`, which share the list of boxes through lock folders.
+`pause.sh` and `continue.sh` stop and continue the drivers with the
+signals STOP and CONT: no work is lost.  `stop.sh` ends the run; a new
+`start.sh` leaves out the boxes with a record that says PROVED, and the
+boxes that ran start from their beginning.  `ctl_test.sh` tests this on
+short boxes.
+
+A box job by job (box_run.rs, the evening of 2026-12-16).  `box_prove`
+is one call, so a stop lost the work of a box.  Now `box_setup` is the
+setup that `box_prove` and box_run.rs share: with what it returns,
+`box_ok` holds as soon as every feasible canonical sequence of the
+model is refuted.  `BoxShared::new` adds the jobs, each with a flag (an
+atomic of vstd; a flag that is set says that its job is refuted).
+`BoxWorker::run` runs one job and sets its flag.  `BoxShared::finish`
+reads the flags and gives `box_ok`.  The driver writes the refuted jobs
+to a checkpoint.  A later process marks the jobs of the checkpoint, and
+`finish` then proves the box under the claim that the marked jobs are
+refuted.  That claim is the record of the earlier process.  It needs
+the same model and jobs in both processes (same program, same inputs;
+the driver compares a check value), which Verus does not state.  A box
+proved in one process has no such premise.
 
 ## Notes for stage R5 (2026-12-15)
 

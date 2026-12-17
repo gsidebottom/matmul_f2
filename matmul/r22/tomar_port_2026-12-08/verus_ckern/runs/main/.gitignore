@@ -1,0 +1,16 @@
+# what a run leaves while it goes on (run.sh, queue_case2.sh, pause.sh, status.sh)
+box_*.pid
+box_*.raw
+box_*.time
+box_*.tm
+box_*.pauses
+LOCK_*/
+queue.*.run
+PAUSE
+.status_names
+box_*.ck.progress
+box_*.ck.tmp
+box_*.ck.other
+DRIVER
+DRIVER.tmp
+*.new

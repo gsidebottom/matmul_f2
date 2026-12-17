@@ -1,0 +1,4 @@
+2026-12-16 20:37:16 hold: the file PAUSE is set by hand, so that no copy starts a new box before the driver with the checkpoint is in place; the two boxes that run go on
+2026-12-16 20:39:28 the file DRIVER names main_v_run_182ebc6d1520: the boxes that start from now on run job by job with a checkpoint (run.sh of this evening); the hold is over
+2026-12-16 21:14:10 stop.sh of this evening is in place: it keeps the checkpoints and lets run.sh write the times of a stopped process
+2026-12-16 21:45:10 the file DRIVER names main_v_run_f0793a17bf4b: the same checkpoint, and the driver also reports the longest job of a process (unverified code only); a short box gave the counts of the build before it

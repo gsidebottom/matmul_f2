@@ -686,7 +686,7 @@ fn no_out() -> (out: ThreadOut)
 /// The hard list of a leaf refuted by the kernel with the node limit hardmax.  true: no sequence of leaves has an
 /// instance with a completion.
 #[verifier::loop_isolation(false)]
-fn refute_hard(md: &IpModel, leaves: Ghost<ISet<Seq<int>>>, lf: &mut IpLeaf, hardmax: u64) -> (ok: bool)
+pub fn refute_hard(md: &IpModel, leaves: Ghost<ISet<Seq<int>>>, lf: &mut IpLeaf, hardmax: u64) -> (ok: bool)
     requires
         old(lf).inv(md),
         old(lf).complete,

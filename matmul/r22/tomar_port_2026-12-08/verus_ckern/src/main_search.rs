@@ -869,11 +869,207 @@ pub fn ip0_make(rows: &Vec<Vec<u16>>, caps: &Vec<u8>, st: &SymTab, r1: u8, r2: u
 
 // ---------------------------------------------------------------- the theorem of a box at run time
 
-/// **The theorem of a box at run time.**  Builds the IP of the zero subspace over the kept table with the box
+/// No feasible canonical sequence of the model has an instance with a completion on the target ts.
+pub open spec fn all_refuted(md: IpModel, ts: Seq<u16>, ival: Seq<u16>) -> bool {
+    forall|f: Seq<int>| #[trigger] md.feasible(f) && canonical(&md, f) ==> !has_completion(ts, inst_of(ival, f))
+}
+
+/// **The setup of a box at run time.**  Builds the IP of the zero subspace over the kept table with the box
 /// (r1, r2, r3) and its model in the given order of the labels, sets up the leaf on <3,3,3>, checks that the
-/// target is trows and that the value of each element is the matrix of its label, checks every group element of
-/// the model with witnesses made from the table of symmetries (gp[g] names the symmetry of group element g; the
-/// driver finds it), and runs the search with the kernel at the leaves.  True only when `box_ok` holds.
+/// target is trows and that the value of each element is the matrix of its label, and checks every group element
+/// of the model with witnesses made from the table of symmetries (gp[g] names the symmetry of group element g; the
+/// driver finds it).  With what it returns, `box_ok` holds as soon as a search refutes every feasible canonical
+/// sequence of the model (`all_refuted`): `box_prove` runs that search in one call, and box_run.rs runs it job by
+/// job.
+pub fn box_setup(
+    trows: &Vec<u16>,
+    st: &SymTab,
+    rows: &Vec<Vec<u16>>,
+    caps: &Vec<u8>,
+    r1: u8,
+    r2: u8,
+    r3: u8,
+    order: &Vec<usize>,
+    gp: &Vec<usize>,
+    maxnodes: u64,
+) -> (res: (Option<(IpFile, IpBuilt, IpLeaf, Vec<u32>)>, IpReport))
+    requires
+        trows.len() == 81,
+        st.ok(trows@),
+    ensures
+        res.0 matches Some(x) ==> {
+            &&& build_ok(&x.0, &x.1)
+            &&& x.2.inv(&x.1.md)
+            &&& x.2.complete
+            &&& x.2.split == 0
+            &&& x.2.kern.tg.ts@ == trows@
+            &&& x.2.trows@ == trows@
+            &&& x.1.lay.elab.len() == x.1.md.nx
+            &&& all_refuted(x.1.md, trows@, x.2.ival@) ==> box_ok(
+                trows@,
+                rows_view(rows@),
+                caps_view(caps@),
+                r1 as int,
+                r2 as int,
+                r3 as int,
+            )
+        },
+{
+    let zero = ThreadStats { ok: false, nodes: 0, leaves: 0, unsat: 0, sat: 0, abort: 0, kn_nodes: 0, hard: 0, hash: 0 };
+    let mut rep = IpReport {
+        stage: 0,
+        r: 0,
+        nx: 0,
+        nrows: 0,
+        ng: 0,
+        xl: 0,
+        n_wit: 0,
+        n_ok: 0,
+        threaded: false,
+        njobs: 0,
+        st: zero,
+    };
+    let nk = rows.len();
+    if nk >= 0x100_0000 {
+        return (None, rep);
+    }
+    let (ip, vecs, sel) = match ip0_make(rows, caps, st, r1, r2, r3) {
+        Some(x) => x,
+        None => {
+            return (None, rep);
+        },
+    };
+    // the model
+    let b = match build(&ip, order) {
+        Some(b) => b,
+        None => {
+            return (None, rep);
+        },
+    };
+    rep.stage = 1;
+    rep.r = b.md.r;
+    rep.nx = b.md.nx;
+    rep.nrows = b.md.rows.len();
+    rep.ng = b.md.ng;
+    // the leaf: E is the zero subspace
+    let e: Vec<u16> = Vec::new();
+    let lf = match IpLeaf::new(&b.md, &b.lay.elab, &vecs, &e, maxnodes) {
+        Some(lf) => lf,
+        None => {
+            return (None, rep);
+        },
+    };
+    rep.stage = 2;
+    rep.xl = lf.kern.tg.xl;
+    proof {
+        reveal(IpLeaf::inv);
+    }
+    let nx = b.md.nx;
+    if lf.trows.len() != 81 || lf.ival.len() != nx || b.lay.elab.len() != nx {
+        return (None, rep);
+    }
+    // the target is trows
+    for i in 0..81usize
+        invariant
+            trows.len() == 81,
+            lf.trows.len() == 81,
+            forall|i2: int| 0 <= i2 < i ==> #[trigger] lf.trows[i2] == trows[i2],
+    {
+        if lf.trows[i] != trows[i] {
+            return (None, rep);
+        }
+    }
+    proof {
+        assert(lf.trows@ =~= trows@);
+    }
+    // the value of each element is the matrix of its label
+    for x in 0..nx
+        invariant
+            nx == b.md.nx,
+            lf.ival.len() == nx,
+            b.lay.elab.len() == nx,
+            forall|x2: int| 0 <= x2 < x ==> #[trigger] lf.ival[x2] as int == b.lay.lab(x2) + 1,
+    {
+        if lf.ival[x] as usize != b.lay.elab[x] as usize + 1 {
+            return (None, rep);
+        }
+    }
+    // the group
+    let mut gc = GroupCheckSel::new(b.md.ng);
+    let mut g: usize = 0;
+    let mut n_ok: usize = 0;
+    while g < b.md.ng
+        invariant
+            build_ok(&ip, &b),
+            gc.good(&ip, &b, lf.trows@, lf.ival@, sel@),
+            lf.trows.len() == 81,
+            lf.ival.len() == b.md.nx,
+            nk < 0x100_0000,
+            n_ok <= g,
+        decreases b.md.ng - g,
+    {
+        if g >= gp.len() {
+            return (None, rep);
+        }
+        let p = gp[g];
+        if p >= st.syms.len() || p >= st.pinvs.len() {
+            return (None, rep);
+        }
+        let pi = &st.pinvs[p];
+        if pi.len() != 512 {
+            return (None, rep);
+        }
+        // the inverse permutation of the labels, and the rows that the selected rows come from
+        let mut pinv: Vec<u16> = Vec::new();
+        let mut wit: Vec<usize> = Vec::new();
+        for m in 0..511usize
+            invariant
+                pi.len() == 512,
+                nk < 0x100_0000,
+                pinv.len() == m,
+                wit.len() == m,
+        {
+            let w = pi[m + 1];
+            if w == 0 || w >= 512 {
+                return (None, rep);
+            }
+            pinv.push(w - 1);
+            wit.push(nk + (w as usize - 1));
+        }
+        wit.push(nk + 511);
+        wit.push(nk + 512);
+        wit.push(nk + 513);
+        let w = &st.syms[p];
+        if gc.check(&ip, &b, &lf.trows, &lf.ival, &sel, g, p, &pinv, &wit, 9, &w.prow, &w.bs, &w.cs, w.sw) {
+            n_ok = n_ok + 1;
+        }
+        g = g + 1;
+    }
+    rep.n_wit = b.md.ng;
+    rep.n_ok = n_ok;
+    if !gc.all() {
+        return (None, rep);
+    }
+    rep.stage = 3;
+    let ghost ts = trows@;
+    let ghost ival = lf.ival@;
+    let ghost rv = rows_view(rows@);
+    let ghost cv = caps_view(caps@);
+    proof {
+        assert(lf.kern.tg.ts@ == ts);
+        assert(ival0(&b, ival));
+        if all_refuted(b.md, ts, ival) {
+            assert forall|g2: int| 0 <= g2 < b.md.ng implies #[trigger] g_good_sel(&ip, &b, ts, ival, sel0(rv.len() as int), g2) by {
+                assert(gc.ok[g2]);
+            }
+            lemma_box(&ip, &b, ts, ival, rv, cv, r1 as int, r2 as int, r3 as int);
+        }
+    }
+    (Some((ip, b, lf, vecs)), rep)
+}
+
+/// **The theorem of a box at run time.**  The setup of the box (`box_setup`), then the search with the kernel at
+/// the leaves, in one call.  True only when `box_ok` holds.
 pub fn box_prove(
     trows: &Vec<u16>,
     st: &SymTab,
@@ -898,150 +1094,17 @@ pub fn box_prove(
     ensures
         res.0 ==> box_ok(trows@, rows_view(rows@), caps_view(caps@), r1 as int, r2 as int, r3 as int),
 {
-    let zero = ThreadStats { ok: false, nodes: 0, leaves: 0, unsat: 0, sat: 0, abort: 0, kn_nodes: 0, hard: 0, hash: 0 };
-    let mut rep = IpReport {
-        stage: 0,
-        r: 0,
-        nx: 0,
-        nrows: 0,
-        ng: 0,
-        xl: 0,
-        n_wit: 0,
-        n_ok: 0,
-        threaded: false,
-        njobs: 0,
-        st: zero,
-    };
-    let nk = rows.len();
-    if nk >= 0x100_0000 {
-        return (false, rep);
-    }
-    let (ip, vecs, sel) = match ip0_make(rows, caps, st, r1, r2, r3) {
+    let (x, rep0) = box_setup(trows, st, rows, caps, r1, r2, r3, order, gp, maxnodes);
+    let mut rep = rep0;
+    let (ip, b, lf0, vecs) = match x {
         Some(x) => x,
         None => {
             return (false, rep);
         },
     };
-    // the model
-    let b = match build(&ip, order) {
-        Some(b) => b,
-        None => {
-            return (false, rep);
-        },
-    };
-    rep.stage = 1;
-    rep.r = b.md.r;
-    rep.nx = b.md.nx;
-    rep.nrows = b.md.rows.len();
-    rep.ng = b.md.ng;
-    // the leaf: E is the zero subspace
-    let e: Vec<u16> = Vec::new();
-    let mut lf = match IpLeaf::new(&b.md, &b.lay.elab, &vecs, &e, maxnodes) {
-        Some(lf) => lf,
-        None => {
-            return (false, rep);
-        },
-    };
-    rep.stage = 2;
-    rep.xl = lf.kern.tg.xl;
-    proof {
-        reveal(IpLeaf::inv);
-    }
-    let nx = b.md.nx;
-    if lf.trows.len() != 81 || lf.ival.len() != nx || b.lay.elab.len() != nx {
-        return (false, rep);
-    }
-    // the target is trows
-    for i in 0..81usize
-        invariant
-            trows.len() == 81,
-            lf.trows.len() == 81,
-            forall|i2: int| 0 <= i2 < i ==> #[trigger] lf.trows[i2] == trows[i2],
-    {
-        if lf.trows[i] != trows[i] {
-            return (false, rep);
-        }
-    }
-    proof {
-        assert(lf.trows@ =~= trows@);
-    }
-    // the value of each element is the matrix of its label
-    for x in 0..nx
-        invariant
-            nx == b.md.nx,
-            lf.ival.len() == nx,
-            b.lay.elab.len() == nx,
-            forall|x2: int| 0 <= x2 < x ==> #[trigger] lf.ival[x2] as int == b.lay.lab(x2) + 1,
-    {
-        if lf.ival[x] as usize != b.lay.elab[x] as usize + 1 {
-            return (false, rep);
-        }
-    }
-    // the group
-    let mut gc = GroupCheckSel::new(b.md.ng);
-    let mut g: usize = 0;
-    let mut n_ok: usize = 0;
-    while g < b.md.ng
-        invariant
-            build_ok(&ip, &b),
-            gc.good(&ip, &b, lf.trows@, lf.ival@, sel@),
-            lf.trows.len() == 81,
-            lf.ival.len() == b.md.nx,
-            nk < 0x100_0000,
-            n_ok <= g,
-        decreases b.md.ng - g,
-    {
-        if g >= gp.len() {
-            return (false, rep);
-        }
-        let p = gp[g];
-        if p >= st.syms.len() || p >= st.pinvs.len() {
-            return (false, rep);
-        }
-        let pi = &st.pinvs[p];
-        if pi.len() != 512 {
-            return (false, rep);
-        }
-        // the inverse permutation of the labels, and the rows that the selected rows come from
-        let mut pinv: Vec<u16> = Vec::new();
-        let mut wit: Vec<usize> = Vec::new();
-        for m in 0..511usize
-            invariant
-                pi.len() == 512,
-                nk < 0x100_0000,
-                pinv.len() == m,
-                wit.len() == m,
-        {
-            let w = pi[m + 1];
-            if w == 0 || w >= 512 {
-                return (false, rep);
-            }
-            pinv.push(w - 1);
-            wit.push(nk + (w as usize - 1));
-        }
-        wit.push(nk + 511);
-        wit.push(nk + 512);
-        wit.push(nk + 513);
-        let w = &st.syms[p];
-        if gc.check(&ip, &b, &lf.trows, &lf.ival, &sel, g, p, &pinv, &wit, 9, &w.prow, &w.bs, &w.cs, w.sw) {
-            n_ok = n_ok + 1;
-        }
-        g = g + 1;
-    }
-    rep.n_wit = b.md.ng;
-    rep.n_ok = n_ok;
-    if !gc.all() {
-        return (false, rep);
-    }
-    rep.stage = 3;
+    let mut lf = lf0;
     let ghost ts = trows@;
     let ghost ival = lf.ival@;
-    let ghost rv = rows_view(rows@);
-    let ghost cv = caps_view(caps@);
-    proof {
-        assert(lf.kern.tg.ts@ == ts);
-        assert(ival0(&b, ival));
-    }
     // the search
     if nt >= 2 && split > 0 && split < b.md.r {
         let ghost bg = b;
@@ -1056,10 +1119,7 @@ pub fn box_prove(
         rep.st = sts;
         proof {
             if ok {
-                assert forall|g2: int| 0 <= g2 < bg.md.ng implies #[trigger] g_good_sel(&ip, &bg, ts, ival, sel0(rv.len() as int), g2) by {
-                    assert(gc.ok[g2]);
-                }
-                lemma_box(&ip, &bg, ts, ival, rv, cv, r1 as int, r2 as int, r3 as int);
+                assert(all_refuted(bg.md, ts, ival));
             }
         }
         (ok, rep)
@@ -1078,10 +1138,7 @@ pub fn box_prove(
         };
         proof {
             if ok {
-                assert forall|g2: int| 0 <= g2 < b.md.ng implies #[trigger] g_good_sel(&ip, &b, ts, ival, sel0(rv.len() as int), g2) by {
-                    assert(gc.ok[g2]);
-                }
-                lemma_box(&ip, &b, ts, ival, rv, cv, r1 as int, r2 as int, r3 as int);
+                assert(all_refuted(b.md, ts, ival));
             }
         }
         (ok, rep)
