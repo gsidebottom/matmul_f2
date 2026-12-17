@@ -5,6 +5,8 @@
 %   matmul/r22/tomar_port_2026-12-08/verus_ckern/runs/mm2/run.sh
 % Written 2026-12-15 from the records of the repository at commit 2637d10 and
 % from the runs of that day (runs/mm2 and runs/mm223 of verus_ckern).
+% Revised 2026-12-16: the schemes of sec:ex223 come from the verified driver of
+% commit b30c312 (verus_ckern/runs/mm223_schemes), with a check proved in Verus.
 % The prose follows the writing rules of Simplified Technical English
 % (ASD-STE100): sentences of 25 words at most, six sentences at most in a
 % paragraph, the active voice, simple tenses, lists for complex text, one name
@@ -1421,16 +1423,34 @@ scheme with 10 terms or fewer.
 
 \paragraph{Eleven terms are enough.} For $R = 11$ the entry point does
 not return PROVED, and this is correct: 522 of the 4,457,400 multisets
-have a scheme. Thus the rank of $\mm223$ over $\FF$ is 11. This agrees
+have a scheme. The next two paragraphs show one of them, and a check of
+each in Verus. Thus the rank of $\mm223$ over $\FF$ is 11. This agrees
 with the result of Hopcroft and Kerr for this shape~\cite{hopcroft}.
 
-\paragraph{A scheme with 11 terms.} The verified search finds a scheme
-for 522 multisets, but its driver does not print the schemes. The
-program \ipenum{}, which is not verified, lists the same multisets and
-finds a scheme for the same 522. With the option
-\code{-{}-schemes-out}, it prints the first 100 schemes.
-Table~\ref{tab:mm223scheme} shows the first one. A script multiplied
-matrices with each of the 100 schemes, and each product was correct
+\paragraph{A scheme with 11 terms.} Commit b30c312 of the
+repository~\cite{matmulf2} has a later version of the verified program.
+This version also writes the schemes that the search finds. When the
+kernel finds a scheme, the leaf keeps the second and third factors of
+the kernel. The first factors are the matrices of the labels. With the
+option \code{-{}-schemes-out}, the driver writes the first 100 schemes in
+the order of the search. Table~\ref{tab:mm223scheme} shows the first one.
+
+\paragraph{A check of each scheme in Verus.} Before the driver writes a
+scheme, it gives the terms to the new verified function
+\code{check\_scheme}. The function reads only the terms, so it does not
+trust the kernel, the leaf or the driver. It tries each of the 512
+functionals $X$, and it keeps those with $X(e) = 0$ for each vector $e$
+of $E$. For each kept $X$, it compares $T(X)$ with the sum of the
+matrices $b_t\,c_t^{\mathsf T}$ over the terms with $X(a_t) = 1$. Verus
+proves that a scheme that passes is a scheme of the quotient by $E$,
+with no zero factor and no first factor in $E$. All 100 schemes passed,
+and all 522 passed in a second run.
+
+\paragraph{The same schemes without verification.} The program
+\ipenum{}, which is not verified, finds a scheme for the same 522
+multisets. Its first 100 schemes are the same as those of the verified
+driver, in the same order. A script also multiplied matrices with each
+of the 100 schemes, and each product was correct
 (Appendix~\ref{app:run}).
 
 \begin{table}[H]
@@ -1454,7 +1474,8 @@ Term $t$ & $a_t$ & $b_t$ & $c_t$ & The product $m_t$ & Entries that get $m_t$ \\
 \bottomrule
 \end{tabular}
 \caption{A scheme with 11 terms for the product of a $2\times 2$ and a
-$2\times 3$ matrix over $\FF$. The columns $a_t$, $b_t$ and $c_t$ give
+$2\times 3$ matrix over $\FF$. The verified driver wrote it, and
+\code{check\_scheme} accepted it. The columns $a_t$, $b_t$ and $c_t$ give
 the three factors as numbers, as in Table~\ref{tab:strassen}. The scheme
 gives $z_{00} = m_1 + m_3$, $z_{01} = m_4 + m_9 + m_{10} + m_{11}$,
 $z_{02} = m_2 + m_9 + m_{10} + m_{11}$, $z_{10} = m_5 + m_7$,
@@ -1463,12 +1484,16 @@ $z_{11} = m_4 + m_8 + m_9 + m_{10}$ and $z_{12} = m_6 + m_9$.}
 \end{table}
 
 \paragraph{What is proved here.} Each result PROVED is the statement
-of Listing~\ref{lst:ipproved} for one IP file. Two steps are not in
-Verus. The first is the fact that the quotient by this $E$ is
-$\mm223$. The second is the argument about the zero terms.
+of Listing~\ref{lst:ipproved} for one IP file. Each scheme that the
+later version writes passes \code{check\_scheme}, whose contract Verus
+proves. Two steps are not in Verus. The first is the fact that the
+quotient by this $E$ is $\mm223$. The second is the argument about the
+zero terms.
 
-This example used the verified program as it is. The only new things
-are 11 small IP files and one option for the vectors of $E$.
+The runs of Table~\ref{tab:mm223} used the verified program as it is.
+The only new things are 11 small IP files and one option for the
+vectors of $E$. The schemes need the later version, with the option
+\code{-{}-schemes-out} and the new function \code{check\_scheme}.
 
 \section{How much of Tomar's result the verified program proves}
 \label{sec:howmuch}
@@ -1881,7 +1906,7 @@ Two more limits stay when both premises are proved:
 \bibitem{matmulf2}
 G. Sidebottom.
 \newblock matmul\_f2: tools for bounds on the rank of matrix multiplication over $\FF$.
-\newblock \url{https://github.com/gsidebottom/matmul_f2}, commit 2637d10 and the examples of this note, December 2026.
+\newblock \url{https://github.com/gsidebottom/matmul_f2}, commit 2637d10 and the examples of this note; commit b30c312 for the schemes of Section~\ref{sec:ex223}, December 2026.
 \newblock The verified program is in \path{matmul/r22/tomar_port_2026-12-08/verus_ckern}.
 
 \bibitem{laderman}
@@ -1986,11 +2011,18 @@ The script \path{doc/verus_rank23_specs.py} counts the definitions that
 a statement uses (Section~\ref{sec:verus}). Run it at the top of the
 repository. With \code{-{}-rev 21d4e2f} it reads the crate of this note.
 
-The record \path{doc/verus_rank23_scheme223.txt} holds the commands
-that printed the schemes of Table~\ref{tab:mm223scheme}, and the 100
-schemes. The script \path{doc/verus_rank23_scheme223.py} checks each of
-them: for every pair of matrices, the scheme must give their product. It
-also prints Table~\ref{tab:mm223scheme}.
+Table~\ref{tab:mm223scheme} comes from the later version of the crate,
+at commit b30c312. There, the script \path{runs/mm223_schemes/run.sh}
+writes the 100 schemes of the verified driver to
+\path{runs/mm223_schemes/r11_schemes.txt}. It also compares them with
+the record of \ipenum{}, and it runs controls of the check. Its record is
+\path{runs/mm223_schemes/run.log}.
+
+The record \path{doc/verus_rank23_scheme223.txt} holds the 100 schemes
+that \ipenum{} printed, and its commands. The script
+\path{doc/verus_rank23_scheme223.py} checks the schemes of either
+record: for every pair of matrices, the scheme must give their product.
+It also prints Table~\ref{tab:mm223scheme}.
 
 \section{The statement of the rank bound in Verus}
 \label{app:defs}

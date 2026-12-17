@@ -15,6 +15,32 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE PAPER, SECTION 5.4: THE SCHEME WITH 11 TERMS FOR <2,2,3> FROM
+  THE VERIFIED DRIVER (2026-12-16, 23:05 to 23:21; the session forked
+  from the matmul_f2 session)**: Greg (23:04): "Yes, commit, push, and
+  update Section 5.4"; b30c312 pushed (2cfde04..b30c312).
+  doc/verus_rank23.tex: "A scheme with 11 terms" now says that commit
+  b30c312 has a later version of the verified program that writes the
+  schemes (the leaf keeps the kernel's factors; --schemes-out writes the
+  first 100). NEW PARAGRAPH "A check of each scheme in Verus":
+  check_scheme reads only the terms, tries the 512 functionals, keeps
+  those that are zero on E and compares T(X) with the sum of the terms;
+  Verus proves that a scheme that passes is a scheme of the quotient by
+  E with no zero factor and no first factor in E; all 100 passed, and
+  all 522 in a second run. NEW PARAGRAPH "The same schemes without
+  verification": ipenum finds the same 522, its first 100 schemes are
+  the same in the same order, and the script that multiplies matrices
+  passes them. Table 13's caption: the verified driver wrote the scheme
+  and check_scheme accepted it. "What is proved here": the contract of
+  check_scheme; the runs of Table 12 used the program as it was, the
+  schemes need the later version. Appendix A: runs/mm223_schemes/run.sh
+  and its record; doc/verus_rank23_scheme223.txt stays as ipenum's
+  record, the independent comparison. Reference [1]: commit b30c312 for
+  the schemes of Section 5.4. The rest of the paper still describes the
+  crate at 21d4e2f (923 items). Build: 27 pages, xdvipdfmx, no overfull
+  line, no undefined reference; the STE check flags no new paragraph.
+  Greg (23:21): "Yes, commit and push the paper".
+
 - **THE VERIFIED DRIVER WRITES THE SCHEMES THAT IT FINDS (2026-12-16,
   22:20 to 22:50; a session forked from the matmul_f2 session)**: Greg:
   "Make the verified driver print the schemes it finds". Before, the
