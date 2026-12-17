@@ -15,6 +15,33 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE PAPER, STAGES R1 AND R2 OF PREMISE 1 (2026-12-16, 23:25 to
+  23:32; 2026-12-17, 08:06 to 08:12; the session forked from the
+  matmul_f2 session)**: Greg (2026-12-16): "Bring stages R1 and R2 into
+  the paper; will that turn more boxes green in figure 2?". Answer: no
+  box turns fully green; the reduction box needs stages R3 to R6, and
+  parts 0 and 1 turn green when the run of stage R5 ends and R6 joins
+  it. doc/verus_rank23.tex: NEW SECTION 9 "The first steps of premise 1
+  in Verus" (sec:raise), from commit 32fa979 (1,014 items; quot.rs and
+  raise.rs unchanged since): 9.1 stage R1, Listing 4 (kills_all,
+  decomp_mod, avoid, nz_pairs, lb_ok; the tokens equal the source) and
+  the five facts that Verus proves (both directions between a scheme of
+  the quotient and a decomposition, Lemma 2.1, padding, transport); 9.2
+  stage R2, the five premises of theorem_raise, its proof in five steps,
+  raise_prove at run time, Listing 5, Table 18 (classes 150 and 406
+  raised, <2,2,3> raised to 11 with no premise, R 11 not raised) and the
+  six planted bugs; 9.3 what the two stages change (the route; <2,2,3>:
+  both sides of rank 11 in Verus, in two runs; the next stages). Figure
+  2: a green part "Stage R2, in Verus" inside the orange reduction box,
+  and the caption says so. Short updates: the abstract, Table 1, Section
+  5.4 ("What is proved here"), Table 14, "What is open" (now Section
+  10), Appendix A (runs/raise and its controls), the table of names
+  (kill, bound) and reference [1] (commit 32fa979). Build: 30 pages,
+  xdvipdfmx, no overfull line, no undefined reference; the STE check
+  flags only the comments in the two new listings; a fresh build equals
+  the committed PDF but for the date in the /ID. Greg (2026-12-17,
+  08:06): "Yes, commit and push, then bring in R3 and R4".
+
 - **THE PAPER, SECTION 5.4: THE SCHEME WITH 11 TERMS FOR <2,2,3> FROM
   THE VERIFIED DRIVER (2026-12-16, 23:05 to 23:21; the session forked
   from the matmul_f2 session)**: Greg (23:04): "Yes, commit, push, and

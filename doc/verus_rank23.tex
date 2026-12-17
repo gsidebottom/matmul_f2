@@ -7,6 +7,8 @@
 % from the runs of that day (runs/mm2 and runs/mm223 of verus_ckern).
 % Revised 2026-12-16: the schemes of sec:ex223 come from the verified driver of
 % commit b30c312 (verus_ckern/runs/mm223_schemes), with a check proved in Verus.
+% Revised 2026-12-16: sec:raise brings in stages R1 and R2 of premise 1 (commit 32fa979);
+% fig:route shows stage R2 as a green part of the reduction.
 % The prose follows the writing rules of Simplified Technical English
 % (ASD-STE100): sentences of 25 words at most, six sentences at most in a
 % paragraph, the active voice, simple tenses, lists for complex text, one name
@@ -56,15 +58,16 @@
   alsoletter={0123456789},
   morekeywords=[1]{pub,fn,let,mut,struct,impl,use,const,as,mod,crate,self,Self,true,false,
     open,closed,spec,proof,exec,ghost,tracked},
-  morekeywords=[2]{if,else,return,while,for,in,match,loop,break,continue},
+  morekeywords=[2]{if,else,return,while,for,in,match,matches,loop,break,continue},
   morekeywords=[3]{requires,ensures,decreases,invariant,forall,exists,choose,assert,by,implies,
     old,final},
-  morekeywords=[4]{u8,u16,u32,u64,usize,i64,int,nat,bool,Seq,Set,Vec,spec_fn,IpFile,IpBuilt,
-    IpReport},
+  morekeywords=[4]{u8,u16,u32,u64,usize,i64,int,nat,bool,Seq,Set,Vec,Option,spec_fn,IpFile,
+    IpBuilt,IpReport},
   morekeywords=[5]{bit,build_ok,contains,decomp_of,eseq,has_completion,inst_of,ip_prove,
     ip_proved,ip_proved_with,is_decomp32,is_mm3,is_quot,kills,len,lfeasible,mm3_row,
     nonzero_terms,nparts,outer_slices_zero,qval,rank_ge_23,rank_le,reduction,refuted,solve,
-    sterm,target_ok,theorem_rank_ge_23,trow,tsum,unit16},
+    sterm,target_ok,theorem_rank_ge_23,trow,tsum,unit16,avoid,decomp_mod,dot,fterm,kills_all,
+    labels_cover,lb_ok,nz_pairs,raise_prove,row_space,slice_nonzero,span_list,theorem_raise,tx},
   morecomment=[l]{//},
   morestring=[b]",
   moredelim=[s][\color{lattr}]{\#[}{]},
@@ -176,7 +179,9 @@ with 6,204,899,021 leaves in all. They are 93\% of the instances that our
 searches give to the completion search. The program does not prove the two
 searches at rank 22, and it does not prove the mathematics that joins the
 parts. A theorem in Verus names these two parts as open premises and
-proves the rank bound from them.
+proves the rank bound from them. A later version proves the first step
+of that mathematics, the bound of a class from the result of its
+enumeration.
 
 The 88 proofs took 162.3 CPU-hours on one desktop machine. That is 0.8\%
 more than the same searches without verification. Verus proves the 923
@@ -212,7 +217,9 @@ What does the verified code do?
  & \ref{sec:code} \\[3pt]
 How much of Tomar's result does it prove again?
  & The result of all 88 enumerations of his class raises. It does not
-   prove the searches at rank 22 and the reduction to these searches.
+   prove the searches at rank 22 and the reduction to these searches. A
+   later version proves one step of the reduction, the raise of a class
+   (Section~\ref{sec:raise}).
  & \ref{sec:howmuch} \\[3pt]
 Which Verus theorems join the mathematics to the code?
  & A chain of 14 statements, from the rank bound down to one call of the
@@ -469,9 +476,10 @@ does not need the proof of his Theorem~5.1.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[node distance=5mm and 6mm]
-\node[obox, text width=12.97cm] (red) {\textbf{The reduction} (premise 1, open in Verus)\\
-  Each scheme with 22 terms or fewer gives a completion of an instance of one of the five parts.\\
-  It holds the table of 496 classes, the capacities and the cases I, I$'$ and II.};
+\node[obox, text width=12.97cm, align=left] (red) {\parbox{9.0cm}{\centering\textbf{The reduction} (premise 1, open in Verus)\\
+  Each scheme with 22 terms or fewer gives a completion of an instance of one of the five parts.
+  It holds the table of 496 classes, the capacities and the cases I, I$'$ and II.}};
+\node[vbox, anchor=east, text width=3.2cm, font=\footnotesize] (r2) at ($(red.east)+(-1.5mm,0)$) {\textbf{Stage R2, in Verus}\\ the raise of a class from its IP (Section~\ref{sec:raise})};
 \node[obox, below=8mm of red.south west, anchor=north west, text width=2.9cm] (p0) {\textbf{Part 0}\\ rank 22, case II\\ 470,028,396 sets\\ \admis{} + \ckern{}};
 \node[obox, right=3mm of p0, text width=2.5cm] (p1) {\textbf{Part 1}\\ cases I and I$'$\\ 149,899 sets\\ \admis{} + \ckern{}};
 \node[vbox, right=3mm of p1, text width=1.75cm] (p2) {\textbf{Part 2}\\ the point\\ 1 IP};
@@ -492,8 +500,10 @@ does not need the proof of his Theorem~5.1.
 \draw[arr, dashed] (p1.south) -- (p1.south |- ker.north);
 \end{tikzpicture}
 \caption{The route and the verified code. Green: proved by the Rust
-code verified with Verus, for each of the 88 IPs. Orange: not proved in
-Verus. The dashed arrows show that parts 0 and 1 ran with \ckern{}, the
+code verified with Verus, for each of the 88 IPs; in the reduction,
+stage R2 of a later version (Section~\ref{sec:raise}). Orange: not
+proved in Verus. The dashed arrows show that parts 0 and 1 ran with
+\ckern{}, the
 program that the verified kernel copies. The verified kernel gives the
 same answers and node counts as \ckern{} on each test
 (Section~\ref{sec:kernel}).}
@@ -1488,7 +1498,8 @@ of Listing~\ref{lst:ipproved} for one IP file. Each scheme that the
 later version writes passes \code{check\_scheme}, whose contract Verus
 proves. Two steps are not in Verus. The first is the fact that the
 quotient by this $E$ is $\mm223$. The second is the argument about the
-zero terms.
+zero terms. Stage R2 of Section~\ref{sec:raise} puts most of the second
+step into Verus.
 
 The runs of Table~\ref{tab:mm223} used the verified program as it is.
 The only new things are 11 small IP files and one option for the
@@ -1513,7 +1524,8 @@ The reduction: the table of classes, the capacities, the three cases,
   23 class raises by monotonicity
  & proved in Lean, for his route
  & taken as given
- & premise 1: open \\[3pt]
+ & premise 1: open; stage R2 proves the raise of a class from its IP
+   (Section~\ref{sec:raise}) \\[3pt]
 The search at rank 22: cases I, I$'$ and II
  & a search with certificates that Lean verifies
  & \admis{} and \ckern{}; his counts in cases I and I$'$; in case II,
@@ -1868,6 +1880,242 @@ A different method changes a known scheme step by step. The flip
 graph of Kauers and Moosbauer~\cite{kauers} is such a method. The
 repository has no search of this kind yet.
 
+\section{The first steps of premise 1 in Verus}
+\label{sec:raise}
+
+Premise 1 holds the mathematics that joins the parts of the route
+(Section~\ref{sec:route}). A later version of the verified program, at
+commit 32fa979 of the repository~\cite{matmulf2}, proves its first two
+stages. Stage R1 states the quotients and their bounds in Verus. Stage
+R2 proves a class raise, which gives the bound of a class from the
+theorem of its IP. Verus proves the 1,014 items of that version. The version of
+Section~\ref{sec:ex223} has the two new files without a change.
+
+\subsection{Stage R1: quotients and bounds}
+
+The file \code{quot.rs} gives a subspace $S$ as the list of its nonzero
+elements. A functional $X$ \emph{kills} $S$ when $X(s) = 0$ for each
+element $s$ of $S$. Listing~\ref{lst:quot} has the two main
+definitions:
+\begin{itemize}
+\item \code{decomp\_mod}: the terms are a scheme of the quotient by $S$.
+  For each $X$ that kills $S$, $T(X)$ is the sum of the matrices
+  $b_t\,c_t^{\mathsf T}$ over the terms with $X(a_t) = 1$.
+\item \code{lb\_ok}: the quotient by $S$ has the \emph{bound} $l$. Each
+  scheme of the quotient has $l$ terms or more when its first factors
+  are outside $S$ and its other factors are not zero. Tomar writes this
+  as $R(S) \ge l$.
+\end{itemize}
+
+\begin{listing}[H]
+\begin{Code}
+/// The functional X kills every vector of s (so every vector of their span).
+pub open spec fn kills_all(s: Seq<u16>, xx: u16) -> bool {
+    forall|j: int| 0 <= j < s.len() ==> !dot(#[trigger] s[j], xx)
+}
+
+/// (a, b, c) with r terms is a decomposition of the target ts modulo the subspace with
+/// the nonzero elements s: T(X) is the sum of the terms with dot(a_t, X) = 1, for every
+/// functional X that kills s.
+pub open spec fn decomp_mod(ts: Seq<u16>, s: Seq<u16>, a: Seq<u16>, b: Seq<u16>,
+        c: Seq<u16>, r: int) -> bool {
+    &&& ts.len() == 81
+    &&& 0 <= r
+    &&& r <= a.len()
+    &&& r <= b.len()
+    &&& r <= c.len()
+    &&& forall|xx: u16, y: int| kills_all(s, xx) && 0 <= y < 9 ==>
+            #[trigger] tx(ts, xx, y) == tsum(fterm(a, b, c, xx, y), 0, r)
+}
+
+/// The first factors a[0..r) avoid the list s: nonzero 9-bit vectors that are not in s.
+pub open spec fn avoid(s: Seq<u16>, a: Seq<u16>, r: int) -> bool {
+    forall|t: int| 0 <= t < r ==> 1 <= #[trigger] a[t] < 512 && !s.contains(a[t])
+}
+
+/// The second and third factors of the r terms are nonzero 9-bit vectors.
+pub open spec fn nz_pairs(b: Seq<u16>, c: Seq<u16>, r: int) -> bool {
+    forall|t: int| 0 <= t < r ==> 1 <= #[trigger] b[t] < 512 && 1 <= c[t] < 512
+}
+
+/// The bound l of the subspace with the nonzero elements s (Tomar's R(S) >= l).
+pub open spec fn lb_ok(ts: Seq<u16>, s: Seq<u16>, l: int) -> bool {
+    forall|a: Seq<u16>, b: Seq<u16>, c: Seq<u16>, r: int|
+        #[trigger] decomp_mod(ts, s, a, b, c, r) && avoid(s, a, r) && nz_pairs(b, c, r)
+            ==> r >= l
+}
+\end{Code}
+\caption{The quotient and its bound in Verus (\code{quot.rs}; the line
+breaks are changed, and a comment is shortened). \code{dot(a, xx)} is
+$X(a)$, and \code{tx(ts, xx, y)} is row $y$ of $T(X)$.
+\code{tsum(fterm(a, b, c, xx, y), 0, r)} is row $y$ of the sum of the
+matrices $b_t\,c_t^{\mathsf T}$ over the terms with $X(a_t) = 1$.}
+\label{lst:quot}
+\end{listing}
+
+Verus proves these facts about the two definitions:
+\begin{itemize}
+\item \emph{The tensor itself} (\code{lemma\_mod\_of\_decomp} and
+  \code{lemma\_decomp\_of\_mod}). With $S$ empty, a scheme of the
+  quotient is a scheme of the tensor.
+\item \emph{Lemma cap}, Tomar's Lemma~2.1 (\code{lemma\_cap}). Remove
+  the terms whose first factor is in a larger subspace $U$. The other
+  terms are a scheme of the quotient by $U$. So when $U$ has the bound
+  $l$, a scheme with $r$ terms has a maximum of $r - l$ first factors in
+  $U$.
+\item \emph{Padding} (\code{lemma\_pad}). A scheme of the quotient with
+  $r \ge 1$ terms and no zero factor gives one with $n$ terms, for each
+  $n \ge r$. The term $a \otimes b \otimes c$ becomes
+  $a \otimes b \otimes c' + a \otimes b \otimes (c + c')$.
+\item \emph{The quotient target} (\code{lemma\_quotient\_mod}). A scheme
+  of the quotient by $E$ gives a scheme of the target of the IP search,
+  with the images of the first factors.
+\item \emph{Transport}, Tomar's Section~2.2 (\code{lemma\_transport} and
+  \code{lemma\_lb\_transport}). A symmetry of the tensor maps a scheme
+  of the quotient by $S$ to a scheme of the quotient by the image of
+  $S$. So a bound of one subspace holds for each subspace of its class.
+\end{itemize}
+
+\subsection{Stage R2: the raise of a class}
+
+The file \code{raise.rs} proves the class raise of
+Section~\ref{sec:route} in Verus. Its theorem, \code{theorem\_raise},
+takes $\mm333$, an IP for a subspace $E$ with $R$ terms, the vectors of
+its labels and vectors that span $E$ (Listing~\ref{lst:raise}). It has
+five premises:
+\begin{enumerate}
+\item \code{ip\_proved}: the theorem of the IP holds
+  (Listing~\ref{lst:ipproved}).
+\item \code{span\_list}: the list \code{elist} holds the nonzero
+  elements of $E$.
+\item \code{labels\_cover}: each vector outside $E$ is in the coset of a
+  label.
+\item \code{slice\_nonzero}: some $X$ kills $E$, and $T(X)$ is not zero.
+\item The subspace of each row has the bound $R$ minus the capacity of
+  the row. This subspace holds $E$ and the cosets of the labels of the
+  row.
+\end{enumerate}
+The theorem then gives $E$ the bound $R + 1$.
+
+The proof follows Tomar's argument in five steps:
+\begin{enumerate}
+\item Take a scheme of the quotient by $E$ with $r \le R$ terms, first
+  factors outside $E$ and no zero factor. Premise~4 gives $r \ge 1$,
+  and padding gives a scheme with $R$ terms.
+\item Each first factor gets the label of its coset, by premise~3.
+\item The numbers of terms of the labels are a solution of the IP. For
+  each row, lemma cap and premise~5 limit these terms to the capacity of
+  the row.
+\item The quotient target turns the scheme into a completion of the
+  instance of this solution.
+\item Premise~1 says that no such instance has a completion. Thus each
+  such scheme has $R + 1$ terms or more.
+\end{enumerate}
+
+\paragraph{At run time.} The function \code{raise\_prove} runs the entry
+point \code{ip\_prove}. Then it tests premises 2 to 4 with the verified
+checks \code{span\_exec}, \code{cover\_exec} and \code{nonzero\_exec}.
+When all of them pass, it returns \code{elist}. Its contract then gives
+$E$ the bound $R + 1$ when the rows have their bounds
+(Listing~\ref{lst:raise}). These bounds stay a premise. They are bounds
+of classes of higher dimension, from the table of Rudich and Rousseau or
+from other raises.
+
+\begin{listing}[H]
+\begin{Code}
+pub proof fn theorem_raise(ts: Seq<u16>, ip: &IpFile, vecs: Seq<u32>, e: Seq<u16>,
+        elist: Seq<u16>)
+    requires
+        is_mm3(ts),
+        ip_proved(ip, vecs, e),
+        span_list(e, elist),
+        labels_cover(e, elist, vecs, ip.nl as int),
+        slice_nonzero(ts, elist),
+        forall|i: int| 0 <= i < ip.rows.len() ==>
+            lb_ok(ts, #[trigger] row_space(ip, e, vecs, elist, i),
+                ip.r as int - ip.caps[i] as int),
+    ensures
+        lb_ok(ts, elist, ip.r as int + 1),
+
+pub fn raise_prove(ip: &IpFile, order: &Vec<usize>, vecs: &Vec<u32>, e: &Vec<u16>, ...)
+    -> (res: (Option<Vec<u16>>, IpReport))
+    ensures
+        res.0 matches Some(elist) ==> forall|ts: Seq<u16>|
+            #[trigger] is_mm3(ts) && (forall|i: int| 0 <= i < ip.rows.len() ==>
+                lb_ok(ts, #[trigger] row_space(ip, e@, vecs@, elist@, i),
+                    ip.r as int - ip.caps[i] as int))
+            ==> lb_ok(ts, elist@, ip.r as int + 1),
+\end{Code}
+\caption{The raise of a class in Verus (\code{raise.rs}; the line
+breaks are changed, the comments are left out, and ``\code{...}'' stands
+for eight more inputs, as in Listing~\ref{lst:ipproved}).
+\code{row\_space} is the subspace of row \code{i}: $E$ and the cosets
+of the labels of the row. \code{ip.caps[i]} is the capacity of the
+row.}
+\label{lst:raise}
+\end{listing}
+
+\paragraph{Runs.} Table~\ref{tab:raise} gives four runs of
+\code{raise\_prove}. For classes 150 and 406, it gives the bounds of
+Tomar's table, when the rows have their bounds. For $\mm223$, the IP has
+no rows, so the bound 11 needs no premise.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+IP & Dimension of $E$ & $R$ & Rows & Result \\
+\midrule
+Class 150 & 5 & 16 & 65 & RAISED to 17 \\
+Class 406 & 4 & 18 & 372 & RAISED to 19 \\
+$\mm223$ & 5 & 10 & 0 & RAISED to 11 \\
+$\mm223$ & 5 & 11 & 0 & not raised \\
+\bottomrule
+\end{tabular}
+\caption{The runs of \code{raise\_prove} (\code{runs/raise}; 4
+threads, 5 seconds in all). RAISED to $R + 1$: $E$ has the bound $R + 1$
+when each row has its bound. For $\mm223$ with $R = 11$, the theorem of
+the IP fails, because 522 multisets have a scheme
+(Section~\ref{sec:ex223}).}
+\label{tab:raise}
+\end{table}
+
+\paragraph{Planted bugs.} Six planted changes each make Verus fail:
+\begin{itemize}
+\item the theorem without the nonzero slice;
+\item the subspace of a row without the elements of $E$;
+\item \code{labels\_cover} without the equation of the coset;
+\item \code{span\_exec} that keeps the zero combination;
+\item \code{nonzero\_exec} that accepts a zero slice;
+\item \code{raise\_prove} without the theorem of the IP.
+\end{itemize}
+
+\subsection{What the two stages change}
+
+\paragraph{For the route.} For each IP of the route,
+\code{raise\_prove} can now give the bound of its class from its result
+and the bounds of its rows. In stage R2 it ran on two classes. Stage R3
+proves the bounds of the rows in order of dimension, from the table of
+Rudich and Rousseau. Thus premise 1 stays open after stage R2.
+Figure~\ref{fig:route} shows stage R2 as a green part of the reduction,
+and parts 0 and 1 stay orange.
+
+\paragraph{For $\mm223$.} The run with $R = 10$ gives the bound 11 with
+no premise. Each scheme of the quotient by $E$ with first factors
+outside $E$ and no zero factor has 11 terms or more. The schemes of
+Section~\ref{sec:ex223} pass \code{check\_scheme}, so Verus also proves
+that 11 terms are enough. Thus both sides of the rank 11 are in Verus,
+in two runs. Two steps stay outside: the quotient by this $E$ is
+$\mm223$, and a term with a zero factor can be removed.
+
+\paragraph{The next stages.} The repository has stages R3 and R4 too,
+at commit a6e37ab. Stage R3 runs the raises in order, from the bounds of
+the table of Rudich and Rousseau. Stage R4 proves the rank bound from
+these bounds, with premises on Tomar's types and on the search at rank
+22. Stage R5, a verified search at rank 22, runs now. This note does
+not describe these stages.
+
 \section{What is open}
 \label{sec:open}
 
@@ -1881,7 +2129,8 @@ The rank bound in Verus has two open premises
   \begin{itemize}
   \item The mathematics: the table of classes with its bounds, the
     capacities and the three cases. Tomar's Lean proof has this
-    mathematics for his route.
+    mathematics for his route. Section~\ref{sec:raise} proves its first
+    step in Verus, the raise of a class, and names the next stages.
   \item The lists: \admis{} lists each set of first factors that
     respects the capacities, and each IP file is the right IP. A proof
     for \admis{} needs a verified copy of it, as the IP search is a
@@ -1906,7 +2155,7 @@ Two more limits stay when both premises are proved:
 \bibitem{matmulf2}
 G. Sidebottom.
 \newblock matmul\_f2: tools for bounds on the rank of matrix multiplication over $\FF$.
-\newblock \url{https://github.com/gsidebottom/matmul_f2}, commit 2637d10 and the examples of this note; commit b30c312 for the schemes of Section~\ref{sec:ex223}, December 2026.
+\newblock \url{https://github.com/gsidebottom/matmul_f2}, commit 2637d10 and the examples of this note; commit 32fa979 for Section~\ref{sec:raise}; commit b30c312 for the schemes of Section~\ref{sec:ex223}, December 2026.
 \newblock The verified program is in \path{matmul/r22/tomar_port_2026-12-08/verus_ckern}.
 
 \bibitem{laderman}
@@ -2017,6 +2266,12 @@ writes the 100 schemes of the verified driver to
 \path{runs/mm223_schemes/r11_schemes.txt}. It also compares them with
 the record of \ipenum{}, and it runs controls of the check. Its record is
 \path{runs/mm223_schemes/run.log}.
+
+Section~\ref{sec:raise} comes from the later version at commit
+32fa979. There, the script \path{runs/raise/run.sh} runs the four raises
+of Table~\ref{tab:raise}, and \path{runs/raise/run.log} is its record.
+The script \path{runs/raise/controls.py} plants the six changes, and
+\path{runs/raise/controls.log} is its record.
 
 The record \path{doc/verus_rank23_scheme223.txt} holds the 100 schemes
 that \ipenum{} printed, and its commands. The script
@@ -2174,6 +2429,8 @@ instance & a target tensor and a list of first factors \\
 completion & second and third factors, each not zero, that make an instance a scheme \\
 $E$ & a subspace of the space of first factors; the quotient by $E$ reads first factors modulo $E$ \\
 label & a nonzero coset of $E$ \\
+kill & a functional $X$ kills a subspace $S$ when $X(s) = 0$ for each element $s$ of $S$ \\
+bound & $S$ has the bound $l$ when each scheme of the quotient by $S$ with first factors outside $S$ and no zero factor has $l$ terms or more; Tomar's $R(S) \ge l$ \\
 IP & integer program: the labels, the rows with their capacities, and the number $R$ of terms \\
 leaf & a solution of an IP that the search lists; one for each orbit of the group \\
 hard list & the leaves that the kernel did not refute within its first node limit \\
