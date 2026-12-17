@@ -766,6 +766,15 @@ pub struct IpLeaf {
     pub jset: Ghost<Set<Seq<int>>>,
     /// The rows of the kernel's target (stage 7: the check of the symmetries reads them).
     pub trows: Vec<u16>,
+    /// The schemes that the kernel found (ipenum_v --schemes-out), the first `keep` of them: scheme i is the leaf
+    /// found_set[i] as its elements, with the kernel's second and third factors found_b[i] and found_c[i] in the order
+    /// of the elements.  Data only: the driver checks each scheme with `check_scheme` (scheme.rs) before it writes
+    /// it.  (Three lists of the type of `hard`: with one list of triples, a proof in main_search.rs failed.)
+    pub found_set: Vec<Vec<u16>>,
+    pub found_b: Vec<Vec<u16>>,
+    pub found_c: Vec<Vec<u16>>,
+    /// The most schemes to keep (0, the default: none).
+    pub keep: usize,
 }
 
 /// s is in the hard list.
@@ -963,6 +972,10 @@ impl IpLeaf {
             jobs: Vec::new(),
             jset: Ghost(Set::empty()),
             trows,
+            found_set: Vec::new(),
+            found_b: Vec::new(),
+            found_c: Vec::new(),
+            keep: 0,
         };
         proof {
             reveal(IpLeaf::inv);
@@ -1065,6 +1078,10 @@ impl IpLeaf {
             jobs: Vec::new(),
             jset: Ghost(Set::empty()),
             trows: rows,
+            found_set: Vec::new(),
+            found_b: Vec::new(),
+            found_c: Vec::new(),
+            keep: 0,
         };
         proof {
             reveal(IpLeaf::inv);
@@ -1134,6 +1151,10 @@ impl IpLeaf {
             jobs: Vec::new(),
             jset: Ghost(Set::empty()),
             trows,
+            found_set: Vec::new(),
+            found_b: Vec::new(),
+            found_c: Vec::new(),
+            keep: 0,
         };
         proof {
             reveal(IpLeaf::inv);
@@ -1290,6 +1311,13 @@ impl IpLeaf {
         } else {
             if v == 3 {
                 self.n_sat = self.n_sat.wrapping_add(1);
+                if self.found_set.len() < self.keep {
+                    let sb = self.kern.sol_b.clone();
+                    let sc = self.kern.sol_c.clone();
+                    self.found_set.push(set.clone());
+                    self.found_b.push(sb);
+                    self.found_c.push(sc);
+                }
             } else {
                 self.n_abort = self.n_abort.wrapping_add(1);
             }

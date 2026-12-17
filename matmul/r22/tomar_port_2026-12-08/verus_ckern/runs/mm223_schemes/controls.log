@@ -1,0 +1,7 @@
+S1 check_scheme that tries only the functionals below 256: REJECTED; verification results:: 9 verified, 1 errors (partial verification with `--verify-*`); error: aborting due to 1 previous error
+S2 check_scheme without the test that a first factor is outside E: REJECTED; verification results:: 9 verified, 1 errors (partial verification with `--verify-*`); error: aborting due to 1 previous error
+S3 check_scheme without the test that a second factor is nonzero: REJECTED; verification results:: 9 verified, 1 errors (partial verification with `--verify-*`); error: aborting due to 1 previous error
+S4 check_scheme that compares only the rows y < 8: REJECTED; verification results:: 9 verified, 1 errors (partial verification with `--verify-*`); error: aborting due to 1 previous error
+S5 fsum_exec that leaves out the test of the second factor: REJECTED; verification results:: 9 verified, 1 errors (partial verification with `--verify-*`); error: aborting due to 1 previous error
+S6 kills_exec that skips the first vector of the list: REJECTED; verification results:: 9 verified, 1 errors (partial verification with `--verify-*`); error: aborting due to 1 previous error
+S7 check_scheme that claims R(E) <= r - 1 (no bound r) in place of no bound r + 1: REJECTED; verification results:: 9 verified, 1 errors (partial verification with `--verify-*`); error: aborting due to 1 previous error

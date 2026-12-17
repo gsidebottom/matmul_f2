@@ -1,0 +1,27 @@
+start 2026-12-16 22:44:04; driver 124c68997f54
+== 1. one thread, the first 100 schemes
+exit 0
+verified completion search on every solution: 4456878 refuted, 522 SATISFIABLE, 0 over the node limit; 142531 nodes; 4452948 with at most one node
+schemes: 522 found by the kernel; the first 100 in the order of the search written to the file, each checked by the verified check_scheme: 100 passed (a decomposition of <3,3,3> modulo E, its first factors outside E, its second and third factors nonzero), 0 FAILED; 0.003 s
+real 1.71
+user 0.78
+100 of 100 lines equal ipenum's record (100 lines) in n, the job, the number of terms, E and the terms
+100 of 100 schemes pass both checks (16 x 512 pairs modulo E, 16 x 64 pairs as <2,2,3>)
+== 2. all 522 schemes, on one thread and on four threads
+threads 1: exit 0; schemes: 522 found by the kernel; the first 522 in the order of the search written to the file, each checked by the verified check_scheme: 522 passed (a decomposition of <3,3,3> modulo E, its first factors outside E, its second and third factors nonzero), 0 FAILED; 0.013 s
+  522 of 522 schemes pass both checks (16 x 512 pairs modulo E, 16 x 64 pairs as <2,2,3>)
+threads 4: exit 0; schemes: 522 found by the kernel; the first 522 in the order of the search written to the file, each checked by the verified check_scheme: 522 passed (a decomposition of <3,3,3> modulo E, its first factors outside E, its second and third factors nonzero), 0 FAILED; 0.013 s
+  522 of 522 schemes pass both checks (16 x 512 pairs modulo E, 16 x 64 pairs as <2,2,3>)
+the two files have the same lines in the same order
+== 3. controls at run time (--spoil-scheme), four threads, all 522 schemes
+a: exit 4; 522 FAILED, 0 ok
+c: exit 4; 522 FAILED, 0 ok
+ein: exit 4; 522 FAILED, 0 ok
+b0: exit 4; 522 FAILED, 0 ok
+e: exit 0; 0 FAILED, 522 ok
+spoil_ein.txt: 522 of 522 schemes with 12 terms are still decompositions modulo E (16 x 512 pairs)
+spoil_b0.txt: 522 of 522 schemes with 12 terms are still decompositions modulo E (16 x 512 pairs)
+== 4. ten terms
+exit 0; verified completion search on every solution: 1961256 refuted, 0 SATISFIABLE, 0 over the node limit; 636 nodes; 1961238 with at most one node
+schemes: 0 found by the kernel; the first 0 in the order of ; the file has 0 lines
+DONE 2026-12-16 22:46:54

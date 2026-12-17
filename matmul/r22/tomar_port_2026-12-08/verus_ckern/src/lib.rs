@@ -61,3 +61,4 @@ pub mod reduce;
 pub mod reduce_run;
 pub mod main_search;
 pub mod box_run;
+pub mod scheme;

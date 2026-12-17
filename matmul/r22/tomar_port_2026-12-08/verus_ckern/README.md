@@ -1302,6 +1302,62 @@ verified function returns no counts.  The driver's line of counts then
 shows zeros and a wrong node count.  `runs/mm223/run.sh` takes the
 counts of such a run from the search without `--theorem`.
 
+### The verified driver writes the schemes that it finds (2026-12-16)
+
+Greg asked that the verified driver print the schemes that it finds.
+Before, the search of <2,2,3> with 11 terms counted 522 schemes, but
+only the unverified ipenum printed them (Table 13 of the paper).
+- **The leaf** (`src/ip_leaf.rs`).  When the kernel finds a scheme, the
+  leaf keeps the kernel's second and third factors, for the first
+  `keep` schemes (0 by default).  They are data: no statement of the
+  leaf uses them.  Three lists of the type of the hard list hold them.
+  A first version with one list of triples broke the proof of
+  `ip0_make` in `main_search.rs` in the wide build, with no change to
+  that file.
+
+- **The check** (`src/scheme.rs`).  `check_scheme(e, a, b, c)` reads
+  only the terms.  It returns the nonzero elements of the span of E
+  when, on each target that is <3,3,3>, the terms are a decomposition
+  modulo E (`decomp_mod`), the first factors are nonzero 9-bit vectors
+  outside E (`avoid`), and the second and third factors are nonzero
+  (`nz_pairs`).  Then `lb_ok(ts, elist, r + 1)` is false: R(E) <= r.
+  The check tries the 512 functionals of 9 bits.  A lemma says that
+  only the 9 low bits of a functional count.
+
+- **The driver** (`examples/ipenum_v.rs`).  `--schemes-out FILE` and
+  `--schemes-max N` (100 by default, as ipenum), without `--theorem`.
+  The first factors are the vectors of the labels.  Each line has the
+  form of ipenum's lines, with one verified check in place of ipenum's
+  two checks.  `--spoil-scheme K` is a control at run time.
+
+- **Verus**: 1,164 items in each build (1,154 before).  Seven planted
+  changes in `scheme.rs` are rejected (`runs/mm223_schemes/controls.py`
+  and `controls.log`).
+
+**Runs** (`runs/mm223_schemes`: `run.sh`, `run.log` and the 100 lines
+`r11_schemes.txt`).
+- On one thread, the 100 lines are equal to ipenum's 100 lines in
+  `doc/verus_rank23_scheme223.txt`: the same jobs, in the same order,
+  with the same 11 terms.  The counts are as before.
+
+- All 522 schemes pass the verified check, on one thread and on four
+  threads, with the same lines.  `doc/verus_rank23_scheme223.py` passes
+  all 522 too.
+
+- Controls at run time: a change of the first first factor or of the
+  first third factor, an added term whose first factor is in E, and an
+  added term with a zero second factor fail on all 522 schemes.  The
+  two added terms keep a decomposition modulo E, so only the tests of
+  the factors fail them.  A first factor plus a vector of E passes on
+  all 522: it is the same scheme modulo E.
+
+- With 10 terms the search finds no scheme.
+
+So the verified code gives both sides for <2,2,3>.  The raise of stage
+R2 proves R(E) >= 11 (`runs/raise`), and `check_scheme` proves
+R(E) <= 11 for each written scheme.  The two are separate runs, joined
+by their records.
+
 ## Premise 1, the reduction (started 2026-12-15)
 
 Greg: "Can you work on 'Not proved: premise 1 (the reduction)' from our

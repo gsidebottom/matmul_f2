@@ -39,8 +39,22 @@
 // of N takes the jobs t, t + N, ... instead (ip_theorem_threads).  --jobs-only stops after the jobs are made and
 // prints their number and the nodes of the top search and of the searches below the heavy jobs.
 //
+// With --schemes-out FILE (and --complete, without --theorem) the driver writes the schemes that the verified kernel
+// found, the first --schemes-max of them (100 by default, as ipenum) in the order of the search, one a line, in the
+// form of ipenum's --schemes-out: "SCHEME n job J terms R E e1,.. verified-check ok: a:b:c a:b:c ...", each factor as 9
+// characters (character 3r+s is bit 3r+s).  The leaf keeps the kernel's second and third factors when it finds a scheme
+// (IpLeaf::found_set, found_b, found_c); the first factors are the vectors of the labels.  Before it writes a scheme,
+// the driver gives its terms to the verified check_scheme (src/scheme.rs): Verus proves that a scheme that passes is a
+// decomposition of <3,3,3> modulo E with first factors outside E and nonzero second and third factors, so that E has no
+// bound R + 1.  On one thread the order, and so the lines, are the same in every run.  --spoil-scheme K is a run-time
+// control that changes every scheme before the check.  Must fail: K = a adds x00 to the first first factor (x01 when it
+// has x00), K = c adds z22 to the first third factor, K = ein adds a term whose first factor is the first vector of E
+// (a decomposition modulo E, but a first factor in E), K = b0 adds a term with a zero second factor.  Must pass: K = e
+// adds the first vector of E to the first first factor (the same scheme modulo E).
+//
 // usage: ipenum_v IPFILE [--order FILE | --orbit-order a,b,...] [--check-model] [--build-only]
-//                [--complete --E e1,e2,.. [--maxnodes N] [--hard-out FILE]]
+//                [--complete --E e1,e2,.. [--maxnodes N] [--hard-out FILE]
+//                 [--schemes-out FILE [--schemes-max N] [--spoil-scheme a|c|e|ein|b0]]]
 //                [--split D [--threads N] [--job-stats FILE] [--whole]]
 //                [--theorem [--hardmax N] [--group-only] [--spoil-rows | --spoil-sym]] (with --complete --E)
 // --group-only checks the group step by step and stops (no theorem).  --spoil-rows and --spoil-sym are run-time controls: they spoil
@@ -54,6 +68,7 @@ use ckern_verified::ip_job::{run_split, run_split_search};
 use ckern_verified::ip_leaf::{run_search, IpLeaf};
 use ckern_verified::ip_entry::{ip_prove, GroupWit};
 use ckern_verified::raise::raise_prove;
+use ckern_verified::scheme::check_scheme;
 use ckern_verified::ip_orbit::GroupCheck;
 use ckern_verified::ip_threads::make_jobs;
 use ckern_verified::ip_search::IpSearch;
@@ -80,6 +95,18 @@ struct JobRec {
     abort: u64,
     kn_nodes: u64,
     hard: Vec<Vec<u16>>,
+    // the schemes that the leaf kept in this job: the leaf as elements, the kernel's second and third factors
+    found: Vec<(Vec<u16>, Vec<u16>, Vec<u16>)>,
+}
+
+// a 3x3 matrix over F2 as 9 characters, as ipenum writes it: character 3r+s is entry (r, s), that is bit 3r+s
+fn bits9(v: u16) -> String {
+    (0..9).map(|p| if (v >> p) & 1 == 1 { '1' } else { '0' }).collect()
+}
+
+// the schemes that a leaf kept, from number f0 on: (the leaf as elements, second factors, third factors)
+fn kept_from(lf: &IpLeaf, f0: usize) -> Vec<(Vec<u16>, Vec<u16>, Vec<u16>)> {
+    (f0..lf.found_set.len()).map(|i| (lf.found_set[i].clone(), lf.found_b[i].clone(), lf.found_c[i].clone())).collect()
 }
 
 fn m_set(m: &mut M256, i: usize) {
@@ -251,6 +278,9 @@ fn main() {
     let mut refine_file: Option<String> = None;
     let mut refine_secs: f64 = 600.0;
     let mut split2: usize = 0;
+    let mut schemes_file: Option<String> = None;
+    let mut schemes_max: usize = 100;
+    let mut spoil_scheme: Option<String> = None;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
@@ -315,6 +345,20 @@ fn main() {
             "--hardmax" => {
                 i += 1;
                 hardmax = args[i].parse().expect("bad --hardmax");
+            }
+            "--schemes-out" => {
+                i += 1;
+                schemes_file = Some(args[i].clone());
+            }
+            "--schemes-max" => {
+                i += 1;
+                schemes_max = args[i].parse().expect("bad --schemes-max");
+            }
+            "--spoil-scheme" => {
+                i += 1;
+                let ok = ["a", "c", "e", "ein", "b0"].contains(&args[i].as_str());
+                assert!(ok, "bad --spoil-scheme: a, c, e, ein or b0");
+                spoil_scheme = Some(args[i].clone());
             }
             _ => ip_path = Some(args[i].clone()),
         }
@@ -385,6 +429,12 @@ fn main() {
     } else {
         IpLeaf::counting(&md, &elab, &vecs)
     };
+    // --schemes-out: each leaf keeps the first schemes_max schemes that its kernel finds
+    if schemes_file.is_some() {
+        assert!(complete && !theorem, "--schemes-out needs --complete --E and a run without --theorem");
+    }
+    let keep = if schemes_file.is_some() { schemes_max } else { 0 };
+    lf.keep = keep;
     if theorem {
         assert!(complete, "--theorem needs --complete --E");
         let e = e_list.clone().unwrap();
@@ -523,18 +573,22 @@ fn main() {
     // the hard leaves, as elements, and the counts: (nodes, leaves, check, refuted, satisfiable, over, kernel nodes,
     // at most one node)
     let mut hard_all: Vec<Vec<u16>> = Vec::new();
+    // the schemes kept, in the order of the search, each with the label of its job ("top" without jobs)
+    let mut found_all: Vec<(String, (Vec<u16>, Vec<u16>, Vec<u16>))> = Vec::new();
     let counts: (u64, u64, u64, u64, u64, u64, u64, u64);
     if split == 0 || split >= md.r {
         // ipenum with --split 0 or D >= r: the top search does all
         let s = run_search(&md, &mut lf);
         counts = (s.nodes, s.nleaves, lf.hash, lf.n_unsat, lf.n_sat, lf.n_abort, lf.kn_nodes, lf.n_le1);
         hard_all = lf.hard.clone();
+        found_all = kept_from(&lf, 0).into_iter().map(|f| ("top".to_string(), f)).collect();
     } else if whole {
         let (st, s, nj) = run_split_search(&md, &elab, &vecs, &mut lf, split);
         println!("top: {} jobs; the search on one thread (run_split_search)", nj);
         let nodes = st.nodes.wrapping_sub(nj as u64).wrapping_add(s.nodes);
         counts = (nodes, s.nleaves, lf.hash, lf.n_unsat, lf.n_sat, lf.n_abort, lf.kn_nodes, lf.n_le1);
         hard_all = lf.hard.clone();
+        found_all = kept_from(&lf, 0).into_iter().map(|f| ("top".to_string(), f)).collect();
     } else {
         let mut tl = IpLeaf::splitter(&md, &elab, &vecs, split);
         let top = run_split(&md, &mut tl);
@@ -558,6 +612,7 @@ fn main() {
                     } else {
                         IpLeaf::counting(mdr, elabr, vecsr)
                     };
+                    lf.keep = keep;
                     let mut per: Vec<JobRec> = Vec::new();
                     let mut not_nodes = 0usize;
                     loop {
@@ -568,6 +623,7 @@ fn main() {
                         let tj = Instant::now();
                         let (n0, l0, h0) = (s.nodes, s.nleaves, lf.hash);
                         let (u0, s0, a0, k0, hl0) = (lf.n_unsat, lf.n_sat, lf.n_abort, lf.kn_nodes, lf.hard.len());
+                        let f0 = lf.found_set.len();
                         if !s.run_job(mdr, &mut cn, &mut lf, &jr[j]) {
                             not_nodes += 1;
                         }
@@ -582,6 +638,7 @@ fn main() {
                             abort: lf.n_abort - a0,
                             kn_nodes: lf.kn_nodes.wrapping_sub(k0),
                             hard: lf.hard[hl0..].to_vec(),
+                            found: kept_from(&lf, f0),
                         });
                     }
                     (per, not_nodes, lf.n_le1)
@@ -612,6 +669,7 @@ fn main() {
             ab += p.abort;
             kn = kn.wrapping_add(p.kn_nodes);
             hard_all.extend(p.hard.iter().cloned());
+            found_all.extend(p.found.iter().map(|f| (format!("job {}", p.index), f.clone())));
             log.push_str(&format!(
                 "{} {} {} {} {:016x} {:.3} 1 {} {} {} {}\n",
                 p.index, p.index, p.nodes, p.leaves, p.hash, p.secs, p.unsat, p.sat, p.abort, p.kn_nodes
@@ -642,6 +700,78 @@ fn main() {
                 out.push('\n');
             }
             fs::write(&hf, out).expect("cannot write the hard file");
+        }
+        if let Some(sf) = &schemes_file {
+            let e = e_list.clone().unwrap();
+            let es: Vec<String> = e.iter().map(|v| v.to_string()).collect();
+            let es = es.join(",");
+            let t7 = Instant::now();
+            let (mut n_ok, mut n_bad) = (0usize, 0usize);
+            let mut out = String::new();
+            for (n, (label, (set, b, c))) in found_all.iter().take(schemes_max).enumerate() {
+                // the first factors: the vectors of the labels of the leaf's elements, in the order of the elements
+                let mut a: Vec<u16> = set.iter().map(|&x| (vecs[elab[x as usize] as usize] & 511) as u16).collect();
+                let mut b = b.clone();
+                let mut c = c.clone();
+                match spoil_scheme.as_deref() {
+                    Some("a") => a[0] ^= if a[0] & 1 == 0 { 1 } else { 2 },
+                    Some("c") => c[0] ^= 256,
+                    Some("e") => a[0] ^= e[0],
+                    Some("ein") => {
+                        let (b0, c0) = (b[0], c[0]);
+                        a.push(e[0]);
+                        b.push(b0);
+                        c.push(c0);
+                    }
+                    Some("b0") => {
+                        let (a0, c0) = (a[0], c[0]);
+                        a.push(a0);
+                        b.push(0);
+                        c.push(c0);
+                    }
+                    _ => {}
+                }
+                // the verified check: Some only for a decomposition of <3,3,3> modulo E (src/scheme.rs)
+                let ok = check_scheme(&e, &a, &b, &c).is_some();
+                if ok {
+                    n_ok += 1;
+                } else {
+                    n_bad += 1;
+                }
+                let mut line = format!(
+                    "SCHEME {} {} terms {} E {} verified-check {}:",
+                    n + 1,
+                    label,
+                    a.len(),
+                    es,
+                    if ok { "ok" } else { "FAILED" }
+                );
+                for t in 0..a.len() {
+                    line.push_str(&format!(" {}:{}:{}", bits9(a[t]), bits9(b[t]), bits9(c[t])));
+                }
+                out.push_str(&line);
+                out.push('\n');
+            }
+            fs::write(sf, out).expect("cannot write the schemes file");
+            let want = (sa as usize).min(schemes_max);
+            println!(
+                "schemes: {} found by the kernel; the first {} in the order of the search written to the file, each checked by the verified check_scheme: {} passed (a decomposition of <3,3,3> modulo E, its first factors outside E, its second and third factors nonzero), {} FAILED; {:.3} s",
+                sa,
+                n_ok + n_bad,
+                n_ok,
+                n_bad,
+                t7.elapsed().as_secs_f64()
+            );
+            if let Some(k) = &spoil_scheme {
+                println!("schemes: each scheme was changed before the check (--spoil-scheme {})", k);
+            }
+            if n_ok + n_bad != want {
+                println!("schemes: DIFFERENT: the leaves kept {} schemes, not {}", n_ok + n_bad, want);
+                std::process::exit(4);
+            }
+            if n_bad > 0 {
+                std::process::exit(4);
+            }
         }
     }
 }

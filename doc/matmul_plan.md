@@ -15,6 +15,46 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE VERIFIED DRIVER WRITES THE SCHEMES THAT IT FINDS (2026-12-16,
+  22:20 to 22:50; a session forked from the matmul_f2 session)**: Greg:
+  "Make the verified driver print the schemes it finds". Before, the
+  verified search of <2,2,3> with 11 terms counted 522 schemes, but only
+  the unverified ipenum printed them (Table 13 of the paper,
+  doc/verus_rank23_scheme223.txt). NOW, in verus_ckern: src/ip_leaf.rs:
+  the leaf keeps the kernel's sol_b and sol_c for the first `keep`
+  schemes (found_set, found_b, found_c; keep = 0 by default; data only,
+  no statement uses them). A FIRST VERSION with one list of triples
+  BROKE THE PROOF OF ip0_make in main_search.rs in the wide build (an
+  invariant not satisfied), with no change to that file: HEAD verified
+  in a scratch copy, the leaf change alone failed, the new module alone
+  passed; three lists of the type of `hard` pass. So that proof is
+  sensitive to the types in the context. New src/scheme.rs:
+  check_scheme(e, a, b, c) returns the elements of E with a proof of
+  span_list, avoid, nz_pairs and, on every target that is <3,3,3>,
+  decomp_mod(ts, elist, a, b, c, r) and !lb_ok(ts, elist, r + 1), that
+  is R(E) <= r; it reads only the terms and tries the 512 functionals of
+  nine bits (lemma_dot_low9: only the nine low bits count).
+  examples/ipenum_v.rs: --schemes-out FILE, --schemes-max N (100 by
+  default, as ipenum), --spoil-scheme a|c|e|ein|b0 (controls at run
+  time); the lines have ipenum's form, with "verified-check ok" in place
+  of ipenum's two checks. VERUS: 1,164 verified in each build (1,154
+  before), with --no-cheating; 7 planted changes in scheme.rs REJECTED
+  (runs/mm223_schemes/controls.py, controls.log). THE GATE
+  (runs/mm223_schemes/run.sh, run.log, r11_schemes.txt): on one thread
+  with split 3, 100 OF 100 LINES EQUAL IPENUM'S RECORD (n, job, terms, E
+  and the 11 terms), with the counts as before (4,456,878 refuted, 522
+  with a scheme, 142,531 kernel nodes); all 522 pass on one and on four
+  threads, with the same lines; doc/verus_rank23_scheme223.py passes the
+  100 and the 522; the controls a, c, ein and b0 fail on all 522 (ein
+  and b0 keep a decomposition modulo E, so only the tests of the factors
+  fail them), e passes on all 522; with 10 terms, no scheme. With the
+  raise of stage R2 (runs/raise: <2,2,3> RAISED to 11 with no premise)
+  the verified code gives R(E) = 11 for <2,2,3>, by two runs joined by
+  their records. Not timed: the change adds a branch only where the
+  kernel finds a scheme. NOT DONE: the paper still says that ipenum
+  printed the scheme of Table 13. Greg (23:04): "Yes, commit, push, and
+  update Section 5.4".
+
 - **PREMISE 1, STAGE R5: THE RUN OF THE 27 TYPES, AND A BOX JOB BY JOB
   WITH A CHECKPOINT (2026-12-16, afternoon and evening; matmul_f2
   session)**: Greg (16:20): "I'd like to start the verified search on
