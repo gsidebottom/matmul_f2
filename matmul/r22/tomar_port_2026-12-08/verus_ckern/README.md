@@ -2159,9 +2159,15 @@ Verus: 1,179 verified, 0 errors in each build (no new items).
   against 6,182 for admis: 0.90 times (0.90 times in cycles).  In
   the pair of step 2, the code of step 2 took 1.18 times admis.
 - ipenum_v from the new code on the 68 class IPs
-  (`runs/ipenum_threads/theorem_queue.sh 6`): still running at the
-  commit.  The first 33 IPs were PROVED, each with the sets of
-  ipenum.  The record of all 68 comes with a later commit.
+  (`runs/ipenum_threads/theorem_queue.sh 6`, 6 threads, beside the
+  long run): all 68 IPs are PROVED.  Each IP has the leaves, the check
+  value and the counts of the completion search of ipenum, and the
+  nodes of step 2.  The user time was 23,989 s, against 29,344 s for
+  the code of step 2.  The point took 9,820 s, against 15,134 s (35%
+  less).  The other 67 IPs took about the same time, because the
+  completion search takes most of their time, and it did not change.
+  The machine had other load, so these times are rough
+  (`runs/speed/ipenum_queue_step3.txt`).
 
 **Negative controls** (`runs/speed/controls_speed.py`): Verus rejects
 all 16 planted changes.  Three of the 12 of step 2 now aim at the new

@@ -210,3 +210,4 @@
 2026-12-18 08:28 to 08:36 the controls: three of the 12 of step 2 aimed at the new lines, four new ones for the loop; 16 of 16 rejected
 2026-12-18 08:36 to 08:49 ck_test.sh with the new driver: 10 of 10
 2026-12-18 10:03 Greg (10:00): "yes, commit, push and switch the waiting types"; step 3 into the working tree (apply3.sh): ip_search.rs, runs/speed, the README section and the plan entry; next the commit from a private index, its check in a scratch worktree, the push, and DRIVER
+2026-12-18 13:40 Greg (13:40): "commit and push the latest changes if that makes sense."; the records of the long run so far (13 of 28 types PROVED) and the record of ipenum_v from the code of step 3 on the 68 class IPs, from a private index; the files of the two running boxes stay out

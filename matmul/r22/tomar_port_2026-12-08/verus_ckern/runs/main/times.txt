@@ -38,3 +38,91 @@ box (17, 0, 5): PROVED (3.5 s)
 real 7.97 user 7.99 sys 0.69
 peak memory 5.0 GB
 box_17_0_5: DONE 2026-12-16 17:09:29 exit 0
+box_17_2_3: start 2026-12-16 16:46:51 threads 7 split 7
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (0.7 s)
+kept table: 3781613 rows (1.3 s to read)
+model: 511 elements, 3781616 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (2.3 s)
+box (17, 2, 3): PROVED (29167.1 s)
+real 29171.21 user 169135.67 sys 232.42
+peak memory 7.0 GB
+box_17_2_3: DONE 2026-12-17 00:53:02 exit 0
+box_16_6_0: start 2026-12-16 17:09:29 threads 7 split 7
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (0.7 s)
+kept table: 3781613 rows (1.4 s to read)
+model: 343 elements, 3730459 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (2.5 s)
+box (16, 6, 0): PROVED (64642.2 s)
+real 64646.41 user 411982.30 sys 546.43
+peak memory 7.3 GB
+box_16_6_0: DONE 2026-12-17 11:06:56 exit 0
+box_16_5_1: start 2026-12-17 00:53:03 threads 7 split 7, driver main_v_run_f0793a17bf4b
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (0.7 s)
+kept table: 3781613 rows (1.4 s to read)
+model: 511 elements, 3781616 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (2.4 s)
+job by job with a checkpoint: 140512 jobs; 0 come from the record of 0 earlier processes of this box
+box (16, 5, 1): PROVED (104922.0 s)
+real 104925.84 user 681917.57 sys 915.30
+peak memory 6.4 GB
+box_16_5_1: DONE 2026-12-18 06:01:49 exit 0
+box_16_4_2: start 2026-12-17 11:06:56 threads 7 split 7, driver main_v_run_f0793a17bf4b
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (0.8 s)
+kept table: 3781613 rows (1.4 s to read)
+model: 511 elements, 3781616 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (2.6 s)
+job by job with a checkpoint: 70701 jobs; 0 come from the record of 0 earlier processes of this box
+box (16, 4, 2): PROVED (80153.0 s)
+real 80157.19 user 497023.13 sys 711.12
+peak memory 6.1 GB
+box_16_4_2: DONE 2026-12-18 09:22:53 exit 0
+box_16_2_4: start 2026-12-18 09:22:53 threads 7 split 7, driver main_v_run_084acce75eed
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (1.1 s)
+kept table: 3781613 rows (2.6 s to read)
+model: 511 elements, 3781616 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (4.6 s)
+job by job with a checkpoint: 701 jobs; 0 come from the record of 0 earlier processes of this box
+box (16, 2, 4): PROVED (993.8 s)
+real 1002.24 user 4038.57 sys 5.31
+peak memory 6.9 GB
+box_16_2_4: DONE 2026-12-18 09:39:36 exit 0
+box_16_1_5: start 2026-12-18 09:39:36 threads 7 split 7, driver main_v_run_084acce75eed
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (0.9 s)
+kept table: 3781613 rows (2.0 s to read)
+model: 511 elements, 3781616 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (3.2 s)
+job by job with a checkpoint: 0 jobs; 0 come from the record of 0 earlier processes of this box
+box (16, 1, 5): PROVED (5.7 s)
+real 12.13 user 11.63 sys 0.72
+peak memory 5.0 GB
+box_16_1_5: DONE 2026-12-18 09:39:48 exit 0
+box_16_0_6: start 2026-12-18 09:39:48 threads 7 split 7, driver main_v_run_084acce75eed
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (0.9 s)
+kept table: 3781613 rows (1.8 s to read)
+model: 217 elements, 3458866 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (3.0 s)
+job by job with a checkpoint: 0 jobs; 0 come from the record of 0 earlier processes of this box
+box (16, 0, 6): PROVED (4.5 s)
+real 10.30 user 10.17 sys 0.64
+peak memory 5.1 GB
+box_16_0_6: DONE 2026-12-18 09:39:59 exit 0
+box_16_3_3: start 2026-12-18 06:01:49 threads 7 split 7, driver main_v_run_f0793a17bf4b
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (0.7 s)
+kept table: 3781613 rows (1.5 s to read)
+model: 511 elements, 3781616 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (2.4 s)
+job by job with a checkpoint: 10186 jobs; 0 come from the record of 0 earlier processes of this box
+box (16, 3, 3): PROVED (17173.3 s)
+real 17177.92 user 92888.82 sys 155.34
+peak memory 6.2 GB
+box_16_3_3: DONE 2026-12-18 10:48:07 exit 0
+box_15_7_0: start 2026-12-18 09:39:59 threads 7 split 7, driver main_v_run_084acce75eed
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (0.9 s)
+kept table: 3781613 rows (1.8 s to read)
+model: 343 elements, 3730459 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (3.4 s)
+job by job with a checkpoint: 5630 jobs; 0 come from the record of 0 earlier processes of this box
+box (15, 7, 0): PROVED (7882.1 s)
+real 7888.21 user 44078.80 sys 61.24
+peak memory 6.5 GB
+box_15_7_0: DONE 2026-12-18 11:51:27 exit 0
+box_15_6_1: start 2026-12-18 10:48:07 threads 7 split 7, driver main_v_run_a14f11874d1b
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors (1.0 s)
+kept table: 3781613 rows (2.0 s to read)
+model: 511 elements, 3781616 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out) (3.6 s)
+job by job with a checkpoint: 7343 jobs; 0 come from the record of 0 earlier processes of this box
+box (15, 6, 1): PROVED (8837.7 s)
+real 8844.58 user 56886.66 sys 93.32
+peak memory 5.9 GB
+box_15_6_1: DONE 2026-12-18 13:15:32 exit 0

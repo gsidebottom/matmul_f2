@@ -2,3 +2,11 @@
 2026-12-16 20:39:28 the file DRIVER names main_v_run_182ebc6d1520: the boxes that start from now on run job by job with a checkpoint (run.sh of this evening); the hold is over
 2026-12-16 21:14:10 stop.sh of this evening is in place: it keeps the checkpoints and lets run.sh write the times of a stopped process
 2026-12-16 21:45:10 the file DRIVER names main_v_run_f0793a17bf4b: the same checkpoint, and the driver also reports the longest job of a process (unverified code only); a short box gave the counts of the build before it
+2026-12-18 06:59:01 box_16_3_3 keeps its driver main_v_run_f0793a17bf4b: box_16_3_3.driver (it runs; run.sh with the driver of each box comes next)
+2026-12-18 06:59:01 box_16_4_2 keeps its driver main_v_run_f0793a17bf4b: box_16_4_2.driver (it runs; run.sh with the driver of each box comes next)
+2026-12-18 06:59:01 run.sh: a box keeps the driver of its checkpoint (box_R1_R2_R3.driver); DRIVER still names main_v_run_f0793a17bf4b
+2026-12-18 07:00:45 DRIVER: main_v_run_084acce75eed, built from commit 7b42d1d (the two-row bound and the short rows); the types that start from now on use it, the types that run keep theirs
+2026-12-18 09:23:23 box_16_4_2 ended with no checkpoint left: box_16_4_2.driver is removed (the run.sh that started the box does not remove it)
+2026-12-18 10:05:55 DRIVER: main_v_run_a14f11874d1b, built from commit a2e81c9 (the row loop without branches on the data); the types that start from now on use it, the types that run keep theirs
+2026-12-18 10:11:21 target/release/examples/main_v rebuilt from commit a2e81c9 (sha256 a14f11874d1b...), so that start.sh names the driver that DRIVER names (it was the build of stage R5, f0793a17bf4b)
+2026-12-18 10:48:26 box_16_3_3 ended with no checkpoint left: box_16_3_3.driver is removed (the run.sh that started the box does not remove it)

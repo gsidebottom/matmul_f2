@@ -1,10 +1,20 @@
 box | group elements passed | jobs | nodes | leaves | check value | refuted | with a scheme | over the first limit | kernel nodes | result
 12,22,22 | 56447 of 56447 | 626 | 6975195 | 20880 | a9f3f102d933ed9d | 20880 | 0 | 0 | 248948 | PROVED
 13,22,22 | 56447 of 56447 | 2219 | 224361702 | 960065 | 1656a06a13f61277 | 960065 | 0 | 0 | 4186567 | PROVED
+15,6,1 | 56447 of 56447 | 7343 | 7396113133 | 39544117 | f9e47df5cc7c9fe4 | 39544117 | 0 | 0 | 116843175 | PROVED
+15,7,0 | 56447 of 56447 | 5630 | 4112599217 | 20260235 | 4c433bf02e6b0121 | 20260235 | 0 | 0 | 65786705 | PROVED
+16,0,6 | 56447 of 56447 | 0 | 7 | 0 | 0000000000000000 | 0 | 0 | 0 | 0 | PROVED
+16,1,5 | 56447 of 56447 | 0 | 12 | 0 | 0000000000000000 | 0 | 0 | 0 | 0 | PROVED
+16,2,4 | 56447 of 56447 | 701 | 490607266 | 21885503 | ef7f58fbb33f4c70 | 21885503 | 0 | 0 | 135254437 | PROVED
+16,3,3 | 56447 of 56447 | 10186 | 13891823931 | 279515717 | f0183cb9f49ae5b0 | 279515717 | 0 | 0 | 1484479508 | PROVED
+16,4,2 | 56447 of 56447 | 70701 | 67598559981 | 720625345 | bbedbe3991a8bf12 | 720625345 | 0 | 0 | 2962827241 | PROVED
+16,5,1 | 56447 of 56447 | 140512 | 84588701903 | 540944486 | d57a222d09ed1e1e | 540944486 | 0 | 0 | 1820264213 | PROVED
+16,6,0 | 56447 of 56447 | 123937 | 55172530340 | 327039843 | 7b8fd99aac63b63f | 327039843 | 0 | 0 | 1129642220 | PROVED
 17,0,5 | 56447 of 56447 | 0 | 7 | 0 | 0000000000000000 | 0 | 0 | 0 | 0 | PROVED
 17,1,4 | 56447 of 56447 | 2213 | 1374350606 | 38615206 | a5de24a935b91e9e | 38615206 | 0 | 0 | 275550593 | PROVED
+17,2,3 | 56447 of 56447 | 44883 | 26011913449 | 712685160 | edba09bf74e8f42a | 712685160 | 0 | 0 | 4649775820 | PROVED
 18,0,4 | 56447 of 56447 | 4831 | 1265731329 | 27879311 | 7440a120a8903454 | 27879311 | 0 | 0 | 271990597 | PROVED
 case I, leaves of the box 12,22,22: EQUAL (20880 here, 20880 in admis)
 cases I and I', leaves of the box 13,22,22: EQUAL (960065 here, 960065 in admis)
 the type 18,0,4, leaves of its box: EQUAL (27879311 here, 27879311 in admis)
-case II: 3 of 28 exact types; 3 PROVED, 0 of them with a checkpoint; leaves 66494517, refuted 66494517, kernel nodes 547541190
+case II: 13 of 28 exact types; 13 PROVED, 0 of them with a checkpoint; leaves 2728994923, refuted 2728994923, kernel nodes 12912414509

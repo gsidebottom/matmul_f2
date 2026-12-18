@@ -15,6 +15,24 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **STAGE R5: THE LONG RUN SO FAR, AND THE CLASS IPS WITH THE CODE OF
+  STEP 3 (2026-12-18, 13:40 to 14:00; matmul_f2 session)**: Greg
+  (13:40): "commit and push the latest changes if that makes sense."
+  THE LONG RUN at 13:35: 13 of the 28 types of case II PROVED, each in
+  one process (none rests on a checkpoint), with 2,728,994,923 leaves
+  (admis: 2,896,155,411 for all 28); (15,5,2) and (15,4,3) run with
+  the driver of step 3, and 13 types wait. Committed: the logs of the
+  proved types, times.txt, control.log, the outputs of the two queues
+  and summary.txt; not the files of the two running boxes. The five
+  largest types ran with the driver of stage R5, about twice as slow
+  as that of step 3, so the run will take about 575 to 590 CPU-hours
+  (admis: 289). THE CLASS IPS: ipenum_v from the code of step 3 PROVED
+  all 68, with the sets, check values and counts of the completion
+  search of ipenum, and the nodes of step 2; user time 23,989 s
+  against 29,344 s for step 2, the point 35% less
+  (runs/speed/ipenum_queue_step3.txt). COMMITTED AND PUSHED on Greg's
+  word of 13:40.
+
 - **THE SPEED OF THE VERIFIED SEARCH, STEP 3: THE ROW LOOP WITHOUT
   BRANCHES ON THE DATA (2026-12-18, 07:05 to 10:30; matmul_f2
   session)**: Greg (07:05): "Can you see if you can find more speed."

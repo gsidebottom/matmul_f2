@@ -1,0 +1,8 @@
+group: 56448 elements, each a symmetry of <3,3,3> with a one-to-one map on the first factors
+kept table: 3781613 rows
+model: 511 elements, 3781616 of 3782127 rows can bind, 56447 group elements act (identity and repeats left out)
+group of the model: 56447 elements, 56447 passed the verified check with witnesses for the 514 selected rows
+job by job with a checkpoint: 70701 jobs; 0 come from the record of 0 earlier processes of this box
+jobs of this process: 70701; the longest took 320 s on its thread (job 44224); CPU time of this process 497734 s
+verified search on 7 threads (split 7, 70701 jobs): nodes 67598559981 leaves 720625345 check value bbedbe3991a8bf12; 720625345 refuted, 0 SATISFIABLE, 0 over the node limit; 2962827241 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+box (16, 4, 2): PROVED: with the capacities of the kept table, no decomposition of <3,3,3> into 22 terms with distinct first factors has at most these numbers of first factors of rank one, two and three

@@ -1,2 +1,14 @@
 queue copy 85970: start 2026-12-16 16:46:51, 7 threads, jobs at depth 7, driver main_v_run_c1abdcc53fd9 sha256 c1abdcc53fd93bc9
 box_17_2_3: start 2026-12-16 16:46:51
+verified search on 7 threads (split 7, 44883 jobs): nodes 26011913449 leaves 712685160 check value edba09bf74e8f42a; 712685160 refuted, 0 SATISFIABLE, 0 over the node limit; 4649775820 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+box (17, 2, 3): PROVED: with the capacities of the kept table, no decomposition of <3,3,3> into 22 terms with distinct first factors has at most these numbers of first factors of rank one, two and three
+box_16_5_1: start 2026-12-17 00:53:03
+verified search on 7 threads (split 7, 140512 jobs): nodes 84588701903 leaves 540944486 check value d57a222d09ed1e1e; 540944486 refuted, 0 SATISFIABLE, 0 over the node limit; 1820264213 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+box (16, 5, 1): PROVED: with the capacities of the kept table, no decomposition of <3,3,3> into 22 terms with distinct first factors has at most these numbers of first factors of rank one, two and three
+box_16_3_3: start 2026-12-18 06:01:49
+verified search on 7 threads (split 7, 10186 jobs): nodes 13891823931 leaves 279515717 check value f0183cb9f49ae5b0; 279515717 refuted, 0 SATISFIABLE, 0 over the node limit; 1484479508 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+box (16, 3, 3): PROVED: with the capacities of the kept table, no decomposition of <3,3,3> into 22 terms with distinct first factors has at most these numbers of first factors of rank one, two and three
+box_15_6_1: start 2026-12-18 10:48:07
+verified search on 7 threads (split 7, 7343 jobs): nodes 7396113133 leaves 39544117 check value f9e47df5cc7c9fe4; 39544117 refuted, 0 SATISFIABLE, 0 over the node limit; 116843175 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+box (15, 6, 1): PROVED: with the capacities of the kept table, no decomposition of <3,3,3> into 22 terms with distinct first factors has at most these numbers of first factors of rank one, two and three
+box_15_4_3: start 2026-12-18 13:15:32

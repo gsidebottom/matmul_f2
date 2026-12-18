@@ -52,6 +52,7 @@ The whole type 18,0,4 (08:44 to 10:02), 2 threads each, at the same time:
                           sys 7 s; 18,313 G cycles; the longest job 1,458 s
   admis (the command of step 1): 728,578,236 nodes, 27,879,311 sets; user 6,174 s, sys 8 s; 20,258 G cycles
   new verified code / admis: 0.90 in CPU time, 0.90 in cycles (the code of step 2: 1.18 and 1.17).
-ipenum_v from the new code on the 68 class IPs (runs/ipenum_threads/theorem_queue.sh 6, from 08:50, 6 threads):
-  still running at the commit; the first 33 IPs PROVED, each with the sets of ipenum.  The record of all 68 comes
-  with a later commit.
+ipenum_v from the new code on the 68 class IPs (runs/ipenum_threads/theorem_queue.sh 6, 08:49:40 to 11:13:12,
+  6 threads): 68 of 68 PROVED, with the leaves, check values and counts of the completion search of ipenum, and the
+  nodes of step 2 (755,482,018 in all); user time 23,989 s against 29,344 s for step 2; the point 9,820 s against
+  15,134 s (35% less); the record is runs/speed/ipenum_queue_step3.txt (added after the commit of step 3).
