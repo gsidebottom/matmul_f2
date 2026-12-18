@@ -30,6 +30,7 @@ impl IpSearch {
     /// the live list of the canonicity test.
     pub open spec fn lvl_ok(&self, md: &IpModel, cn: &IpCanon, j: int) -> bool {
         &&& self.act_ok(md, j, self.prefix().subrange(0, j))
+        &&& self.actw_ok(md, j)
         &&& self.rows_ok(md, j, self.prefix().subrange(0, j))
         &&& self.pool_ok(md, j, self.prefix().subrange(0, j))
         &&& cn.live_ok(md, j, self.prefix().subrange(0, j))
@@ -89,6 +90,8 @@ impl IpSearch {
             s1.set@.subrange(0, j) == s0.set@.subrange(0, j),
             s1.act_len[j] == s0.act_len[j],
             forall|i: int| j * md.rows.len() <= i < (j + 1) * md.rows.len() ==> #[trigger] s1.act[i] == s0.act[i],
+            forall|i: int| j * WS <= i < (j + 1) * WS ==> #[trigger] s1.actw[i] == s0.actw[i],
+            s1.actw_on[j] == s0.actw_on[j],
             s1.pool_at[j] == s0.pool_at[j],
             c1.live_len[j] == c0.live_len[j],
             forall|i: int| j * md.ng <= i < (j + 1) * md.ng ==> #[trigger] c1.live[i] == c0.live[i],
@@ -113,6 +116,17 @@ impl IpSearch {
             lemma_flat(j, nr, k, md.r + 1);
             assert(s1.act_at(md, j, k) == s0.act_at(md, j, k));
             assert(s0.act_entry_ok(md, j, k, q));
+        }
+        if s1.actw_on[j] {
+            assert forall|k: int| 0 <= k < s1.act_len[j] implies #[trigger] s1.actw_at(j, k) == win_of(
+                md.nx as int,
+                md.rows[s1.act_at(md, j, k).0 as int],
+            ) by {
+                lemma_flat(j, nr, k, md.r + 1);
+                lemma_flat(j, WS as int, k, md.r + 1);
+                assert(s1.act_at(md, j, k) == s0.act_at(md, j, k));
+                assert(s1.actw_at(j, k) == s0.actw_at(j, k));
+            }
         }
         assert forall|i: int| 0 <= i < md.rows.len() implies #[trigger] s1.in_act(md, j, i) || IpSearch::row_safe(
             md,
@@ -153,6 +167,8 @@ impl IpSearch {
             c1.sizes_ok(md),
             forall|j: int| 0 <= j <= l ==> #[trigger] s1.act_len[j] == s0.act_len[j],
             forall|i: int| 0 <= i < (l + 1) * md.rows.len() ==> #[trigger] s1.act[i] == s0.act[i],
+            forall|i: int| 0 <= i < (l + 1) * WS ==> #[trigger] s1.actw[i] == s0.actw[i],
+            forall|j: int| 0 <= j <= l ==> #[trigger] s1.actw_on[j] == s0.actw_on[j],
             forall|j: int| 0 <= j <= l ==> #[trigger] s1.pool_at[j] == s0.pool_at[j],
             forall|j: int| 0 <= j <= l ==> #[trigger] c1.live_len[j] == c0.live_len[j],
             forall|i: int| 0 <= i < (l + 1) * md.ng ==> #[trigger] c1.live[i] == c0.live[i],
@@ -172,8 +188,10 @@ impl IpSearch {
             assert(s1.set@.subrange(0, j) =~= s0.set@.subrange(0, j));
             lemma_mul_le(j + 1, l + 1, nr);
             lemma_mul_le(j + 1, l + 1, ng);
+            lemma_mul_le(j + 1, l + 1, WS as int);
             lemma_mul_le(j, j + 1, nr);
             lemma_mul_le(j, j + 1, ng);
+            lemma_mul_le(j, j + 1, WS as int);
             IpSearch::lemma_lvl_same(s0, c0, s1, c1, md, j);
         }
     }
@@ -347,8 +365,10 @@ impl IpSearch {
                     assert(self.set@.subrange(0, j) =~= s0.set@.subrange(0, j));
                     lemma_mul_le(j + 1, di + 1, nr as int);
                     lemma_mul_le(j + 1, di + 1, md.ng as int);
+                    lemma_mul_le(j + 1, di + 1, WS as int);
                     lemma_mul_le(j, j + 1, nr as int);
                     lemma_mul_le(j, j + 1, md.ng as int);
+                    lemma_mul_le(j, j + 1, WS as int);
                     IpSearch::lemma_lvl_same(&s0, &c0, self, cn, md, j);
                 } else {
                     assert(j == di + 1);
@@ -365,6 +385,18 @@ impl IpSearch {
                         }
                     }
                     assert(self.pool_ok(md, j, pu));
+                    assert(sc.actw_ok(md, j));
+                    assert(self.actw_ok(md, j)) by {
+                        if self.actw_on[j] {
+                            assert forall|k: int| 0 <= k < self.act_len[j] implies #[trigger] self.actw_at(j, k) == win_of(
+                                md.nx as int,
+                                md.rows[self.act_at(md, j, k).0 as int],
+                            ) by {
+                                assert(self.actw_at(j, k) == sc.actw_at(j, k));
+                                assert(self.act_at(md, j, k) == sc.act_at(md, j, k));
+                            }
+                        }
+                    }
                     IpCanon::lemma_same_live(&cc, cn, md, j, pu);
                 }
             }
@@ -432,6 +464,8 @@ impl IpSearch {
                 self.set@ == s0.set@.subrange(0, self.set.len() as int),
                 self.act@ == s0.act@,
                 self.act_len@ == s0.act_len@,
+                self.actw@ == s0.actw@,
+                self.actw_on@ == s0.actw_on@,
                 self.forb@ == s0.forb@,
                 self.pool_at@ == s0.pool_at@,
                 self.leaves@ == s0.leaves@,

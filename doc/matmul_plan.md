@@ -15,6 +15,66 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE SPEED OF THE VERIFIED SEARCH: THE TWO-ROW BOUND AND THE SHORT
+  ROWS IN VERIFIED CODE (2026-12-17 evening to 2026-12-18 04:07;
+  matmul_f2 session)**: Greg (18:50): "I hope we can make the verified
+  code run almost as fast as the unverified code. After all, Verus
+  ghost code is deleted in the production build. Verification should
+  have little overhead. Do you see how to get the verified code to run
+  as fast?" MY ANSWER: yes; the proofs are not the cause. Per node the
+  verified search and admis run at about the same speed, but the
+  verified search (from ipenum, built for the class IPs) visits 1.74
+  times as many nodes on the type (18,0,4): 1,265,731,329 against
+  728,578,236, because it lacks admis's two-row bound (--dual2); and it
+  reads each row as 8 words from a table of 242 MB, where admis keeps
+  short rows. A profile of the long run: 90 to 93% in child_rows.
+  STEP 1 (Greg 20:41, "yes start with the measurement in step 1"): a
+  version without proofs (runs/speed/prototype.patch). On 248 jobs of
+  (16,6,0): 912 s and 118,494,050 nodes for the code of stage R5; 613 s
+  and 68,858,931 nodes with the two-row bound and short rows; the same
+  739,824 sets and check value in every version. On the whole type
+  (18,0,4) beside admis, 2 threads each: 1.13 times admis's CPU time.
+  STEP 2 (Greg 23:10, "yes start step 2 here in this session"): the
+  same in verified code. ip_search.rs: the window (the last two words
+  of the sets of elements; when the element u of the child lies in it,
+  so does every element of cu, and a count is two popcounts); the
+  short rows (actw, actw_on, actw_ok in node_ok and in lvl_ok of
+  ip_job.rs: a copy of the two words of each row of a depth with at
+  most 65,536 rows; 24 MB a search); the two-row bound (lemma_dead2: a
+  solution below the child takes r - d - 1 more elements, all from cu;
+  it leaves out at least g1 of them in row 1 and at least g2 outside
+  row 1 in another row; these are not the same elements, so the child
+  is dead when r - d - 1 > |cu| - g1 - g2). New lemmas in ip_bits.rs
+  and ip_seq.rs. Verus: 1,179 verified, 0 errors in each build (1,164
+  at 74c427b); 12 new negative controls rejected
+  (runs/speed/controls_speed.py), and the 32 of stage R5 too. TESTS,
+  every one with the sets, check values and counts of the completion
+  search of its record: case I PROVED with 4,551,745 nodes (6,975,195
+  before); a sample of (16,6,0) by keys of the job prefixes, three
+  versions at the same time: 743 s for the code of stage R5, 518 s for
+  the new verified code (30% less), 486 s without proofs; the whole
+  type (18,0,4) beside admis, 2 threads each: PROVED in one process,
+  744,414,051 nodes, 7,236 CPU s against admis's 6,153 (1.18 times;
+  about 1.8 before); ipenum_v from the new code on the 68 IPs (66 small
+  classes, class 460, the point): 68 PROVED with ipenum's sets, 755
+  million nodes against 1,506 million, the point 20% less CPU time,
+  the classes about the same (the completion search takes their
+  time); ck_test.sh with the new driver, 10 of 10; ctl_test.sh with a
+  new part E, 27 of 27. THE JOBS CHANGE: the bound also cuts while the
+  jobs are made ((18,0,4): 4,251 jobs against 4,831), so a checkpoint
+  of the old driver does not fit the new one. run.sh now keeps the
+  driver of a box in box_R1_R2_R3.driver while its checkpoint is
+  there; a new DRIVER applies only to the boxes that start later.
+  theorem_queue.sh accepts fewer nodes than ipenum when the sets, the
+  check value and the counts of the completion search are equal.
+  Scripts of earlier stages that compare nodes with ipenum hold for
+  the code of their commits. The paper reports the item counts and
+  nodes of the earlier code. NOT DONE: fill_forb still reads whole
+  rows; admis also merges equal rows and does less work per child.
+  COMMITTED AND PUSHED on Greg's word of 06:58: "yes, commit, push and switch the waiting types". After the push,
+  the file DRIVER of the long run names the new driver: the types that
+  start from then on use it, and the types that run keep theirs.
+
 - **THE PAPER, STAGES R1 AND R2 OF PREMISE 1 (2026-12-16, 23:25 to
   23:32; 2026-12-17, 08:06 to 08:12; the session forked from the
   matmul_f2 session)**: Greg (2026-12-16): "Bring stages R1 and R2 into

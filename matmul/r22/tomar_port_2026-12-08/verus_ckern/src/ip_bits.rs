@@ -14,7 +14,7 @@
 
 use vstd::prelude::*;
 #[cfg(verus_keep_ghost)]
-use crate::bits::{wbit, lemma_split64};
+use crate::bits::{wbit, lemma_split64, lemma_wbit_and};
 #[cfg(verus_keep_ghost)]
 use crate::kterm::ccount;
 #[cfg(verus_keep_ghost)]
@@ -286,6 +286,67 @@ pub proof fn lemma_ccount_sub_strict(p: spec_fn(int) -> bool, q: spec_fn(int) ->
     } else {
         lemma_ccount_sub_strict(p, q, n - 1, x0);
     }
+}
+
+// ---------------------------------------------------------------- the window: two words of a set
+
+/// The common elements of a and b below 64 w + j: those below 64 w, and the common bits below j of word w.
+pub proof fn lemma_ccount_and_word(a: MSet, b: MSet, w: int, j: int)
+    requires
+        0 <= w < IW,
+        0 <= j <= 64,
+    ensures
+        ccount(andp(mpred(a), mpred(b)), 64 * w + j) == ccount(andp(mpred(a), mpred(b)), 64 * w) + bcount(a[w] & b[w], j),
+    decreases j,
+{
+    if j > 0 {
+        lemma_ccount_and_word(a, b, w, j - 1);
+        lemma_split64(w, j - 1);
+        lemma_wbit_and(a[w], b[w]);
+        assert(andp(mpred(a), mpred(b))(64 * w + j - 1) == wbit(a[w] & b[w], j - 1));
+    }
+}
+
+/// A predicate with no element from n1 up to n2 counts the same below n1 and below n2.
+pub proof fn lemma_ccount_gap(q: spec_fn(int) -> bool, n1: int, n2: int)
+    requires
+        0 <= n1 <= n2,
+        forall|x: int| n1 <= x < n2 ==> !#[trigger] q(x),
+    ensures
+        ccount(q, n2) == ccount(q, n1),
+    decreases n2 - n1,
+{
+    if n1 < n2 {
+        lemma_ccount_gap(q, n1, n2 - 1);
+    }
+}
+
+/// When b has no element outside the words wlo and wlo + 1, the common elements of b and a are the common bits of
+/// those two words.
+pub proof fn lemma_window_and(a: MSet, b: MSet, wlo: int)
+    requires
+        0 <= wlo,
+        wlo + 2 <= IW,
+        forall|x: int| #[trigger] ibit(b, x) ==> 64 * wlo <= x < 64 * wlo + 128,
+    ensures
+        ccount(andp(mpred(b), mpred(a)), INB as int) == (b[wlo] & a[wlo]).count_ones() + (b[wlo + 1] & a[wlo + 1]).count_ones(),
+{
+    let q = andp(mpred(b), mpred(a));
+    assert forall|x: int| 0 <= x < 64 * wlo implies !#[trigger] q(x) by {
+        if ibit(b, x) {
+        }
+    }
+    lemma_ccount_none(q, 64 * wlo);
+    lemma_ccount_and_word(b, a, wlo, 64);
+    lemma_ccount_and_word(b, a, wlo + 1, 64);
+    assert(64 * (wlo + 1) == 64 * wlo + 64);
+    assert forall|x: int| 64 * wlo + 128 <= x < INB as int implies !#[trigger] q(x) by {
+        if ibit(b, x) {
+        }
+    }
+    lemma_ccount_gap(q, 64 * wlo + 128, INB as int);
+    lemma_count_ones(b[wlo] & a[wlo]);
+    lemma_count_ones(b[wlo + 1] & a[wlo + 1]);
 }
 
 // ---------------------------------------------------------------- strictly increasing sequences

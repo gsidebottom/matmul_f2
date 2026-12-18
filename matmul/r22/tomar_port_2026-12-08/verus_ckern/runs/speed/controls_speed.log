@@ -1,0 +1,12 @@
+S1 child_rows: the two-row bound with >= in place of >: REJECTED; verification results:: 1178 verified, 1 errors; error: aborting due to 2 previous errors
+S2 child_rows: row 2 counted without its room: REJECTED; verification results:: 1178 verified, 1 errors; error: aborting due to 1 previous error
+S3 child_rows: cu2 that keeps the elements of row 1: REJECTED; verification results:: 1178 verified, 1 errors; error: aborting due to 1 previous error
+S4 row_head: the bit of u from the wrong word of the window: REJECTED; verification results:: 1178 verified, 1 errors; error: aborting due to 1 previous error
+S5 child_rows: the short row of the child with its two words swapped: REJECTED; verification results:: 1178 verified, 1 errors; error: aborting due to 1 previous error
+S6 child_rows: the child always has its short rows: REJECTED; verification results:: 1178 verified, 1 errors; error: aborting due to 1 previous error
+S7 child_rows: the window one word too early: REJECTED; verification results:: 1178 verified, 1 errors; error: aborting due to 2 previous errors
+S8 child_rows: the short rows of depth d without the test that it has them: REJECTED; verification results:: 1178 verified, 1 errors; error: aborting due to 1 previous error
+S9 wlo_exec: the window one word too high: REJECTED; verification results:: 1178 verified, 1 errors; error: aborting due to 2 previous errors
+S10 lemma_window_and without the premise that b lies in the window: REJECTED; verification results:: 1178 verified, 1 errors; error: aborting due to 2 previous errors
+S11 lemma_dead2 with any g2: REJECTED; verification results:: 1178 verified, 1 errors; error: aborting due to 1 previous error
+S12 child_rows: the row that saves most kept with the room of the row before it: REJECTED; verification results:: 1178 verified, 1 errors; error: aborting due to 1 previous error

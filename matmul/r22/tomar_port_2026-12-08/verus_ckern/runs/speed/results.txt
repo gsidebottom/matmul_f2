@@ -1,0 +1,82 @@
+# The speed of the verified search, steps 1 and 2 (2026-12-17 and 2026-12-18): the records of the measurements and
+# the tests.  The README's section "The speed of the verified search" explains them.
+#
+# The machine: M4 Pro, 10 performance cores and 4 efficiency cores, shared with other sessions' jobs (load average
+# 100 to 400 during these runs) and with the long run of stage R5 (14 threads at nice 10).  Each comparison ran its
+# versions at the same time, so that they shared the load.  "CPU s of the jobs": the CPU time of the process less
+# its CPU time when the jobs began (the setup, about 110 s).  Cycles: /usr/bin/time -l, "cycles elapsed", for the
+# whole process.
+
+== Step 1 (2026-12-17, 20:54 to 22:49): versions without proofs (prototype.patch, applied to commit 74c427b)
+The version is chosen at run time (PROTO=mode) and applies only after the jobs are made, so that every version has
+the same jobs.  Mode 0: the verified code of stage R5, compiled again.  Mode 7: the two-row bound, and a loop over the
+words that the elements of cu need.  Mode 15: mode 7 and the short rows (the two words of the window).
+The sample: every 500th job of the type 16,6,0 by number (248 of 123,937 jobs), one thread each, two at a time.
+  pair a1, 20:54   mode 0    118,494,050 nodes   739,824 sets   check a143a494e2ac98de   912 s of the jobs
+                   mode 7     68,858,931 nodes   739,824 sets   check a143a494e2ac98de   739 s
+  pair a2, 21:15   mode 15    68,858,931 nodes   739,824 sets   check a143a494e2ac98de   613 s
+                   mode 7     68,858,931 nodes   739,824 sets   check a143a494e2ac98de   750 s
+  All four: 6,127,234 kernel nodes.
+The whole type 18,0,4 (21:32 to 22:49), 2 threads each, at the same time:
+  mode 15   4,831 jobs   744,414,912 nodes   27,879,311 sets   check 7440a120a8903454   271,990,597 kernel nodes
+            PROVED; user 6,990 s, sys 16 s; 22,763 G cycles
+  admis     search inputs/tables/kept_C3eDc4d.txt --order 321 --kmin 18 --kmax 18 --typecut --split 5 --complete
+            --dual2 (ADMIS_THREADS=2): 728,578,236 nodes, 27,879,311 sets, 8,180,678 refuted by the completion search
+            with 252,284,359 nodes; user 6,212 s, sys 14 s; 20,241 G cycles
+  mode 15 / admis: 1.13 in CPU time, 1.12 in cycles.
+
+== Step 2 (2026-12-17 23:26 to 2026-12-18 04:07): the verified code
+Verus 0.2026.11.22.1ce6a59 with --no-cheating, sh build.sh and sh build.sh --cfg 'feature="wide"': 1,179 verified,
+0 errors in each build (1,164 at commit 74c427b, measured again on 2026-12-18).
+
+Case I, the box 12,22,22, split 4, 2 threads, one verified call:
+  PROVED; 626 jobs, 4,551,745 nodes (the record: 6,975,195), 20,880 sets, check a9f3f102d933ed9d, 248,948 kernel
+  nodes (the record's); 292 s user.
+
+The sample of 16,6,0 (23:48 to 00:05), three versions at the same time, one thread each.  The two-row bound of the
+new code also cuts while the jobs are made: it makes 120,450 jobs for the type, against 123,937, and a cut job holds
+no set.  So the sample is the jobs whose prefix has a key in 1 of 500 (an FNV-1a hash of the prefix; key >> 7 is 0
+modulo 500), and the same prefixes in each version:
+  the verified code of stage R5    245 jobs   103,189,779 nodes   743 s of the jobs   2,799 G cycles
+  the new verified code            239 jobs    59,516,314 nodes   518 s               2,037 G cycles
+  the version without proofs       245 jobs    59,516,324 nodes   486 s               1,958 G cycles
+  All three: 542,971 sets, check 643393d966c305d6, 1,618,573 kernel nodes.  The new verified code takes 30% less CPU
+  time than the verified code of stage R5, and 7% more than the version without proofs.
+
+The whole type 18,0,4 (00:05 to 01:22), 2 threads each, at the same time:
+  the new verified code   4,251 jobs   744,414,051 nodes   27,879,311 sets   check 7440a120a8903454
+                          271,990,597 kernel nodes; PROVED (main_v box ... --ck, in one process); user 7,228 s,
+                          sys 9 s; 23,760 G cycles
+  admis (the command of step 1): 728,578,236 nodes, 27,879,311 sets; user 6,146 s, sys 7 s; 20,223 G cycles
+  new verified code / admis: 1.18 in CPU time, 1.17 in cycles.
+  For comparison, the verified code of stage R5 visited 1,265,731,329 nodes for this type in the long run (4,831
+  jobs, 12 threads, 2026-12-16).  The version without proofs has 861 nodes more than the new code, because it
+  makes its jobs without the two-row bound: the 580 jobs that the bound cuts become nodes that it cuts at their root.
+
+ipenum_v, the driver of the class IPs, from the new code (runs/ipenum_threads/theorem_queue.sh 6, 2026-12-18 01:24 to
+04:07, 6 threads at normal priority): 68 of 68 PROVED, with the leaves, the check value and the counts of the
+completion search of ipenum in each IP.  The search has the nodes of ipenum in 5 IPs and fewer in 63: 755,482,018
+nodes in all, against 1,505,840,739; the point 692,306,319, against 1,430,515,064.  User time 29,344 s, against
+32,747 s in theorem_queue.log of 2026-12-14 (12 threads): the 67 IPs without the point 14,210 s against 13,925 s,
+because the completion search, which did not change, takes most of their time; the point 15,134 s against 18,822 s
+(20% less).  The two runs had other thread counts and other load, so these times are rough.  theorem_queue.sh now
+accepts fewer nodes than ipenum when the sets, the check value and the counts of the completion search are equal, and
+its verdict then names both node counts.  The record: ipenum_queue.txt.
+
+The checkpoints with the new driver (runs/main/ck_test.sh, 2026-12-18 01:26 to 01:41, case I on 6 threads, REF with
+the 4,551,745 nodes of the new code): 10 of 10 checks passed.  No stop; a stop by TERM and a new start (PROVED WITH A
+CHECKPOINT with the counts of the one call); two stops by KILL with a torn line; the checkpoint of another box and a
+job in two lines put aside; a line that lists every job.  The record: ck_test_v2.txt.
+
+The control scripts with a driver kept for each box (runs/main/ctl_test.sh with the new part E, on a scratch copy of
+the scripts, 2026-12-18 01:48 to 02:05; B the driver of the long run, main_v_run_f0793a17bf4b; B2 the new driver):
+27 of 27 checks passed.  Parts A to D as on 2026-12-16 (pause, stop and start from the checkpoints, the lock of a copy
+that no longer runs, one call without DRIVER).  Part E: a box started with B and stopped names B in
+box_12_22_22.driver; start.sh with B2 makes DRIVER name B2; the stopped box goes on with B from its checkpoint and is
+PROVED WITH A CHECKPOINT with the counts of B; the new box 12,21,22 runs with B2.  A first run of the test failed
+only its check E6, because the check looked for the words "left out", which the line of the model also holds; the
+check now looks for "checkpoint: the file is left out".  The record: ctl_test_pin.txt.
+
+Negative controls:
+  controls_speed.py: 12 planted errors in the new code; Verus rejects each (1,178 verified, 1 error).
+  runs/main/controls.py (stage R5) on the new code: 32 of 32 rejected.

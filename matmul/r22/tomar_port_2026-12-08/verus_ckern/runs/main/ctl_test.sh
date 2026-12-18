@@ -9,6 +9,10 @@
 #    CHECKPOINT, case I with the counts of the committed record; a start when all are PROVED runs no box.
 # C: the lock of a copy that no longer runs is taken over.
 # D: without the file DRIVER a box is one call, with no checkpoint.
+# E (with B2, a second build of the driver): a stopped box goes on with the driver of its checkpoint after DRIVER
+#    names the second build, and a new box runs with the second build.
+#   B=FIRST B2=SECOND bash ctl_test.sh DIR      B: the build of parts A to E (start.sh's default without it)
+# REF: the counts of case I with the build B (the default is the record of the build before the two-row bound).
 set -u
 R=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$R/../../.." && pwd)
@@ -17,7 +21,7 @@ T=${1:?a new, empty folder for the records of the test}
 export OUT=$T
 export BOXES="12,22,22 12,21,22"
 export CKFLUSH=2
-REF="nodes 6975195 leaves 20880 check value a9f3f102d933ed9d; 20880 refuted, 0 SATISFIABLE, 0 over the node limit; 248948 kernel nodes"
+REF=${REF:-"nodes 6975195 leaves 20880 check value a9f3f102d933ed9d; 20880 refuted, 0 SATISFIABLE, 0 over the node limit; 248948 kernel nodes"}
 fail=0
 check() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; fail=1; fi; }
 wait_for() { local k=0; while ! eval "$1"; do k=$((k + 1)); [ "$k" -gt "$2" ] && return 1; sleep 1; done; return 0; }
@@ -92,6 +96,28 @@ echo "== D: without the file DRIVER a box is one call"
 rm -f "$T/DRIVER"
 BOXES="11,21,22" M="$P/verus_ckern/target/release/examples/main_v" bash "$R/queue_case2.sh" 8 4 > "$T/queue_one_call.out" 2>&1
 check "D1 the box is PROVED, and no checkpoint was written" 'grep -q "): PROVED: " "$T/box_11_21_22.log" && ! grep -q "job by job" "$T/box_11_21_22.log" && [ ! -e "$T/box_11_21_22.ck" ]'
+
+echo "== E: a stopped box goes on with the driver of its checkpoint"
+if [ -n "${B2:-}" ] && [ -x "$B2" ]; then
+  rm -f "$T"/box_12_22_22.* "$T"/box_12_21_22.*
+  BOXES="12,22,22" bash "$R/start.sh" 1 4 4
+  wait_for '[ "$(ls "$T"/box_*.pid 2>/dev/null | wc -l)" -eq 1 ]' 60; wait_for '[ "$(jl "$T/box_12_22_22.ck")" -ge 2 ]' 600
+  bash "$R/stop.sh"
+  da=$(cat "$T/DRIVER")
+  check "E1 the stopped box names the driver of its checkpoint, $da" '[ "$(cat "$T/box_12_22_22.driver" 2>/dev/null)" = "$da" ]'
+  B="$B2" BOXES="12,22,22 12,21,22" bash "$R/start.sh" 1 4 4
+  db=$(cat "$T/DRIVER")
+  wait_for "$both_proved" 1800
+  wait_for "$no_copy" 120
+  check "E2 DRIVER names the second build, $db" '[ "$db" != "$da" ]'
+  check "E3 the stopped box went on with the driver of its checkpoint" 'grep "^box_12_22_22: start " "$T/times.txt" | tail -1 | grep -q "driver $da, from its checkpoint"'
+  check "E4 the new box ran with the second build" 'grep "^box_12_21_22: start " "$T/times.txt" | tail -1 | grep -q "driver $db"'
+  check "E5 the stopped box is PROVED WITH A CHECKPOINT, with the counts REF of the first build" 'grep -q "): PROVED WITH A CHECKPOINT: " "$T/box_12_22_22.log" && grep -q "$REF" "$T/box_12_22_22.log"'
+  check "E6 its checkpoint was not left out" '[ ! -e "$T/box_12_22_22.ck.other" ] && ! grep -q "checkpoint: the file is left out" "$T/box_12_22_22.log"'
+  check "E7 the name of the driver stays with the checkpoint; a box proved in one process leaves none" '[ "$(cat "$T/box_12_22_22.driver")" = "$da" ] && [ ! -e "$T/box_12_21_22.driver" ]'
+else
+  echo "no second build (B2): E is left out"
+fi
 
 echo "== the control log of the test"
 cat "$T/control.log"

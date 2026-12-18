@@ -14,6 +14,10 @@
 # CHECKPOINT, and the file stays as a part of the record.  box_R1_R2_R3.ck.progress has the state of a box that
 # runs.  CKFLUSH: the seconds between two writes to the checkpoint (the driver's default is 60).
 # Without the file DRIVER, the driver is M (default: the build in target/), and a box is one call.
+# A box keeps the driver of its checkpoint: box_R1_R2_R3.driver names it while the checkpoint is there.  Another build
+# can make other jobs (the two-row bound of 2026-12-18 cuts while the jobs are made), and then its driver would leave
+# the checkpoint out.  So a new DRIVER applies to the boxes that start from then on, and a stopped box goes on with
+# the driver that started it.
 #
 # While a box runs, box_R1_R2_R3.pid names three processes: the driver, /usr/bin/time and this script.  pause.sh,
 # continue.sh and stop.sh read it.  OUT names the folder of the records (default: this folder; the test of the
@@ -36,15 +40,23 @@ SP=${3:-5}
 for bx in $1; do
   IFS=, read -r r1 r2 r3 <<< "$bx"
   name=box_${r1}_${r2}_${r3}
+  # the driver of this box: that of its checkpoint, else the one that DRIVER names
+  Mb=$M
+  gone=""
+  if [ "$CK" = 1 ] && [ -f "$OUT/$name.ck" ] && [ -f "$OUT/$name.driver" ]; then
+    d="$P/verus_ckern/target/$(cat "$OUT/$name.driver")"
+    if [ -x "$d" ]; then Mb=$d; else gone=" (the driver of its checkpoint, $(cat "$OUT/$name.driver"), is gone)"; fi
+  fi
+  [ "$CK" = 1 ] && basename "$Mb" > "$OUT/$name.driver"
   # the lines of a box go to times.txt in one piece, so that two boxes can run at the same time
   from=""
   [ "$CK" = 1 ] && [ -f "$OUT/$name.ck" ] && from=", from its checkpoint"
-  echo "$name: start $(date '+%Y-%m-%d %H:%M:%S') threads $TH split $SP, driver $(basename "$M")$from" > "$OUT/$name.tm"
+  echo "$name: start $(date '+%Y-%m-%d %H:%M:%S') threads $TH split $SP, driver $(basename "$Mb")$from$gone" > "$OUT/$name.tm"
   rm -f "$OUT/$name.pauses"
   if [ "$CK" = 1 ]; then
-    /usr/bin/time -l "$M" box "$P" "$r1" "$r2" "$r3" --threads "$TH" --split "$SP" --ck "$OUT/$name.ck" --flush "${CKFLUSH:-60}" > "$OUT/$name.raw" 2> "$OUT/$name.time" &
+    /usr/bin/time -l "$Mb" box "$P" "$r1" "$r2" "$r3" --threads "$TH" --split "$SP" --ck "$OUT/$name.ck" --flush "${CKFLUSH:-60}" > "$OUT/$name.raw" 2> "$OUT/$name.time" &
   else
-    /usr/bin/time -l "$M" box "$P" "$r1" "$r2" "$r3" --threads "$TH" --split "$SP" > "$OUT/$name.raw" 2> "$OUT/$name.time" &
+    /usr/bin/time -l "$Mb" box "$P" "$r1" "$r2" "$r3" --threads "$TH" --split "$SP" > "$OUT/$name.raw" 2> "$OUT/$name.time" &
   fi
   tp=$!
   dp=""
@@ -72,6 +84,8 @@ for bx in $1; do
   if [ "$rc" != 0 ] && [ "$CK" = 1 ] && [ -f "$OUT/$name.ck" ]; then
     echo "$name: the process ended before the end of the box; the box starts again from its checkpoint" >> "$OUT/$name.tm"
   fi
+  # the name of the driver stays while the checkpoint stays (a stopped box, or a box PROVED WITH A CHECKPOINT)
+  [ -f "$OUT/$name.ck" ] || rm -f "$OUT/$name.driver"
   echo "$name: DONE $(date '+%Y-%m-%d %H:%M:%S') exit $rc" >> "$OUT/$name.tm"
   cat "$OUT/$name.tm" >> "$OUT/times.txt"
   rm -f "$OUT/$name.raw" "$OUT/$name.time" "$OUT/$name.tm"

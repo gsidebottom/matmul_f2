@@ -1,0 +1,379 @@
+diff -ruN a/examples/main_v.rs b/examples/main_v.rs
+--- a/examples/main_v.rs	2026-12-17 08:08:18
++++ b/examples/main_v.rs	2026-12-18 00:08:36
+@@ -426,6 +426,8 @@
+             );
+         }
+     };
++    ckern_verified::proto::apply_mode();
++    println!("proto: mode {} sample {} cpu at the start of the jobs {:.2} s", ckern_verified::proto::mode(), ckern_verified::proto::SAMPLE.load(Ordering::Relaxed), cpu_seconds());
+     std::thread::scope(|sc| {
+         for _t in 0..threads {
+             sc.spawn(|| {
+@@ -448,6 +450,7 @@
+                     if done0[j] {
+                         continue;
+                     }
++                    { let sm = ckern_verified::proto::SAMPLE.load(Ordering::Relaxed); if sm > 1 && (sh.job_key(j) >> 7) % (sm as u64) != 0 { continue; } }
+                     let tj = Instant::now();
+                     let (ok, stj) = w.run(j);
+                     let dt = tj.elapsed().as_secs_f64();
+@@ -543,6 +546,7 @@
+ }
+ 
+ fn main() {
++    ckern_verified::proto::init_from_env();
+     let args: Vec<String> = env::args().collect();
+     let mut threads = 1usize;
+     let mut split = 5usize;
+diff -ruN a/src/box_run.rs b/src/box_run.rs
+--- a/src/box_run.rs	2026-12-17 08:08:18
++++ b/src/box_run.rs	2026-12-18 00:08:36
+@@ -252,6 +252,19 @@
+         self.jobs.len()
+     }
+ 
++    /// MEASUREMENT ONLY (not for the repository): a key of the prefix of job j, to pick the same sample of jobs in
++    /// drivers whose lists of jobs differ.
++    pub fn job_key(&self, j: usize) -> u64 {
++        let v = &self.jobs[j];
++        let mut h: u64 = 0xcbf29ce484222325;
++        let mut i: usize = 0;
++        while i < v.len() {
++            h = (h ^ (v[i] as u64)).wrapping_mul(0x100000001b3);
++            i = i + 1;
++        }
++        h
++    }
++
+     /// A check value of the model, the target, the values of the elements and the jobs.  The driver writes it into
+     /// the first line of a checkpoint, and a process takes jobs from a checkpoint only when its own check value is
+     /// the same.  It has no part in the proof.
+diff -ruN a/src/ip_job.rs b/src/ip_job.rs
+--- a/src/ip_job.rs	2026-12-17 08:08:18
++++ b/src/ip_job.rs	2026-12-18 00:08:36
+@@ -288,7 +288,7 @@
+             cu = i_and_andn(&pool, &md.above[ux], &fu);
+             let cnt = i_pop(&cu);
+             let ghost sl = *self;
+-            let dead = self.child_rows(md, d, ux, &cu, cnt, false);
++            let dead = if crate::proto::mode() != 0 { self.child_rows_p(md, d, ux, &cu, cnt, false) } else { self.child_rows(md, d, ux, &cu, cnt, false) };
+             proof {
+                 assert(!dead);
+                 // the state of depth d + 1
+diff -ruN a/src/ip_search.rs b/src/ip_search.rs
+--- a/src/ip_search.rs	2026-12-17 08:08:18
++++ b/src/ip_search.rs	2026-12-18 00:08:36
+@@ -95,6 +95,10 @@
+     pub pool_at: Vec<MSet>,
+     pub nodes: u64,
+     pub nleaves: u64,
++    /// PROTOTYPE (proto.rs, mode bit 8): the last two words of each row of the list of depth d, and whether the
++    /// list of depth d has them.
++    pub actm: Vec<Vec<u128>>,
++    pub actm_ok: Vec<bool>,
+     /// The leaves reached (with a split, also every sequence that extends a job).
+     pub leaves: Ghost<ISet<Seq<int>>>,
+ }
+@@ -1049,7 +1053,7 @@
+             }
+         }
+         if need2 > 0 {
+-            self.fill_forb(md, d, &cand);
++            if crate::proto::mode() & 2 != 0 { self.fill_forb_p(md, d, &cand); } else { self.fill_forb(md, d, &cand); }
+             proof {
+                 Self::lemma_same_node(&old(self), self, md, di);
+             }
+@@ -1227,7 +1231,7 @@
+                     }
+                 }
+                 if ok && need2 > 0 {
+-                    let dead = self.child_rows(md, d, u, &cu, cnt, true);
++                    let dead = if crate::proto::mode() != 0 { self.child_rows_p(md, d, u, &cu, cnt, true) } else { self.child_rows(md, d, u, &cu, cnt, true) };
+                     if dead {
+                         proof {
+                             assert forall|f: Seq<int>|
+@@ -1456,6 +1460,8 @@
+             pool_at,
+             nodes: 0,
+             nleaves: 0,
++            actm: Vec::new(),
++            actm_ok: Vec::new(),
+             leaves: Ghost(ISet::empty()),
+         };
+         proof {
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs	2026-12-17 08:08:18
++++ b/src/lib.rs	2026-12-18 00:08:36
+@@ -62,3 +62,4 @@
+ pub mod main_search;
+ pub mod box_run;
+ pub mod scheme;
++pub mod proto;
+diff -ruN a/src/proto.rs b/src/proto.rs
+--- a/src/proto.rs	1969-12-31 19:00:00
++++ b/src/proto.rs	2026-12-18 00:08:36
+@@ -0,0 +1,263 @@
++//! PROTOTYPE ONLY (not verified, not for the repository): step 1 of the speed work.  Mode bits, from the
++//! environment variable PROTO: 4 = use this file's child_rows at all; 1 = the two-row bound of admis (--dual2);
++//! 2 = loops only over the words of the sets that can hold candidates; 8 = deep in the tree, where every candidate
++//! lies in the last two words, each row of the list is a copy of its last two words (no read of the row table).
++//! Mode 0 runs the verified code unchanged.
++use std::sync::atomic::{AtomicU8, AtomicUsize, Ordering};
++use crate::ip_bits::{MSet, IW};
++use crate::ip_search::IpSearch;
++use crate::ip_spec::IpModel;
++
++pub static MODE: AtomicU8 = AtomicU8::new(0);
++pub static SAMPLE: AtomicUsize = AtomicUsize::new(1);
++
++/// The mode applies only from `apply_mode` on (the driver calls it after the jobs are made), so that every mode
++/// runs the same list of jobs.
++pub static PENDING: AtomicU8 = AtomicU8::new(0);
++
++pub fn apply_mode() {
++    MODE.store(PENDING.load(Ordering::Relaxed), Ordering::Relaxed);
++}
++
++pub fn init_from_env() {
++    if let Ok(v) = std::env::var("PROTO") {
++        PENDING.store(v.trim().parse().expect("PROTO"), Ordering::Relaxed);
++    }
++    if let Ok(v) = std::env::var("SAMPLE") {
++        SAMPLE.store(v.trim().parse().expect("SAMPLE"), Ordering::Relaxed);
++    }
++}
++
++#[inline(always)]
++pub fn mode() -> u8 {
++    MODE.load(Ordering::Relaxed)
++}
++
++#[inline(always)]
++fn nwords(md: &IpModel) -> usize {
++    (md.nx + 63) / 64
++}
++
++impl IpSearch {
++    #[inline(always)]
++    fn win_ready(&mut self, md: &IpModel) {
++        if self.actm.len() < md.r + 1 {
++            self.actm.resize(md.r + 1, Vec::new());
++            self.actm_ok.resize(md.r + 1, false);
++        }
++    }
++
++    /// child_rows of ip_search.rs, with the two-row bound (bit 1), the word range (bit 2) and the short rows (bit 8).
++    pub fn child_rows_p(&mut self, md: &IpModel, d: usize, u: usize, cu: &MSet, cnt: u32, check_dead: bool) -> bool {
++        let m = mode();
++        let nr = md.rows.len();
++        let need2 = md.r - d - 1;
++        let alen = self.act_len[d];
++        // cu holds only elements after u (md.above) and below nx
++        let (w0, wn) = if m & 2 != 0 { (u >> 6, nwords(md)) } else { (0, IW) };
++        let win = m & 8 != 0;
++        let wlo = nwords(md).saturating_sub(2);
++        if win {
++            self.win_ready(md);
++        }
++        let use_win = win && (u >> 6) >= wlo && self.actm_ok[d];
++        let uw = u >> 6;
++        let ub = 1u64 << (u & 63);
++        let base_in = d * nr;
++        let base_out = (d + 1) * nr;
++        let mut n_out = 0usize;
++        let mut g1 = 0u32;
++        let mut k1 = usize::MAX;
++        let slack = cnt.wrapping_sub(need2 as u32);
++        if use_win {
++            let cuw = win_of(cu, wlo);
++            let sh = (u - 64 * wlo) as u32;
++            let (lo, hi) = self.actm.split_at_mut(d + 1);
++            let min = &lo[d];
++            let mout = &mut hi[0];
++            mout.clear();
++            let act = &mut self.act;
++            for k in 0..alen {
++                let (ri, res) = act[base_in + k];
++                let mk = min[k];
++                let res2 = res - ((mk >> sh) & 1) as u8;
++                if res2 == 0 || res2 as usize >= need2 {
++                    continue;
++                }
++                let inc = (mk & cuw).count_ones();
++                if inc <= res2 as u32 {
++                    continue;
++                }
++                if check_dead && need2 > (cnt - inc + res2 as u32) as usize {
++                    self.actm_ok[d + 1] = false;
++                    return true;
++                }
++                act[base_out + n_out] = (ri, res2);
++                mout.push(mk);
++                let g = inc - res2 as u32;
++                if g > g1 {
++                    g1 = g;
++                    k1 = n_out;
++                }
++                n_out += 1;
++            }
++            if m & 1 != 0 && check_dead && n_out > 1 && 2 * g1 > slack {
++                let m1 = mout[k1];
++                let free = cuw & !m1;
++                let mut g2 = 0u32;
++                for k in 0..n_out {
++                    let (_, res2) = act[base_out + k];
++                    let g = (mout[k] & free).count_ones().saturating_sub(res2 as u32);
++                    if g > g2 {
++                        g2 = g;
++                    }
++                }
++                if g1 + g2 > slack {
++                    self.actm_ok[d + 1] = false;
++                    return true;
++                }
++            }
++            self.actm_ok[d + 1] = true;
++            self.act_len[d + 1] = n_out;
++            return false;
++        }
++        if win {
++            self.actm[d + 1].clear();
++        }
++        for k in 0..alen {
++            let (ri, res) = self.act[base_in + k];
++            let row = &md.rows[ri as usize];
++            let has = (row[uw] & ub != 0) as u8;
++            let res2 = res - has;
++            if res2 == 0 || res2 as usize >= need2 {
++                continue;
++            }
++            let mut inc = 0u32;
++            for w in w0..wn {
++                inc += (row[w] & cu[w]).count_ones();
++            }
++            if inc <= res2 as u32 {
++                continue;
++            }
++            if check_dead && need2 > (cnt - inc + res2 as u32) as usize {
++                if win {
++                    self.actm_ok[d + 1] = false;
++                }
++                return true;
++            }
++            self.act[base_out + n_out] = (ri, res2);
++            if win {
++                self.actm[d + 1].push(win_of(row, wlo));
++            }
++            let g = inc - res2 as u32;
++            if g > g1 {
++                g1 = g;
++                k1 = n_out;
++            }
++            n_out += 1;
++        }
++        if m & 1 != 0 && check_dead && n_out > 1 && 2 * g1 > slack {
++            // two rows: the row that saves most, and the row that saves most beyond it (admis --dual2).  At least
++            // g1 candidates of the first row and g2 candidates outside it stay out of every completion.
++            let (r1, _) = self.act[base_out + k1];
++            let row1 = &md.rows[r1 as usize];
++            let mut g2 = 0u32;
++            for k in 0..n_out {
++                let (ri, res2) = self.act[base_out + k];
++                let row = &md.rows[ri as usize];
++                let mut c = 0u32;
++                for w in w0..wn {
++                    c += (row[w] & cu[w] & !row1[w]).count_ones();
++                }
++                let g = c.saturating_sub(res2 as u32);
++                if g > g2 {
++                    g2 = g;
++                }
++            }
++            if g1 + g2 > slack {
++                if win {
++                    self.actm_ok[d + 1] = false;
++                }
++                return true;
++            }
++        }
++        if win {
++            self.actm_ok[d + 1] = true;
++        }
++        self.act_len[d + 1] = n_out;
++        false
++    }
++
++    /// fill_forb of ip_search.rs, over the words that can hold candidates only (bit 2), with the short rows when
++    /// the list has them (bit 8).  The words of forb outside the range keep old values; the pool has no element
++    /// there, so cu = pool & above & !forb does not change.
++    pub fn fill_forb_p(&mut self, md: &IpModel, d: usize, cand: &MSet) {
++        let nx = md.nx;
++        let nr = md.rows.len();
++        let wn = nwords(md);
++        // the first word of the pool: the pool (and so cand and cu) has no element below it
++        let pool = self.pool_at[d];
++        let mut w0 = wn;
++        for w in 0..wn {
++            if pool[w] != 0 {
++                w0 = w;
++                break;
++            }
++        }
++        let fb = d * nx;
++        for w in w0..wn {
++            let mut bits = cand[w];
++            while bits != 0 {
++                let u = 64 * w + bits.trailing_zeros() as usize;
++                bits &= bits - 1;
++                let f = &mut self.forb[fb + u];
++                for v in w0..wn {
++                    f[v] = 0;
++                }
++            }
++        }
++        let alen = self.act_len[d];
++        let wlo = wn.saturating_sub(2);
++        if mode() & 8 != 0 && w0 >= wlo && self.actm.len() > d && self.actm_ok[d] {
++            let candw = win_of(cand, wlo);
++            for k in 0..alen {
++                let (_, res) = self.act[d * nr + k];
++                if res == 1 {
++                    let mk = self.actm[d][k];
++                    let mut bits = mk & candw;
++                    let (mlo, mhi) = (mk as u64, (mk >> 64) as u64);
++                    while bits != 0 {
++                        let u = 64 * wlo + bits.trailing_zeros() as usize;
++                        bits &= bits - 1;
++                        let f = &mut self.forb[fb + u];
++                        f[wlo] |= mlo;
++                        f[wlo + 1] |= mhi;
++                    }
++                }
++            }
++            return;
++        }
++        for k in 0..alen {
++            let (ri, res) = self.act[d * nr + k];
++            if res == 1 {
++                let row = &md.rows[ri as usize];
++                for w in w0..wn {
++                    let mut bits = row[w] & cand[w];
++                    while bits != 0 {
++                        let u = 64 * w + bits.trailing_zeros() as usize;
++                        bits &= bits - 1;
++                        let f = &mut self.forb[fb + u];
++                        for v in w0..wn {
++                            f[v] |= row[v];
++                        }
++                    }
++                }
++            }
++        }
++    }
++}
++
++#[inline(always)]
++fn win_of(a: &MSet, wlo: usize) -> u128 {
++    (a[wlo] as u128) | ((a[wlo + 1] as u128) << 64)
++}

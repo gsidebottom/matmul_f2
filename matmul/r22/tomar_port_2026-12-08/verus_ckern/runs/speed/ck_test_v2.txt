@@ -1,0 +1,34 @@
+# ck_test.sh with the driver of the code with the two-row bound (sha256 084acce75eed..., built from the sources of
+# this commit), 2026-12-18 01:26 to 01:41: case I on 6 threads, REF with the 4,551,745 nodes of that code; beside the
+# long run of stage R5 and other sessions' jobs.
+== A: one process, no stop
+PASS A1 PROVED, with the counts of the record of case I
+PASS A2 the checkpoint of a box proved in one process is removed
+== B: stopped by the signal TERM, then started again
+11 of 626 jobs refuted (0 from the checkpoint of 0 earlier processes); leaves 3250 nodes 442281; this process: 36 s, CPU 70 s, its longest job 10 s; earlier processes: CPU 0 s
+PASS B1 the stopped process left a checkpoint with lines of refuted jobs
+job by job with a checkpoint: 626 jobs; 13 come from the record of 1 earlier processes of this box
+box (12, 22, 22): PROVED WITH A CHECKPOINT: 13 of 626 jobs rest on the record of 1 earlier processes of this box (CPU 71 s); with them, with the capac
+PASS B2 PROVED WITH A CHECKPOINT, with the counts of the record of case I
+PASS B3 the checkpoint stays, in its short form: one line of jobs for each of the two processes
+the checkpoint:      395 bytes
+main_v checkpoint 1: box 12 22 22 split 4 split2 8 maxnodes 1000000 hardmax 2000000000 elements 511 rows 3781614 group 56447 jobs 626 check ad1ecc6fbe
+P 1 start 1797575350 ;
+J 0-1 3 5 7 9-10 12 15 29-32 | 1218506 15143 15143 0 0 214724 0 9e6b4a256d273a12 | 71.2 36.3 ;
+P 2 start 1797575397 ;
+J 2 4 6 8 11 13-14 16-28 33-625 | 3333122 5737 5737 0 0 34224 0 0b88a6dd6c0cb38b | 284.4 100.2 ;
+== C: stopped two times by the signal KILL, a torn line at the end, then to the end
+job by job with a checkpoint: 626 jobs; 13 come from the record of 1 earlier processes of this box
+job by job with a checkpoint: 626 jobs; 30 come from the record of 2 earlier processes of this box
+PASS C1 PROVED WITH A CHECKPOINT from two earlier processes, with the counts of the record
+PASS C2 the torn line is not in the checkpoint
+== D: a checkpoint of another box is left out
+checkpoint: the file is left out (its first line is not that of this box, these options and these jobs); it is now d.ck.other
+PASS D1 the file is put aside and the box is PROVED with no job from it
+== E: a job in two lines: the file is left out
+checkpoint: the file is left out (a job is in two lines); it is now e.ck.other
+PASS E1 the file is put aside and the box is PROVED with no job from it
+== F: the driver trusts a checkpoint: a line that lists every job
+box (12, 22, 22): PROVED WITH A CHECKPOINT: 626 of 626 jobs rest on the record of 1 earlier processes of this box (CPU 1 s); with them, with the capac
+PASS F1 the record says PROVED WITH A CHECKPOINT for all 626 jobs, and never PROVED alone
+ALL PASSED

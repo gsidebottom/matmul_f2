@@ -82,6 +82,46 @@ pub proof fn lemma_passed_word256(m: MSet, w: int, v: int)
     }
 }
 
+/// The number of entries of each depth in the table of short rows (`IpSearch::actw`): a list of depth d with more
+/// rows has no short rows.
+pub const WS: usize = 0x1_0000;
+
+/// The window: the last two words of the sets of elements, word wlo_of(nx) and the next one.  Deep in the tree every
+/// candidate lies in it.
+pub open spec fn wlo_of(nx: int) -> int {
+    if (nx + 63) / 64 >= 2 {
+        (nx + 63) / 64 - 2
+    } else {
+        0
+    }
+}
+
+/// The two words of the window of a set.
+pub open spec fn win_of(nx: int, m: MSet) -> (u64, u64) {
+    (m[wlo_of(nx)], m[wlo_of(nx) + 1])
+}
+
+/// wlo_of at run time.
+pub fn wlo_exec(nx: usize) -> (w: usize)
+    requires
+        nx <= INB,
+    ensures
+        w as int == wlo_of(nx as int),
+        w + 2 <= IW,
+        nx <= 64 * (w + 2),
+{
+    let nw = (nx + 63) / 64;
+    proof {
+        assert(nw <= IW);
+        assert(nx <= 64 * nw);
+    }
+    if nw >= 2 {
+        nw - 2
+    } else {
+        0
+    }
+}
+
 /// The search (ipenum's Search without the group, the kernel and the statistics).
 pub struct IpSearch {
     /// The prefix: a strictly increasing sequence of elements.
@@ -95,6 +135,10 @@ pub struct IpSearch {
     pub pool_at: Vec<MSet>,
     pub nodes: u64,
     pub nleaves: u64,
+    /// The short rows: for entry k of the rows of depth d, the two words of the window of its row, at d * WS + k
+    /// (when actw_on[d]).
+    pub actw: Vec<(u64, u64)>,
+    pub actw_on: Vec<bool>,
     /// The leaves reached (with a split, also every sequence that extends a job).
     pub leaves: Ghost<ISet<Seq<int>>>,
 }
@@ -109,6 +153,8 @@ impl IpSearch {
         &&& self.act_len.len() == md.r + 1
         &&& self.forb.len() == (md.r + 1) * md.nx
         &&& self.pool_at.len() == md.r + 2
+        &&& self.actw.len() == (md.r + 1) * WS
+        &&& self.actw_on.len() == md.r + 1
     }
 
     pub open spec fn act_at(&self, md: &IpModel, d: int, k: int) -> (u32, u8) {
@@ -130,6 +176,19 @@ impl IpSearch {
     pub open spec fn act_ok(&self, md: &IpModel, d: int, p: Seq<int>) -> bool {
         &&& self.act_len[d] <= md.rows.len()
         &&& forall|k: int| 0 <= k < self.act_len[d] ==> #[trigger] self.act_entry_ok(md, d, k, p)
+    }
+
+    pub open spec fn actw_at(&self, d: int, k: int) -> (u64, u64) {
+        self.actw[d * WS + k]
+    }
+
+    /// The short rows of depth d, when it has them: the two words of the window of each row of its list.
+    pub open spec fn actw_ok(&self, md: &IpModel, d: int) -> bool {
+        self.actw_on[d] ==> {
+            &&& self.act_len[d] <= WS
+            &&& forall|k: int|
+                0 <= k < self.act_len[d] ==> #[trigger] self.actw_at(d, k) == win_of(md.nx as int, md.rows[self.act_at(md, d, k).0 as int])
+        }
     }
 
     /// Row i is among the rows of depth d.
@@ -164,6 +223,7 @@ impl IpSearch {
         &&& 0 <= d < md.r
         &&& md.elems_ok(p)
         &&& self.act_ok(md, d, p)
+        &&& self.actw_ok(md, d)
         &&& self.rows_ok(md, d, p)
         &&& self.pool_ok(md, d, p)
     }
@@ -177,6 +237,8 @@ impl IpSearch {
     pub open spec fn frame(&self, o: &IpSearch, md: &IpModel, d: int) -> bool {
         &&& forall|j: int| 0 <= j <= d ==> #[trigger] self.act_len[j] == o.act_len[j]
         &&& forall|i: int| 0 <= i < (d + 1) * md.rows.len() ==> #[trigger] self.act[i] == o.act[i]
+        &&& forall|i: int| 0 <= i < (d + 1) * WS ==> #[trigger] self.actw[i] == o.actw[i]
+        &&& forall|j: int| 0 <= j <= d ==> #[trigger] self.actw_on[j] == o.actw_on[j]
         &&& forall|j: int| 0 <= j <= d ==> #[trigger] self.pool_at[j] == o.pool_at[j]
         &&& forall|i: int| 0 <= i < d * md.nx ==> #[trigger] self.forb[i] == o.forb[i]
     }
@@ -239,6 +301,8 @@ impl IpSearch {
             final(self).set@ == old(self).set@,
             final(self).act@ == old(self).act@,
             final(self).act_len@ == old(self).act_len@,
+            final(self).actw@ == old(self).actw@,
+            final(self).actw_on@ == old(self).actw_on@,
             final(self).pool_at@ == old(self).pool_at@,
             final(self).leaves@ == old(self).leaves@,
             final(self).nodes == old(self).nodes,
@@ -263,6 +327,8 @@ impl IpSearch {
                 self.set@ == s0.set@,
                 self.act@ == s0.act@,
                 self.act_len@ == s0.act_len@,
+                self.actw@ == s0.actw@,
+                self.actw_on@ == s0.actw_on@,
                 self.pool_at@ == s0.pool_at@,
                 self.leaves@ == s0.leaves@,
                 self.nodes == s0.nodes,
@@ -284,6 +350,8 @@ impl IpSearch {
                     self.set@ == s0.set@,
                     self.act@ == s0.act@,
                     self.act_len@ == s0.act_len@,
+                    self.actw@ == s0.actw@,
+                    self.actw_on@ == s0.actw_on@,
                     self.pool_at@ == s0.pool_at@,
                     self.leaves@ == s0.leaves@,
                     self.nodes == s0.nodes,
@@ -352,6 +420,8 @@ impl IpSearch {
                 self.set@ == s0.set@,
                 self.act@ == s0.act@,
                 self.act_len@ == s0.act_len@,
+                self.actw@ == s0.actw@,
+                self.actw_on@ == s0.actw_on@,
                 self.pool_at@ == s0.pool_at@,
                 self.leaves@ == s0.leaves@,
                 self.nodes == s0.nodes,
@@ -389,6 +459,8 @@ impl IpSearch {
                         self.set@ == s0.set@,
                         self.act@ == s0.act@,
                         self.act_len@ == s0.act_len@,
+                        self.actw@ == s0.actw@,
+                        self.actw_on@ == s0.actw_on@,
                         self.pool_at@ == s0.pool_at@,
                         self.leaves@ == s0.leaves@,
                         self.nodes == s0.nodes,
@@ -433,6 +505,8 @@ impl IpSearch {
                             self.set@ == s0.set@,
                             self.act@ == s0.act@,
                             self.act_len@ == s0.act_len@,
+                            self.actw@ == s0.actw@,
+                            self.actw_on@ == s0.actw_on@,
                             self.pool_at@ == s0.pool_at@,
                             self.leaves@ == s0.leaves@,
                             self.nodes == s0.nodes,
@@ -569,6 +643,8 @@ impl IpSearch {
             s1.set@ == s0.set@,
             s1.act_len[d] == s0.act_len[d],
             forall|i: int| 0 <= i < (d + 1) * md.rows.len() ==> #[trigger] s1.act[i] == s0.act[i],
+            forall|i: int| 0 <= i < (d + 1) * WS ==> #[trigger] s1.actw[i] == s0.actw[i],
+            s1.actw_on[d] == s0.actw_on[d],
             s1.pool_at[d] == s0.pool_at[d],
         ensures
             s1.node_ok(md, d),
@@ -576,6 +652,17 @@ impl IpSearch {
         let p = s0.prefix();
         assert(s1.prefix() == p);
         let nr = md.rows.len() as int;
+        if s1.actw_on[d] {
+            assert forall|k: int| 0 <= k < s1.act_len[d] implies #[trigger] s1.actw_at(d, k) == win_of(
+                md.nx as int,
+                md.rows[s1.act_at(md, d, k).0 as int],
+            ) by {
+                lemma_flat(d, nr, k, md.r + 1);
+                lemma_flat(d, WS as int, k, md.r + 1);
+                assert(s1.act_at(md, d, k) == s0.act_at(md, d, k));
+                assert(s1.actw_at(d, k) == s0.actw_at(d, k));
+            }
+        }
         assert forall|k: int| 0 <= k < s1.act_len[d] implies #[trigger] s1.act_entry_ok(md, d, k, p) by {
             lemma_flat(d, nr, k, md.r + 1);
             assert(s1.act_at(md, d, k) == s0.act_at(md, d, k));
@@ -762,10 +849,169 @@ impl IpSearch {
 
     // ------------------------------------------------------------ the rows of the child
 
+    /// Entry k of the rows of depth d, of row ri: whether its row holds u, and the two words of the window of its row,
+    /// read from the short rows when win.
+    #[inline(always)]
+    fn row_head(&self, md: &IpModel, d: usize, k: usize, ri: u32, u: usize, wlo: usize, win: bool) -> (h: (u64, u64, bool))
+        requires
+            md.model_ok(),
+            self.sizes_ok(md),
+            d <= md.r,
+            (ri as int) < md.rows.len(),
+            u < md.nx,
+            wlo as int == wlo_of(md.nx as int),
+            wlo + 2 <= IW,
+            md.nx <= 64 * (wlo + 2),
+            win ==> 64 * wlo <= u && k < WS && self.actw_at(d as int, k as int) == win_of(md.nx as int, md.rows[ri as int]),
+        ensures
+            (h.0, h.1) == win_of(md.nx as int, md.rows[ri as int]),
+            h.2 == ibit(md.rows[ri as int], u as int),
+    {
+        if win {
+            proof {
+                lemma_flat(d as int, WS as int, k as int, md.r + 1);
+            }
+            let (a0, a1) = self.actw[d * WS + k];
+            let ghost row = md.rows[ri as int];
+            if u < 64 * wlo + 64 {
+                let s = (u - 64 * wlo) as u64;
+                proof {
+                    lemma_split64(wlo as int, s as int);
+                    assert(a0 == row[wlo as int]);
+                }
+                (a0, a1, (a0 >> s) & 1 == 1)
+            } else {
+                let s = (u - 64 * wlo - 64) as u64;
+                proof {
+                    lemma_split64(wlo as int + 1, s as int);
+                    assert(a1 == row[wlo as int + 1]);
+                }
+                (a0, a1, (a1 >> s) & 1 == 1)
+            }
+        } else {
+            let row = md.rows[ri as usize];
+            (row[wlo], row[wlo + 1], i_get(&row, u))
+        }
+    }
+
+    /// The number of elements of cu in row ri: the popcount of the two words of the window when every element of cu
+    /// lies in it (deep), and of the whole sets otherwise.
+    #[inline(always)]
+    fn row_inc(md: &IpModel, ri: u32, a0: u64, a1: u64, cu: &MSet, cw0: u64, cw1: u64, deep: bool, wlo: usize) -> (inc: u32)
+        requires
+            md.model_ok(),
+            (ri as int) < md.rows.len(),
+            wlo as int == wlo_of(md.nx as int),
+            wlo + 2 <= IW,
+            (a0, a1) == win_of(md.nx as int, md.rows[ri as int]),
+            cw0 == cu[wlo as int],
+            cw1 == cu[wlo as int + 1],
+            deep ==> forall|x: int| #[trigger] ibit(*cu, x) ==> 64 * wlo <= x < 64 * wlo + 128,
+        ensures
+            inc as int == ccount(andp(mpred(*cu), md.rowp(ri as int)), INB as int),
+            inc <= INB,
+    {
+        if deep {
+            proof {
+                lemma_window_and(md.rows[ri as int], *cu, wlo as int);
+                lemma_count_ones(cw0 & a0);
+                lemma_count_ones(cw1 & a1);
+            }
+            (cw0 & a0).count_ones() + (cw1 & a1).count_ones()
+        } else {
+            let row = md.rows[ri as usize];
+            let c = i_and(&row, cu);
+            let inc = i_pop(&c);
+            proof {
+                assert forall|x: int| 0 <= x < INB implies #[trigger] mpred(c)(x) == andp(mpred(*cu), md.rowp(ri as int))(x) by {
+                }
+                lemma_ccount_agree(mpred(c), andp(mpred(*cu), md.rowp(ri as int)), INB as int);
+            }
+            inc
+        }
+    }
+
+    /// Two rows that leave out more than cu can spare (admis's --dual2): g1 = |cu ∩ row 1| - res1 elements of row 1,
+    /// and g2 = |(cu - row 1) ∩ row 2| - res2 elements of row 2 outside row 1 (or g2 = 0), stay out of every solution
+    /// that takes u.  So no solution takes u when need2 > |cu| - g1 - g2.
+    pub proof fn lemma_dead2(
+        md: &IpModel,
+        p: Seq<int>,
+        d: int,
+        u: int,
+        f: Seq<int>,
+        cu: MSet,
+        r1: int,
+        res1: int,
+        r2: int,
+        res2: int,
+        g2: int,
+    )
+        requires
+            md.model_ok(),
+            md.feasible(f),
+            extends(f, p),
+            p.len() == d,
+            0 <= d < md.r,
+            f[d] == u,
+            0 <= r1 < md.rows.len(),
+            0 <= r2 < md.rows.len(),
+            res1 + md.rcount(p.push(u), r1) == md.cap[r1] as int,
+            res2 + md.rcount(p.push(u), r2) == md.cap[r2] as int,
+            forall|t: int| d < t < md.r ==> #[trigger] ibit(cu, f[t]),
+            g2 == 0 || g2 == ccount(andp(andnp(mpred(cu), md.rowp(r1)), md.rowp(r2)), INB as int) - res2,
+            md.r - d - 1 > (mcount(cu, INB as int) as int) - (ccount(andp(mpred(cu), md.rowp(r1)), INB as int) - res1) - g2,
+        ensures
+            false,
+    {
+        let rp1 = md.rowp(r1);
+        let rp2 = md.rowp(r2);
+        let cp = mpred(cu);
+        let x = f.subrange(d + 1, md.r as int);
+        lemma_incr_sub(f, d + 1, md.r as int);
+        assert(f.subrange(0, d) == p);
+        // at most res1 later elements in row 1, and res2 in row 2
+        lemma_scount_parts(f, d, rp1);
+        lemma_scount_push(p, u, rp1);
+        assert(md.rcount(f, r1) <= md.cap[r1] as nat);
+        lemma_scount_parts(f, d, rp2);
+        lemma_scount_push(p, u, rp2);
+        assert(md.rcount(f, r2) <= md.cap[r2] as nat);
+        assert forall|t: int| 0 <= t < x.len() implies 0 <= #[trigger] x[t] < INB by {
+            assert(x[t] == f[d + 1 + t]);
+        }
+        lemma_scount_compl(x, rp1);
+        lemma_ccount_split(cp, rp1, INB as int);
+        if g2 == 0 {
+            // one row: the later elements outside row 1 lie in cu - row 1
+            assert forall|t: int| 0 <= t < x.len() && #[trigger] notp(rp1)(x[t]) implies andnp(cp, rp1)(x[t]) by {
+                assert(x[t] == f[d + 1 + t]);
+            }
+            lemma_scount_le(x, notp(rp1), andnp(cp, rp1), INB as int);
+        } else {
+            // the later elements outside row 1: those in row 2, at most res2, and those in cu - row 1 - row 2
+            lemma_scount_split(x, notp(rp1), rp2);
+            assert forall|t: int| 0 <= t < x.len() && #[trigger] andp(notp(rp1), rp2)(x[t]) implies rp2(x[t]) by {
+            }
+            lemma_scount_mono(x, andp(notp(rp1), rp2), rp2);
+            assert forall|t: int| 0 <= t < x.len() && #[trigger] andnp(notp(rp1), rp2)(x[t]) implies andnp(andnp(cp, rp1), rp2)(
+                x[t],
+            ) by {
+                assert(x[t] == f[d + 1 + t]);
+            }
+            lemma_scount_le(x, andnp(notp(rp1), rp2), andnp(andnp(cp, rp1), rp2), INB as int);
+            lemma_ccount_split(andnp(cp, rp1), rp2, INB as int);
+        }
+    }
+
     /// The rows of depth d + 1 after taking u (ipenum's loop over act[d]): a full row, a row with room for all that
     /// can still come, and a row that cannot take more than its room are left out; with check_dead, a row that cannot
-    /// take what cannot go outside it makes the child dead (the look-ahead of dfs; ipenum's run_job does not test it).
+    /// take what cannot go outside it makes the child dead (the look-ahead of dfs; ipenum's run_job does not test it),
+    /// and so do two rows that together leave out more than cu can spare (admis's two-row bound, --dual2).  Deep in
+    /// the tree (u, and so every element of cu, in the window), a row counts by the popcount of its two words of the
+    /// window, read from the short rows when depth d has them; the short rows of depth d + 1 are written when they fit.
     #[verifier::loop_isolation(false)]
+    #[verifier::rlimit(80)]
     pub(crate) fn child_rows(&mut self, md: &IpModel, d: usize, u: usize, cu: &MSet, cnt: u32, check_dead: bool) -> (dead: bool)
         requires
             md.model_ok(),
@@ -774,6 +1020,8 @@ impl IpSearch {
             u < md.nx,
             cnt as nat == mcount(*cu, INB as int),
             forall|x: int| #[trigger] ibit(*cu, x) ==> !ibit(old(self).forb_at(md, d as int, u as int), x),
+            forall|x: int| #[trigger] ibit(*cu, x) ==> (u as int) < x < md.nx,
+            check_dead ==> md.r - d - 1 <= cnt,
             old(self).forb_ok(md, d as int, u as int),
         ensures
             final(self).sizes_ok(md),
@@ -785,7 +1033,10 @@ impl IpSearch {
             final(self).nleaves == old(self).nleaves,
             forall|j: int| 0 <= j < final(self).act_len.len() && j != d + 1 ==> #[trigger] final(self).act_len[j] == old(self).act_len[j],
             forall|i: int| 0 <= i < (d + 1) * md.rows.len() ==> #[trigger] final(self).act[i] == old(self).act[i],
+            forall|i: int| 0 <= i < (d + 1) * WS ==> #[trigger] final(self).actw[i] == old(self).actw[i],
+            forall|j: int| 0 <= j < final(self).actw_on.len() && j != d + 1 ==> #[trigger] final(self).actw_on[j] == old(self).actw_on[j],
             !dead ==> final(self).act_ok(md, d + 1, old(self).prefix().push(u as int)),
+            !dead ==> final(self).actw_ok(md, d + 1),
             !dead ==> forall|k: int|
                 0 <= k < old(self).act_len[d as int] ==> final(self).in_act(md, d + 1, #[trigger] old(self).act_at(md, d as int, k).0 as int)
                     || Self::row_safe(md, old(self).prefix().push(u as int), *cu, old(self).act_at(md, d as int, k).0 as int, md.r - d - 1),
@@ -798,13 +1049,31 @@ impl IpSearch {
         let r = md.r;
         let need2 = r - d - 1;
         let alen = self.act_len[d];
+        let wlo = wlo_exec(md.nx);
+        // deep: u lies in the window, and so does every element of cu; win: depth d also has its short rows
+        let deep = u / 64 >= wlo;
+        let win = deep && self.actw_on[d];
+        let cw0 = cu[wlo];
+        let cw1 = cu[wlo + 1];
         let ghost di = d as int;
         let ghost p = self.prefix();
         let ghost pu = p.push(u as int);
         let ghost s0 = *self;
+        proof {
+            if deep {
+                assert forall|x: int| #[trigger] ibit(*cu, x) implies 64 * wlo <= x < 64 * wlo + 128 by {
+                }
+            }
+            if win {
+                assert(s0.actw_ok(md, di));
+            }
+        }
         let mut n_out: usize = 0;
         let mut dead = false;
         let mut k: usize = 0;
+        // the row of the list of depth d + 1 that saves most: g1 of its elements in cu stay out of every solution
+        let mut g1: u32 = 0;
+        let mut k1: usize = 0;
         while k < alen && !dead
             invariant
                 md.model_ok(),
@@ -823,11 +1092,25 @@ impl IpSearch {
                 self.nodes == s0.nodes,
                 self.nleaves == s0.nleaves,
                 self.act_len@ == s0.act_len@,
+                self.actw_on@ == s0.actw_on@,
                 forall|i: int| 0 <= i < (d + 1) * md.rows.len() ==> #[trigger] self.act[i] == s0.act[i],
+                forall|i: int| 0 <= i < (d + 1) * WS ==> #[trigger] self.actw[i] == s0.actw[i],
+                wlo as int == wlo_of(md.nx as int),
+                wlo + 2 <= IW,
+                md.nx <= 64 * (wlo + 2),
+                cw0 == cu[wlo as int],
+                cw1 == cu[wlo as int + 1],
+                deep ==> forall|x: int| #[trigger] ibit(*cu, x) ==> 64 * wlo <= x < 64 * wlo + 128,
+                win ==> deep && s0.actw_on[di] && alen <= WS,
                 k <= alen,
                 n_out <= k,
                 dead ==> check_dead,
                 !dead ==> forall|k2: int| 0 <= k2 < n_out ==> #[trigger] self.act_entry_ok(md, di + 1, k2, pu),
+                !dead ==> forall|k2: int|
+                    0 <= k2 < n_out && k2 < WS ==> #[trigger] self.actw_at(di + 1, k2) == win_of(
+                        md.nx as int,
+                        md.rows[self.act_at(md, di + 1, k2).0 as int],
+                    ),
                 !dead ==> forall|k1: int|
                     0 <= k1 < k ==> (exists|k2: int|
                         0 <= k2 < n_out && #[trigger] self.act_at(md, di + 1, k2).0 == s0.act_at(md, di, k1).0) || Self::row_safe(
@@ -837,6 +1120,11 @@ impl IpSearch {
                         #[trigger] s0.act_at(md, di, k1).0 as int,
                         need2 as int,
                     ),
+                g1 <= INB,
+                !dead && g1 > 0 ==> k1 < n_out && g1 as int == ccount(
+                    andp(mpred(*cu), md.rowp(self.act_at(md, di + 1, k1 as int).0 as int)),
+                    INB as int,
+                ) - self.act_at(md, di + 1, k1 as int).1 as int,
                 dead ==> forall|f: Seq<int>|
                     #[trigger] extends(f, p) && md.feasible(f) && f[di] == u as int && (forall|t: int|
                         d < t < md.r ==> #[trigger] ibit(*cu, f[t])) ==> false,
@@ -847,8 +1135,14 @@ impl IpSearch {
                 assert(s0.act_entry_ok(md, di, k as int, p));
             }
             let (ri, res) = self.act[d * nr + k];
-            let row = md.rows[ri as usize];
-            let in_row = i_get(&row, u);
+            let ghost row = md.rows[ri as int];
+            proof {
+                if win {
+                    lemma_flat(di, WS as int, k as int, md.r + 1);
+                    assert(self.actw_at(di, k as int) == s0.actw_at(di, k as int));
+                }
+            }
+            let (a0, a1, in_row) = self.row_head(md, d, k, ri, u, wlo, win);
             let has: u8 = if in_row { 1 } else { 0 };
             let res2 = res - has;
             proof {
@@ -870,12 +1164,8 @@ impl IpSearch {
                 }
                 k = k + 1;
             } else {
-                let c = i_and(&row, cu);
-                let inc = i_pop(&c);
+                let inc = Self::row_inc(md, ri, a0, a1, cu, cw0, cw1, deep, wlo);
                 proof {
-                    assert forall|x: int| 0 <= x < INB implies #[trigger] mpred(c)(x) == andp(mpred(*cu), md.rowp(ri as int))(x) by {
-                    }
-                    lemma_ccount_agree(mpred(c), andp(mpred(*cu), md.rowp(ri as int)), INB as int);
                     lemma_ccount_split(mpred(*cu), md.rowp(ri as int), INB as int);
                 }
                 if inc <= res2 as u32 {
@@ -898,7 +1188,20 @@ impl IpSearch {
                         lemma_flat(di + 1, nr as int, n_out as int, md.r + 1);
                     }
                     let ghost sb = *self;
+                    let ghost g1b = g1;
+                    let ghost k1b = k1;
                     self.act.set((d + 1) * nr + n_out, (ri, res2));
+                    if n_out < WS {
+                        proof {
+                            lemma_flat(di + 1, WS as int, n_out as int, md.r + 1);
+                        }
+                        self.actw.set((d + 1) * WS + n_out, (a0, a1));
+                    }
+                    let g = inc - res2 as u32;
+                    if g > g1 {
+                        g1 = g;
+                        k1 = n_out;
+                    }
                     proof {
                         assert forall|k2: int| 0 <= k2 < n_out + 1 implies #[trigger] self.act_entry_ok(md, di + 1, k2, pu) by {
                             lemma_flat(di + 1, nr as int, k2, md.r + 1);
@@ -907,20 +1210,38 @@ impl IpSearch {
                                 assert(self.act_at(md, di + 1, k2) == sb.act_at(md, di + 1, k2));
                             }
                         }
-                        assert forall|k1: int|
-                            0 <= k1 < k + 1 implies (exists|k2: int|
-                            0 <= k2 < n_out + 1 && #[trigger] self.act_at(md, di + 1, k2).0 == s0.act_at(md, di, k1).0) || Self::row_safe(
+                        assert forall|k2: int| 0 <= k2 < n_out + 1 && k2 < WS implies #[trigger] self.actw_at(di + 1, k2) == win_of(
+                            md.nx as int,
+                            md.rows[self.act_at(md, di + 1, k2).0 as int],
+                        ) by {
+                            lemma_flat(di + 1, nr as int, k2, md.r + 1);
+                            lemma_flat(di + 1, WS as int, k2, md.r + 1);
+                            if k2 < n_out as int {
+                                assert(self.act_at(md, di + 1, k2) == sb.act_at(md, di + 1, k2));
+                                assert(self.actw_at(di + 1, k2) == sb.actw_at(di + 1, k2));
+                            }
+                        }
+                        if g1 > 0 {
+                            lemma_flat(di + 1, nr as int, k1 as int, md.r + 1);
+                            if k1 < n_out {
+                                assert(g1 == g1b && k1 == k1b);
+                                assert(self.act_at(md, di + 1, k1 as int) == sb.act_at(md, di + 1, k1 as int));
+                            }
+                        }
+                        assert forall|k1x: int|
+                            0 <= k1x < k + 1 implies (exists|k2: int|
+                            0 <= k2 < n_out + 1 && #[trigger] self.act_at(md, di + 1, k2).0 == s0.act_at(md, di, k1x).0) || Self::row_safe(
                             md,
                             pu,
                             *cu,
-                            #[trigger] s0.act_at(md, di, k1).0 as int,
+                            #[trigger] s0.act_at(md, di, k1x).0 as int,
                             need2 as int,
                         ) by {
-                            if k1 == k as int {
-                                assert(self.act_at(md, di + 1, n_out as int).0 == s0.act_at(md, di, k1).0);
-                            } else if !Self::row_safe(md, pu, *cu, s0.act_at(md, di, k1).0 as int, need2 as int) {
+                            if k1x == k as int {
+                                assert(self.act_at(md, di + 1, n_out as int).0 == s0.act_at(md, di, k1x).0);
+                            } else if !Self::row_safe(md, pu, *cu, s0.act_at(md, di, k1x).0 as int, need2 as int) {
                                 let k2 = choose|k2: int|
-                                    0 <= k2 < n_out && #[trigger] sb.act_at(md, di + 1, k2).0 == s0.act_at(md, di, k1).0;
+                                    0 <= k2 < n_out && #[trigger] sb.act_at(md, di + 1, k2).0 == s0.act_at(md, di, k1x).0;
                                 lemma_flat(di + 1, nr as int, k2, md.r + 1);
                                 assert(self.act_at(md, di + 1, k2) == sb.act_at(md, di + 1, k2));
                             }
@@ -931,24 +1252,151 @@ impl IpSearch {
                 }
             }
         }
+        if !dead && win && check_dead && n_out > 1 && 2 * g1 > cnt - need2 as u32 {
+            // two rows (admis's --dual2): with row 1 the row that saves most, the row that saves most outside it
+            proof {
+                assert(g1 > 0);
+                assert(k1 < n_out);
+                lemma_flat(di + 1, nr as int, k1 as int, md.r + 1);
+                lemma_flat(di + 1, WS as int, k1 as int, md.r + 1);
+                assert(self.actw_at(di + 1, k1 as int) == win_of(md.nx as int, md.rows[self.act_at(md, di + 1, k1 as int).0 as int]));
+            }
+            let (r1, res1) = self.act[(d + 1) * nr + k1];
+            let (b0, b1) = self.actw[(d + 1) * WS + k1];
+            let ghost row1 = md.rows[r1 as int];
+            proof {
+                assert(self.act_at(md, di + 1, k1 as int) == (r1, res1));
+                assert(self.actw_at(di + 1, k1 as int) == (b0, b1));
+            }
+            // cu without row 1: only its two words of the window change
+            let mut cu2 = *cu;
+            cu2[wlo] = cw0 & !b0;
+            cu2[wlo + 1] = cw1 & !b1;
+            proof {
+                assert(b0 == row1[wlo as int] && b1 == row1[wlo as int + 1]);
+                assert forall|x: int| #[trigger] ibit(cu2, x) == (ibit(*cu, x) && !ibit(row1, x)) by {
+                    if 0 <= x < INB {
+                        let w = x / 64;
+                        let s = x % 64;
+                        if w == wlo as int {
+                            assert(cu2[w] == cw0 & !b0);
+                            assert(wbit(cw0 & !b0, s) == (wbit(cw0, s) && !wbit(b0, s))) by {
+                                let s64 = s as u64;
+                                assert(s64 < 64 ==> ((((cw0 & !b0) >> s64) & 1u64 == 1u64) == (((cw0 >> s64) & 1u64 == 1u64) && !((b0 >> s64) & 1u64 == 1u64)))) by (bit_vector);
+                            }
+                        } else if w == wlo as int + 1 {
+                            assert(cu2[w] == cw1 & !b1);
+                            assert(wbit(cw1 & !b1, s) == (wbit(cw1, s) && !wbit(b1, s))) by {
+                                let s64 = s as u64;
+                                assert(s64 < 64 ==> ((((cw1 & !b1) >> s64) & 1u64 == 1u64) == (((cw1 >> s64) & 1u64 == 1u64) && !((b1 >> s64) & 1u64 == 1u64)))) by (bit_vector);
+                            }
+                        } else {
+                            assert(cu2[w] == cu[w]);
+                            if ibit(*cu, x) {
+                                assert(64 * wlo <= x < 64 * wlo + 128);
+                            }
+                        }
+                    }
+                }
+                assert forall|x: int| #[trigger] ibit(cu2, x) implies 64 * wlo <= x < 64 * wlo + 128 by {
+                }
+            }
+            let mut g2: u32 = 0;
+            let mut k2: usize = 0;
+            let mut j: usize = 0;
+            while j < n_out
+                invariant
+                    j <= n_out,
+                    n_out <= alen,
+                    alen <= WS,
+                    g2 <= INB,
+                    g2 > 0 ==> k2 < n_out && g2 as int == ccount(
+                        andp(mpred(cu2), md.rowp(self.act_at(md, di + 1, k2 as int).0 as int)),
+                        INB as int,
+                    ) - self.act_at(md, di + 1, k2 as int).1 as int,
+                decreases n_out - j,
+            {
+                proof {
+                    lemma_flat(di + 1, nr as int, j as int, md.r + 1);
+                    lemma_flat(di + 1, WS as int, j as int, md.r + 1);
+                    assert(self.act_entry_ok(md, di + 1, j as int, pu));
+                }
+                let (rj, resj) = self.act[(d + 1) * nr + j];
+                let (e0, e1) = self.actw[(d + 1) * WS + j];
+                proof {
+                    assert(self.actw_at(di + 1, j as int) == win_of(md.nx as int, md.rows[rj as int]));
+                    lemma_window_and(md.rows[rj as int], cu2, wlo as int);
+                    lemma_count_ones(cu2[wlo as int] & e0);
+                    lemma_count_ones(cu2[wlo as int + 1] & e1);
+                }
+                let c2 = (cu2[wlo] & e0).count_ones() + (cu2[wlo + 1] & e1).count_ones();
+                if c2 > resj as u32 && c2 - resj as u32 > g2 {
+                    g2 = c2 - resj as u32;
+                    k2 = j;
+                }
+                j = j + 1;
+            }
+            if g1 + g2 > cnt - need2 as u32 {
+                proof {
+                    let e1 = self.act_at(md, di + 1, k1 as int);
+                    assert(self.act_entry_ok(md, di + 1, k1 as int, pu));
+                    assert(e1 == (r1, res1));
+                    if g2 > 0 {
+                        lemma_flat(di + 1, nr as int, k2 as int, md.r + 1);
+                        let e2 = self.act_at(md, di + 1, k2 as int);
+                        assert(self.act_entry_ok(md, di + 1, k2 as int, pu));
+                        assert forall|x: int| #[trigger] andp(mpred(cu2), md.rowp(e2.0 as int))(x) == andp(
+                            andnp(mpred(*cu), md.rowp(r1 as int)),
+                            md.rowp(e2.0 as int),
+                        )(x) by {
+                        }
+                        lemma_ccount_agree(
+                            andp(mpred(cu2), md.rowp(e2.0 as int)),
+                            andp(andnp(mpred(*cu), md.rowp(r1 as int)), md.rowp(e2.0 as int)),
+                            INB as int,
+                        );
+                    }
+                    assert forall|f: Seq<int>|
+                        #[trigger] extends(f, p) && md.feasible(f) && f[di] == u as int && (forall|t: int|
+                            d < t < md.r ==> #[trigger] ibit(*cu, f[t])) implies false by {
+                        if g2 > 0 {
+                            let e2 = self.act_at(md, di + 1, k2 as int);
+                            Self::lemma_dead2(md, p, di, u as int, f, *cu, r1 as int, res1 as int, e2.0 as int, e2.1 as int, g2 as int);
+                        } else {
+                            Self::lemma_dead2(md, p, di, u as int, f, *cu, r1 as int, res1 as int, r1 as int, res1 as int, 0);
+                        }
+                    }
+                }
+                dead = true;
+            }
+        }
         if !dead {
             let ghost sx = *self;
             self.act_len.set(d + 1, n_out);
+            self.actw_on.set(d + 1, n_out <= WS);
             proof {
                 assert forall|k2: int| 0 <= k2 < n_out implies #[trigger] self.act_entry_ok(md, di + 1, k2, pu) by {
                     assert(sx.act_entry_ok(md, di + 1, k2, pu));
                 }
-                assert forall|k1: int|
-                    0 <= k1 < s0.act_len[di] implies self.in_act(md, di + 1, #[trigger] s0.act_at(md, di, k1).0 as int) || Self::row_safe(
+                if n_out <= WS {
+                    assert forall|k2: int| 0 <= k2 < self.act_len[di + 1] implies #[trigger] self.actw_at(di + 1, k2) == win_of(
+                        md.nx as int,
+                        md.rows[self.act_at(md, di + 1, k2).0 as int],
+                    ) by {
+                        assert(sx.actw_at(di + 1, k2) == win_of(md.nx as int, md.rows[sx.act_at(md, di + 1, k2).0 as int]));
+                    }
+                }
+                assert forall|k1x: int|
+                    0 <= k1x < s0.act_len[di] implies self.in_act(md, di + 1, #[trigger] s0.act_at(md, di, k1x).0 as int) || Self::row_safe(
                     md,
                     pu,
                     *cu,
-                    s0.act_at(md, di, k1).0 as int,
+                    s0.act_at(md, di, k1x).0 as int,
                     md.r - d - 1,
                 ) by {
-                    if !Self::row_safe(md, pu, *cu, s0.act_at(md, di, k1).0 as int, md.r - d - 1) {
+                    if !Self::row_safe(md, pu, *cu, s0.act_at(md, di, k1x).0 as int, md.r - d - 1) {
                         let k2 = choose|k2: int|
-                            0 <= k2 < n_out && #[trigger] sx.act_at(md, di + 1, k2).0 == s0.act_at(md, di, k1).0;
+                            0 <= k2 < n_out && #[trigger] sx.act_at(md, di + 1, k2).0 == s0.act_at(md, di, k1x).0;
                         assert(self.act_at(md, di + 1, k2) == sx.act_at(md, di + 1, k2));
                     }
                 }
@@ -1091,6 +1539,7 @@ impl IpSearch {
                 self.set@ == s0.set@,
                 self.act_len[di] == s0.act_len[di],
                 forall|i: int| 0 <= i < (d + 1) * md.rows.len() ==> #[trigger] self.act[i] == s0.act[i],
+                forall|i: int| 0 <= i < (d + 1) * WS ==> #[trigger] self.actw[i] == s0.actw[i],
                 self.pool_at[di] == s0.pool_at[di],
                 forall|i: int| 0 <= i < (d + 1) * md.nx ==> #[trigger] self.forb[i] == s0.forb[i],
                 s0.frame(&old(self), md, di),
@@ -1104,6 +1553,7 @@ impl IpSearch {
                 forall|i: int| 0 <= i < (d + 1) * md.ng ==> #[trigger] cn.live[i] == cs0.live[i],
                 forall|x: int| #[trigger] ibit(cn.fm, x) <==> ibit(cs0.fm, x),
                 forall|j: int| 0 <= j <= di ==> #[trigger] self.act_len[j] == s0.act_len[j],
+                forall|j: int| 0 <= j <= di ==> #[trigger] self.actw_on[j] == s0.actw_on[j],
                 forall|j: int| 0 <= j <= di ==> #[trigger] self.pool_at[j] == s0.pool_at[j],
                 need2 > 0 ==> forall|u: int| #[trigger] ibit(cand, u) ==> s0.forb_ok(md, di, u),
                 forall|x: int| #[trigger] ibit(cand, x) ==> ibit(s0.pool_at[di], x) && x < md.nx,
@@ -1132,6 +1582,7 @@ impl IpSearch {
                     self.set@ == s0.set@,
                     self.act_len[di] == s0.act_len[di],
                     forall|i: int| 0 <= i < (d + 1) * md.rows.len() ==> #[trigger] self.act[i] == s0.act[i],
+                    forall|i: int| 0 <= i < (d + 1) * WS ==> #[trigger] self.actw[i] == s0.actw[i],
                     self.pool_at[di] == s0.pool_at[di],
                     forall|i: int| 0 <= i < (d + 1) * md.nx ==> #[trigger] self.forb[i] == s0.forb[i],
                     s0.frame(&old(self), md, di),
@@ -1145,6 +1596,7 @@ impl IpSearch {
                     forall|i: int| 0 <= i < (d + 1) * md.ng ==> #[trigger] cn.live[i] == cs0.live[i],
                     forall|x: int| #[trigger] ibit(cn.fm, x) <==> ibit(cs0.fm, x),
                     forall|j: int| 0 <= j <= di ==> #[trigger] self.act_len[j] == s0.act_len[j],
+                    forall|j: int| 0 <= j <= di ==> #[trigger] self.actw_on[j] == s0.actw_on[j],
                     forall|j: int| 0 <= j <= di ==> #[trigger] self.pool_at[j] == s0.pool_at[j],
                     need2 > 0 ==> forall|u: int| #[trigger] ibit(cand, u) ==> s0.forb_ok(md, di, u),
                     forall|x: int| #[trigger] ibit(cand, x) ==> ibit(s0.pool_at[di], x) && x < md.nx,
@@ -1303,6 +1755,17 @@ impl IpSearch {
                                 assert(f[di] == u as int);
                                 sl.lemma_in_cu(md, di, u as int, cu, f);
                             }
+                            assert(sc.actw_ok(md, di + 1));
+                            assert(self.actw_ok(md, di + 1)) by {
+                                if self.actw_on[di + 1] {
+                                    assert forall|k: int| 0 <= k < self.act_len[di + 1] implies #[trigger] self.actw_at(di + 1, k)
+                                        == win_of(md.nx as int, md.rows[self.act_at(md, di + 1, k).0 as int]) by {
+                                        assert(sc.actw_at(di + 1, k) == win_of(md.nx as int, md.rows[sc.act_at(md, di + 1, k).0 as int]));
+                                        assert(self.actw_at(di + 1, k) == sc.actw_at(di + 1, k));
+                                        assert(self.act_at(md, di + 1, k) == sc.act_at(md, di + 1, k));
+                                    }
+                                }
+                            }
                             assert(self.node_ok(md, di + 1));
                         }
                     }
@@ -1317,6 +1780,7 @@ impl IpSearch {
                     i_unset(&mut cn.fm, u);
                     proof {
                         lemma_mul_le(di + 1, di + 2, nr as int);
+                        lemma_mul_le(di + 1, di + 2, WS as int);
                         lemma_mul_le(di + 1, di + 2, ng as int);
                         assert(self.set@ =~= s0.set@);
                         assert(!ibit(cs0.fm, u as int)) by {
@@ -1435,6 +1899,36 @@ impl IpSearch {
             forb.push([0u64; IW]);
             i2 = i2 + 1;
         }
+        proof {
+            assert(r1 * WS <= 65 * WS) by (nonlinear_arith)
+                requires
+                    r1 <= 65,
+            ;
+        }
+        let n_actw = r1 * WS;
+        let mut actw: Vec<(u64, u64)> = Vec::new();
+        let mut i3: usize = 0;
+        while i3 < n_actw
+            invariant
+                actw.len() == i3,
+                i3 <= n_actw,
+            decreases n_actw - i3,
+        {
+            actw.push((0u64, 0u64));
+            i3 = i3 + 1;
+        }
+        let mut actw_on: Vec<bool> = Vec::new();
+        let mut j3: usize = 0;
+        while j3 < r1
+            invariant
+                actw_on.len() == j3,
+                j3 <= r1,
+                forall|q: int| 0 <= q < j3 ==> !#[trigger] actw_on[q],
+            decreases r1 - j3,
+        {
+            actw_on.push(false);
+            j3 = j3 + 1;
+        }
         let mut pool_at: Vec<MSet> = Vec::new();
         pool_at.push(md.pool0);
         let mut j2: usize = 1;
@@ -1456,6 +1950,8 @@ impl IpSearch {
             pool_at,
             nodes: 0,
             nleaves: 0,
+            actw,
+            actw_on,
             leaves: Ghost(ISet::empty()),
         };
         proof {

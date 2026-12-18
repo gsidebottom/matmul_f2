@@ -5,7 +5,9 @@
 # of the route (5 for the small classes, 6 for class 460, 4 for the point), the hard lists refuted with the node limit
 # 2,000,000,000.  The jobs that took more than 300 s in the route's job log are split again at depth split + 4.
 # Compared with ipenum's records from the route: the nodes of the search, the solutions and the check value (the TOTAL
-# line of its log), and the counts of the completion search (refuted, satisfiable, over the node limit, nodes).
+# line of its log), and the counts of the completion search (refuted, satisfiable, over the node limit, nodes).  Since
+# the two-row bound (2026-12-18) the verified search visits fewer nodes than ipenum: the solutions, the check value and
+# the counts of the completion search must still be equal.
 #   bash theorem_queue.sh [TH]   TH threads (default 12); ONLY="e150 c460 point" restricts the run; SUMMARIZE=1 runs
 #                                nothing and prints the lines of the logs in $WORK
 # Output: one line an IP, then DONE.  The logs go to $WORK.
@@ -50,8 +52,16 @@ while read -r nm dir sp ref; do
   thm=$(grep '^theorem:' "$log" | sed 's/^theorem: //')
   t=$(awk '/^real/ {print $2}' "$log")
   u=$(awk '/^user/ {print $2}' "$log")
+  # A search with more cuts than ipenum's (the two-row bound) visits fewer nodes and must find the same sets: then the
+  # verdict names both node counts.
   verdict="equal to ipenum"
-  [ -n "$rt" ] && [ "$vt" = "$rt" ] || verdict="search DIFFERENT (ipenum $rt)"
+  if [ -z "$rt" ] || [ "$vt" != "$rt" ]; then
+    if [ -n "$rt" ] && [ "${vt#* }" = "${rt#* }" ]; then
+      verdict="the sets of ipenum, with ${vt%% *} nodes (ipenum ${rt%% *})"
+    else
+      verdict="search DIFFERENT (ipenum $rt)"
+    fi
+  fi
   [ -n "$rc" ] && [ "$vc" = "$rc" ] || verdict="$verdict, completion DIFFERENT (ipenum $rc)"
   echo "$nm: split $sp, $jobs | $grp | nodes leaves check $vt | refuted sat over kernel-nodes $vc | $verdict | $thm | real $t s user $u s"
 done < "$WORK/list.txt"

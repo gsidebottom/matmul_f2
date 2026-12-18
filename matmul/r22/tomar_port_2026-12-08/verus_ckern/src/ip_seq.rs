@@ -74,6 +74,37 @@ pub proof fn lemma_scount_compl(s: Seq<int>, p: spec_fn(int) -> bool)
     }
 }
 
+/// The terms with p are those with p and q, and those with p and not q.
+pub proof fn lemma_scount_split(s: Seq<int>, p: spec_fn(int) -> bool, q: spec_fn(int) -> bool)
+    ensures
+        scount(s, p) == scount(s, andp(p, q)) + scount(s, andnp(p, q)),
+    decreases s.len(),
+{
+    if s.len() > 0 {
+        lemma_scount_split(s.drop_last(), p, q);
+        assert(andp(p, q)(s.last()) == (p(s.last()) && q(s.last())));
+        assert(andnp(p, q)(s.last()) == (p(s.last()) && !q(s.last())));
+    }
+}
+
+/// A predicate that implies another on the terms of s holds for at most as many terms.
+pub proof fn lemma_scount_mono(s: Seq<int>, p: spec_fn(int) -> bool, q: spec_fn(int) -> bool)
+    requires
+        forall|t: int| 0 <= t < s.len() && #[trigger] p(s[t]) ==> q(s[t]),
+    ensures
+        scount(s, p) <= scount(s, q),
+    decreases s.len(),
+{
+    if s.len() > 0 {
+        let s2 = s.drop_last();
+        assert forall|t: int| 0 <= t < s2.len() && #[trigger] p(s2[t]) implies q(s2[t]) by {
+            assert(s2[t] == s[t]);
+        }
+        lemma_scount_mono(s2, p, q);
+        assert(s.last() == s[s.len() - 1]);
+    }
+}
+
 /// The count of a one-term sequence.
 pub proof fn lemma_scount_one(x: int, p: spec_fn(int) -> bool)
     ensures

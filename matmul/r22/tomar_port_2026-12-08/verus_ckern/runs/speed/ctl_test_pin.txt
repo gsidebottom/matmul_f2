@@ -1,0 +1,140 @@
+# ctl_test.sh with its part E, on a scratch copy of the scripts of runs/main with the run.sh of this commit,
+# 2026-12-18 01:48 to 02:05.  B: main_v_run_f0793a17bf4b, the driver of the long run; B2: the driver of the code with
+# the two-row bound (sha256 084acce75eed...).  A first run (01:31 to 01:48) passed 26 of 27 checks: its check E6
+# looked for the words "left out", which the line of the model also holds.  The check now looks for
+# "checkpoint: the file is left out".
+== A: pause and continue
+copy 1 started: queue_1218_014829_1.out
+copy 2 started: queue_1218_014830_2.out
+box_12_21_22: paused (process 21446, CPU time 0:38.17)
+box_12_22_22: paused (process 21389, CPU time 0:41.18)
+2 drivers paused; continue.sh ends the pause
+PASS A1 the two drivers are stopped
+PASS A2 their CPU time stands still for 8 s: 0:38.17 0:41.18
+2026-12-18 01:49:24
+PROVED: 0 of 2 boxes of the list
+the run is PAUSED (continue.sh ends the pause)
+box_12_21_22: paused; process 21446; since 2026-12-18 01:48:30; elapsed 00:54; CPU time 0:38.17; memory 3.8 GB
+    job by job with a checkpoint; no progress line yet
+box_12_22_22: paused; process 21389; since 2026-12-18 01:48:29; elapsed 00:55; CPU time 0:41.18; memory 4.2 GB
+    job by job with a checkpoint; no progress line yet
+copies of the queue that run: 2
+boxes that wait: none
+box_12_21_22: continued (process 21446)
+box_12_22_22: continued (process 21389)
+2 drivers continued
+PASS A3 their CPU time moves after continue.sh
+PASS A4 the two boxes are PROVED after the pause, each in one process
+PASS A5 the counts of 12,22,22 are those of the committed record
+PASS A6 the times of the two boxes name the pause
+PASS A7 the two copies of the queue have ended
+PASS A8 a box proved in one process leaves no checkpoint
+== B: stop, and start again from the checkpoints
+copy 1 started: queue_1218_015142_1.out
+copy 2 started: queue_1218_015143_2.out
+copy 22466 of the queue: stopped
+copy 22546 of the queue: stopped
+box_12_21_22: stopped (process 22592; elapsed 00:48, CPU time 0:38.98); it starts again from its checkpoint (2 lines of refuted jobs)
+box_12_22_22: stopped (process 22539; elapsed 00:50, CPU time 0:40.60); it starts again from its checkpoint (2 lines of refuted jobs)
+stopped; start.sh starts the boxes without a record again
+PASS B1 no driver runs after stop.sh
+PASS B2 no lock, no process file and no flag file are left
+PASS B3 each stopped box has a checkpoint with refuted jobs, and no record that says PROVED
+PASS B4 the times name the two stopped processes
+2026-12-18 01:52:32
+PROVED: 0 of 2 boxes of the list
+no box runs
+copies of the queue that run: 0
+boxes that wait: 12,22,22(checkpoint) 12,21,22(checkpoint)
+CPU time of the 2 boxes of the list with a time record: 0.2 hours (the real times of their processes add to 0.1 hours)
+copy 1 started: queue_1218_015232_1.out
+copy 2 started: queue_1218_015233_2.out
+PASS B5 the two boxes are PROVED WITH A CHECKPOINT after the new start
+PASS B6 the counts of 12,22,22 are those of the committed record
+PASS B7 the checkpoints stay as records, with two processes each
+copy 1 started: queue_1218_015601_1.out
+PASS B8 a start when all boxes are PROVED runs no box
+PASS B9 no copy took the lock of a copy that runs
+== C: the lock of a copy that no longer runs
+copy 1 started: queue_1218_015605_1.out
+PASS C1 the lock is taken over and the box is PROVED
+PASS C2 no lock is left
+== D: without the file DRIVER a box is one call
+PASS D1 the box is PROVED, and no checkpoint was written
+== E: a stopped box goes on with the driver of its checkpoint
+copy 1 started: queue_1218_015916_1.out
+copy 24051 of the queue: stopped
+box_12_22_22: stopped (process 24089; elapsed 00:55, CPU time 1:01.51); it starts again from its checkpoint (2 lines of refuted jobs)
+stopped; start.sh starts the boxes without a record again
+PASS E1 the stopped box names the driver of its checkpoint, main_v_run_f0793a17bf4b
+copy 1 started: queue_1218_020011_1.out
+PASS E2 DRIVER names the second build, main_v_run_084acce75eed
+PASS E3 the stopped box went on with the driver of its checkpoint
+PASS E4 the new box ran with the second build
+PASS E5 the stopped box is PROVED WITH A CHECKPOINT, with the counts REF of the first build
+PASS E6 its checkpoint was not left out
+PASS E7 the name of the driver stays with the checkpoint; a box proved in one process leaves none
+== the control log of the test
+2026-12-18 01:49:14 pause: 2 drivers stopped
+2026-12-18 01:49:24 continue: 2 drivers continued
+2026-12-18 01:52:32 stop: box_12_21_22 stopped; elapsed 00:48, CPU time 0:38.98; it starts again from its checkpoint (2 lines of refuted jobs)
+2026-12-18 01:52:32 stop: box_12_22_22 stopped; elapsed 00:50, CPU time 0:40.60; it starts again from its checkpoint (2 lines of refuted jobs)
+2026-12-18 01:52:32 stop: done
+2026-12-18 02:00:11 stop: box_12_22_22 stopped; elapsed 00:55, CPU time 1:01.51; it starts again from its checkpoint (2 lines of refuted jobs)
+2026-12-18 02:00:11 stop: done
+== the times of the test
+box_12_22_22: start 2026-12-18 01:48:29 threads 4 split 4, driver main_v_run_f0793a17bf4b
+job by job with a checkpoint: 626 jobs; 0 come from the record of 0 earlier processes of this box
+real 43.70 user 362.58 sys 1.30
+box_12_22_22: paused 1 times, 11 s in all; the real time and the seconds of the driver include them
+box_12_22_22: DONE 2026-12-18 01:51:40 exit 0
+box_12_21_22: start 2026-12-18 01:48:30 threads 4 split 4, driver main_v_run_f0793a17bf4b
+job by job with a checkpoint: 626 jobs; 0 come from the record of 0 earlier processes of this box
+real 42.66 user 362.69 sys 1.33
+box_12_21_22: paused 1 times, 11 s in all; the real time and the seconds of the driver include them
+box_12_21_22: DONE 2026-12-18 01:51:41 exit 0
+box_12_21_22: start 2026-12-18 01:51:43 threads 4 split 4, driver main_v_run_f0793a17bf4b
+job by job with a checkpoint: 626 jobs; 0 come from the record of 0 earlier processes of this box
+real 48.31 user 38.37 sys 0.67
+box_12_21_22: the process ended before the end of the box; the box starts again from its checkpoint
+box_12_21_22: DONE 2026-12-18 01:52:31 exit 143
+box_12_22_22: start 2026-12-18 01:51:42 threads 4 split 4, driver main_v_run_f0793a17bf4b
+job by job with a checkpoint: 626 jobs; 0 come from the record of 0 earlier processes of this box
+real 49.61 user 39.96 sys 0.67
+box_12_22_22: the process ended before the end of the box; the box starts again from its checkpoint
+box_12_22_22: DONE 2026-12-18 01:52:32 exit 143
+box_12_22_22: start 2026-12-18 01:52:32 threads 4 split 4, driver main_v_run_f0793a17bf4b, from its checkpoint
+job by job with a checkpoint: 626 jobs; 12 come from the record of 1 earlier processes of this box
+real 205.93 user 350.22 sys 1.17
+box_12_22_22: DONE 2026-12-18 01:55:58 exit 0
+box_12_21_22: start 2026-12-18 01:52:33 threads 4 split 4, driver main_v_run_f0793a17bf4b, from its checkpoint
+job by job with a checkpoint: 626 jobs; 12 come from the record of 1 earlier processes of this box
+real 206.98 user 351.60 sys 1.20
+box_12_21_22: DONE 2026-12-18 01:56:00 exit 0
+box_11_22_22: start 2026-12-18 01:56:05 threads 8 split 4, driver main_v_run_f0793a17bf4b
+job by job with a checkpoint: 567 jobs; 0 come from the record of 0 earlier processes of this box
+real 94.46 user 216.37 sys 1.48
+box_11_22_22: DONE 2026-12-18 01:57:40 exit 0
+box_11_21_22: start 2026-12-18 01:57:41 threads 8 split 4, driver main_v
+real 94.69 user 216.62 sys 1.51
+box_11_21_22: DONE 2026-12-18 01:59:15 exit 0
+box_12_22_22: start 2026-12-18 01:59:16 threads 4 split 4, driver main_v_run_f0793a17bf4b
+job by job with a checkpoint: 626 jobs; 0 come from the record of 0 earlier processes of this box
+real 55.36 user 60.91 sys 0.66
+box_12_22_22: the process ended before the end of the box; the box starts again from its checkpoint
+box_12_22_22: DONE 2026-12-18 02:00:11 exit 143
+box_12_22_22: start 2026-12-18 02:00:12 threads 4 split 4, driver main_v_run_f0793a17bf4b, from its checkpoint
+job by job with a checkpoint: 626 jobs; 13 come from the record of 1 earlier processes of this box
+real 168.08 user 322.78 sys 1.10
+box_12_22_22: DONE 2026-12-18 02:03:00 exit 0
+box_12_21_22: start 2026-12-18 02:03:00 threads 4 split 4, driver main_v_run_084acce75eed
+job by job with a checkpoint: 626 jobs; 0 come from the record of 0 earlier processes of this box
+real 156.98 user 295.56 sys 1.04
+box_12_21_22: DONE 2026-12-18 02:05:37 exit 0
+== the checkpoint of 12,22,22 after phase B
+main_v checkpoint 1: box 12 22 22 split 4 split2 8 maxnodes 1000000 hardmax 2000000000 elements 511 rows 3781614 group 56447 jobs 626 check ad1ecc6fbe9c3b13
+P 1 start 1797577196 ;
+J 2-4 6-15 | 538071 2151 2151 0 0 5071 0 5f2d6b872988aa42 | 60.9 46.1 ;
+P 2 start 1797577251 ;
+J 0-1 5 16-625 | 6437007 18729 18729 0 0 243877 0 4ac6857bafab435b | 323.9 159.5 ;
+ALL PASSED

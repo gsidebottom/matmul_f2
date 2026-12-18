@@ -7,7 +7,9 @@
 set -u
 M=$1; P=$2; T=$3
 [ -d "$T" ] && [ -z "$(ls -A "$T")" ] || { echo "the folder must be there and empty"; exit 1; }
-REF="nodes 6975195 leaves 20880 check value a9f3f102d933ed9d; 20880 refuted, 0 SATISFIABLE, 0 over the node limit; 248948 kernel nodes"
+# REF: the counts of the record of case I.  The search with the two-row bound (2026-12-18) visits 4551745 nodes, and
+# its test gives REF with that number.
+REF=${REF:-"nodes 6975195 leaves 20880 check value a9f3f102d933ed9d; 20880 refuted, 0 SATISFIABLE, 0 over the node limit; 248948 kernel nodes"}
 fail=0
 check() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; fail=1; fi; }
 counts_ok() { grep -q "$REF" "$1"; }

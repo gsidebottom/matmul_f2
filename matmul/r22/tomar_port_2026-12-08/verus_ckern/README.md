@@ -1948,3 +1948,146 @@ verified call that joins the boxes with the ladder (stage R6).  Each box
 is a run of its own, so the boxes are joined by their records, as the
 88 IPs are.
 
+
+## The speed of the verified search (2026-12-17 and 2026-12-18)
+
+Greg asked whether the verified search can run almost as fast as
+admis.  On the type (18, 0, 4), the verified search of stage R5 took
+about 1.8 times the CPU time of admis.
+
+**Why it was slower.**  The proofs are not the cause.  Verus erases
+the ghost code, and per node both programs ran at about the same speed
+(134,000 to 154,000 nodes per CPU-second for the verified search,
+about 150,000 for admis).  The verified search visited 1.74 times as
+many nodes: 1,265,731,329 for the type (18, 0, 4), against 728,578,236
+for admis.  Two things that admis has were missing:
+- the two-row bound of admis (`--dual2`).  On the type (18, 0, 4) it
+  rejected 304 million children in admis's run.  The verified search
+  came from ipenum's search, which was built for the class IPs and
+  has no such bound;
+- rows of one word.  After the first matrix of rank one, admis keeps
+  each row as one 64-bit word in a short list.  The verified search
+  read each row as 8 words from the table of the model (3.8 million
+  rows, 242 MB).
+
+A profile of the long run of stage R5 showed 90 to 93% of the time in
+`child_rows`, the look-ahead over the rows that can still bind, 6% in
+`fill_forb`, and 1 to 3% in the kernel at the leaves.
+
+**Step 1: a measurement without proofs.**  A copy of the crate got
+the two changes as plain Rust (`runs/speed/prototype.patch`).  On
+every 500th job of the type (16, 6, 0) (248 jobs), all versions found
+the same 739,824 sets with the same check value:
+
+| Version | Nodes | CPU seconds of the jobs |
+|---|---|---|
+| the verified code of stage R5 | 118,494,050 | 912 |
+| with the two-row bound and fewer words | 68,858,931 | 739 |
+| also with short copies of the rows | 68,858,931 | 613 |
+
+**Step 2: the verified code.**
+- *The window* (`ip_search.rs`, `wlo_of`, `wlo_exec`): the last two
+  words of the sets of elements.  When the element u that the child
+  takes lies in the window, every element of cu does too, because cu
+  holds only elements after u.  Then the number of elements of cu in
+  a row is the popcount of the two words
+  (`lemma_window_and` in `ip_bits.rs`).
+- *The short rows* (`IpSearch::actw`, `actw_on`, `actw_ok`): for each
+  row of the list of depth d, a copy of its two words of the window.
+  A depth has them when its list has at most `WS` = 65,536 rows.
+  `actw_ok` is part of `node_ok`, and of `lvl_ok` in `ip_job.rs`.
+  `child_rows` reads them when u lies in the window, and writes those
+  of depth d + 1.  The table takes 24 MB a search.
+- *The two-row bound* (`lemma_dead2`): a solution below the child
+  takes r - d - 1 more elements, all from cu.  It takes at most res1
+  elements of cu in row 1, where res1 is the room of row 1, so it
+  leaves out at least g1 = |cu in row 1| - res1 of them.  In the same
+  way it leaves out at least g2 elements of cu outside row 1, where g2
+  is the largest |cu in row j, outside row 1| - res_j over the rows j
+  of the child.  These elements are not the same, so the child is
+  dead when r - d - 1 > |cu| - g1 - g2.  Row 1 is the row with the
+  largest g1.  As in admis, `child_rows` looks for g2 only when
+  2 g1 > |cu| - (r - d - 1), and only when u lies in the window and
+  depth d has its short rows.
+- New lemmas: `lemma_ccount_and_word`, `lemma_ccount_gap` and
+  `lemma_window_and` in `ip_bits.rs`, and `lemma_scount_split` and
+  `lemma_scount_mono` in `ip_seq.rs`.
+
+Verus: 1,179 verified, 0 errors in each build (1,164 at commit
+74c427b; 15 new items).
+
+**Tests.**
+- Case I (12, 22, 22), on 2 threads: PROVED, with the 20,880 leaves,
+  the check value `a9f3f102d933ed9d` and the 248,948 kernel nodes of
+  its record.  The search has 4,551,745 nodes, against 6,975,195.
+- The same sample of (16, 6, 0), with the three versions at the same
+  time.  The sample is the jobs whose prefix has a key in 1 of 500,
+  because the two-row bound also cuts while the jobs are made: the
+  type has 120,450 jobs, against 123,937, and the cut jobs hold no
+  set.  All three found 542,971 sets with the check value
+  `643393d966c305d6`:
+
+| Version | Nodes | CPU seconds of the jobs |
+|---|---|---|
+| the verified code of stage R5 | 103,189,779 | 743 |
+| the new verified code | 59,516,314 | 518 (30% less) |
+| the version without proofs | 59,516,324 | 486 |
+
+- ipenum_v, the driver of the class IPs, uses the same search.  On
+  the 66 small classes, class 460 and the point, one IP at a time on
+  6 threads (`runs/ipenum_threads/theorem_queue.sh 6`), all 68 IPs are
+  PROVED, with the leaves, the check values and the counts of the
+  completion search of ipenum.  The search has 755,482,018 nodes,
+  against 1,505,840,739 for ipenum.  The point has 692,306,319 nodes,
+  against 1,430,515,064, and took 20% less CPU time.  The classes took
+  about the same time as before, because the completion search, which
+  did not change, takes most of it.  `theorem_queue.sh` now accepts
+  fewer nodes than ipenum when the sets, the check value and the
+  counts of the completion search are equal
+  (`runs/speed/ipenum_queue.txt`).
+- The whole type (18, 0, 4), with admis at the same time, 2 threads
+  each: PROVED, with the 27,879,311 sets, the check value
+  `7440a120a8903454` and the 271,990,597 kernel nodes of its record.
+  The search has 4,251 jobs (4,831 before) and 744,414,051 nodes
+  (1,265,731,329 before; admis 728,578,236).  It took 7,236 CPU
+  seconds, against 6,153 for admis: 1.18 times (1.17 times in cycles).
+  The version without proofs took 1.13 times admis in its own pair.
+
+**Negative controls** (`runs/speed/controls_speed.py`,
+`controls_speed.log`): 12 planted changes, each rejected by Verus.
+They are: the two-row bound with >= in place of >; row 2 counted
+without its room; cu2 that keeps the elements of row 1; the bit of u
+from the wrong word; the short row of the child with its two words
+exchanged; a child that always has its short rows; the window one
+word too early; the short rows used without the test that the depth
+has them; `wlo_exec` one word too high; `lemma_window_and` without its
+premise; `lemma_dead2` with any g2; and g1 with the room of the row
+before u.  The 32 controls of stage R5 (`runs/main/controls.py`) are
+rejected with the new code too.
+
+**A new driver in the long run.**  A box keeps the driver that
+started it.  The new code makes other jobs for some boxes, so a
+checkpoint of the old driver does not fit the new one: the driver
+then leaves the file out (`box_R1_R2_R3.ck.other`) and the box starts
+from zero.  `run.sh` now writes the name of the driver of a box to
+`box_R1_R2_R3.driver` while its checkpoint is there, and a box that
+starts again from its checkpoint uses that driver.  A new `DRIVER`
+applies only to the boxes that start from then on.  Part E of
+`ctl_test.sh` tests this: a box started with the driver of the long run
+and stopped goes on with that driver after `DRIVER` names the new one,
+and a new box runs with the new one (27 of 27 checks passed).
+
+**Scripts of earlier stages.**  Some scripts of earlier stages
+compare the nodes of the search with ipenum's records: for example
+`runs/ipenum_stage8/theorem_large.sh` and `nodes_check.sh`,
+`runs/ipenum_threads/theorem_threads.sh`, the `compare.sh` scripts of
+stages 1 to 6, `runs/ipenum_entry/run_all.sh` and
+`runs/any_copy/test.sh`.  They hold for the code of their commits.
+With the new code, the sets, the check values and the counts of the
+completion search must still be equal, but the search has fewer
+nodes, so these scripts report a difference in the nodes.
+
+**Not done.**  `fill_forb` still reads whole rows.  admis also merges
+equal rows after the first matrix of rank one, and it does less work
+for each child.  The records of the tests are in
+`runs/speed/results.txt`.
