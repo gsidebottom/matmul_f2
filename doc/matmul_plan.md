@@ -15,6 +15,37 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE SPEED OF THE VERIFIED SEARCH, STEP 3: THE ROW LOOP WITHOUT
+  BRANCHES ON THE DATA (2026-12-18, 07:05 to 10:30; matmul_f2
+  session)**: Greg (07:05): "Can you see if you can find more speed."
+  A profile of the driver of step 2: child_rows 84%, fill_forb 7%, the
+  kernel about 8%; each node makes one call of child_rows over about
+  925 rows. PROTOTYPES WITHOUT PROOFS (runs/speed/prototype3.patch):
+  merged rows (as admis) do not help: the rows are almost all
+  different (17% merge where the window starts, 9% saved; later merges
+  13% to 31% slower); the greedy bound of several rows: 1.3% fewer
+  nodes, 10% more time; fill_forb and cu on the window: 1% to 2%. THE
+  CAUSE: about 30 cycles a row from branches on the data (keep the row
+  or not) that the processor mispredicts. A loop without such branches
+  (every row written to the list of the child, the end of the list
+  moved by 0 or 1): 47% less CPU time on the sample, the same nodes.
+  Greg (08:20): "build the branch-free loop as verified code". THE
+  VERIFIED LOOP (child_rows in ip_search.rs): the proof keeps the case
+  split that the code no longer makes; & on booleans and the test of
+  a dead child in 64-bit integers without a subtraction, so that the
+  compiled loop has no branch on the data (checked in the
+  disassembly); the two-row pass with selects. Verus: 1,179 verified,
+  0 errors in each build. TESTS: the sample of (16,6,0): 316 CPU s
+  against 521 s for the code of step 2 (39% less), the same nodes,
+  sets, check value and kernel nodes; case I PROVED with the counts of
+  its record; ck_test.sh 10 of 10; 16 controls rejected (4 new).
+  THE WHOLE TYPE (18,0,4) beside admis: PROVED with the counts of
+  step 2, in 0.90 times the CPU time of admis (step 2: 1.18).
+  ipenum_v on the 68 class IPs: still running at the commit (33
+  PROVED with the sets of ipenum). COMMITTED AND PUSHED on Greg's word of 10:00: "yes, commit, push and switch the waiting types". After the push,
+  the file DRIVER of the long run names the new driver: the types that
+  start from then on use it, and the types that run keep theirs.
+
 - **THE SPEED OF THE VERIFIED SEARCH: THE TWO-ROW BOUND AND THE SHORT
   ROWS IN VERIFIED CODE (2026-12-17 evening to 2026-12-18 04:07;
   matmul_f2 session)**: Greg (18:50): "I hope we can make the verified

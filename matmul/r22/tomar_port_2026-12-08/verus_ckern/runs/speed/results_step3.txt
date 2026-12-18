@@ -1,0 +1,57 @@
+# The speed of the verified search, step 3 (2026-12-18): the records of the measurements and the tests.  The
+# README's section "The speed of the verified search, step 3" explains them.
+#
+# The machine: M4 Pro, 10 performance cores and 4 efficiency cores, shared with other sessions' jobs (load average
+# 60 to 470 during these runs) and with the long run of stage R5 (14 threads at nice 10).  Each set ran its versions
+# at the same time, one thread each, so that they shared the load.  The sample: the jobs of the type (16,6,0) whose
+# prefix has a key in 1 of 500 (as in step 2): 239 jobs, 59,516,314 nodes for every version but those marked.
+# "CPU s": the CPU time of the jobs (the process less its CPU time when the jobs began, about 115 s of setup).
+# Cycles: /usr/bin/time -l, "cycles elapsed", for the whole process.
+
+== Profile of the driver of step 2 (main_v of commit 7b42d1d with the sampling of jobs; sample(1), 40 s, 07:15)
+child_rows 84%, fill_forb 7%, the kernel at the leaves about 8%, dfs and the canonicity test about 1%.
+
+== Prototypes without proofs (prototype3.patch on commit 7b42d1d; the mode is chosen at run time after the jobs are
+== made).  Counts of mode 64: 58,966,540 calls of child_rows with 54,554,273,481 rows (925 a call); 58,966,010 of
+== the calls in the window.
+set s1, 07:23 to 07:38      mode 0 (the code of step 2)           542 s   2,145 G cycles
+                            mode 1 (merge where the window starts)  495 s   239 merges: 2,814,682 rows to 2,337,419
+                            mode 7 (1 + fill_forb and cu on the window)  490 s
+                            mode 9 (1 + "saves most first")          486 s   58,066,669 nodes
+set s2, 07:39 to 07:59      mode 0                                 536 s
+                            mode 16 (merge at the rank-one phase)   620 s
+                            mode 24 (16 + "saves most first")       637 s   56,563,545 nodes
+                            mode 32 (merge when the pool halves)    636 s
+                            mode 48 (16 + 32)                       738 s   25,500,172 merges: 8,191,184,672 rows to
+                                                                            6,735,328,008 (mode 112)
+set s3, 08:00 to 08:17      mode 0                                 540 s
+                            mode 128, 3 rounds (the greedy bound of several rows)  597 s   58,766,899 nodes
+                            mode 128, 4 and 8 rounds                599 s   58,762,603 nodes; tried 57,540,268 times,
+                                                                            dead 392,096
+set q4, 08:02 to 08:07      sample 1 in 5,000 (21 jobs, 6,952,414 nodes): mode 0 60 s, mode 256 (the row loop
+                            without branches on the data) 32 s, mode 258 32 s
+set s4, 08:17 to 08:34      mode 0                                 540 s   2,107 G cycles   longest job 80 s
+                            mode 256                               286 s   1,286 G cycles   longest job 46 s
+                            mode 258 (256 + fill_forb on the window)  279 s
+                            mode 262 (258 + cu on the window)       279 s
+All sets: 542,971 sets, check value 643393d966c305d6, 1,618,573 kernel nodes (q4: 106,026 sets, b4db096900b8ab31).
+
+== The verified code (child_rows in src/ip_search.rs)
+Verus 0.2026.11.22.1ce6a59 with --no-cheating, sh build.sh and sh build.sh --cfg 'feature="wide"': 1,179 verified,
+0 errors in each build.  The driver main_v (feature wide) has sha256 a14f11874d1b...; ipenum_v 869ba2dce7be....
+set s5, 08:28 to 08:43      the code of step 2                     521 s   2,043 G cycles   longest job 78 s
+                            the new verified code                  316 s   1,430 G cycles   longest job 44 s
+                            both: 59,516,314 nodes, 542,971 sets, check value 643393d966c305d6, 1,618,573 kernel nodes
+Case I, the box 12,22,22, split 4, 2 threads, --ck: PROVED; 626 jobs, 4,551,745 nodes, 20,880 sets, check value
+  a9f3f102d933ed9d, 248,948 kernel nodes (the counts of its record); 318 s user.
+The checkpoints (runs/main/ck_test.sh, 08:36 to 08:49): 10 of 10 checks passed (ck_test_v3.txt).
+Negative controls (controls_speed.py): 16 of 16 rejected (controls_speed_step3.log).
+The whole type 18,0,4 (08:44 to 10:02), 2 threads each, at the same time:
+  the new verified code   4,251 jobs   744,414,051 nodes   27,879,311 sets   check 7440a120a8903454
+                          271,990,597 kernel nodes; PROVED (main_v box ... --ck, in one process); user 5,588 s,
+                          sys 7 s; 18,313 G cycles; the longest job 1,458 s
+  admis (the command of step 1): 728,578,236 nodes, 27,879,311 sets; user 6,174 s, sys 8 s; 20,258 G cycles
+  new verified code / admis: 0.90 in CPU time, 0.90 in cycles (the code of step 2: 1.18 and 1.17).
+ipenum_v from the new code on the 68 class IPs (runs/ipenum_threads/theorem_queue.sh 6, from 08:50, 6 threads):
+  still running at the commit; the first 33 IPs PROVED, each with the sets of ipenum.  The record of all 68 comes
+  with a later commit.

@@ -1149,60 +1149,58 @@ impl IpSearch {
                 lemma_scount_push(p, u as int, md.rowp(ri as int));
                 assert(md.rcount(pu, ri as int) == md.rcount(p, ri as int) + has as nat);
             }
-            if res2 == 0 || res2 as usize >= need2 {
+            // Every row gets its count and is written to the list of the child; the end of that list moves by one when
+            // the row is kept.  So the loop has no branch on the data, only on the rare dead child (2026-12-18).
+            let inc = Self::row_inc(md, ri, a0, a1, cu, cw0, cw1, deep, wlo);
+            proof {
+                lemma_ccount_split(mpred(*cu), md.rowp(ri as int), INB as int);
+            }
+            // & and not &&: no branch on the data
+            let keep = (res2 != 0) & ((res2 as usize) < need2) & (inc > res2 as u32);
+            // need2 > cnt - inc + res2, without a subtraction (no overflow for any row)
+            let die = keep & check_dead & ((need2 as u64) + (inc as u64) > (cnt as u64) + (res2 as u64));
+            if die {
                 proof {
-                    if res2 == 0 {
-                        // a full row: its elements are forbidden, so cu holds none of them
-                        assert forall|x: int| 0 <= x < INB implies !#[trigger] andp(mpred(*cu), md.rowp(ri as int))(x) by {
-                            if ibit(*cu, x) && ibit(row, x) {
-                                assert(s0.forb_reason(md, di, k as int, u as int, x));
-                            }
-                        }
-                        lemma_ccount_none(andp(mpred(*cu), md.rowp(ri as int)), INB as int);
+                    assert forall|f: Seq<int>|
+                        #[trigger] extends(f, p) && md.feasible(f) && f[di] == u as int && (forall|t: int|
+                            d < t < md.r ==> #[trigger] ibit(*cu, f[t])) implies false by {
+                        Self::lemma_dead(md, p, di, u as int, f, *cu, ri as int, res as int);
                     }
-                    assert(Self::row_safe(md, pu, *cu, ri as int, need2 as int));
                 }
+                dead = true;
                 k = k + 1;
             } else {
-                let inc = Self::row_inc(md, ri, a0, a1, cu, cw0, cw1, deep, wlo);
                 proof {
-                    lemma_ccount_split(mpred(*cu), md.rowp(ri as int), INB as int);
-                }
-                if inc <= res2 as u32 {
-                    proof {
+                    lemma_flat(di + 1, nr as int, n_out as int, md.r + 1);
+                    if !keep {
+                        if res2 == 0 {
+                            // a full row: its elements are forbidden, so cu holds none of them
+                            assert forall|x: int| 0 <= x < INB implies !#[trigger] andp(mpred(*cu), md.rowp(ri as int))(x) by {
+                                if ibit(*cu, x) && ibit(row, x) {
+                                    assert(s0.forb_reason(md, di, k as int, u as int, x));
+                                }
+                            }
+                            lemma_ccount_none(andp(mpred(*cu), md.rowp(ri as int)), INB as int);
+                        }
                         assert(Self::row_safe(md, pu, *cu, ri as int, need2 as int));
                     }
-                    k = k + 1;
-                } else if check_dead && need2 > (cnt - inc + res2 as u32) as usize {
+                }
+                let ghost sb = *self;
+                let ghost g1b = g1;
+                let ghost k1b = k1;
+                self.act.set((d + 1) * nr + n_out, (ri, res2));
+                if n_out < WS {
                     proof {
-                        assert forall|f: Seq<int>|
-                            #[trigger] extends(f, p) && md.feasible(f) && f[di] == u as int && (forall|t: int|
-                                d < t < md.r ==> #[trigger] ibit(*cu, f[t])) implies false by {
-                            Self::lemma_dead(md, p, di, u as int, f, *cu, ri as int, res as int);
-                        }
+                        lemma_flat(di + 1, WS as int, n_out as int, md.r + 1);
                     }
-                    dead = true;
-                    k = k + 1;
-                } else {
-                    proof {
-                        lemma_flat(di + 1, nr as int, n_out as int, md.r + 1);
-                    }
-                    let ghost sb = *self;
-                    let ghost g1b = g1;
-                    let ghost k1b = k1;
-                    self.act.set((d + 1) * nr + n_out, (ri, res2));
-                    if n_out < WS {
-                        proof {
-                            lemma_flat(di + 1, WS as int, n_out as int, md.r + 1);
-                        }
-                        self.actw.set((d + 1) * WS + n_out, (a0, a1));
-                    }
-                    let g = inc - res2 as u32;
-                    if g > g1 {
-                        g1 = g;
-                        k1 = n_out;
-                    }
-                    proof {
+                    self.actw.set((d + 1) * WS + n_out, (a0, a1));
+                }
+                let gk: u32 = if keep { inc - res2 as u32 } else { 0 };
+                let better = gk > g1;
+                g1 = if better { gk } else { g1 };
+                k1 = if better { n_out } else { k1 };
+                proof {
+                    if keep {
                         assert forall|k2: int| 0 <= k2 < n_out + 1 implies #[trigger] self.act_entry_ok(md, di + 1, k2, pu) by {
                             lemma_flat(di + 1, nr as int, k2, md.r + 1);
                             if k2 < n_out as int {
@@ -1246,10 +1244,48 @@ impl IpSearch {
                                 assert(self.act_at(md, di + 1, k2) == sb.act_at(md, di + 1, k2));
                             }
                         }
+                    } else {
+                        assert forall|k2: int| 0 <= k2 < n_out implies #[trigger] self.act_entry_ok(md, di + 1, k2, pu) by {
+                            lemma_flat(di + 1, nr as int, k2, md.r + 1);
+                            assert(sb.act_entry_ok(md, di + 1, k2, pu));
+                            assert(self.act_at(md, di + 1, k2) == sb.act_at(md, di + 1, k2));
+                        }
+                        assert forall|k2: int| 0 <= k2 < n_out && k2 < WS implies #[trigger] self.actw_at(di + 1, k2) == win_of(
+                            md.nx as int,
+                            md.rows[self.act_at(md, di + 1, k2).0 as int],
+                        ) by {
+                            lemma_flat(di + 1, nr as int, k2, md.r + 1);
+                            lemma_flat(di + 1, WS as int, k2, md.r + 1);
+                            assert(self.act_at(md, di + 1, k2) == sb.act_at(md, di + 1, k2));
+                            assert(self.actw_at(di + 1, k2) == sb.actw_at(di + 1, k2));
+                        }
+                        if g1 > 0 {
+                            lemma_flat(di + 1, nr as int, k1 as int, md.r + 1);
+                            assert(g1 == g1b && k1 == k1b);
+                            assert(self.act_at(md, di + 1, k1 as int) == sb.act_at(md, di + 1, k1 as int));
+                        }
+                        assert forall|k1x: int|
+                            0 <= k1x < k + 1 implies (exists|k2: int|
+                            0 <= k2 < n_out && #[trigger] self.act_at(md, di + 1, k2).0 == s0.act_at(md, di, k1x).0) || Self::row_safe(
+                            md,
+                            pu,
+                            *cu,
+                            #[trigger] s0.act_at(md, di, k1x).0 as int,
+                            need2 as int,
+                        ) by {
+                            if k1x == k as int {
+                                assert(Self::row_safe(md, pu, *cu, ri as int, need2 as int));
+                            } else if !Self::row_safe(md, pu, *cu, s0.act_at(md, di, k1x).0 as int, need2 as int) {
+                                let k2 = choose|k2: int|
+                                    0 <= k2 < n_out && #[trigger] sb.act_at(md, di + 1, k2).0 == s0.act_at(md, di, k1x).0;
+                                lemma_flat(di + 1, nr as int, k2, md.r + 1);
+                                assert(self.act_at(md, di + 1, k2) == sb.act_at(md, di + 1, k2));
+                            }
+                        }
                     }
-                    n_out = n_out + 1;
-                    k = k + 1;
                 }
+                n_out = if keep { n_out + 1 } else { n_out };
+                k = k + 1;
             }
         }
         if !dead && win && check_dead && n_out > 1 && 2 * g1 > cnt - need2 as u32 {
@@ -1330,10 +1366,10 @@ impl IpSearch {
                     lemma_count_ones(cu2[wlo as int + 1] & e1);
                 }
                 let c2 = (cu2[wlo] & e0).count_ones() + (cu2[wlo + 1] & e1).count_ones();
-                if c2 > resj as u32 && c2 - resj as u32 > g2 {
-                    g2 = c2 - resj as u32;
-                    k2 = j;
-                }
+                let gj: u32 = if c2 > resj as u32 { c2 - resj as u32 } else { 0 };
+                let better = gj > g2;
+                g2 = if better { gj } else { g2 };
+                k2 = if better { j } else { k2 };
                 j = j + 1;
             }
             if g1 + g2 > cnt - need2 as u32 {

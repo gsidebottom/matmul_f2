@@ -2091,3 +2091,81 @@ nodes, so these scripts report a difference in the nodes.
 equal rows after the first matrix of rank one, and it does less work
 for each child.  The records of the tests are in
 `runs/speed/results.txt`.
+
+## The speed of the verified search, step 3: a row loop without branches on the data (2026-12-18)
+
+Greg asked whether more speed can be found.  The answer is yes, and
+the cause was in the processor, not in the search.  On the type
+(18, 0, 4), the verified search now takes 0.90 times the CPU time
+of admis (1.18 times after step 2).
+
+**Where the time went.**  A profile of the driver of step 2 (one
+thread, the sample of (16, 6, 0)) showed 84% of the time in
+`child_rows`, 7% in `fill_forb` and about 8% in the kernel at the
+leaves.  Each call of `child_rows` loops over about 925 rows, and
+each node of the search makes one call.  The counters of the
+processor gave about 32 cycles a row, for a short loop body.  The
+loop decided for each row whether the child keeps it, and this
+decision changes from row to row, so the processor mispredicted the
+branch often.
+
+**What did not help** (prototypes without proofs,
+`runs/speed/prototype3.patch`; the same sample, several versions at
+the same time):
+- merging rows with the same elements in the pool (admis merges
+  them at the rank-one phase): the rows are almost all different.
+  A merge where the window starts removed 17% of the rows and saved
+  9%; merging again later made the search 13% to 31% slower;
+- the greedy bound of several rows (admis without `--dual2`): 1.3%
+  fewer nodes, 10% more time;
+- `fill_forb` and the pool of a child on the two words of the
+  window: 1% to 2%.
+
+**The change** (`child_rows` in `ip_search.rs`).  Every row now gets
+its count and is written to the list of the child.  The end of that
+list moves by one when the row is kept, and by zero when it is not.
+So the loop has no branch on the data; it leaves only for a dead
+child, which is rare.  Three details make the compiled loop free of
+branches: the tests are joined with `&` and not `&&`; the test of a
+dead child compares `need2 + inc` with `cnt + res2` in 64-bit
+integers, so that it has no subtraction for any row; and the row
+that saves most is kept with selects.  The proof keeps the case
+split that the code no longer makes: a row that the child does not
+keep is safe, because it is full, or its room covers what is still
+needed, or the elements of the pool in it fit its room.  The pass of
+the two-row bound has no branch on the data either.  The disassembly
+of the driver shows the loop without such branches.
+
+Verus: 1,179 verified, 0 errors in each build (no new items).
+
+**Tests.**
+- The sample of (16, 6, 0) (239 jobs, one thread each, at the same
+  time): 521 CPU seconds of the jobs for the code of step 2, 316 for
+  the new code (39% less); the longest job 78 s and 44 s.  Both have
+  the 59,516,314 nodes, the 542,971 sets, the check value
+  `643393d966c305d6` and the 1,618,573 kernel nodes of the record.
+  The version without proofs took 286 s in its own set (47% less):
+  the verified loop keeps more values on the stack.
+- Case I (12, 22, 22), 2 threads: PROVED, with the 4,551,745 nodes,
+  the 20,880 leaves, the check value and the kernel nodes of its
+  record.
+- The checkpoints with the new driver (`runs/main/ck_test.sh`, case I
+  on 6 threads, with the counts of its record): 10 of 10 checks
+  passed (`runs/speed/ck_test_v3.txt`).
+- The whole type (18, 0, 4), with admis at the same time, 2 threads
+  each: PROVED, with the 4,251 jobs, the 744,414,051 nodes, the
+  27,879,311 sets, the check value `7440a120a8903454` and the
+  271,990,597 kernel nodes of step 2.  It took 5,595 CPU seconds,
+  against 6,182 for admis: 0.90 times (0.90 times in cycles).  In
+  the pair of step 2, the code of step 2 took 1.18 times admis.
+- ipenum_v from the new code on the 68 class IPs
+  (`runs/ipenum_threads/theorem_queue.sh 6`): still running at the
+  commit.  The first 33 IPs were PROVED, each with the sets of
+  ipenum.  The record of all 68 comes with a later commit.
+
+**Negative controls** (`runs/speed/controls_speed.py`): Verus rejects
+all 16 planted changes.  Three of the 12 of step 2 now aim at the new
+lines, and four are new: the end of the list moves on every row; the
+entry of the child keeps the room before u; the test of a dead child
+with >= in place of >; and the row that saves most recorded at its
+place in the list of the parent.

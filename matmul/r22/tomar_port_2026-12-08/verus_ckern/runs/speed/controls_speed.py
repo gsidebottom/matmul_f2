@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Negative controls of the speed work (src/ip_search.rs, src/ip_bits.rs: the short rows, the window and the two-row
-bound): each planted change must make Verus report errors.
+"""Negative controls of the speed work (src/ip_search.rs, src/ip_bits.rs: the short rows, the window, the two-row
+bound, and since 2026-12-18 the loop of child_rows without branches on the data): each planted change must make
+Verus report errors.
 usage: python3 controls_speed.py CRATE_DIR WORK_DIR [N...]   (CRATE_DIR holds src/ and build.sh; the log goes to WORK_DIR)"""
 import os
 import shutil
@@ -16,8 +17,8 @@ controls = [
      "            if g1 + g2 > cnt - need2 as u32 {",
      "            if g1 + g2 >= cnt - need2 as u32 {"),
     ("S2 child_rows: row 2 counted without its room", Q,
-     "                if c2 > resj as u32 && c2 - resj as u32 > g2 {\n                    g2 = c2 - resj as u32;",
-     "                if c2 > g2 {\n                    g2 = c2;"),
+     "                let gj: u32 = if c2 > resj as u32 { c2 - resj as u32 } else { 0 };",
+     "                let gj: u32 = c2;"),
     ("S3 child_rows: cu2 that keeps the elements of row 1", Q,
      "            cu2[wlo] = cw0 & !b0;",
      "            cu2[wlo] = cw0;"),
@@ -25,8 +26,8 @@ controls = [
      "                (a0, a1, (a0 >> s) & 1 == 1)",
      "                (a0, a1, (a1 >> s) & 1 == 1)"),
     ("S5 child_rows: the short row of the child with its two words swapped", Q,
-     "                        self.actw.set((d + 1) * WS + n_out, (a0, a1));",
-     "                        self.actw.set((d + 1) * WS + n_out, (a1, a0));"),
+     "                    self.actw.set((d + 1) * WS + n_out, (a0, a1));",
+     "                    self.actw.set((d + 1) * WS + n_out, (a1, a0));"),
     ("S6 child_rows: the child always has its short rows", Q,
      "            self.actw_on.set(d + 1, n_out <= WS);",
      "            self.actw_on.set(d + 1, true);"),
@@ -46,8 +47,21 @@ controls = [
      "            g2 == 0 || g2 == ccount(andp(andnp(mpred(cu), md.rowp(r1)), md.rowp(r2)), INB as int) - res2,\n",
      ""),
     ("S12 child_rows: the row that saves most kept with the room of the row before it", Q,
-     "                    let g = inc - res2 as u32;\n                    if g > g1 {",
-     "                    let g = inc - res as u32;\n                    if g > g1 {"),
+     "                let gk: u32 = if keep { inc - res2 as u32 } else { 0 };",
+     "                let gk: u32 = if keep { inc - res as u32 } else { 0 };"),
+    # the loop without branches on the data (2026-12-18)
+    ("B1 child_rows: the end of the list of the child moves on every row", Q,
+     "                n_out = if keep { n_out + 1 } else { n_out };",
+     "                n_out = n_out + 1;"),
+    ("B2 child_rows: the entry of the child with the room before u", Q,
+     "                self.act.set((d + 1) * nr + n_out, (ri, res2));",
+     "                self.act.set((d + 1) * nr + n_out, (ri, res));"),
+    ("B3 child_rows: the test of a dead child with >= in place of >", Q,
+     "((need2 as u64) + (inc as u64) > (cnt as u64) + (res2 as u64))",
+     "((need2 as u64) + (inc as u64) >= (cnt as u64) + (res2 as u64))"),
+    ("B4 child_rows: the row that saves most at its place in the list of the parent", Q,
+     "                k1 = if better { n_out } else { k1 };",
+     "                k1 = if better { k } else { k1 };"),
 ]
 os.makedirs(out, exist_ok=True)
 log = open(os.path.join(out, "controls_speed.log"), "w")

@@ -1,0 +1,508 @@
+diff -ruN a/examples/main_v.rs b/examples/main_v.rs
+--- a/examples/main_v.rs	2026-12-18 06:59:11
++++ b/examples/main_v.rs	2026-12-18 08:36:59
+@@ -426,6 +426,9 @@
+             );
+         }
+     };
++    let sample_n: usize = std::env::var("SAMPLE").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(1);
++    ckern_verified::proto3::apply_mode();
++    println!("proto: mode {} sample {} cpu at the start of the jobs {:.2} s", ckern_verified::proto3::mode(), sample_n, cpu_seconds());
+     std::thread::scope(|sc| {
+         for _t in 0..threads {
+             sc.spawn(|| {
+@@ -448,6 +451,9 @@
+                     if done0[j] {
+                         continue;
+                     }
++                    if sample_n > 1 && (sh.job_key(j) >> 7) % (sample_n as u64) != 0 {
++                        continue;
++                    }
+                     let tj = Instant::now();
+                     let (ok, stj) = w.run(j);
+                     let dt = tj.elapsed().as_secs_f64();
+@@ -502,6 +508,7 @@
+         g.long_j,
+         cpu_seconds()
+     );
++    if ckern_verified::proto3::mode() & 64 != 0 { println!("{}", ckern_verified::proto3::stats_line()); }
+     println!(
+         "verified search on {} threads (split {}, {} jobs): nodes {} leaves {} check value {:016x}; {} refuted, {} SATISFIABLE, {} over the node limit; {} kernel nodes; hard lists of {} refuted with the node limit {}",
+         threads,
+@@ -543,6 +550,7 @@
+ }
+ 
+ fn main() {
++    ckern_verified::proto3::init_from_env();
+     let args: Vec<String> = env::args().collect();
+     let mut threads = 1usize;
+     let mut split = 5usize;
+diff -ruN a/src/box_run.rs b/src/box_run.rs
+--- a/src/box_run.rs	2026-12-18 06:59:11
++++ b/src/box_run.rs	2026-12-18 08:36:59
+@@ -252,6 +252,19 @@
+         self.jobs.len()
+     }
+ 
++    /// MEASUREMENT ONLY (not for the repository): a key of the prefix of job j, to pick the same sample of jobs in
++    /// drivers whose lists of jobs differ.
++    pub fn job_key(&self, j: usize) -> u64 {
++        let v = &self.jobs[j];
++        let mut h: u64 = 0xcbf29ce484222325;
++        let mut i: usize = 0;
++        while i < v.len() {
++            h = (h ^ (v[i] as u64)).wrapping_mul(0x100000001b3);
++            i = i + 1;
++        }
++        h
++    }
++
+     /// A check value of the model, the target, the values of the elements and the jobs.  The driver writes it into
+     /// the first line of a checkpoint, and a process takes jobs from a checkpoint only when its own check value is
+     /// the same.  It has no part in the proof.
+diff -ruN a/src/ip_search.rs b/src/ip_search.rs
+--- a/src/ip_search.rs	2026-12-18 06:59:11
++++ b/src/ip_search.rs	2026-12-18 08:36:59
+@@ -1370,10 +1370,14 @@
+                 dead = true;
+             }
+         }
++        if !dead && win && check_dead && n_out > 2 && crate::proto3::mode() & 128 != 0 {
++            dead = crate::proto3::multi_row_dead(self, md, d, cnt, need2 as u32, cw0, cw1, n_out, g1);
++        }
+         if !dead {
+             let ghost sx = *self;
+             self.act_len.set(d + 1, n_out);
+             self.actw_on.set(d + 1, n_out <= WS);
++            crate::proto3::after_child_rows(self, md, d, win, alen, cw0, cw1, cnt);
+             proof {
+                 assert forall|k2: int| 0 <= k2 < n_out implies #[trigger] self.act_entry_ok(md, di + 1, k2, pu) by {
+                     assert(sx.act_entry_ok(md, di + 1, k2, pu));
+@@ -1497,7 +1501,9 @@
+             }
+         }
+         if need2 > 0 {
+-            self.fill_forb(md, d, &cand);
++            if !(crate::proto3::mode() & 2 != 0 && crate::proto3::fill_forb_win(self, md, d, &cand)) {
++                self.fill_forb(md, d, &cand);
++            }
+             proof {
+                 Self::lemma_same_node(&old(self), self, md, di);
+             }
+@@ -1636,9 +1642,15 @@
+                         lemma_flat(di, nx as int, u as int, md.r + 1);
+                         Self::lemma_same_forb(&s0, self, md, di, u as int);
+                     }
+-                    let fu = self.forb[d * nx + u];
+-                    cu = i_and_andn(&pool, &md.above[u], &fu);
+-                    cnt = i_pop(&cu);
++                    if crate::proto3::mode() & 4 != 0 && u / 64 >= crate::proto3::wlo3(nx) {
++                        let (c3, n3) = crate::proto3::cu_win(&pool, &md.above[u], &self.forb[d * nx + u], crate::proto3::wlo3(nx));
++                        cu = c3;
++                        cnt = n3;
++                    } else {
++                        let fu = self.forb[d * nx + u];
++                        cu = i_and_andn(&pool, &md.above[u], &fu);
++                        cnt = i_pop(&cu);
++                    }
+                     if (cnt as usize) < need2 {
+                         proof {
+                             assert forall|f: Seq<int>|
+@@ -1679,7 +1691,7 @@
+                     }
+                 }
+                 if ok && need2 > 0 {
+-                    let dead = self.child_rows(md, d, u, &cu, cnt, true);
++                    let dead = if crate::proto3::mode() & 256 != 0 { crate::proto3::child_rows_bl(self, md, d, u, &cu, cnt, true) } else { self.child_rows(md, d, u, &cu, cnt, true) };
+                     if dead {
+                         proof {
+                             assert forall|f: Seq<int>|
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs	2026-12-18 06:59:11
++++ b/src/lib.rs	2026-12-18 08:36:59
+@@ -62,3 +62,4 @@
+ pub mod main_search;
+ pub mod box_run;
+ pub mod scheme;
++pub mod proto3;
+diff -ruN a/src/proto3.rs b/src/proto3.rs
+--- a/src/proto3.rs	1969-12-31 19:00:00
++++ b/src/proto3.rs	2026-12-18 08:36:59
+@@ -0,0 +1,377 @@
++//! PROTOTYPE ONLY (not verified, not for the repository): step 3 of the speed work.  Mode bits, from the environment
++//! variable PROTO, applied after the jobs are made (apply_mode), so that every mode runs the same jobs:
++//!   1  merge equal rows: when a node in the window builds the list of its child and the list was not merged yet,
++//!      each short row is cut to the pool of the child, and rows with the same cut keep one entry, the one with the
++//!      least capacity left; each kept entry takes the place of the first row of its class with that capacity, so
++//!      that the choices of the two-row bound do not change (the same nodes as without the merge);
++//!   2  fill_forb on the two words of the window (from the short rows), when every candidate lies in the window;
++//!   4  the pool of a child on the two words of the window, when u lies in it;
++//!   8  with 1: the merged list in the order "saves most first" (as admis), which may change the nodes;
++//!  16  merge when the pool of the child lies in the last word (the rank-one phase, as admis), once on a path;
++//!  32  merge again each time the pool of the child is at most half of the pool at the last merge on the path;
++//!  64  statistics (atomics; not for timing);
++//! 128  after the two-row bound, the greedy bound of several rows (admis without --dual2: in each round the row that
++//!      leaves out most elements beyond the rows taken before; PROTO_ROUNDS rounds, default 4);
++//! 256  child_rows without branches on the data, when u lies in the window and depth d has its short rows: each row
++//!      is written to the list of the child, and the end of the list moves by 0 or 1 (same lists, same nodes).
++//! Mode 0 runs the verified code unchanged.
++use std::cell::{Cell, RefCell};
++use std::sync::atomic::{AtomicU64, AtomicU16, Ordering};
++use crate::ip_bits::{MSet, IW};
++use crate::ip_search::{IpSearch, WS};
++use crate::ip_spec::IpModel;
++
++pub static MODE: AtomicU16 = AtomicU16::new(0);
++pub static PENDING: AtomicU16 = AtomicU16::new(0);
++pub static ST_MERGES: AtomicU64 = AtomicU64::new(0);
++pub static ST_BEFORE: AtomicU64 = AtomicU64::new(0);
++pub static ST_AFTER: AtomicU64 = AtomicU64::new(0);
++pub static ST_WINCALLS: AtomicU64 = AtomicU64::new(0);
++pub static ST_WINROWS: AtomicU64 = AtomicU64::new(0);
++pub static ST_CALLS: AtomicU64 = AtomicU64::new(0);
++pub static ST_ROWS: AtomicU64 = AtomicU64::new(0);
++pub static ST_FORBWIN: AtomicU64 = AtomicU64::new(0);
++pub static ST_FORBALL: AtomicU64 = AtomicU64::new(0);
++pub static ST_MULTI_TRIED: AtomicU64 = AtomicU64::new(0);
++pub static ST_MULTI_DEAD: AtomicU64 = AtomicU64::new(0);
++pub static ROUNDS: AtomicU64 = AtomicU64::new(4);
++
++pub fn apply_mode() {
++    MODE.store(PENDING.load(Ordering::Relaxed), Ordering::Relaxed);
++}
++
++pub fn init_from_env() {
++    if let Ok(v) = std::env::var("PROTO") {
++        PENDING.store(v.trim().parse().expect("PROTO"), Ordering::Relaxed);
++    }
++    if let Ok(v) = std::env::var("PROTO_ROUNDS") {
++        ROUNDS.store(v.trim().parse().expect("PROTO_ROUNDS"), Ordering::Relaxed);
++    }
++}
++
++#[inline(always)]
++pub fn mode() -> u16 {
++    MODE.load(Ordering::Relaxed)
++}
++
++pub fn stats_line() -> String {
++    let g = |a: &AtomicU64| a.load(Ordering::Relaxed);
++    format!(
++        "proto stats: child_rows calls {} with {} rows; in the window {} calls with {} rows; merges {}: {} rows to {}; fill_forb {} calls, {} on the window; several rows tried {} dead {}",
++        g(&ST_CALLS), g(&ST_ROWS), g(&ST_WINCALLS), g(&ST_WINROWS), g(&ST_MERGES), g(&ST_BEFORE), g(&ST_AFTER),
++        g(&ST_FORBALL), g(&ST_FORBWIN), g(&ST_MULTI_TRIED), g(&ST_MULTI_DEAD)
++    )
++}
++
++thread_local! {
++    /// bit d: the list of depth d is merged (its short rows are cut to a pool)
++    static MG: Cell<u64> = Cell::new(0);
++    /// bit d: the list of depth d was merged in the rank-one phase
++    static MG2: Cell<u64> = Cell::new(0);
++    /// the size of the pool at the last merge on the path to depth d (mode 32)
++    static LASTN: RefCell<[u32; 66]> = RefCell::new([1024u32; 66]);
++    static SCR: RefCell<Vec<(u64, u64, u8, u32, u32)>> = RefCell::new(Vec::new());
++    static REP: RefCell<Vec<(u32, u64, u64, u32, u8)>> = RefCell::new(Vec::new());
++}
++
++#[inline(always)]
++pub fn wlo3(nx: usize) -> usize {
++    let nw = (nx + 63) / 64;
++    if nw >= 2 { nw - 2 } else { 0 }
++}
++
++/// Called by child_rows when the list of depth d + 1 is complete (not dead).
++#[inline(always)]
++pub fn after_child_rows(s: &mut IpSearch, md: &IpModel, d: usize, win: bool, alen: usize, cw0: u64, cw1: u64, cnt: u32) {
++    let m = mode();
++    if m & 64 != 0 {
++        ST_CALLS.fetch_add(1, Ordering::Relaxed);
++        ST_ROWS.fetch_add(alen as u64, Ordering::Relaxed);
++        if win {
++            ST_WINCALLS.fetch_add(1, Ordering::Relaxed);
++            ST_WINROWS.fetch_add(alen as u64, Ordering::Relaxed);
++        }
++    }
++    if m & 16 != 0 {
++        let mg2_d = MG2.with(|c| (c.get() >> d) & 1 == 1);
++        let mut mg2_child = false;
++        if win {
++            if mg2_d {
++                mg2_child = true;
++            } else if cw0 == 0 && s.actw_on[d + 1] {
++                merge(s, md, d + 1, cw0, cw1, m);
++                mg2_child = true;
++            }
++        }
++        MG2.with(|c| {
++            let v = c.get();
++            c.set(if mg2_child { v | (1u64 << (d + 1)) } else { v & !(1u64 << (d + 1)) });
++        });
++    }
++    if m & 32 != 0 {
++        LASTN.with(|c| {
++            let mut a = c.borrow_mut();
++            let base = a[d];
++            let mut nb = base;
++            if win && s.actw_on[d + 1] && 2 * cnt <= base {
++                merge(s, md, d + 1, cw0, cw1, m);
++                nb = cnt;
++            } else if !win {
++                nb = 1024;
++            }
++            a[d + 1] = nb;
++        });
++    }
++    if m & 1 == 0 {
++        return;
++    }
++    let mg_d = MG.with(|c| (c.get() >> d) & 1 == 1);
++    let mut mg_child = false;
++    if win {
++        if mg_d {
++            mg_child = true;
++        } else if s.actw_on[d + 1] {
++            merge(s, md, d + 1, cw0, cw1, m);
++            mg_child = true;
++        }
++    }
++    MG.with(|c| {
++        let v = c.get();
++        c.set(if mg_child { v | (1u64 << (d + 1)) } else { v & !(1u64 << (d + 1)) });
++    });
++}
++
++fn merge(s: &mut IpSearch, md: &IpModel, d1: usize, cw0: u64, cw1: u64, m: u16) {
++    let nr = md.rows.len();
++    let n = s.act_len[d1];
++    SCR.with(|scr| {
++        REP.with(|rep| {
++            let mut v = scr.borrow_mut();
++            let mut out = rep.borrow_mut();
++            v.clear();
++            out.clear();
++            for k in 0..n {
++                let (ri, res) = s.act[d1 * nr + k];
++                let (a0, a1) = s.actw[d1 * WS + k];
++                v.push((a0 & cw0, a1 & cw1, res, k as u32, ri));
++            }
++            v.sort_unstable();
++            let mut i = 0;
++            while i < v.len() {
++                let e = v[i];
++                out.push((e.3, e.0, e.1, e.4, e.2));
++                let mut j = i + 1;
++                while j < v.len() && v[j].0 == e.0 && v[j].1 == e.1 {
++                    j += 1;
++                }
++                i = j;
++            }
++            if m & 8 != 0 {
++                out.sort_by_key(|e| (e.4 as i32 - (e.1.count_ones() + e.2.count_ones()) as i32, e.0));
++            } else {
++                out.sort_unstable_by_key(|e| e.0);
++            }
++            for (k, e) in out.iter().enumerate() {
++                s.act[d1 * nr + k] = (e.3, e.4);
++                s.actw[d1 * WS + k] = (e.1, e.2);
++            }
++            if m & 64 != 0 {
++                ST_MERGES.fetch_add(1, Ordering::Relaxed);
++                ST_BEFORE.fetch_add(n as u64, Ordering::Relaxed);
++                ST_AFTER.fetch_add(out.len() as u64, Ordering::Relaxed);
++            }
++            s.act_len[d1] = out.len();
++        })
++    });
++}
++
++/// fill_forb from the short rows, when every candidate lies in the window; false when it does not apply.
++pub fn fill_forb_win(s: &mut IpSearch, md: &IpModel, d: usize, cand: &MSet) -> bool {
++    let m = mode();
++    if m & 64 != 0 {
++        ST_FORBALL.fetch_add(1, Ordering::Relaxed);
++    }
++    if !s.actw_on[d] {
++        return false;
++    }
++    let wlo = wlo3(md.nx);
++    for w in 0..wlo {
++        if cand[w] != 0 {
++            return false;
++        }
++    }
++    if m & 64 != 0 {
++        ST_FORBWIN.fetch_add(1, Ordering::Relaxed);
++    }
++    let nx = md.nx;
++    let nr = md.rows.len();
++    let c0 = cand[wlo];
++    let c1 = cand[wlo + 1];
++    let base = d * nx;
++    let mut b = c0;
++    while b != 0 {
++        let t = b.trailing_zeros() as usize;
++        b &= b - 1;
++        s.forb[base + 64 * wlo + t] = [0u64; IW];
++    }
++    let mut b = c1;
++    while b != 0 {
++        let t = b.trailing_zeros() as usize;
++        b &= b - 1;
++        s.forb[base + 64 * (wlo + 1) + t] = [0u64; IW];
++    }
++    let alen = s.act_len[d];
++    for k in 0..alen {
++        let (_ri, res) = s.act[d * nr + k];
++        if res == 1 {
++            let (a0, a1) = s.actw[d * WS + k];
++            let mut b = a0 & c0;
++            while b != 0 {
++                let t = b.trailing_zeros() as usize;
++                b &= b - 1;
++                let f = &mut s.forb[base + 64 * wlo + t];
++                f[wlo] |= a0;
++                f[wlo + 1] |= a1;
++            }
++            let mut b = a1 & c1;
++            while b != 0 {
++                let t = b.trailing_zeros() as usize;
++                b &= b - 1;
++                let f = &mut s.forb[base + 64 * (wlo + 1) + t];
++                f[wlo] |= a0;
++                f[wlo + 1] |= a1;
++            }
++        }
++    }
++    true
++}
++
++/// The pool of the child on the two words of the window (u lies in it, so pool & above[u] is zero below it).
++#[inline(always)]
++pub fn cu_win(pool: &MSet, above: &MSet, fu: &MSet, wlo: usize) -> (MSet, u32) {
++    let mut c = [0u64; IW];
++    c[wlo] = pool[wlo] & above[wlo] & !fu[wlo];
++    c[wlo + 1] = pool[wlo + 1] & above[wlo + 1] & !fu[wlo + 1];
++    let n = c[wlo].count_ones() + c[wlo + 1].count_ones();
++    (c, n)
++}
++
++/// The greedy bound of several rows on the list of the child (depth d + 1, n_out entries with short rows): a
++/// solution below the child takes need2 elements of cu and leaves out at least the gain of each round, and the
++/// rounds cover disjoint elements.  The child is dead when the gains pass cnt - need2.
++pub fn multi_row_dead(s: &IpSearch, md: &IpModel, d: usize, cnt: u32, need2: u32, cw0: u64, cw1: u64, n_out: usize, g1: u32) -> bool {
++    let rounds = ROUNDS.load(Ordering::Relaxed) as u32;
++    let slack = cnt - need2;
++    if rounds * g1 <= slack {
++        return false;
++    }
++    let m = mode();
++    if m & 64 != 0 {
++        ST_MULTI_TRIED.fetch_add(1, Ordering::Relaxed);
++    }
++    let nr = md.rows.len();
++    let d1 = d + 1;
++    let mut f0 = cw0;
++    let mut f1 = cw1;
++    let mut gain = 0u32;
++    for _r in 0..rounds {
++        let mut best = 0u32;
++        let mut b0 = 0u64;
++        let mut b1 = 0u64;
++        for k in 0..n_out {
++            let (_ri, res) = s.act[d1 * nr + k];
++            let (a0, a1) = s.actw[d1 * WS + k];
++            let inc = (a0 & f0).count_ones() + (a1 & f1).count_ones();
++            if inc > res as u32 && inc - res as u32 > best {
++                best = inc - res as u32;
++                b0 = a0;
++                b1 = a1;
++            }
++        }
++        if best == 0 {
++            break;
++        }
++        gain += best;
++        if gain > slack {
++            if m & 64 != 0 {
++                ST_MULTI_DEAD.fetch_add(1, Ordering::Relaxed);
++            }
++            return true;
++        }
++        f0 &= !b0;
++        f1 &= !b1;
++    }
++    false
++}
++
++/// child_rows of ip_search.rs, for u in the window and a depth with short rows, without branches on the data.
++pub fn child_rows_bl(s: &mut IpSearch, md: &IpModel, d: usize, u: usize, cu: &MSet, cnt: u32, check_dead: bool) -> bool {
++    let wlo = wlo3(md.nx);
++    if !(u / 64 >= wlo && s.actw_on[d]) {
++        return s.child_rows(md, d, u, cu, cnt, check_dead);
++    }
++    let nr = md.rows.len();
++    let need2 = (md.r - d - 1) as u32;
++    let alen = s.act_len[d];
++    let cw0 = cu[wlo];
++    let cw1 = cu[wlo + 1];
++    let ub = (u - 64 * wlo) as u32;
++    let hi = ub >= 64;
++    let sh = ub & 63;
++    let slack = cnt.wrapping_sub(need2);
++    let src_a = d * nr;
++    let dst_a = (d + 1) * nr;
++    let src_w = d * WS;
++    let dst_w = (d + 1) * WS;
++    let act = &mut s.act[..];
++    let actw = &mut s.actw[..];
++    assert!(dst_a + alen <= act.len() && dst_w + alen <= actw.len() && alen <= WS);
++    let mut n_out = 0usize;
++    let mut g1 = 0u32;
++    let mut k1 = 0usize;
++    let mut dead = false;
++    for k in 0..alen {
++        let (ri, res) = act[src_a + k];
++        let (a0, a1) = actw[src_w + k];
++        let word = if hi { a1 } else { a0 };
++        let in_row = ((word >> sh) & 1) as u8;
++        let res2 = res - in_row;
++        let r2 = res2 as u32;
++        let inc = (a0 & cw0).count_ones() + (a1 & cw1).count_ones();
++        let keep = (res2 != 0) & (r2 < need2) & (inc > r2);
++        let g = inc.wrapping_sub(r2);
++        let die = keep & check_dead & (g > slack);
++        if die {
++            dead = true;
++            break;
++        }
++        act[dst_a + n_out] = (ri, res2);
++        actw[dst_w + n_out] = (a0, a1);
++        let gk = if keep { g } else { 0 };
++        let better = gk > g1;
++        g1 = if better { gk } else { g1 };
++        k1 = if better { n_out } else { k1 };
++        n_out += keep as usize;
++    }
++    if !dead && check_dead && n_out > 1 && 2 * g1 > slack {
++        let (b0, b1) = actw[dst_w + k1];
++        let c0 = cw0 & !b0;
++        let c1 = cw1 & !b1;
++        let mut g2 = 0u32;
++        for j in 0..n_out {
++            let (_rj, resj) = act[dst_a + j];
++            let (e0, e1) = actw[dst_w + j];
++            let c2 = (c0 & e0).count_ones() + (c1 & e1).count_ones();
++            let gj = c2.saturating_sub(resj as u32);
++            g2 = if gj > g2 { gj } else { g2 };
++        }
++        if g1 + g2 > slack {
++            dead = true;
++        }
++    }
++    if !dead {
++        s.act_len[d + 1] = n_out;
++        s.actw_on[d + 1] = n_out <= WS;
++    }
++    dead
++}
