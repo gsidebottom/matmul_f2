@@ -15,6 +15,48 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE PAPER DESCRIBES THE FINAL PROGRAM (2026-12-17, 08:06 to 08:30;
+  2026-12-18, 19:40 to 20:28; the session forked from the matmul_f2
+  session)**: three revisions of doc/verus_rank23.tex in one commit. (1)
+  Greg (2026-12-17, 08:06): "Yes, commit and push, then bring in R3 and
+  R4": the ladder and the reduction, with a worked example run for it
+  (verus_ckern/runs/ladder_406: class 406 alone NOT raised, the rows
+  check fails before the search; after the 7 classes of dimension 5 that
+  25 of its rows need, RAISED to 19; the raised lines equal
+  ladder_small.log; 277 s on 8 threads, 485 CPU-seconds, with the
+  ladder_v build of 2026-12-16 08:32) and closure class 452 (its 7 lines
+  of class 485, bound 21, give the plane the capacity 1); the paper did
+  not name the type condition of case II before, now it does (Tomar's
+  Corollary 4.6 is a premise). (2) Greg (2026-12-18, about 19:40): "The
+  long run is done in the parent session. Can you update the paper with
+  the results? Does this turn part 0 and part 1 in figure 2 green?"
+  Answer: yes; the 29 boxes (13,22,22 and the 28 types of case II) are
+  PROVED, 2,897,115,476 leaves, each refuted by the verified kernel; the
+  verified search has no root test (470,028,396 of the 2,896,155,411
+  sets of case II pass it); 574.7 CPU-hours (520.4 with the first code).
+  (3) Greg (about 20:00): "Can we just describe the final version, save
+  space by not explaining the history of versions?" The paper now
+  describes the code of a2e81c9 with the records of 10880d4: the top
+  theorem is theorem_main (Listing 1, with rank_le and rank_ge_23), a
+  chain of 17 statements, Figure 2 the proof of the rank bound (gray:
+  the two Lean premises; dashed: runs joined by their records), Section
+  9 "The mathematics of the route in Verus" without stages, commits or
+  the interim theorem_reduction, Section 7 one paragraph and a table on
+  the code that ran each long run (the 88 IPs and the ladder before the
+  last speed changes; the final code proved 68 of the 88 IPs again);
+  Figure 3 removed. NEW MEASUREMENTS: the crate has 27,754 lines (kernel
+  11,357, IP search 10,188, the mathematics of the route 6,209; the same
+  counter gives 20,777 at 2637d10); Verus at 20:24, both builds in turn,
+  two rounds, machine nearly idle: 1,179 verified, 0 errors, 11.9 to
+  12.3 s, 58 to 60 CPU-seconds; theorem_main's contract uses 40
+  definitions in 206 lines (rank_ge_23 11 in 53, ip_proved 58 in 335).
+  The matmul_f2 session's note on the stale 923 items was already fixed;
+  the measured times went back to it. Build: 41 pages (43 before the
+  rewrite), xdvipdfmx, no overfull line, no undefined reference; every
+  listing equals the source but for line breaks and left-out comments or
+  inputs; the STE check flags only code and one caption that it flagged
+  before. Greg (20:28): "Yes, commit and push".
+
 - **STAGE R5 DONE: ALL 28 TYPES OF CASE II PROVED (2026-12-18, 14:28;
   matmul_f2 session)**: the long run (runs/main), after the box
   (18,0,4) alone, from 2026-12-16 16:47 to 2026-12-18 14:28 (45.7

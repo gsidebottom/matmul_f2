@@ -1,0 +1,12 @@
+start 2026-12-17 08:12:39 threads 8
+class 406 alone:
+ladder: 0 classes raised by their IPs, 0 by monotonicity, 1 steps failed; 0 classes now have a bound above RR's, 0 of them the table's bound; 0.0 s
+real 0.02
+user 0.01
+sys 0.00
+the 7 classes, then class 406:
+ladder: 8 classes raised by their IPs, 0 by monotonicity, 0 steps failed; 8 classes now have a bound above RR's, 8 of them the table's bound; 276.7 s
+real 276.73
+user 483.91
+sys 1.28
+DONE 2026-12-17 08:17:16

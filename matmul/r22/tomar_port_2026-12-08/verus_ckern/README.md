@@ -1528,7 +1528,10 @@ are Tomar's 23 classes raised by monotonicity.
    232, 234 and 239 of dimension 5 are RAISED by their IPs, and then
    class 406 of dimension 4 is RAISED to 19; its 25 rows that need
    those raises have their bounds from the ladder.  Class 406 alone is
-   NOT raised.
+   NOT raised.  The record of this short ladder is `runs/ladder_406`
+   (`run.sh`, `ladder_406.log`, `times.txt`; run again on 2026-12-17 for
+   the paper: the raised lines equal those of `ladder_small.log`; 277 s
+   on 8 threads, 485 CPU-seconds).
    The full ladder on the small classes (`steps_small.txt`, 88 steps,
    `ladder_small.log`).  The 66 small classes are RAISED by their IPs:
    first the 21 of dimension 5, then the 36 of dimension 4, then the 9

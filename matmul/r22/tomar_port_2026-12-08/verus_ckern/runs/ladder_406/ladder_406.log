@@ -1,0 +1,39 @@
+== rowcls c203
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== rowcls c206
+ip: R 16 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== rowcls c213
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== rowcls c218
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== rowcls c232
+ip: R 16 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== rowcls c234
+ip: R 16 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== rowcls c239
+ip: R 17 labels 15 E dim 5 rows 65; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 65; above RR's and at most the table's for 0 (classes raised:bound(rows) ); above the table's bound for 0
+== rowcls c406
+ip: R 18 labels 31 E dim 4 rows 372; 0 without a class, 0 with another dimension than the file gives
+bound R - capacity: at most 0 for 0 rows; at most RR's bound for 347; above RR's and at most the table's for 25 (classes raised:bound(rows) 203:18(1) 206:17(2) 213:18(8) 218:18(4) 232:17(1) 234:17(8) 239:18(1)); above the table's bound for 0
+== ladder: class 406 alone
+ladder: the premise is the bound of Rudich and Rousseau for each of the 496 classes
+class 406 (dimension 4): R 18, 372 rows: NOT raised: bound 18 (RR 18, table 19); search nodes 0 leaves 0 check value 0000000000000000, 0 refuted, 0 kernel nodes
+ladder: 0 classes raised by their IPs, 0 by monotonicity, 1 steps failed; 0 classes now have a bound above RR's, 0 of them the table's bound
+== ladder: the 7 classes of dimension 5, then class 406
+ladder: the premise is the bound of Rudich and Rousseau for each of the 496 classes
+class 203 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 7723 leaves 895 check value 8477cd188eaacdc5, 886 refuted, 17614102 kernel nodes
+class 206 (dimension 5): R 16, 65 rows: RAISED: bound 17 (RR 16, table 17); search nodes 23878 leaves 7067 check value 6a01a8e08661f3f5, 7067 refuted, 2008180 kernel nodes
+class 213 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 240847 leaves 60057 check value 7dcf8b87672c229d, 60049 refuted, 141059124 kernel nodes
+class 218 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 132636 leaves 35174 check value d16e668af231b7a2, 35170 refuted, 74099213 kernel nodes
+class 232 (dimension 5): R 16, 65 rows: RAISED: bound 17 (RR 16, table 17); search nodes 13997 leaves 1644 check value 502815ed2bbce938, 1644 refuted, 594884 kernel nodes
+class 234 (dimension 5): R 16, 65 rows: RAISED: bound 17 (RR 16, table 17); search nodes 42771 leaves 11403 check value 6e6a82de6604d01f, 11403 refuted, 1181111 kernel nodes
+class 239 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); search nodes 10865 leaves 839 check value b02370520cefadce, 839 refuted, 677504 kernel nodes
+class 406 (dimension 4): R 18, 372 rows: RAISED: bound 19 (RR 18, table 19); search nodes 20 leaves 1 check value b29911785e239683, 1 refuted, 36706 kernel nodes
+ladder: 8 classes raised by their IPs, 0 by monotonicity, 0 steps failed; 8 classes now have a bound above RR's, 8 of them the table's bound
