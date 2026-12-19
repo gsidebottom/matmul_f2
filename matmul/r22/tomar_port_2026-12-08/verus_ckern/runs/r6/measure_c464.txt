@@ -1,0 +1,18 @@
+# Stage R6, the plan (2026-12-18): the cost of the large class 464 with three builds of ipenum_v, one after the
+# other on 10 threads at normal priority (runs/ipenum_stage8/theorem_large.sh 10 with ONLY=464), the machine
+# otherwise idle (load average 1.5 before the first run).
+# - record: the build of the record of the 21 large classes (commit 87cf44a, the entry point; sha256 c451d5901f2fd535)
+# - step3: the code of step 3 (commit a2e81c9), sets of 256 elements (sha256 869ba2dce7bee23d)
+# - step3wide: the code of step 3 with the feature wide, sets of 512 elements (sha256 e0c0a551fe1c2bd7); the driver
+#   ipenum_v of a2e81c9 makes four sets with 4 words, so this build changes them to IW words (the driver is not
+#   verified; the verified code is that of a2e81c9)
+# The script compares the counts with the route and the nodes with ipenum: the code of step 3 has fewer nodes, so
+# its nodes check says DIFFERENT, with the same check value.
+# Result: the same leaves, check value and kernel nodes in all three; CPU time 6,248 s, 5,961 s (5% less) and
+# 5,980 s (0.3% more than with 256 elements).
+== record
+c464: 10 threads, split 6, 346441 jobs, 0 heavy at depth 10 | 3 elements of the model, 3 with witnesses, 3 passed the verified check | leaves refuted sat over kernel-nodes 54055064 54055064 0 0 1963291938 | counts equal to the route | nodes check 778466508 3769903e8623c340: equal to ipenum | PROVED: no solution over the labels has an instance with a completion (627.5 s) | real 627.54 s user 6248.41 s
+== step3
+c464: 10 threads, split 6, 294574 jobs, 0 heavy at depth 10 | 3 elements of the model, 3 with witnesses, 3 passed the verified check | leaves refuted sat over kernel-nodes 54055064 54055064 0 0 1963291938 | counts equal to the route | nodes check 460796439 3769903e8623c340: DIFFERENT (ipenum 778466508 3769903e8623c340) | PROVED: no solution over the labels has an instance with a completion (600.1 s) | real 600.14 s user 5961.16 s
+== step3wide
+c464: 10 threads, split 6, 294574 jobs, 0 heavy at depth 10 | 3 elements of the model, 3 with witnesses, 3 passed the verified check | leaves refuted sat over kernel-nodes 54055064 54055064 0 0 1963291938 | counts equal to the route | nodes check 460796439 3769903e8623c340: DIFFERENT (ipenum 778466508 3769903e8623c340) | PROVED: no solution over the labels has an instance with a completion (601.9 s) | real 602.23 s user 5980.32 s

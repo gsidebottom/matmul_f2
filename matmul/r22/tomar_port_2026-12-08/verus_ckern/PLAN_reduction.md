@@ -105,7 +105,7 @@ element maps the row into the class's subspace (lean/RT/Defs.lean).
 | R3 | The ladder: RR's table as data (496 representatives and bounds, from their Lean table) with the premise RR; a program (not verified) that finds, for every row of the 88 IPs and of the kept table, its class and a group element onto the representative; the verified check of each witness; the order of the raises by dimension; the classes raised by monotonicity. Gate: the capacities against the class table. | done 2026-12-15 (src/ladder.rs, 35 items; ../classes/rowcls.rs, class_table.tsv; examples/ladder_v.rs): every row of the kept table and of the 88 IPs has a class and a group element, and its capacity agrees with the class table, but for the 40,992 rows of the five closure classes; `Ladder::raise` and `mono`; the ladder from RR's bounds on the small classes: 66 classes RAISED by their IPs and 22 by monotonicity, 0 steps failed, all 88 at the bound of Tomar's table, with the counts of the earlier record in all 66 runs (56.5 minutes on 12 threads, 3.32 CPU-hours); 9 negative controls rejected. The 21 large classes, the point and class 479 wait for the run of R6. |
 | R4 | The main theorem (7, 8, 9): capacities for distinct first factors (`cap_ok`); distinctness from the points; the closure classes (a pigeonhole argument); `admissible`; the group table; `theorem_reduction`: the rank bound from the points, the kept rows, the group, and the two premises on the search (`admis_complete`, `listed_refuted`). | done 2026-12-15 (src/reduce.rs, 19 items; src/reduce_run.rs, 13 items; 1,081 verified): with the table's bounds as the premise, verified code checks the 56,448 symmetries, the five closure classes, the 511 points and the 3,781,613 kept rows in 7 s, and `reduction_check` returns true, under the premises on the bounds, on the types and on the search; 12 negative controls rejected. |
 | R5 | The verified search for the admissible sets, with the kernel at the leaves. As built: the search at rank 22 is an IP of the zero subspace for the verified IP search of PLAN_ipenum.md, in a build for 512 elements, one IP for each box of rank counts. Replaces the premise admis, and its runs give premise 2 for parts 0 and 1. | DONE 2026-12-18 (at the end of this cell); started 2026-12-16 ("Stage R5 as built", below): the build for 512 elements, the orbit theorem with semantic rows (src/ip_sem.rs), the theorem of a box and the main theorem (src/main_search.rs), the driver examples/main_v.rs; 1,128 verified in each build; 18 negative controls rejected; PROVED with the counts of admis: the box of case I, and the box of cases I and I' together (runs/main). The first of the 28 types of case II, (18, 0, 4), is PROVED too: 27,879,311 leaves, the sets of admis, at 1.8 times its CPU time. The other 27 types run since 2026-12-16 16:47 (runs/main/start.sh: two boxes at a time, 7 threads each; about 520 CPU-hours at that ratio; pause.sh and continue.sh pause the run with no loss). Since the evening of 2026-12-16 a box runs job by job with a checkpoint (src/box_run.rs; 1,154 verified in each build; 32 negative controls): a box that was stopped starts again from its checkpoint, and its record then says PROVED WITH A CHECKPOINT. The first boxes ran as one call each. DONE 2026-12-18 14:28: all 28 boxes of case II PROVED, each in one process (none with a checkpoint); their leaves add up to 2,896,155,411, the sets of admis, and the verified kernel refuted every leaf; 573.8 CPU-hours, 520 of them in the first eight boxes, which ran with the code of stage R5 (runs/main/summary.txt, times.txt). |
-| R6 | The theorem in one run: the ladder on the 88 IPs, the kept table, the verified admis; about 450 CPU-hours. | |
+| R6 | The theorem in one run: the ladder on the 88 IPs, the kept table, the verified admis; about 450 CPU-hours. | planned 2026-12-18 ("Stage R6: the plan", below); Greg (20:22): "yes, build the verified call as planned"; BUILT the same evening: src/main_theorem.rs (`rank_prove`, no precondition; 1,182 verified, 0 errors, in each build), the driver examples/rank_v.rs with the record of the finished steps, and the scripts of runs/r6; 12 negative controls rejected; a short run (5 steps, 4 boxes, from the bounds of Tomar's table) gives the counts of the records and fails at the cover check; a run with the 29 boxes claimed from the records of stage R5 returns PROVED WITH A CHECKPOINT; a stop by SIGKILL and the restart from the record pass; THE LONG RUN started 2026-12-18 20:53 (runs/r6/start.sh 14); committed and pushed on Greg's word of 20:58 |
 
 ## Stage R5 as built (2026-12-16)
 
@@ -193,6 +193,149 @@ use sets of 256 elements through one type (`M256` of ip_bits.rs, 66
 uses) and the bound `nx <= 256`.  (Since 2026-12-16 the type is `MSet`
 with `IW` words; see "Stage R5 as built".)
 
+## Stage R6: the plan (2026-12-18)
+
+Greg (19:42): "yes, start stage R6 with a plan".
+
+**The goal.**  One verified call proves the rank bound.  Its contract:
+when the call returns true, the premise RR holds for the class table
+that the driver read, and Tomar's Corollary 4.6 holds (`types_ok`),
+then <3,3,3> has no decomposition with 22 terms or fewer
+(`rank_ge_23`).
+
+Today the same facts come from separate runs, joined by their records:
+- the ladder from RR's bounds on the 66 small classes (`ladder_v
+  raise`, stage R3);
+- the theorems of the IPs of the 21 large classes and the point
+  (`ipenum_v`, the entry point); the ladder has not raised these
+  classes from RR's bounds;
+- the reduction check (stage R4), with the bounds of Tomar's table as
+  its premise;
+- 29 runs of `main_v box` (stage R5).
+
+The drivers call the verified steps one by one, and nothing checks that
+they give the steps the same data.
+
+**The function** (`rank_prove`, a new file `src/main_theorem.rs`).  It
+has no precondition, as `ip_prove` has none.  Its inputs are what the
+driver reads: the class table (the representatives and RR's bounds);
+the steps of the ladder, each a raise with its IP and options, or a
+step of monotonicity with its symmetry; the symmetries of the group;
+the witnesses of the closure classes, the points and the kept rows; the
+kept table; and the boxes with their options.  The call has six
+phases, in this order.
+1. `Ladder::new` with RR's bounds.
+2. The steps of the ladder, in decreasing order of dimension:
+   `Ladder::raise` for the 66 small classes, the 21 large classes and
+   the point class 492, and `Ladder::mono` for 22 classes and class
+   479.  Each raise checks the bounds of its rows against the ladder of
+   that time (`rows_bounded`), so a wrong order makes the call fail.
+3. `SymTab::new` (56,448 symmetries), `closure_class` (5 classes),
+   `points_check` (511 points) and `kept_check` (3,781,613 rows).
+4. The 29 boxes, (13,22,22) and the 28 types of case II, on the kept
+   table of phase 3, each by `box_prove`.
+5. `cover_check` of the 29 boxes, with the type condition.
+6. The proof: `theorem_main` with the facts of phases 2 to 5.
+
+The verified parts exist.  The new verified code is the function, its
+loops over the steps and the boxes, and the proof that joins their
+contracts: about 300 to 500 lines.  A new driver, `examples/rank_v.rs`,
+reads the files as `ladder_v` and `main_v` do.
+
+**Decision 1: one build.**  The class IPs run in the build with sets of
+256 elements, and the boxes in the build with 512 (the feature
+`wide`).  One call needs one build.
+- (a) The build with 512 elements for all.  The class IPs have at most
+  255 labels, so they fit.  The measurement below gives the cost.
+- (b) Two copies of the IP search in one program (two crates, or the
+  width as a parameter).  This needs much more code, and Verus
+  verifies both copies.
+
+The measurement (2026-12-18, class 464 on 10 threads, one run of each
+build after the other, the machine otherwise idle; the record is in
+`runs/r6/measure_c464.txt` when it is committed).  "Step 3" is step 3
+of the speed work (commit a2e81c9):
+
+| Build | Nodes of the search | CPU seconds |
+|---|---|---|
+| the record's build (87cf44a) | 778,466,508 | 6,248 |
+| the code of step 3, sets of 256 elements | 460,796,439 | 5,961 |
+| the code of step 3, sets of 512 elements | 460,796,439 | 5,980 |
+
+All three proved the class with the same 54,055,064 leaves, the same
+check value and the same 1,963,291,938 nodes of the kernel.  The sets
+of 512 elements cost 0.3% more, and the code of step 3 saves 5%: the
+kernel takes most of the time of this class.
+
+Recommendation: (a).
+
+**Decision 2: stops.**  The call runs for about 30 to 35 hours.
+`pause.sh` and `continue.sh` lose nothing.  For a full stop:
+- (a) No checkpoint: a stop loses the run.
+- (b) A record of the finished steps (a raise, a step of monotonicity,
+  a box): a new process takes them from the record and goes on.  The
+  result then also rests on the record, as a box PROVED WITH A
+  CHECKPOINT does.  A run without a stop gives the theorem without
+  this premise.  A stop loses the step in progress: at most about 3.6
+  hours in classes 487 and 490 (on 14 threads), and 6 to 7 hours in
+  the largest box, (16, 5, 1).
+- (c) As (b), with the checkpoints of box_run.rs inside a box.  The
+  call must then run the jobs of a box on its own threads, as
+  ip_threads.rs does for an IP: more verified code.  A stop then loses
+  at most about 3.6 hours.
+
+Recommendation: (b) first, and (c) if a box proves too long.
+
+**Decision 3: threads.**  The call runs one step at a time on all
+threads.  The setup of a box and the search above its jobs run on one
+thread, for a few minutes a box.  Two boxes at a time could save part
+of this time, with more code.  Recommendation: one step at a time
+first.
+
+**Cost**, with the code of step 3 (commit a2e81c9):
+- The ladder: about 150 CPU-hours.  The 66 small classes took 3.3
+  CPU-hours (stage R3).  The 21 large classes took 153 CPU-hours with
+  the record's build, 100 of them in classes 487 and 490; the code of
+  step 3 saves about 5% on class 464.  The point takes about 2.7
+  CPU-hours with the code of step 3.
+- The checks of phase 3: about 7 seconds.
+- The boxes: about 270 to 310 CPU-hours.  The long run of stage R5
+  took 573.8 CPU-hours, 520 of them with the code of stage R5.  The
+  code of step 3 is 2.0 to 2.4 times as fast as that code, on the type
+  (18, 0, 4) and on the sample of (16, 6, 0).  This is a projection:
+  the types differ.
+- In all, about 420 to 460 CPU-hours: about 30 to 35 hours on 14
+  threads.
+
+**Gates.**
+- Each raise and each box gives the counts of its record: the leaves,
+  the check value and the counts of the kernel.  The nodes of the
+  search are those of the code of step 3, which are fewer than in the
+  records of the IPs.
+- Negative controls: Verus must reject planted changes.  Examples: a
+  box left out of the cover; the boxes proved on another kept table
+  than the one that `kept_check` checked; a raise whose result is not
+  used; a step of monotonicity without its check; the theorem without
+  the premise on the types.
+- Before the long run, a short run of the call with the small classes
+  and a few small boxes.  It must return false at the cover check, and
+  give the counts of the records on the way.
+
+**The work, in order.**
+1. The measurement of the build with 512 elements (class 464): done,
+   above.
+2. `rank_prove` and the driver.  Verus with 0 errors in the wide build,
+   and the controls.  About one day.
+3. The short run.  Then the long run on 14 threads at nice 10, with
+   scripts as in `runs/main` (start, pause, continue, status).
+4. The record, a README section, and the status of stage R6 here.
+
+**What stays a premise after R6:** RR's table (their Lean proof, on the
+data that the driver reads), Tomar's Corollary 4.6 on the types, and
+Verus, Z3, the Rust compiler and the machine.  A later stage could drop
+the premise on the types with boxes for the excluded types.  Their cost
+is not measured.
+
 ## Sizes
 
 - The kept table: 3,781,613 rows: 8,232 of dimension 2, 296,828 of 3,
@@ -204,8 +347,13 @@ with `IW` words; see "Stage R5 as built".)
   rows in all; a row lists its dimension, its capacity and its labels).
 - The witnesses: one class and one group element (P, Q, swap) for each
   of about 4.7 million rows.
-- Verus so far: 923 items, 20,777 lines.  Stage R1 adds about 600 to
-  900 lines of specification and proof.
+- Verus: 1,179 items and 27,754 lines of code and proofs at commit
+  a2e81c9, in each build (923 items and 20,777 lines at commit
+  87cf44a, when this plan started).  Verus takes about 12 s (58 to 60
+  CPU-seconds) for each build of a2e81c9 (measured by the paper fork on
+  2026-12-18, two rounds of each build, the machine nearly idle).  Stage
+  R6 adds 3 items and 323 lines (src/main_theorem.rs and its line in
+  lib.rs): 1,182 items and 28,077 lines.
 
 ## What stays a premise when all stages are done
 

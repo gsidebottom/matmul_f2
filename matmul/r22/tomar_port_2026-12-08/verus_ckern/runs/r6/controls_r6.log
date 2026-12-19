@@ -1,0 +1,13 @@
+R1 the result of the cover check is not used: REJECTED; verification results:: 1181 verified, 1 errors; first error: error: precondition not satisfied
+R2 the first box is not run, and it is not claimed: REJECTED; verification results:: 1181 verified, 1 errors; first error: error: invariant not satisfied at end of loop body
+R3 the result of the check of the kept table is not used: REJECTED; verification results:: 1181 verified, 1 errors; first error: error: assertion failed
+R4 the result of the check of the points is not used: REJECTED; verification results:: 1181 verified, 1 errors; first error: error: assertion failed
+R5 the boxes on the capacities of the closure classes, not on those of the kept table that kept_check checked: REJECTED; verification results:: 1181 verified, 1 errors; first error: error: invariant not satisfied at end of loop body
+R6 the contract without the claim on the bounds of the start: REJECTED; verification results:: 1181 verified, 1 errors; first error: error: postcondition not satisfied
+R7 the contract without the claims of the boxes: REJECTED; verification results:: 1181 verified, 1 errors; first error: error: postcondition not satisfied
+R8 the contract without the premise on the types: REJECTED; verification results:: 1181 verified, 1 errors; first error: error: postcondition not satisfied
+R9 no claim reported without the comparison of the start with RR's bounds: REJECTED; verification results:: 1181 verified, 1 errors; first error: error: postcondition not satisfied
+R10 a claimed box does not count as a claim: REJECTED; verification results:: 1181 verified, 1 errors; first error: error: invariant not satisfied at end of loop body
+R11 the cover check of other boxes (r1 and r2 swapped): REJECTED; verification results:: 1181 verified, 1 errors; first error: error: invariant not satisfied at end of loop body
+R12 the main theorem without the type condition of the cover: REJECTED; verification results:: 1181 verified, 1 errors; first error: error: precondition not satisfied
+12 of 12 planted changes rejected

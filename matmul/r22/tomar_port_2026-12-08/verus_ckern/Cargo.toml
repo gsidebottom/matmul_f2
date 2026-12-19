@@ -34,3 +34,9 @@ wide = []
 [[example]]
 name = "main_v"
 required-features = ["wide"]
+
+# The driver of the rank bound in one verified call (stage R6) needs them too:
+#   cargo build --release --features wide --example rank_v
+[[example]]
+name = "rank_v"
+required-features = ["wide"]

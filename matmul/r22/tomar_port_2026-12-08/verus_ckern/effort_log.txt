@@ -213,3 +213,7 @@
 2026-12-18 13:40 Greg (13:40): "commit and push the latest changes if that makes sense."; the records of the long run so far (13 of 28 types PROVED) and the record of ipenum_v from the code of step 3 on the 68 class IPs, from a private index; the files of the two running boxes stay out
 2026-12-16 16:47 to 2026-12-18 14:28 the long run of stage R5 (runs/main): 28 of 28 boxes of case II PROVED, each in one process; leaves 2,896,155,411, EQUAL to admis; 573.8 CPU-hours for the 28 boxes
 2026-12-18 19:40 Greg (19:37): "Yes please commit the run's final records, with a README paragraph and a plan entry on the result, to the main branch and push them to GitHub?"; the README paragraph, the status in PLAN_reduction.md, the plan entry; the commit from a private index
+2026-12-18 19:42 to 20:20 stage R6, the plan (PLAN_reduction.md) and the measurement of class 464 with three builds
+2026-12-18 20:22 Greg (20:22): "yes, build the verified call as planned"; 20:23 to 20:53 src/main_theorem.rs (rank_prove, 1,182 verified in each build), examples/rank_v.rs, runs/r6; 12 controls rejected; the tests of runs/r6/tests.txt passed; the witness files made again by run_rowcls.sh (the same bytes)
+2026-12-18 20:53 the long run of stage R6 started (runs/r6/start.sh 14)
+2026-12-18 20:58 Greg (20:58): "yes, commit and push stage R6"; restart_test.sh run once; the commit from a private index

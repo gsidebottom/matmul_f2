@@ -1967,7 +1967,8 @@ So what the paragraph above says now holds: the premise
 
 **Not done yet:** one verified call that joins the boxes with the
 ladder (stage R6).  Each box is a run of its own, so the boxes are
-joined by their records, as the 88 IPs are.
+joined by their records, as the 88 IPs are.  Stage R6 (the last section)
+builds that call; its long run started on 2026-12-18.
 
 
 ## The speed of the verified search (2026-12-17 and 2026-12-18)
@@ -2196,3 +2197,97 @@ lines, and four are new: the end of the list moves on every row; the
 entry of the child keeps the room before u; the test of a dead child
 with >= in place of >; and the row that saves most recorded at its
 place in the list of the parent.
+
+## Stage R6: the rank bound in one verified call (2026-12-18)
+
+On Greg's word (2026-12-18, 19:42, 20:22 and 20:58): the plan of stage
+R6 (`PLAN_reduction.md`, "Stage R6: the plan"), the verified call, its
+tests, and the start of its long run.
+
+**The function** (`src/main_theorem.rs`, `rank_prove`).  It has no
+precondition, as `ip_prove` has none.  Its inputs are what the driver
+reads or finds:
+- the class table: the representatives and the bounds of Rudich and
+  Rousseau;
+- the steps of the ladder, each a raise with its IP and its options, or
+  a step of monotonicity with its symmetry;
+- the symmetries of the group;
+- the witnesses of the closure classes, the points and the kept rows;
+- the kept table;
+- the boxes with their options.
+
+The call has six phases:
+1. The ladder starts from the bounds `start` (`Ladder::new`).
+2. The steps of the ladder, in decreasing order of dimension
+   (`runs/r6/steps_full.txt`, 111 steps): `Ladder::raise` for the 88
+   classes with an IP, and `Ladder::mono` for 23 classes.  The 88 are
+   the 66 small classes, the 21 large classes, and class 492 with the IP
+   of the point.
+3. The group (`SymTab::new`), the five closure classes, the 511 points
+   and the 3,781,613 rows of the kept table.
+4. The 29 boxes, (13, 22, 22) and the 28 types of case II, on the kept
+   table of phase 3 (`box_prove`).
+5. The cover of the open types by the 29 boxes (`cover_check`).
+6. The proof: `theorem_main`.
+
+**The contract.**  When `rank_prove` returns true, and
+- every class has the bound of Rudich and Rousseau (`rr_premise`, on
+  the class table that the driver read),
+- the claims of a restart hold (below),
+- no decomposition into 22 terms has a type that Tomar's Corollary 4.6
+  excludes (`types_hold`),
+
+then <3,3,3> has no decomposition with 22 terms or fewer
+(`rank_ge_23`).  The second result is true only for a run without
+claims: it started from RR's bounds, and it ran every box.
+
+**A restart.**  The driver (`examples/rank_v.rs`) writes a record after
+each step of the ladder, with the bounds of that time, and after each
+box.
+- A process that finds the record starts the ladder from the bounds of
+  its last step, with the steps after it.  It does not run the boxes of
+  the record.
+- Its theorem then rests also on the record: the claim that RR gives
+  those bounds, and the theorems of the claimed boxes.  The contract
+  names both.
+- The first line of the record holds a check value of the inputs.  A
+  record of other inputs is refused.
+- A line that a stop cut off ends the record, and the driver leaves it
+  out.
+
+**Verus:** 1,182 verified, 0 errors, in each build (1,179 before).
+**Negative controls** (`runs/r6/controls_r6.py`, `controls_r6.log`):
+Verus rejects all 12 planted changes.  The changes: the result of the
+cover check, of the kept table or of the points not used; a box that is
+neither run nor claimed; the boxes on other capacities than the checked
+ones; the contract without the claim on the start, without the claims
+of the boxes, or without the premise on the types; no claim reported
+without the comparison of the start; a claimed box that does not count
+as a claim; the cover of other boxes; the main theorem without the type
+condition.
+
+**One build.**  One call needs one build, so the class IPs now also run
+with the sets of 512 elements.  On class 464 that costs 0.3% more CPU
+time than the sets of 256 elements (`runs/r6/measure_c464.txt`).
+
+**Tests** (`runs/r6/tests.txt`, `restart_test.txt`):
+- A short run with 5 steps and 4 small boxes, from the bounds of
+  Tomar's table: each step and box gives the counts of its record, and
+  the cover check fails, as it must.
+- The same run again, from its record: the steps and the boxes come
+  from the record.
+- The 29 boxes claimed from the records of stage R5: the call returns
+  PROVED WITH A CHECKPOINT.
+- A stop by SIGKILL during a box, with a torn line in the record
+  (`runs/r6/restart_test.sh`): the restart leaves the torn line out,
+  and proves the box again with the counts of its record.
+- A record of other inputs: refused.
+
+**The long run** (`runs/r6/start.sh`, `pause.sh`, `continue.sh`,
+`stop.sh`, `status.sh`).  One process on 14 threads at nice 10, since
+2026-12-18 20:53.  It runs the 111 steps of the ladder, then the 29
+boxes.  The estimate is about 420 to 460 CPU-hours, so the run ends on
+2026-12-20 between about 04:00 and 10:00.  The witness files come from
+`../classes/run_rowcls.sh` of this commit, in `../inputs/rowcls_r6/wit`
+(not in the repository).  They are the same bytes as the files of
+stage R3.

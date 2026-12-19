@@ -1,0 +1,10 @@
+# bash restart_test.sh ../inputs/rowcls_r6/wit 10 (2026-12-18, 20:58 to 21:09) with D = the driver of the long run
+# (target/rank_v_run_5e4d043e6e2b), beside the long run (14 threads at nice 10); its output:
+process 98927 stopped by SIGKILL during box 3
+record: the line "box 3 15,3" is not a whole line of these inputs; the record ends before it
+rank_v: 5 steps of the ladder (5 from the record), 4 boxes (3 from the record); the ladder starts from the bounds of the last step of the record (a claim of the record)
+box 3 (15, 3, 4): PROVED; stage 3, group of the model 56447 of 56447 checked; nodes 185454319 leaves 8935382 check value 74e6c91be9031247; 8935382 refuted, 0 SATISFIABLE, 0 over the node limit; 619360
+check: the cover: the boxes hold every open type: FAILED (0.0 s)
+rank_v: NOT proved (314.6 s in the call, 319.5 s in all)
+PASSED: the restart took 5 steps and 3 boxes from the record, left out the torn line, proved box 3 with the counts of its record, and failed at the cover check
+exit 0

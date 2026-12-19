@@ -1,0 +1,77 @@
+# Stage R6: the tests of rank_v and rank_prove (2026-12-18, 20:35 to 20:53), the driver of the long run
+# (rank_v_run_5e4d043e6e2b: target/release/examples/rank_v built with the feature wide from the sources of
+# sources_sha256.txt), the witness files of ../classes/run_rowcls.sh in ../inputs/rowcls_r6/wit.  The lines are those
+# of the driver: each step of the ladder, each check of phases 3 and 5, each box, and the result.
+#
+# T0 rank_v with all 111 steps and the 29 boxes, --prepare-only: prepared in 139.8 s (the group witnesses of the
+#    point 59.1 s; the heavy jobs of classes 485, 487 and 490: 24, 98 and 83, as in the route's runs).
+#
+# T1 the short run: 5 steps (c150,c159,c185,m298,c460) and 4 boxes (17,0,5;16,1,5;14,0,8;15,3,4) on 14 threads, the
+#    ladder from the bounds of Tomar's table (--start table, a claim), with a record.  Each raise has the nodes, leaves,
+#    check value and counts of the kernel of runs/speed/ipenum_queue_step3.txt; each box those of runs/main/summary.txt
+#    (and the nodes of the long run of stage R5 for (15,3,4)); four boxes do not hold every type, so the cover check
+#    fails: NOT proved, exit 1, as it must.  388 s, 12.1 GB.
+rank_v: 5 steps of the ladder (0 from the record), 4 boxes (0 from the record); the ladder starts from the bounds of Tomar's table (a test: a claim)
+step 0 c150: class 150 (dimension 5): R 16, 65 rows: RAISED: bound 17 (RR 16, table 17); stage 3, group 7 of 7 checked; nodes 2599 leaves 462 check value d6a1f01692d7b66e; 462 refuted, 0 SATISFIABLE, 0 over the node limit; 4010028 kernel nodes; jobs 27 (4.4 s, 4 s in all)
+step 1 c159: class 159 (dimension 5): R 17, 65 rows: RAISED: bound 18 (RR 17, table 18); stage 3, group 3 of 3 checked; nodes 6677 leaves 986 check value ce6369a9fecf9a7e; 985 refuted, 0 SATISFIABLE, 1 over the node limit; 12206073 kernel nodes; jobs 67 (20.8 s, 25 s in all)
+step 2 c185: class 185 (dimension 5): R 16, 65 rows: RAISED: bound 17 (RR 16, table 17); stage 3, group 0 of 0 checked; nodes 158726 leaves 57262 check value 7f042899b8c5a04a; 57262 refuted, 0 SATISFIABLE, 0 over the node limit; 31092457 kernel nodes; jobs 81 (16.3 s, 42 s in all)
+step 3 m298: class 298 (dimension 4): BOUND BY MONOTONICITY from class 185 (dimension 5): bound 17 (RR 16, table 17) (0.0 s, 42 s in all)
+step 4 c460: class 460 (dimension 3): R 19, 2823 rows: RAISED: bound 20 (RR 19, table 20); stage 3, group 47 of 47 checked; nodes 9061517 leaves 2037189 check value 68f89886b999e8bd; 2037189 refuted, 0 SATISFIABLE, 0 over the node limit; 50551201 kernel nodes; jobs 2334 (31.1 s, 73 s in all)
+check: the group: 56,448 symmetries of <3,3,3>, each with a one-to-one map on the first factors: PASSED (0.7 s)
+check: closure class number 0 of the list: PASSED (0.0 s)
+check: closure class number 1 of the list: PASSED (0.0 s)
+check: closure class number 2 of the list: PASSED (0.0 s)
+check: closure class number 3 of the list: PASSED (0.0 s)
+check: closure class number 4 of the list: PASSED (0.0 s)
+check: the 511 points: each has the bound 21: PASSED (0.0 s)
+check: the rows of the kept table: each has its capacity: PASSED (3.9 s)
+box 0 (17, 0, 5): PROVED; stage 3, group of the model 56447 of 56447 checked; nodes 7 leaves 0 check value 0000000000000000; 0 refuted, 0 SATISFIABLE, 0 over the node limit; 0 kernel nodes; jobs 0 (3.4 s, 81 s in all)
+box 1 (16, 1, 5): PROVED; stage 3, group of the model 56447 of 56447 checked; nodes 12 leaves 0 check value 0000000000000000; 0 refuted, 0 SATISFIABLE, 0 over the node limit; 0 kernel nodes; jobs 0 (4.5 s, 85 s in all)
+box 2 (14, 0, 8): PROVED; stage 3, group of the model 56447 of 56447 checked; nodes 5 leaves 0 check value 0000000000000000; 0 refuted, 0 SATISFIABLE, 0 over the node limit; 0 kernel nodes; jobs 0 (3.5 s, 89 s in all)
+box 3 (15, 3, 4): PROVED; stage 3, group of the model 56447 of 56447 checked; nodes 185454319 leaves 8935382 check value 74e6c91be9031247; 8935382 refuted, 0 SATISFIABLE, 0 over the node limit; 61936071 kernel nodes; jobs 77 (288.1 s, 377 s in all)
+check: the cover: the boxes hold every open type: FAILED (0.0 s)
+rank_v: NOT proved (376.7 s in the call, 388.5 s in all)
+
+# T2 the same inputs again, from the record of T1: the 5 steps and the 4 boxes come from the record, the ladder starts
+#    from the bounds of its last step; the checks run, and the cover check fails again: exit 1.
+rank_v: 5 steps of the ladder (5 from the record), 4 boxes (4 from the record); the ladder starts from the bounds of the last step of the record (a claim of the record)
+check: the group: 56,448 symmetries of <3,3,3>, each with a one-to-one map on the first factors: PASSED (0.7 s)
+check: closure class number 0 of the list: PASSED (0.0 s)
+check: closure class number 1 of the list: PASSED (0.0 s)
+check: closure class number 2 of the list: PASSED (0.0 s)
+check: closure class number 3 of the list: PASSED (0.0 s)
+check: closure class number 4 of the list: PASSED (0.0 s)
+check: the 511 points: each has the bound 21: PASSED (0.0 s)
+check: the rows of the kept table: each has its capacity: PASSED (3.9 s)
+check: the cover: the boxes hold every open type: FAILED (0.0 s)
+rank_v: NOT proved (4.7 s in the call, 6.9 s in all)
+
+# T3 the success path: no step, the ladder from the bounds of Tomar's table, and a record that claims the 29 boxes
+#    with the counts of the long run of stage R5 (runs/main/summary.txt).  The checks pass, the 29 boxes hold every open
+#    type, and the call returns true with claims: PROVED WITH A CHECKPOINT, exit 0.
+rank_v: 0 steps of the ladder (0 from the record), 29 boxes (29 from the record); the ladder starts from the bounds of Tomar's table (a test: a claim)
+check: the group: 56,448 symmetries of <3,3,3>, each with a one-to-one map on the first factors: PASSED (0.7 s)
+check: closure class number 0 of the list: PASSED (0.0 s)
+check: closure class number 1 of the list: PASSED (0.0 s)
+check: closure class number 2 of the list: PASSED (0.0 s)
+check: closure class number 3 of the list: PASSED (0.0 s)
+check: closure class number 4 of the list: PASSED (0.0 s)
+check: the 511 points: each has the bound 21: PASSED (0.0 s)
+check: the rows of the kept table: each has its capacity: PASSED (4.1 s)
+check: the cover: the boxes hold every open type: PASSED (0.0 s)
+rank_v: PROVED WITH A CHECKPOINT: with the premise RR, the premise on the types and the claims of the record (or the bounds of Tomar's table in a test), <3,3,3> has no decomposition with 22 terms or fewer (4.9 s in the call, 7.2 s in all)
+
+# T4 the record of T3 with other inputs (the box 13,22,22 left out of the list): refused, exit 2, the record unchanged.
+the record RECORD is of other inputs:
+  # rank_v record 1: inputs 1e0635ffa0830a06 (the steps, the boxes, the class table and the start table)
+  this run: # rank_v record 1: inputs 1cd2ba0e43dbeacf (the steps, the boxes, the class table and the start table)
+
+# T5 a stop during a box: the run of T1 with a new record was stopped by SIGKILL while box 3 ran, and a torn line
+#    "box 3 15,3" went to the end of its record.  The restart: the torn line ends the record and is left out of it; the
+#    5 steps and 3 boxes come from the record; box 3 runs again with the counts of its record; the cover check fails
+#    (exit 1).  runs/r6/restart_test.sh does the same with its checks; its run follows.
+record: the line "box 3 15,3" is not a whole line of these inputs; the record ends before it
+rank_v: 5 steps of the ladder (5 from the record), 4 boxes (3 from the record); the ladder starts from the bounds of the last step of the record (a claim of the record)
+box 3 (15, 3, 4): PROVED; stage 3, group of the model 56447 of 56447 checked; nodes 185454319 leaves 8935382 check value 74e6c91be9031247; 8935382 refuted, 0 SATISFIABLE, 0 over the node limit; 61936071 kernel nodes; jobs 77 (291.2 s, 296 s in all)
+check: the cover: the boxes hold every open type: FAILED (0.0 s)
+rank_v: NOT proved (295.9 s in the call, 300.5 s in all)

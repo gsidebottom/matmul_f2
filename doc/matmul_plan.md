@@ -15,6 +15,31 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **STAGE R6: THE RANK BOUND IN ONE VERIFIED CALL (2026-12-18, 19:42 to
+  21:10; matmul_f2 session)**: Greg (19:42): "yes, start stage R6 with a
+  plan". THE PLAN (PLAN_reduction.md, "Stage R6: the plan") with a
+  measurement on class 464: the sets of 512 elements cost 0.3% more
+  CPU time, and the code of step 3 saves 5% there. Greg (20:22): "yes,
+  build the verified call as planned". BUILT: src/main_theorem.rs,
+  rank_prove, no precondition, six phases (the ladder from the bounds
+  start; its 111 steps; the checks of the group, the closure classes,
+  the points and the kept rows; the 29 boxes; the cover;
+  theorem_main). Its contract: true ==> (RR on the class table that
+  the driver read, the claims of a restart, and Tomar's Corollary 4.6
+  ==> rank_ge_23); its second result: a run without claims. Verus
+  1,182 verified, 0 errors, in each build; 12 negative controls
+  rejected. The driver examples/rank_v.rs writes a record of the
+  finished steps and boxes, and a restart goes on from it; the scripts
+  of runs/r6. TESTS (runs/r6/tests.txt): a short run (5 steps, 4
+  boxes) with the counts of the records and a failed cover check; its
+  restart from the record; the 29 boxes claimed from the records of
+  stage R5: PROVED WITH A CHECKPOINT; a stop by SIGKILL with a torn
+  line and the restart (restart_test.sh); a record of other inputs
+  refused. THE LONG RUN started 20:53 (14 threads at nice 10; about
+  420 to 460 CPU-hours, to 2026-12-20 between about 04:00 and 10:00).
+  Greg (20:58): "yes, commit and push stage R6": COMMITTED AND PUSHED;
+  the records of the run come with a later commit.
+
 - **THE PAPER DESCRIBES THE FINAL PROGRAM (2026-12-17, 08:06 to 08:30;
   2026-12-18, 19:40 to 20:28; the session forked from the matmul_f2
   session)**: three revisions of doc/verus_rank23.tex in one commit. (1)
