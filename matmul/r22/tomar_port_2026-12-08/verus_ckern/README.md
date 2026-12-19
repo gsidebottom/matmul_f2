@@ -1943,10 +1943,28 @@ The premise `admis_complete` is then not needed, and premise 2 holds
 for parts 0 and 1: the verified kernel refutes every leaf inside the
 verified search.
 
-**Not done yet:** 27 of the 28 boxes of case II (they run now); one
-verified call that joins the boxes with the ladder (stage R6).  Each box
-is a run of its own, so the boxes are joined by their records, as the
-88 IPs are.
+**The run of case II is done** (`runs/main`).  All 28 boxes of case II
+are PROVED, each in one process, so no box rests on a checkpoint
+(`summary.txt`).
+- The leaves of the 28 boxes add up to 2,896,155,411, the number of
+  sets of admis in case II.  The verified kernel refuted every leaf,
+  with 13,603,617,661 nodes.  Seven boxes have no leaf.
+- The box (18, 0, 4) ran first, alone.  The run of the other 27 boxes
+  took 45.7 hours on the M4 Pro, from 2026-12-16 16:47 to 2026-12-18
+  14:28.  It ran two boxes at a time, with 7 threads each.
+- The 28 boxes took 573.8 CPU-hours.  admis took 289 for case II.
+- The code changed during the run (`times.txt`).  The first eight
+  boxes, with 91% of the leaves, ran with the code of stage R5 and
+  took 520 of the 574 CPU-hours.  Four boxes ran with the code of step
+  2, and the last 16 with the code of step 3 (below).  The code of
+  step 3 is about twice as fast as the code of stage R5.
+
+So what the paragraph above says now holds: the premise
+`admis_complete` is not needed, and premise 2 holds for parts 0 and 1.
+
+**Not done yet:** one verified call that joins the boxes with the
+ladder (stage R6).  Each box is a run of its own, so the boxes are
+joined by their records, as the 88 IPs are.
 
 
 ## The speed of the verified search (2026-12-17 and 2026-12-18)

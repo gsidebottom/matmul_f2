@@ -1,6 +1,21 @@
 box | group elements passed | jobs | nodes | leaves | check value | refuted | with a scheme | over the first limit | kernel nodes | result
 12,22,22 | 56447 of 56447 | 626 | 6975195 | 20880 | a9f3f102d933ed9d | 20880 | 0 | 0 | 248948 | PROVED
 13,22,22 | 56447 of 56447 | 2219 | 224361702 | 960065 | 1656a06a13f61277 | 960065 | 0 | 0 | 4186567 | PROVED
+14,0,8 | 56447 of 56447 | 0 | 5 | 0 | 0000000000000000 | 0 | 0 | 0 | 0 | PROVED
+14,1,7 | 56447 of 56447 | 0 | 11 | 0 | 0000000000000000 | 0 | 0 | 0 | 0 | PROVED
+14,2,6 | 56447 of 56447 | 0 | 57 | 0 | 0000000000000000 | 0 | 0 | 0 | 0 | PROVED
+14,3,5 | 56447 of 56447 | 0 | 320 | 0 | 0000000000000000 | 0 | 0 | 0 | 0 | PROVED
+14,4,4 | 56447 of 56447 | 58 | 57345926 | 2834088 | f21a939ad3b4f27d | 2834088 | 0 | 0 | 16512175 | PROVED
+14,5,3 | 56447 of 56447 | 432 | 393480080 | 7497710 | 553d221f49480eb5 | 7497710 | 0 | 0 | 30225431 | PROVED
+14,6,2 | 56447 of 56447 | 2144 | 859390426 | 4734553 | 4f10cc1a40c88600 | 4734553 | 0 | 0 | 15463087 | PROVED
+14,7,1 | 56447 of 56447 | 3980 | 660641279 | 1635328 | 7b06d9a3f9fdca88 | 1635328 | 0 | 0 | 4800735 | PROVED
+14,8,0 | 56447 of 56447 | 2682 | 266530930 | 657334 | 7f1c484e3dc623d3 | 657334 | 0 | 0 | 2573704 | PROVED
+15,0,7 | 56447 of 56447 | 0 | 5 | 0 | 0000000000000000 | 0 | 0 | 0 | 0 | PROVED
+15,1,6 | 56447 of 56447 | 0 | 11 | 0 | 0000000000000000 | 0 | 0 | 0 | 0 | PROVED
+15,2,5 | 56447 of 56447 | 0 | 62 | 0 | 0000000000000000 | 0 | 0 | 0 | 0 | PROVED
+15,3,4 | 56447 of 56447 | 77 | 185454319 | 8935382 | 74e6c91be9031247 | 8935382 | 0 | 0 | 61936071 | PROVED
+15,4,3 | 56447 of 56447 | 739 | 2394502508 | 61209511 | edd87ec9be0dee7b | 61209511 | 0 | 0 | 281434952 | PROVED
+15,5,2 | 56447 of 56447 | 4210 | 7886866587 | 79656582 | 2ddb645f411b54e2 | 79656582 | 0 | 0 | 278256997 | PROVED
 15,6,1 | 56447 of 56447 | 7343 | 7396113133 | 39544117 | f9e47df5cc7c9fe4 | 39544117 | 0 | 0 | 116843175 | PROVED
 15,7,0 | 56447 of 56447 | 5630 | 4112599217 | 20260235 | 4c433bf02e6b0121 | 20260235 | 0 | 0 | 65786705 | PROVED
 16,0,6 | 56447 of 56447 | 0 | 7 | 0 | 0000000000000000 | 0 | 0 | 0 | 0 | PROVED
@@ -17,4 +32,5 @@ box | group elements passed | jobs | nodes | leaves | check value | refuted | wi
 case I, leaves of the box 12,22,22: EQUAL (20880 here, 20880 in admis)
 cases I and I', leaves of the box 13,22,22: EQUAL (960065 here, 960065 in admis)
 the type 18,0,4, leaves of its box: EQUAL (27879311 here, 27879311 in admis)
-case II: 13 of 28 exact types; 13 PROVED, 0 of them with a checkpoint; leaves 2728994923, refuted 2728994923, kernel nodes 12912414509
+case II: 28 of 28 exact types; 28 PROVED, 0 of them with a checkpoint; leaves 2896155411, refuted 2896155411, kernel nodes 13603617661
+case II, leaves of the 28 types: EQUAL (2896155411 here, 2896155411 in admis)

@@ -15,6 +15,25 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **STAGE R5 DONE: ALL 28 TYPES OF CASE II PROVED (2026-12-18, 14:28;
+  matmul_f2 session)**: the long run (runs/main), after the box
+  (18,0,4) alone, from 2026-12-16 16:47 to 2026-12-18 14:28 (45.7
+  hours, two boxes at a time, 7 threads each): 28 of 28 PROVED, each
+  in one process (none rests on a checkpoint). The leaves add up to
+  2,896,155,411, EQUAL to the sets of admis in case II; the verified
+  kernel refuted every leaf (13,603,617,661 nodes); seven boxes have
+  no leaf. 573.8 CPU-hours for the 28 boxes (admis: 289): the first
+  eight boxes (91% of the leaves) ran with the code of stage R5 (520
+  CPU-hours), four with that of step 2, the last 16 with that of step
+  3. With the box (13,22,22) the boxes hold every open type, so the
+  premise admis_complete is not needed, and premise 2 holds for parts
+  0 and 1. NOT DONE: one verified call that joins the boxes with the
+  ladder (stage R6); the boxes are joined by their records. Greg
+  (19:37): "Yes please commit the run's final records, with a README
+  paragraph and a plan entry on the result, to the main branch and
+  push them to GitHub?" COMMITTED AND PUSHED; PLAN_reduction.md has
+  the new status of stage R5 and of the premises admis and refuted.
+
 - **STAGE R5: THE LONG RUN SO FAR, AND THE CLASS IPS WITH THE CODE OF
   STEP 3 (2026-12-18, 13:40 to 14:00; matmul_f2 session)**: Greg
   (13:40): "commit and push the latest changes if that makes sense."

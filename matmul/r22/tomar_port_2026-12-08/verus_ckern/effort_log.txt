@@ -211,3 +211,5 @@
 2026-12-18 08:36 to 08:49 ck_test.sh with the new driver: 10 of 10
 2026-12-18 10:03 Greg (10:00): "yes, commit, push and switch the waiting types"; step 3 into the working tree (apply3.sh): ip_search.rs, runs/speed, the README section and the plan entry; next the commit from a private index, its check in a scratch worktree, the push, and DRIVER
 2026-12-18 13:40 Greg (13:40): "commit and push the latest changes if that makes sense."; the records of the long run so far (13 of 28 types PROVED) and the record of ipenum_v from the code of step 3 on the 68 class IPs, from a private index; the files of the two running boxes stay out
+2026-12-16 16:47 to 2026-12-18 14:28 the long run of stage R5 (runs/main): 28 of 28 boxes of case II PROVED, each in one process; leaves 2,896,155,411, EQUAL to admis; 573.8 CPU-hours for the 28 boxes
+2026-12-18 19:40 Greg (19:37): "Yes please commit the run's final records, with a README paragraph and a plan entry on the result, to the main branch and push them to GitHub?"; the README paragraph, the status in PLAN_reduction.md, the plan entry; the commit from a private index

@@ -24,3 +24,21 @@ box_15_7_0: start 2026-12-18 09:39:59
 verified search on 7 threads (split 7, 5630 jobs): nodes 4112599217 leaves 20260235 check value 4c433bf02e6b0121; 20260235 refuted, 0 SATISFIABLE, 0 over the node limit; 65786705 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
 box (15, 7, 0): PROVED: with the capacities of the kept table, no decomposition of <3,3,3> into 22 terms with distinct first factors has at most these numbers of first factors of rank one, two and three
 box_15_5_2: start 2026-12-18 11:51:27
+verified search on 7 threads (split 7, 4210 jobs): nodes 7886866587 leaves 79656582 check value 2ddb645f411b54e2; 79656582 refuted, 0 SATISFIABLE, 0 over the node limit; 278256997 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+box (15, 5, 2): PROVED: with the capacities of the kept table, no decomposition of <3,3,3> into 22 terms with distinct first factors has at most these numbers of first factors of rank one, two and three
+box_14_7_1: start 2026-12-18 14:03:05
+verified search on 7 threads (split 7, 3980 jobs): nodes 660641279 leaves 1635328 check value 7b06d9a3f9fdca88; 1635328 refuted, 0 SATISFIABLE, 0 over the node limit; 4800735 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+box (14, 7, 1): PROVED: with the capacities of the kept table, no decomposition of <3,3,3> into 22 terms with distinct first factors has at most these numbers of first factors of rank one, two and three
+box_14_5_3: start 2026-12-18 14:20:18
+verified search on 7 threads (split 7, 432 jobs): nodes 393480080 leaves 7497710 check value 553d221f49480eb5; 7497710 refuted, 0 SATISFIABLE, 0 over the node limit; 30225431 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+box (14, 5, 3): PROVED: with the capacities of the kept table, no decomposition of <3,3,3> into 22 terms with distinct first factors has at most these numbers of first factors of rank one, two and three
+box_14_2_6: start 2026-12-18 14:27:31
+verified search on 7 threads (split 7, 0 jobs): nodes 57 leaves 0 check value 0000000000000000; 0 refuted, 0 SATISFIABLE, 0 over the node limit; 0 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+box (14, 2, 6): PROVED: with the capacities of the kept table, no decomposition of <3,3,3> into 22 terms with distinct first factors has at most these numbers of first factors of rank one, two and three
+box_14_0_8: start 2026-12-18 14:27:43
+verified search on 7 threads (split 7, 0 jobs): nodes 5 leaves 0 check value 0000000000000000; 0 refuted, 0 SATISFIABLE, 0 over the node limit; 0 kernel nodes; hard lists of 0 refuted with the node limit 2000000000
+box (14, 0, 8): PROVED: with the capacities of the kept table, no decomposition of <3,3,3> into 22 terms with distinct first factors has at most these numbers of first factors of rank one, two and three
+QUEUE DONE 2026-12-18 14:27:50: copy 86012 ends; 0 boxes of the list have no record that says PROVED (the boxes of another copy that runs are among them)
+the type 18,0,4, leaves of its box: EQUAL (27879311 here, 27879311 in admis)
+case II: 28 of 28 exact types; 28 PROVED, 0 of them with a checkpoint; leaves 2896155411, refuted 2896155411, kernel nodes 13603617661
+case II, leaves of the 28 types: EQUAL (2896155411 here, 2896155411 in admis)
