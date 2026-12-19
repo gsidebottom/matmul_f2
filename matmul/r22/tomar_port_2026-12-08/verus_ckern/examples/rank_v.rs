@@ -3,6 +3,7 @@
 // of the finished steps, and calls rank_prove once.
 //
 //   rank_v ROOT WITDIR STEPS BOXES [--threads N] [--record FILE] [--start table] [--round-robin] [--prepare-only]
+//          [--heavy FILE|none]
 //       ROOT: the folder of the port (the folder above verus_ckern).  WITDIR: the witness files that
 //       ../classes/run_rowcls.sh writes (cNNN.wit and point.wit for the rows of the 88 IPs, kept.wit, mono.wit,
 //       closure.wit, points.wit).  STEPS: a file with the steps of the ladder in order, "c150,c159,...,m298,...":
@@ -12,7 +13,7 @@
 //       The options are those of the route's runs: an IP of a small class has its order o_tighta and the split 5,
 //       a large class the order of the route's run (classes/runs/full/order_N.chosen) and the split 6 (5 for
 //       classes 485, 487 and 490), the point the orbit order 0,3,2,4,5 and the split 4; each with the node limit
-//       1,000,000, the jobs over 300 s in the route's job log split again at depth split + 4, and the hard lists
+//       1,000,000, the jobs over 300 s in the route's runs split again at depth split + 4 (--heavy), and the hard lists
 //       refuted with the node limit 2,000,000,000.  A box has the labels in the order rank three, two, one, the
 //       split 7 (5 for the box 13,22,22) and the node limits 1,000,000 and 2,000,000,000.
 //       --record FILE: the record of the finished steps and boxes.  The driver writes a line after each step (with
@@ -22,10 +23,20 @@
 //       start); a record of other inputs is refused.
 //       --start table: a test: the ladder starts from the bounds of Tomar's table in place of RR's, as a claim.
 //       --prepare-only: read and prepare everything, print it, and stop before the call.
+//       --heavy FILE: the jobs of the route's runs that took over 300 s, each by its elements (the file that
+//       runs/r6/make_heavy.sh writes); the default is ROOT/verus_ckern/runs/r6/heavy_jobs.txt, and none splits no
+//       job again.  The route's job logs name a job by its index in ipenum's job list.  The verified search cuts
+//       branches before the split depth that ipenum keeps, so its job list is shorter and an index names another
+//       job there.  The driver makes that list with the functions that the verified call uses (build,
+//       IpLeaf::splitter, run_split) and marks the jobs with these elements.  The marks only share the work among
+//       the threads: the result does not depend on them.
 // Build with the feature wide (sets of 512 elements; the class IPs fit in them too):
 //   cargo build --release --features wide --example rank_v
 use ckern_verified::ip_build::{build, IpFile};
 use ckern_verified::ip_entry::IpReport;
+use ckern_verified::ip_job::run_split;
+use ckern_verified::ip_leaf::IpLeaf;
+use ckern_verified::ip_threads::refine;
 use ckern_verified::ladder::{SymTab, SymW};
 use ckern_verified::main_search::ip0_make;
 use ckern_verified::main_theorem::{rank_prove, BoxIn, ClosureIn, RaiseIn, Report, Step};
@@ -140,23 +151,20 @@ fn rank3(x: u16) -> usize {
     bas.len()
 }
 
-// the jobs that took more than secs seconds in a job log of the route ("index name nodes leaves check seconds ...")
-fn heavy_jobs(path: &str, secs: f64) -> Vec<bool> {
-    let mut heavy: Vec<bool> = Vec::new();
-    for line in fs::read_to_string(path).expect("cannot read a job log").lines() {
-        let a: Vec<&str> = line.split_whitespace().collect();
-        if a.len() >= 6 {
-            if let (Ok(j), Ok(t)) = (a[0].parse::<usize>(), a[5].parse::<f64>()) {
-                if t > secs {
-                    if heavy.len() <= j {
-                        heavy.resize(j + 1, false);
-                    }
-                    heavy[j] = true;
-                }
-            }
+// the long jobs of the route's runs, by class: lines "cN index seconds leaves elements" (runs/r6/make_heavy.sh)
+fn read_heavy(path: &str) -> HashMap<usize, HashSet<Vec<u16>>> {
+    let mut h: HashMap<usize, HashSet<Vec<u16>>> = HashMap::new();
+    for line in fs::read_to_string(path).unwrap_or_else(|_| panic!("cannot read {}", path)).lines() {
+        if line.starts_with('#') || line.trim().is_empty() {
+            continue;
         }
+        let a: Vec<&str> = line.split_whitespace().collect();
+        assert!(a.len() == 5 && a[0].starts_with('c'), "a bad line in {}: {}", path, line);
+        let c: usize = a[0][1..].parse().expect("a bad class in the file of the long jobs");
+        let el: Vec<u16> = a[4].split(',').map(|x| x.parse().expect("a bad element in the file of the long jobs")).collect();
+        h.entry(c).or_default().insert(el);
     }
-    heavy
+    h
 }
 
 // the IP of a class and the options of the route's run
@@ -166,7 +174,6 @@ struct IpSpec {
     orbit: Option<Vec<usize>>,
     e: Vec<u16>,
     split: usize,
-    jobs: String,
     wit: String,
 }
 
@@ -178,7 +185,6 @@ fn ip_spec(root: &str, witdir: &str, c: usize) -> IpSpec {
             orbit: Some(vec![0, 3, 2, 4, 5]),
             e: vec![1],
             split: 4,
-            jobs: format!("{}/point/runs/full/point.jobs", root),
             wit: format!("{}/point.wit", witdir),
         };
     }
@@ -194,11 +200,6 @@ fn ip_spec(root: &str, witdir: &str, c: usize) -> IpSpec {
             orbit: None,
             e: eb(&small),
             split: 5,
-            // the route names a small class eN, and a small class of dimension 3 hN
-            jobs: {
-                let e = format!("{}/classes/runs/small/e{}.jobs", root, c);
-                if std::path::Path::new(&e).exists() { e } else { format!("{}/classes/runs/small/h{}.jobs", root, c) }
-            },
             wit: format!("{}/c{}.wit", witdir, c),
         };
     }
@@ -214,7 +215,6 @@ fn ip_spec(root: &str, witdir: &str, c: usize) -> IpSpec {
         orbit: None,
         e: eb(&large),
         split: if c == 485 || c == 487 || c == 490 { 5 } else { 6 },
-        jobs: format!("{}/classes/runs/full/c{}.jobs", root, c),
         wit: format!("{}/c{}.wit", witdir, c),
     }
 }
@@ -339,6 +339,7 @@ fn main() {
     let mut start_table = false;
     let mut round_robin = false;
     let mut prepare_only = false;
+    let mut heavy_path: Option<String> = None;
     let mut pos: Vec<String> = Vec::new();
     let mut i = 1;
     while i < args.len() {
@@ -358,15 +359,27 @@ fn main() {
             }
             "--round-robin" => round_robin = true,
             "--prepare-only" => prepare_only = true,
+            "--heavy" => {
+                i += 1;
+                heavy_path = Some(args[i].clone());
+            }
             _ => pos.push(args[i].clone()),
         }
         i += 1;
     }
     if pos.len() != 4 {
-        eprintln!("usage: rank_v ROOT WITDIR STEPS BOXES [--threads N] [--record FILE] [--start table] [--round-robin] [--prepare-only]");
+        eprintln!("usage: rank_v ROOT WITDIR STEPS BOXES [--threads N] [--record FILE] [--start table] [--round-robin] [--prepare-only] [--heavy FILE|none]");
         std::process::exit(2);
     }
     let (root, witdir) = (pos[0].clone(), pos[1].clone());
+    let heavy_file = heavy_path.unwrap_or_else(|| format!("{}/verus_ckern/runs/r6/heavy_jobs.txt", root));
+    let heavy_of: HashMap<usize, HashSet<Vec<u16>>> = if heavy_file == "none" { HashMap::new() } else { read_heavy(&heavy_file) };
+    println!(
+        "rank_v: the long jobs of the route: {} jobs of {} classes (file {})",
+        heavy_of.values().map(|s| s.len()).sum::<usize>(),
+        heavy_of.len(),
+        std::path::Path::new(&heavy_file).file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default()
+    );
     let nt = threads.max(1);
     let t0 = Instant::now();
     let table_path = format!("{}/classes/class_table.tsv", root);
@@ -511,9 +524,31 @@ fn main() {
         let built = build(&ip, &order).unwrap_or_else(|| panic!("class {}: the verified build refused the IP", c));
         let wits = group_witnesses(&ip, &vecs, &sp.e, &built.md, &built.lay);
         let on_threads = nt >= 2 && sp.split > 0 && sp.split < built.md.r;
-        let heavy = if on_threads { heavy_jobs(&sp.jobs, 300.0) } else { Vec::new() };
+        // the long jobs of the route, found by their elements in the job list of the verified search, which the
+        // verified call makes in the same way (ip_threads.rs: IpLeaf::splitter, run_split, refine)
+        let (heavy, hnote) = match heavy_of.get(&c) {
+            Some(hs) if on_threads => {
+                let mut tl = IpLeaf::splitter(&built.md, &built.lay.elab, &vecs, sp.split);
+                let _ = run_split(&built.md, &mut tl);
+                let flags: Vec<bool> = tl.jobs.iter().map(|j| hs.contains(j)).collect();
+                let found = flags.iter().filter(|&&h| h).count();
+                let (refined, _) = refine(&built.md, &tl.jobs, &flags, sp.split + 4, &built.lay.elab, &vecs);
+                if found < hs.len() {
+                    println!("WARNING {}: {} of the {} long jobs of the route are not in the job list", name, hs.len() - found, hs.len());
+                }
+                let note = format!(
+                    "{} long jobs of the route, {} found among its {} jobs, {} jobs after their split",
+                    hs.len(),
+                    found,
+                    tl.jobs.len(),
+                    refined.len()
+                );
+                (flags, note)
+            }
+            _ => (Vec::new(), "no job split again".to_string()),
+        };
         println!(
-            "prepared {}: R {}, {} labels, {} rows, {} elements of the model, {} group elements ({} with witnesses), split {}, {} heavy jobs ({:.1} s)",
+            "prepared {}: R {}, {} labels, {} rows, {} elements of the model, {} group elements ({} with witnesses), split {}, {} ({:.1} s)",
             name,
             ip.r,
             ip.nl,
@@ -522,7 +557,7 @@ fn main() {
             built.md.ng,
             wits.iter().filter(|w| w.is_some()).count(),
             sp.split,
-            heavy.iter().filter(|&&h| h).count(),
+            hnote,
             t1.elapsed().as_secs_f64()
         );
         infos.push(StepInfo { name: name.clone(), c, c2: None, r: ip.r, nrows: ip.rows.len() });

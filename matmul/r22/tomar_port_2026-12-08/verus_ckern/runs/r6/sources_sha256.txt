@@ -1,4 +1,5 @@
 # the sources of the driver of the long run of stage R6 (sha256): the verified crate src/, the driver, its helpers
+# examples/rank_v.rs changed on 2026-12-19 (the long jobs by their elements, heavy_test.txt); the sums here name the sources of the driver of the long run of 2026-12-18 (commit 4f3e7c7)
 699fad15d6eaa893643237390801a6518066c058d69bd4018d5a62b510063904  src/bits.rs
 fc7ed384210cf897c7f3ff3494340da3fb36dd835f4b1a5c5e21e3d5560effa2  src/box_run.rs
 7fbee1ce225632c407fd922d908bf9c753b8769341a2b6b993ec6ad489021112  src/cands.rs

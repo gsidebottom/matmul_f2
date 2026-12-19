@@ -15,6 +15,25 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **R6 DRIVER: THE LONG JOBS BY THEIR ELEMENTS (2026-12-19, 07:31 to
+  08:25; matmul_f2 session)**: Greg (07:31): "what is the status of the
+  run?". The long run of stage R6 ran the long jobs of eight classes
+  unsplit, each on one thread. The driver took the jobs over 300 s by
+  their index in the route's job logs, and the verified search (since
+  step 2 of the speed work) makes a shorter job list, so the indices
+  named other jobs. Class 485 took 14,243 s (2026-12-15: 4,952 s). The
+  long run loses about 7 hours and ends on 2026-12-20 between about
+  13:00 and 19:00. Greg (07:44): "yes, fix the driver for later runs".
+  THE FIX: verus_ckern/runs/r6/make_heavy.sh builds ipenum with an
+  option that lists its jobs and writes the elements of the 229 long
+  jobs (heavy_jobs.txt); the driver rank_v makes the job list of the
+  verified search with the functions of the verified call and marks
+  the jobs with these elements. TESTS (runs/r6/heavy_test.txt): all
+  229 found; classes 303 and 472 raised with the counts of the long
+  run, in 812 s and 784 s on half of the machine (the long run, alone:
+  1,148 s and 855 s). The verified code did not change. The long run
+  keeps its driver. Greg (10:17): "yes, commit and push": COMMITTED AND
+  PUSHED.
 - **STAGE R6: THE RANK BOUND IN ONE VERIFIED CALL (2026-12-18, 19:42 to
   21:10; matmul_f2 session)**: Greg (19:42): "yes, start stage R6 with a
   plan". THE PLAN (PLAN_reduction.md, "Stage R6: the plan") with a

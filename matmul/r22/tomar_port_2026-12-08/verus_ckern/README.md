@@ -2286,8 +2286,59 @@ time than the sets of 256 elements (`runs/r6/measure_c464.txt`).
 **The long run** (`runs/r6/start.sh`, `pause.sh`, `continue.sh`,
 `stop.sh`, `status.sh`).  One process on 14 threads at nice 10, since
 2026-12-18 20:53.  It runs the 111 steps of the ladder, then the 29
-boxes.  The estimate is about 420 to 460 CPU-hours, so the run ends on
-2026-12-20 between about 04:00 and 10:00.  The witness files come from
-`../classes/run_rowcls.sh` of this commit, in `../inputs/rowcls_r6/wit`
-(not in the repository).  They are the same bytes as the files of
-stage R3.
+boxes.  The first estimate was about 420 to 460 CPU-hours, with the end
+on 2026-12-20 between about 04:00 and 10:00.  The long jobs (the next
+section) move the end to between about 13:00 and 19:00.  The witness
+files come from `../classes/run_rowcls.sh` of this commit, in
+`../inputs/rowcls_r6/wit` (not in the repository).  They are the same
+bytes as the files of stage R3.
+
+### The long jobs (2026-12-19)
+
+The driver gives the verified search a hint: the jobs that took over
+300 s in the route's runs.  The search splits these jobs again at depth
+split + 4, so that no long job runs alone on one thread.  The hint only
+shares the work among the threads.  `refine` is verified for any marks,
+and the counts do not depend on them.
+
+The driver of the long run of 2026-12-18 took these jobs by their index
+in the route's job logs.  Since step 2 of the speed work, the verified
+search cuts branches before the split depth that ipenum keeps.  So its
+job list is shorter (class 485: 19,960 jobs against 21,382), and an
+index names another job there.  In the long run, the long jobs of eight
+classes ran unsplit, each on one thread.  Each of these classes took
+about the time of its longest job: class 485 took 14,243 s, against
+4,952 s on 2026-12-15.  This costs the long run about 7 hours (an
+estimate), so it ends on 2026-12-20 between about 13:00 and 19:00.
+
+The driver now takes these jobs by their elements:
+
+- `runs/r6/make_heavy.sh` builds ipenum with one added option, which
+  writes its job list.  For each class whose job log has a job over
+  300 s, it runs ipenum with the options of the route's run.  It checks
+  that the list has as many jobs as the job log.  It writes the
+  elements of each long job to `runs/r6/heavy_jobs.txt`: 229 jobs of
+  eight classes (303, 321, 455, 465, 472, 485, 487 and 490), in 15 s.
+  The elements of job 639 of class 487 equal those of the earlier dump
+  in `../classes/runs/full/j639`.
+- The driver makes the job list of the verified search with the
+  functions of the verified call (`IpLeaf::splitter`, `run_split`).  It
+  marks the jobs with these elements, and it prints how many it found
+  and how many jobs there are after their split.  Option `--heavy FILE`
+  names another file, and `--heavy none` marks no job.
+
+The tests (`runs/r6/heavy_test.txt`):
+
+- The prepare step of all 111 steps and 29 boxes finds all 229 jobs.
+  For example, class 485 has 106,522 jobs after their split; the long
+  run had 34,684.
+- A raise of classes 303 and 472 with the new driver, beside the long
+  run, from the bounds of Tomar's table: the counts equal those of the
+  long run.  The test had about half of the machine.  Class 303 took
+  812 s on about 6.4 cores, and class 472 took 784 s on about 6.0
+  cores.  The long run, alone on the machine, took 1,148 s and 855 s.
+  On the whole machine that is about 6 minutes each (an estimate); on
+  2026-12-15 each took 424 s.
+
+The long run keeps its driver.  `start.sh` copies the driver that cargo
+builds, so a restart of the long run would use the new driver.
