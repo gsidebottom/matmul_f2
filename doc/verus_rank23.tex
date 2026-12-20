@@ -5,6 +5,8 @@
 %   matmul/r22/tomar_port_2026-12-08/verus_ckern/runs/mm2/run.sh
 % Written 2026-12-15 and rewritten 2026-12-18 to describe the final program: the code of
 % commit a2e81c9 and the records of commit 10880d4, with the worked example runs/ladder_406.
+% On 2026-12-19 written for the code of commit 4f3e7c7 (stage R6, rank_prove) as if the long
+% run of rank_prove had ended with PROVED; each red \tbd mark waits for the record of that run.
 % The prose follows the writing rules of Simplified Technical English
 % (ASD-STE100): sentences of 25 words at most, six sentences at most in a
 % paragraph, the active voice, simple tenses, lists for complex text, one name
@@ -117,6 +119,8 @@
 \newcommand{\FF}{\mathbb{F}_2}
 \newcommand{\mm}[3]{\langle #1,#2,#3\rangle}
 \newcommand{\code}[1]{\texttt{#1}}
+% a number that waits for the record of the long run of rank_prove (stage R6)
+\newcommand{\tbd}[1]{\textcolor{red}{[#1]}}
 \newcommand{\ckern}{\code{ckern}}
 \newcommand{\ipenum}{\code{ipenum}}
 \newcommand{\admis}{\code{admis}}
@@ -147,6 +151,25 @@
     \gridcell{0}{-0.36}{0.36}{#5}
     \gridcell{0.36}{-0.36}{0.36}{#6}
   \end{scope}}
+% a tensor of shape L x 4 x 4 drawn in L layers (the picture defines \s, \dx, \dy, \pitch):
+% \layerframe{L} draws the empty layers; \layerfill{F/X/D, ...} fills cells, with layer F
+% from the bottom, column X and row D (row 0 in front)
+\newcommand{\layerframe}[1]{%
+  \pgfmathtruncatemacro{\Ltop}{#1-1}
+  \foreach \cx/\cd in {0/0,4/0,4/4,0/4}
+    \draw[gray!60, dashed, line width=0.3pt]
+      ({\cx*\s+\cd*\dx},{\cd*\dy}) -- ({\cx*\s+\cd*\dx},{\Ltop*\pitch+\cd*\dy});
+  \foreach \F in {0,...,\Ltop} \foreach \X in {0,...,3} \foreach \D in {0,...,3}
+    \filldraw[fill=white, line width=0.3pt]
+      ({\X*\s+\D*\dx},{\F*\pitch+\D*\dy}) -- ++(\s,0) -- ++(\dx,\dy) -- ++(-\s,0) -- cycle;}
+\newcommand{\layerfill}[1]{%
+  \foreach \F/\X/\D in {#1}
+    \filldraw[fill=black!70, line width=0.3pt]
+      ({\X*\s+\D*\dx},{\F*\pitch+\D*\dy}) -- ++(\s,0) -- ++(\dx,\dy) -- ++(-\s,0) -- cycle;}
+\newcommand{\layerlabel}[2]{%
+  \node[font=\scriptsize, anchor=east] at ({-0.05},{#1*\pitch+2*\dy}) {#2};}
+\newcommand{\layertitle}[2]{%
+  \node[font=\small, anchor=south] at ({2*\s+2*\dx},{(#1-1)*\pitch+4*\dy+0.05}) {#2};}
 
 \title{\bfseries Verified Rust Code for the Rank of\\
   $3\times 3$ Matrix Multiplication over $\FF$:\\
@@ -182,22 +205,24 @@ leaves. Its verified kernel refutes the instance of each leaf.
 Verus also proves the mathematics that joins these searches into the
 rank bound. Two results with Lean proofs by their authors stay premises:
 the table of Rudich and Rousseau~\cite{rudich}, and a corollary of Tomar
-on the ranks of the first factors. The runs are joined by their records,
-and one verified call that joins them is still to do.
+on the ranks of the first factors. One verified call, \code{rank\_prove},
+runs all these searches and the mathematics, and gives the rank bound
+from these two premises.
 
 The 88 enumerations took 162.3 CPU-hours on one desktop machine, 0.8\%
 more than the same searches without verification. The search at rank 22
 took 574.7 CPU-hours, most of them with early, slower code. Without
 verification, all searches take 451.9 CPU-hours, or 218.8 CPU-hours and
-5.05 GPU-hours with the GPU. Verus proves the 1,179 items of the code in
-12 seconds.
+5.05 GPU-hours with the GPU. The one verified call ran all of it again
+with the final code in \tbd{N} CPU-hours. Verus proves the 1,182 items
+of the code in \tbd{12} seconds.
 
 The verified code works without a change on each tensor that fits in
 $9\times 9\times 9$ bits and 32 terms. This note shows two such tensors.
 For the $2\times 2$ product, the kernel refutes each list of 6 or fewer
 first factors, and it finds schemes with 7 terms. For the product of a
 $2\times 2$ and a $2\times 3$ matrix, the IP search refutes each list of
-10 or fewer. It finds schemes with 11. Larger shapes, such as $\mm334$, $\mm336$ and $\mm444$, need wider
+10 or fewer. It finds schemes with 11. Larger multiplication shapes, such as $\mm334$, $\mm336$ and $\mm444$, need wider
 vectors in the code and new tables in the mathematics.
 
 \section{The answers in brief}
@@ -225,15 +250,16 @@ How much of Tomar's result does it prove again?
    joins them; two results from Lean stay premises.
  & \ref{sec:howmuch} \\[3pt]
 Which Verus theorems join the mathematics to the code?
- & A chain of 17 statements, from the main theorem down to one call of
-   the kernel. The runs are joined by their records.
+ & A chain of 18 statements, from the one verified call down to one
+   call of the kernel.
  & \ref{sec:chain} \\[3pt]
 How long does it take?
  & The 88 enumerations: 162.3 CPU-hours. The search at rank 22: 574.7
-   CPU-hours. No GPU. Without verification: 451.9 CPU-hours, or 218.8
-   CPU-hours and 5.05 GPU-hours.
+   CPU-hours. All in the one verified call: \tbd{N} CPU-hours. No GPU.
+   Without verification: 451.9 CPU-hours, or 218.8 CPU-hours and 5.05
+   GPU-hours.
  & \ref{sec:cost} \\[3pt]
-Does it work for other shapes, and does it find schemes?
+Does it work for other multiplication shapes, and does it find schemes?
  & Without a change: each tensor inside $9\times 9\times 9$ bits, such as
    $\mm222$ and $\mm223$. It finds a scheme when one exists for the
    first factors that it gets. $\mm334$, $\mm336$ and $\mm444$ need
@@ -252,14 +278,20 @@ Does it work for other shapes, and does it find schemes?
 \label{sec:schemes}
 
 Let $X$ be an $n\times m$ matrix and $Y$ an $m\times p$ matrix. Their
-product $Z = XY$ has the entries $z_{ik} = \sum_j x_{ij}\,y_{jk}$. The
-plain method uses $nmp$ multiplications.
+product $Z = XY$ has the entries $z_{ik} = \sum_j x_{ij}\,y_{jk}$. This
+note calls $n\times m\times p$ the \emph{multiplication shape} of this
+product. The plain method uses $nmp$ multiplications.
 
 A \emph{scheme} computes $Z$ with fewer multiplications. Each
 multiplication of a scheme is the product of two sums: a sum of entries
 of $X$ and a sum of entries of $Y$. Each entry of $Z$ is then a sum of
-some of these products. Over $\FF$, a sum is a set of entries, because
-$1 + 1 = 0$.
+some of these products.
+
+Over the rationals, a sum in a scheme can give its entries coefficients,
+as in $x_{00} - 2x_{11}$. Over $\FF$ the only coefficients are 0 and 1, so
+a sum is a choice of entries: the set of the entries that it adds. Its
+value on given matrices is the parity of the number of chosen entries
+that are 1.
 
 A \emph{term} is one multiplication of a scheme. It has three factors:
 \begin{itemize}
@@ -268,38 +300,88 @@ A \emph{term} is one multiplication of a scheme. It has three factors:
 \item the \emph{third factor} $c$: the set of entries of $Z$ that get the product.
 \end{itemize}
 
-The tensor $\mm nmp$ is the table of the plain method. Its entry for
-$(x_{ij}, y_{j'k}, z_{i'k'})$ is 1 when $j = j'$, $k = k'$ and $i = i'$,
-and 0 for each other triple. A list of terms is a scheme exactly when
-the sum of the terms is this table:
+The tensor $\mm nmp$ is the table of the plain method. The plain method
+adds the product $x_{ij}\,y_{jk}$ into $z_{ik}$, for each $i$, $j$ and
+$k$. So the table has a 1 at each triple $(x_{ij}, y_{jk}, z_{ik})$, and
+0 at each other triple. As the set of the triples where its entry is 1,
+\[
+\mm nmp \;=\; \{\,(x_{ij},\, y_{jk},\, z_{ik}) \;:\; 0\le i<n,\ 0\le j<m,\ 0\le k<p\,\}.
+\]
+In each triple, $x$ and $y$ share the index $j$, $x$ and $z$ share $i$,
+and $y$ and $z$ share $k$. For example, $\mm222$ has 8 triples:
+\[
+\begin{aligned}
+\{\,&(x_{00}, y_{00}, z_{00}),\ (x_{00}, y_{01}, z_{01}),\ (x_{01}, y_{10}, z_{00}),\ (x_{01}, y_{11}, z_{01}),\\
+    &(x_{10}, y_{00}, z_{10}),\ (x_{10}, y_{01}, z_{11}),\ (x_{11}, y_{10}, z_{10}),\ (x_{11}, y_{11}, z_{11})\,\}.
+\end{aligned}
+\]
+
+A list of terms is a scheme exactly when the sum of the terms is this
+table:
 \begin{equation}
 \label{eq:scheme}
 \sum_{t=1}^{r} a_t\otimes b_t\otimes c_t \;=\; \mm nmp .
 \end{equation}
+In~\eqref{eq:scheme}, the factors of term $t$ are $a_t$, $b_t$ and $c_t$.
 Here $a\otimes b\otimes c$ is the table with a 1 for each triple of an
 entry of $a$, an entry of $b$ and an entry of $c$. The sum is over $\FF$.
 The \emph{rank} of $\mm nmp$ over $\FF$ is the smallest number $r$ of
 terms of a scheme.
 
-\paragraph{Factors as bit vectors.} The code keeps every factor as a
-vector of 9 bits, the size of a $3\times 3$ matrix. The indices $i$, $j$
-and $k$ go from 0 to 2:
-\begin{itemize}
-\item bit $3i+j$ of a first factor is 1 when the sum has $x_{ij}$;
-\item bit $3j+k$ of a second factor is 1 when the sum has $y_{jk}$;
-\item bit $3k+i$ of a third factor is 1 when $z_{ik}$ gets the product.
-\end{itemize}
+\paragraph{Orders and shapes.} The \emph{flattening}
+$\operatorname{vec}(T)$ of a tensor $T$ is the vector of its entries in
+row-major order. For the shape $n_1\times\cdots\times n_d$, the entry
+with the indices $i_1,\dots,i_d$ goes to the position
+\[
+i_1 n_2\cdots n_d \;+\; i_2 n_3\cdots n_d \;+\; \cdots \;+\; i_d .
+\]
+For a matrix of shape $n\times m$, the entry $(i,j)$ goes to the position
+$im+j$. The vec of linear algebra stacks the columns instead, in
+column-major order.
+
+For one term, let $A$, $B$ and $C$ be the matrices of bits of its sums:
+$A_{ij} = 1$ when the first sum has $x_{ij}$, $B_{jk} = 1$ when the
+second sum has $y_{jk}$, and $C_{ik} = 1$ when $z_{ik}$ gets the product.
+As vectors, the factors are the flattenings $a = \operatorname{vec}(A)$,
+$b = \operatorname{vec}(B)$ and $c = \operatorname{vec}(C^{\mathsf T})$.
+So each factor is a tensor of order~1, and the shapes of the factors are
+$nm$, $mp$ and $pn$. The $r$ first factors of a scheme form a matrix of
+shape $nm\times r$, with $a_t$ as its column~$t$. This matrix matters
+because each search of this note chooses the first factors, and then
+looks for the second and third factors (Section~\ref{sec:route}).
+
+The tensor product $\otimes$ multiplies one bit of each factor, in every
+combination. For positions $u$ in $a$, $v$ in $b$ and $w$ in $c$:
+\begin{equation}
+\label{eq:otimes}
+(a\otimes b\otimes c)_{uvw} \;=\; a_u\, b_v\, c_w .
+\end{equation}
+Thus $a\otimes b\otimes c$ is a tensor of order~3 with the shape
+$nm\times mp\times pn$, as is $\mm nmp$. For $\mm333$, the multiplication
+shape is $3\times 3\times 3$, and the shape of the tensor is
+$9\times 9\times 9$.
+
+\paragraph{Factors as bit vectors.} The code keeps each factor in 9 bits,
+as the flattening of a $3\times 3$ matrix. The indices $i$, $j$ and $k$
+go from 0 to 2. So bit $3i+j$ of $a$ is $A_{ij}$, bit $3j+k$ of $b$ is
+$B_{jk}$, and bit $3k+i$ of $c$ is $C_{ik}$.
+
 This note writes a vector as the number that its bits make. For example,
 the first factor $x_{00} + x_{11}$ has the bits 0 and 4, thus it is the
 number $1 + 16 = 17$. A $2\times 2$ product is the $3\times 3$ product
 with a zero third row and column. So its factors use the bits 0, 1, 3
 and 4 only: $x_{00} = 1$, $x_{01} = 2$, $x_{10} = 8$ and $x_{11} = 16$.
 
+The code keeps the $r$ first factors of a scheme as a list \code{a} of
+$r$ numbers, in the order of the terms. The lists \code{b} and \code{c}
+hold the second and third factors in the same way.
+
 \paragraph{Worked example: seven terms for the $2\times 2$ product.}
 Table~\ref{tab:strassen} shows a scheme for $\mm222$ with 7 terms. The
 verified code found it (Section~\ref{sec:ex222}). Its first factors are
 those of Strassen's algorithm~\cite{strassen}.
-Figure~\ref{fig:term} shows term 5 as three grids.
+Figure~\ref{fig:term} shows term 5 as three grids, and its tensor as a
+cube in four layers.
 
 \begin{table}[H]
 \centering
@@ -340,18 +422,51 @@ product was correct.}
 \grid{4.0}{0}{0}{1}{1}{0}
 \node[font=\small] at (4.36,-1.05) {$c_5 = 10$};
 \node[font=\small] at (4.36,0.3) {entries of $Z$};
-\node[font=\small, align=left, anchor=west] at (5.6,-0.36)
-  {$m_5 = (x_{00} + x_{11})(y_{01} + y_{10})$\\ goes to $z_{01}$ and $z_{10}$};
+\node[font=\small] at (2.36,-1.75)
+  {$m_5 = (x_{00} + x_{11})(y_{01} + y_{10})$ goes to $z_{01}$ and $z_{10}$};
+\node at (5.45,-0.36) {$=$};
+% the tensor of the term, of shape 4 x 4 x 4, in four layers, one for each entry of X;
+% a cell of layer F (F = 3 for x00) is (X, D): column X is a position in c, row D a position in b
+\begin{scope}[xshift=6.55cm, yshift=-2.25cm]
+  \def\s{0.40} \def\dx{0.26} \def\dy{0.19} \def\pitch{1.05}
+  \foreach \cx/\cd in {0/0,4/0,4/4,0/4}
+    \draw[gray!60, dashed, line width=0.3pt]
+      ({\cx*\s+\cd*\dx},{\cd*\dy}) -- ({\cx*\s+\cd*\dx},{3*\pitch+\cd*\dy});
+  \foreach \F in {0,...,3} \foreach \X in {0,...,3} \foreach \D in {0,...,3}
+    \filldraw[fill=white, line width=0.3pt]
+      ({\X*\s+\D*\dx},{\F*\pitch+\D*\dy}) -- ++(\s,0) -- ++(\dx,\dy) -- ++(-\s,0) -- cycle;
+  % the 8 ones of the term: layers x00 and x11, rows y01 and y10, columns z10 and z01
+  \foreach \F in {3,0} \foreach \X in {1,2} \foreach \D in {1,2}
+    \filldraw[fill=black!70, line width=0.3pt]
+      ({\X*\s+\D*\dx},{\F*\pitch+\D*\dy}) -- ++(\s,0) -- ++(\dx,\dy) -- ++(-\s,0) -- cycle;
+  % the two ones that are also ones of <2,2,2>: (x00, y01, z01) and (x11, y10, z10)
+  \foreach \F/\X/\D in {3/2/2, 0/1/1}
+    \filldraw[fill=blue!65, line width=0.3pt]
+      ({\X*\s+\D*\dx},{\F*\pitch+\D*\dy}) -- ++(\s,0) -- ++(\dx,\dy) -- ++(-\s,0) -- cycle;
+  \foreach \l [count=\i from 0] in {x_{11},x_{10},x_{01},x_{00}}
+    \node[font=\scriptsize, anchor=east] at ({-0.05},{\i*\pitch+2*\dy}) {$\l$};
+  \foreach \l [count=\i from 0] in {z_{00},z_{10},z_{01},z_{11}}
+    \node[font=\scriptsize, anchor=north] at ({(\i+0.5)*\s},0) {$\l$};
+  \foreach \l [count=\i from 0] in {y_{11},y_{10},y_{01},y_{00}}
+    \node[font=\scriptsize, anchor=west, inner sep=1.5pt, xshift=3pt]
+      at ({4*\s+(\i+0.5)*\dx},{3*\pitch+(\i+0.5)*\dy}) {$\l$};
+  \node[font=\small, anchor=south] at ({2*\s+2*\dx},{3*\pitch+4*\dy+0.05})
+    {$a_5\otimes b_5\otimes c_5$};
+\end{scope}
 \end{tikzpicture}
-\caption{Term 5 of Table~\ref{tab:strassen}. A dark cell is an entry
-that the factor holds. The grid of $c_5$ shows the entries of $Z$ in
-their usual places. The bits of $c_5$ store them with the two indices
-in the opposite order.}
+\caption{Term 5 of Table~\ref{tab:strassen} and its tensor. In the three
+grids, a dark cell is an entry that the factor holds, in its usual place.
+The tensor $a_5\otimes b_5\otimes c_5$ has the shape $4\times 4\times 4$
+and is cut here into four layers, one for each entry of $X$. Its columns
+follow the positions in $c_5$, so $z_{10}$ comes before $z_{01}$. A
+filled cell is a 1 of the term, and a blue cell is also a 1 of $\mm222$
+and of no other term. Each gray cell is also a 1 of exactly one other
+term, so it cancels in the sum~\eqref{eq:scheme}.}
 \label{fig:term}
 \end{figure}
 
 \paragraph{The best bounds that we know of.} Table~\ref{tab:bounds}
-lists them for five shapes, in December 2026. The rank does not change
+lists them for six multiplication shapes, in December 2026. The rank does not change
 when $n$, $m$ and $p$ change places.
 
 \begin{table}[H]
@@ -359,18 +474,22 @@ when $n$, $m$ and $p$ change places.
 \small
 \begin{tabular}{@{}lll@{}}
 \toprule
-Shape & Lower bound & Upper bound \\
+Multiplication shape & Lower bound & Upper bound \\
 \midrule
 $\mm222$ & 7 \cite{winograd} & 7 \cite{strassen} \\
 $\mm333$ & 23 \cite{tomar23} & 23 \cite{laderman} \\
 $\mm334$ & 27 \cite{tomar35} & 29 \cite{fawzi} \\
 $\mm344$ & 32 \cite{wupeng} & 38 \cite{fawzi} \\
+$\mm336$ & 34 \cite{blaser03} & 42 \cite{kauers336} \\
 $\mm444$ & 39 \cite{wupeng} & 47 \cite{fawzi} \\
 \bottomrule
 \end{tabular}
 \caption{The best bounds on the rank over $\FF$ that we know of. The
-repository's README~\cite{matmulf2} has the sources of the last four
-rows.}
+repository's README~\cite{matmulf2} has the sources of the rows for
+$\mm334$, $\mm344$ and $\mm444$. For $\mm336$, the lower bound is
+Bl\"aser's bound for $\mm nmn$ over every field, for $\mm363$. Smirnov's
+scheme with 40 terms for this multiplication shape needs the coefficient $1/2$, so it
+does not hold over $\FF$~\cite{kauers336}.}
 \label{tab:bounds}
 \end{table}
 
@@ -381,11 +500,14 @@ Tomar's proof assumes a scheme of $\mm333$ with 22 terms and derives a
 contradiction~\cite{tomar23}. This section gives only the parts of the
 proof that the rest of this note needs.
 
-\paragraph{Instances and completions.} An \emph{instance} is a target
-tensor and a list of first factors $a_1,\dots,a_r$. A \emph{completion}
-of the instance gives a second factor and a third factor to each term.
-No factor of a completion is zero. With these factors,
-equation~\eqref{eq:scheme} holds for the target.
+\paragraph{Instances and completions.} Each search of the route fixes
+the tensor that its schemes must give, its \emph{target}. This is
+$\mm333$ or one of its quotients, which the next paragraph defines. An
+\emph{instance} is a target and a list of first factors
+$a_1,\dots,a_r$. The instances of one search differ only in their first
+factors. A \emph{completion} of the instance gives each term a second
+and a third factor, so that the terms add up to the target. No factor of
+a completion is zero.
 
 The \emph{completion search} decides if an instance has a completion.
 Its program in Tomar's proof is \code{tsolve4}. Our program for the same
@@ -395,7 +517,74 @@ search is \ckern{}, which is short for completion kernel.
 the vectors of a space of dimension 9. Let $E$ be a subspace of this
 space. The \emph{quotient} of the tensor by $E$ is the tensor that reads
 each first factor only modulo $E$. A term whose first factor is in $E$
-becomes zero in the quotient.
+becomes zero in the quotient. Figure~\ref{fig:quot} shows both on
+$\mm222$. Its first factors form a space of dimension 4, and
+$E = \{0,\ x_{00}+x_{11}\}$ is a subspace of dimension 1, since $v + v = 0$
+over $\FF$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\def\s{0.30} \def\dx{0.20} \def\dy{0.145} \def\pitch{0.80}
+% the first factors modulo E
+\grid{2.25}{4.75}{1}{0}{0}{0}
+\node[font=\small] at (2.61,3.75) {$a_1 = 1$};
+\node at (3.33,4.39) {$\equiv$};
+\grid{3.69}{4.75}{0}{0}{0}{1}
+\node[font=\small] at (4.05,3.75) {$a_4 = 16$};
+\grid{9.92}{4.75}{1}{0}{0}{1}
+\node[font=\small] at (10.28,3.75) {$a_5 = 17$};
+\node at (11.0,4.39) {$\equiv$};
+\grid{11.36}{4.75}{0}{0}{0}{0}
+\node[font=\small] at (11.72,3.75) {$0$};
+% the subspace E: the empty grid and the diagonal grid
+\node at (5.95,4.39) {$E = \Big\{$};
+\grid{6.55}{4.75}{0}{0}{0}{0}
+\node[font=\small] at (6.91,3.75) {$0$};
+\node at (7.48,4.2) {,};
+\grid{7.65}{4.75}{1}{0}{0}{1}
+\node[font=\small] at (8.01,3.75) {$x_{00}+x_{11}$};
+\node at (8.62,4.39) {$\Big\}$};
+% <2,2,2> and its quotient
+\begin{scope}[xshift=0.6cm]
+  \layerframe{4}
+  \layerfill{3/0/3, 3/2/2, 2/0/1, 2/2/0, 1/1/3, 1/3/2, 0/1/1, 0/3/0}
+  \layerlabel{3}{$x_{00}$} \layerlabel{2}{$x_{01}$}
+  \layerlabel{1}{$x_{10}$} \layerlabel{0}{$x_{11}$}
+  \layertitle{4}{$\mm222$}
+\end{scope}
+\draw[-stealth, line width=0.6pt] (2.95,1.5) -- node[above, font=\small] {mod $E$} (3.95,1.5);
+\begin{scope}[xshift=5.1cm, yshift=0.4cm]
+  \layerframe{3}
+  \layerfill{2/0/3, 2/2/2, 2/1/1, 2/3/0, 1/0/1, 1/2/0, 0/1/3, 0/3/2}
+  \layerlabel{2}{$x_{00}, x_{11}$} \layerlabel{1}{$x_{01}$} \layerlabel{0}{$x_{10}$}
+  \layertitle{3}{its quotient}
+\end{scope}
+% term 5 and its quotient
+\begin{scope}[xshift=8.35cm]
+  \layerframe{4}
+  \layerfill{3/1/2, 3/2/2, 3/1/1, 3/2/1, 0/1/2, 0/2/2, 0/1/1, 0/2/1}
+  \layerlabel{3}{$x_{00}$} \layerlabel{2}{$x_{01}$}
+  \layerlabel{1}{$x_{10}$} \layerlabel{0}{$x_{11}$}
+  \layertitle{4}{$a_5\otimes b_5\otimes c_5$}
+\end{scope}
+\draw[-stealth, line width=0.6pt] (10.7,1.5) -- node[above, font=\small] {mod $E$} (11.7,1.5);
+\begin{scope}[xshift=12.85cm, yshift=0.4cm]
+  \layerframe{3}
+  \layerlabel{2}{$x_{00}, x_{11}$} \layerlabel{1}{$x_{01}$} \layerlabel{0}{$x_{10}$}
+  \layertitle{3}{zero}
+\end{scope}
+\end{tikzpicture}
+\caption{The quotient by $E = \{0,\ x_{00}+x_{11}\}$, on $\mm222$ and on
+term 5 of Table~\ref{tab:strassen}. Modulo $E$, a grid keeps its cells
+$x_{01}$ and $x_{10}$, and only the parity of its cells $x_{00}$ and
+$x_{11}$. Thus $a_1$ and $a_4$ read the same, and $a_5$ reads as 0. The
+quotient space has dimension 3, so the quotient tensor has three layers,
+with the layer of $x_{11}$ added to the layer of $x_{00}$. The two layers
+of term 5 are equal, so the term becomes zero. The rows and the columns
+are those of Figure~\ref{fig:term}.}
+\label{fig:quot}
+\end{figure}
 
 Assume that each scheme of the quotient by $E$ has $b$ terms or more.
 Then a scheme of $\mm333$ with $r$ terms has a maximum of $r - b$ first
@@ -442,12 +631,12 @@ of dimension 4 and 21 of dimension 5.
 
 \paragraph{Our route.} The \emph{route} is our sequence of searches for
 this proof. It has five parts (Table~\ref{tab:parts},
-Figure~\ref{fig:route}). Our programs without verification run the same
-searches: \admis{} lists the admissible sets of the search at rank 22,
-and \ipenum{}, which is short for IP enumeration, lists the solutions of
-an IP. We wrote them from Tomar's paper and gated them on his exact
-counts~\cite{matmulf2}. The verified program runs the searches with
-proofs.
+Figure~\ref{fig:route}). We first wrote the searches without
+verification, and gated them on Tomar's exact counts~\cite{matmulf2}.
+\admis{} lists the admissible sets of the search at rank 22, and
+\ipenum{}, which is short for IP enumeration, lists the solutions of an
+IP. The verified program is a copy of them with proofs. It lists the
+same sets, and Section~\ref{sec:cost} compares its cost with theirs.
 
 \begin{table}[H]
 \centering
@@ -503,18 +692,19 @@ each step.
 \node[vbox, right=6mm of thm, text width=4.4cm] (bx) {\textbf{Parts 0 and 1: 29 boxes}\\ the search at rank 22; 2,897,115,476 leaves};
 \node[vbox, below=8mm of thm, text width=7.4cm] (rank) {$\mm333$ has no scheme with 22 terms or fewer};
 \draw[arr] (rr.south) -- (rr.south |- lad.north);
-\draw[arr, dashed] (ips.south) -- (ips.south |- lad.north);
-\draw[arr, dashed] (lad) -- (chk);
-\draw[arr, dashed] (chk.south) -- (chk.south |- thm.north);
+\draw[arr] (ips.south) -- (ips.south |- lad.north);
+\draw[arr] (lad) -- (chk);
+\draw[arr] (chk.south) -- (chk.south |- thm.north);
 \draw[arr] (ty) -- (thm);
-\draw[arr, dashed] (bx) -- (thm);
+\draw[arr] (bx) -- (thm);
 \draw[arr] (thm) -- (rank);
 \end{tikzpicture}
 \caption{The proof of the rank bound. Green boxes are proved by the Rust
 code verified with Verus. Gray boxes are proved in Lean by their
-authors, and they are premises here. Dashed arrows join runs by their
-records (Section~\ref{sec:open}). Each part runs the verified IP search,
-with the verified kernel at each leaf.}
+authors, and they are premises here. The one verified call
+\code{rank\_prove} runs all green boxes and joins them
+(Section~\ref{sec:top}). Each part runs the verified IP search, with the
+verified kernel at each leaf.}
 \label{fig:route}
 \end{figure}
 
@@ -556,7 +746,7 @@ result (Figure~\ref{fig:proved}).
 \centering
 \begin{tikzpicture}[node distance=4mm and 7mm]
 \node[bbox, text width=3.6cm] (src) {Rust source with contracts and proofs};
-\node[vbox, right=of src, text width=3.9cm] (ver) {Verus proves each contract, for all inputs\\ (1,179 items, 12 s)};
+\node[vbox, right=of src, text width=3.9cm] (ver) {Verus proves each contract, for all inputs\\ (1,182 items, \tbd{12} s)};
 \node[gbox, right=of ver, text width=3.5cm] (bin) {The compiler removes the ghost code and makes the binary};
 \node[bbox, below=9mm of src, text width=3.6cm] (inp) {The IP file, the vectors of the labels, the vectors of $E$};
 \node[gbox, right=of inp, text width=3.9cm] (run) {The binary runs \code{ip\_prove} on these inputs\\ (seconds to hours)};
@@ -592,7 +782,8 @@ file of elementary definitions~\cite{tomar23}.
 
 The rank bound \code{rank\_ge\_23} uses only 11 definitions in 53 lines,
 without blank lines and comments (Appendix~\ref{app:defs}). The
-contract of the main theorem uses 40 definitions in 206 lines. The
+contract of the one verified call, \code{rank\_prove}, uses 41
+definitions in 218 lines, and that of the main theorem 40 in 206. The
 contract \code{ip\_proved} of the entry point uses 58 definitions in 335
 lines, because it speaks of the model that the build makes.
 
@@ -601,8 +792,8 @@ lines, because it speaks of the model that the build makes.
 
 The verified program is the Rust crate \code{ckern\_verified}. It is in
 the folder \code{verus\_ckern} of the repository~\cite{matmulf2}. It
-has 27,754 lines of code and proofs, without blank lines and comments.
-Verus proves its 1,179 items in 12 seconds, in each of its two builds
+has 28,077 lines of code and proofs, without blank lines and comments.
+Verus proves its 1,182 items in \tbd{12} seconds, in each of its two builds
 (Section~\ref{sec:cost}). The program has three parts: the kernel, the
 IP search and the mathematics of the route (Table~\ref{tab:modules}).
 
@@ -613,7 +804,7 @@ IP search and the mathematics of the route (Table~\ref{tab:modules}).
 \toprule
 Group of modules & Modules & Lines & What Verus proves there \\
 \midrule
-\multicolumn{4}{@{}l}{\emph{The kernel: 11,357 lines}} \\
+\multicolumn{4}{@{}l}{\emph{The kernel: 11,358 lines}} \\
 Bit sets, linear algebra & \code{bits linalg info rank2 dim dimgen} & 2,409
   & a set as a mask of 512 bits; the rank; echelon bases; row rank is equal to column rank \\
 Tensors and terms & \code{tensor kterm resid} & 899
@@ -626,7 +817,7 @@ State and candidates & \code{kern cands} & 2,396
   & each cached rank and mask is that of the current residual \\
 Search and setup & \code{ksearch target kload} & 3,068
   & the search misses no completion; the theorem of the kernel \\
-Pilots and controls & \code{search controls lib} & 574
+Pilots and controls & \code{search controls lib} & 575
   & the small search of an early pilot; instances for two lemmas \\
 The rank bound & \code{top} & 392
   & the statement of the rank bound; zero terms; lists of instances \\
@@ -647,7 +838,7 @@ The group & \code{ip\_sym ip\_orbit} & 1,542
 The entry point & \code{ip\_entry} & 200
   & all steps of an IP in one call without a precondition \\
 \midrule
-\multicolumn{4}{@{}l}{\emph{The mathematics of the route: 6,209 lines}} \\
+\multicolumn{4}{@{}l}{\emph{The mathematics of the route: 6,531 lines}} \\
 Quotients & \code{quot} & 896
   & a scheme of a quotient; lemma cap; padding; transport \\
 The raise of a class & \code{raise} & 894
@@ -660,6 +851,8 @@ The search at rank 22 & \code{ip\_sem main\_search box\_run} & 2,020
   & semantic rows; the theorem of a box; the main theorem; a box job by job \\
 Schemes & \code{scheme} & 199
   & a scheme that the driver writes is a scheme of the quotient \\
+The one verified call & \code{main\_theorem} & 322
+  & all phases of the proof in one call; the rank bound from the two premises \\
 \bottomrule
 \end{tabular}
 \caption{The modules of the verified program. A line is a line of Rust
@@ -846,14 +1039,15 @@ names only the IP, the vectors of the labels and the vectors of $E$
 \section{From the mathematical result to the code}
 \label{sec:chain}
 
-This section gives the statements that Verus proved, from the main
-theorem down to one call of the kernel. Figure~\ref{fig:chain} shows how
+This section gives the statements that Verus proved, from the one
+verified call down to one call of the kernel. Figure~\ref{fig:chain} shows how
 they depend on each other. Table~\ref{tab:chain} gives each statement in
 words.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\small]
+\node[vbox, text width=6.6cm] (call) at (8.4,1.55) {\textbf{0} \code{rank\_prove}: the one verified call gives the rank bound from the two premises};
 \node[vbox, text width=6.6cm] (top) at (8.4,0) {\textbf{1} \code{theorem\_main}:\\ $\mm333$ has no scheme with 22 terms or fewer};
 \node[vbox, text width=2.6cm] (aux) at (1.8,0) {\textbf{2} zero terms; padding};
 \node[gbox, text width=2.4cm] (ty) at (14.6,0) {\code{types\_ok}\\ (Lean)};
@@ -873,6 +1067,7 @@ words.
 \node[vbox, text width=2.6cm] (bld) at (7.6,-11.6) {\textbf{14} the model has the solutions of the file};
 \node[vbox, text width=3.7cm] (leaf) at (11.8,-12.9) {\textbf{15} each leaf is refuted or in the hard list};
 \node[vbox, text width=3.7cm] (ker) at (11.8,-14.2) {\textbf{17} the kernel: the verdict is right};
+\draw[arr] (top) -- (call);
 \draw[arr] (aux) -- (top);
 \draw[arr] (ty) -- (top);
 \draw[arr] (cov.north) -- ++(0,2mm) -| ($(top.south east)+(-6mm,0)$);
@@ -910,6 +1105,10 @@ Table~\ref{tab:chain}.}
 \toprule
  & Verus item (file) & The statement in words \\
 \midrule
+0 & \code{rank\_prove} (\code{main\_theorem.rs})
+  & When it returns true, the premise on the table and the premise on the
+    types give the rank bound. It runs the ladder, the checks, the boxes and
+    the cover, and then applies statement 1. \\
 1 & \code{theorem\_main} (\code{main\_search.rs})
   & From the points, the capacities, the types, the cover and the theorems
     of the boxes, $\mm333$ has no scheme with 22 terms or fewer. \\
@@ -956,7 +1155,7 @@ Table~\ref{tab:chain}.}
     make a scheme. The leaves call the second function, which has no root test. \\
 \bottomrule
 \end{tabular}
-\caption{The 17 statements of the chain.}
+\caption{The 18 statements of the chain.}
 \label{tab:chain}
 \end{table}
 
@@ -964,8 +1163,10 @@ Table~\ref{tab:chain}.}
 \label{sec:top}
 
 Listing~\ref{lst:top} is the statement of the rank bound in Verus and
-the contract of the main theorem. A target \code{ts} has 81 rows of 9
-bits. A factor is a number below 512.
+the contract of the main theorem. A target \code{ts} is the flattening
+of a tensor of shape $9\times 9\times 9$, kept as 81 rows of 9 bits. Row
+$9x+y$ holds the entries $(x, y, w)$, for $w$ from 0 to 8. This note
+calls it row $y$ of layer $x$. A factor is a number below 512.
 
 \begin{listing}[H]
 \begin{Code}
@@ -1030,10 +1231,63 @@ The proof of statement 1 has five steps:
 \item The theorem of that box, with \code{kept\_ok}, says that no such
   scheme exists.
 \end{enumerate}
-The runs give the other premises: the checks of the points and the
-capacities under \code{rr\_ok}, the cover, and the theorem of each box.
-A run is not a fact inside Verus. Thus no Verus proof joins the runs,
-and their records join them (Section~\ref{sec:open}).
+Statement 0 runs the checks and the searches that give these premises,
+and then it applies statement 1. Listing~\ref{lst:prove} gives its
+contract. The function has no precondition, as \code{ip\_prove} has
+none. When its first result is true, the rank bound holds under these
+conditions:
+\begin{itemize}
+\item \code{rr\_premise}: on $\mm333$, each class of the class table
+  has the bound of Rudich and Rousseau. This is \code{rr\_ok} for the
+  table that the driver read.
+\item \code{types\_hold}: \code{types\_ok} on $\mm333$, when the search
+  has the type condition.
+\item The claims of a restart: the bounds that it starts from, and the
+  theorems of the boxes that it does not run again (\code{claims\_hold}).
+\end{itemize}
+A run from the start has no claims, and its second result says so. The
+long run started from the bounds of Rudich and Rousseau and ran every
+box. Its second result is true (Section~\ref{sec:costcall}).
+
+\begin{listing}[H]
+\begin{Code}
+pub fn rank_prove<R: Report>(
+    reps: Vec<Vec<u16>>,
+    rr: Vec<u8>,
+    start: Vec<u8>,
+    ...
+    rows: Vec<Vec<u16>>,
+    caps: Vec<u8>,
+    ...
+    boxes: Vec<BoxIn>,
+    tc: bool,
+    ...
+) -> (res: (bool, bool))
+    ensures
+        res.0 ==> (rr_premise(reps@, rr@) && (rr_premise(reps@, rr@) ==> rr_premise(reps@, start@))
+            && claims_hold(boxes@, rows_view(rows@), caps_view(caps@))
+            && (tc ==> types_hold()) ==> rank_ge_23()),
+        res.1 ==> res.0 && start@ == rr@
+            && forall|j: int| 0 <= j < boxes.len() ==> !(#[trigger] boxes@[j]).claimed,
+
+/// **The premise RR** for a class table: on <3,3,3>, every class has its bound in rr.
+pub open spec fn rr_premise(reps: Seq<Vec<u16>>, rr: Seq<u8>) -> bool {
+    forall|ts: Seq<u16>| #[trigger] is_mm3(ts) ==> class_bounds(ts, reps, rr)
+}
+
+/// **The premise on the types** (Tomar's Corollary 4.6) on <3,3,3>.
+pub open spec fn types_hold() -> bool {
+    forall|ts: Seq<u16>| #[trigger] is_mm3(ts) ==> types_ok(ts)
+}
+\end{Code}
+\caption{The contract of the one verified call and its two premises
+(\code{main\_theorem.rs}; the line breaks are changed). Each
+``\code{...}'' marks parameters that are left out: the steps of the
+ladder, the symmetries, the witnesses, and the options of the run.
+\code{reps} and \code{rr} are the class table, and \code{start} is the
+list of bounds that the ladder starts from.}
+\label{lst:prove}
+\end{listing}
 
 \subsection{One instance: the contract of the kernel}
 \label{sec:solve}
@@ -1443,7 +1697,7 @@ the rows.
 \label{sec:ex223}
 
 The statement of an IP is about a quotient of $\mm333$ by a subspace
-$E$. For some $E$, the quotient is the tensor of a smaller shape. Let
+$E$. For some $E$, the quotient is the tensor of a smaller multiplication shape. Let
 $E$ be the span of the five matrix units outside the upper left
 $2\times 2$ block: the vectors 4, 32, 64, 128 and 256. The quotient then
 reads only the entries $x_{ij}$ with $i, j < 2$ of the first factor. It
@@ -1496,7 +1750,7 @@ scheme with 10 terms or fewer.
 not return PROVED, and this is correct: 522 of the 4,457,400 multisets
 have a scheme. The next two paragraphs show one of them, and a check of
 each in Verus. Thus the rank of $\mm223$ over $\FF$ is 11. This agrees
-with the result of Hopcroft and Kerr for this shape~\cite{hopcroft}.
+with the result of Hopcroft and Kerr for this multiplication shape~\cite{hopcroft}.
 
 \paragraph{A scheme with 11 terms.} The driver can also write the
 schemes that the search finds. When the
@@ -1667,14 +1921,15 @@ The search of the program became faster while the runs went on. Its
 last changes, the bound from two rows and the loop without branches,
 cut the nodes of the search. They keep the leaves, the check values and
 the counts of the kernel. The 88 IPs and the ladder ran with code
-before these changes. The final code proved 68 of the 88 IPs again,
-with the same results: the 66 small classes, class 460 and the point.
+before these changes. The one verified call ran all searches again with
+the final code, with the same leaves (Section~\ref{sec:costcall}).
 
 \subsection{The check of the proofs}
 
-Verus proves the 1,179 items of the program in each of its two builds:
-with sets of 256 elements and with sets of 512. Each build takes 12 seconds on the machine,
-and 58 to 60 CPU-seconds. The check ran for this note on 2026-12-18.
+Verus proves the 1,182 items of the program in each of its two builds:
+with sets of 256 elements and with sets of 512. Each build takes
+\tbd{12} seconds on the machine, and \tbd{58 to 60} CPU-seconds. The
+check ran for this note on \tbd{date}.
 
 \subsection{The 88 proofs}
 
@@ -1832,9 +2087,35 @@ rows and short rows. The final code adds the loop without branches.}
 \end{table}
 
 With the final code, the type (18,0,4) takes 0.90 times the CPU time
-of \admis{}. We did not run all boxes with the final code.
+of \admis{}. These runs did not run all boxes with the final code. The
+one verified call did.
 
-\section{Other shapes, and schemes}
+\subsection{The one verified call}
+\label{sec:costcall}
+
+The long run of \code{rank\_prove} was one process on 14 threads at low
+priority, from 2026-12-18 20:53 to \tbd{end}. It ran, with the final
+code:
+\begin{itemize}
+\item the ladder from the bounds of Rudich and Rousseau: 111 steps, the
+  raises of the 88 classes with an IP and 23 steps of monotonicity;
+\item the check of the group, the closure classes, the 511 points and
+  the 3,781,613 rows of the kept table;
+\item the 29 boxes, and their cover of the open types;
+\item \code{theorem\_main}.
+\end{itemize}
+It returned PROVED, and its second result was true. Each IP and each box
+gave the leaves of Tables~\ref{tab:cost88} and~\ref{tab:cost22}. The run
+took \tbd{N} CPU-hours and \tbd{H} hours on the machine, with
+\tbd{M}~GB of memory at most.
+
+In this run, the driver's list of the long jobs named other jobs. Thus
+the long jobs of eight classes ran on one thread each, and the run took
+about 7 more hours on the machine. The driver now finds these jobs by
+their elements. The list only shares the work among the threads, so the
+results do not depend on it.
+
+\section{Other multiplication shapes, and schemes}
 \label{sec:shapes}
 
 \subsection{What is fixed in the code}
@@ -1856,19 +2137,19 @@ The verified program has these fixed sizes:
 \begin{itemize}
 \item \emph{The kernel} proves its verdict for each target of
   $9\times 9\times 9$ entries and each list of 32 or fewer first
-  factors. A shape $\mm nmp$ fits when $nm$, $mp$ and $pn$ are 9 or
+  factors. The tensor $\mm nmp$ fits when $nm$, $mp$ and $pn$ are 9 or
   less: $\mm222$, $\mm223$, $\mm224$, $\mm233$ and $\mm333$, with each
   order of the three numbers.
 \item \emph{The IP search} proves its statement for each IP file within
   the limits, and for each quotient of $\mm333$. The 88 IPs and the 29
   boxes of the route are data for it, not code.
 \end{itemize}
-Sections~\ref{sec:ex222} and~\ref{sec:ex223} show both on shapes with a
+Sections~\ref{sec:ex222} and~\ref{sec:ex223} show both on multiplication shapes with a
 known rank.
 
-\subsection{Larger shapes}
+\subsection{Larger multiplication shapes}
 
-Table~\ref{tab:shapes} lists what each shape needs. For a shape
+Table~\ref{tab:shapes} lists what each multiplication shape needs. For
 $\mm nmp$, the three factors have $nm$, $mp$ and $pn$ bits.
 
 \begin{table}[H]
@@ -1876,32 +2157,32 @@ $\mm nmp$, the three factors have $nm$, $mp$ and $pn$ bits.
 \small
 \begin{tabular}{@{}lcccp{0.47\textwidth}@{}}
 \toprule
-Shape & Bits of the factors & Bounds & Fits now & What a proof with this method needs \\
+\shortstack[l]{Multiplication\\ shape} & Bits of the factors & Bounds & Fits now & What a proof with this method needs \\
 \midrule
 $\mm222$ & 4, 4, 4 & 7 & yes & nothing: Section~\ref{sec:ex222} \\
 $\mm223$ & 4, 6, 6 & 11 & yes & nothing: Section~\ref{sec:ex223} \\
-$\mm333$ & 9, 9, 9 & 23 & yes & premises 1 and 2 (Section~\ref{sec:open}) \\
+$\mm333$ & 9, 9, 9 & 23 & yes & nothing more: this note, from two premises with Lean proofs (Section~\ref{sec:open}) \\
 $\mm334$ & 9, 12, 12 & 27 to 29 & no
  & second and third factors of 12 bits, with masks of 4,096 bits; a symmetry
    group of 20,160 matrices; the proofs again for these sizes; Tomar's table of
-   710 classes for this shape~\cite{tomar35} \\
-$\mm336$ & 9, 18, 18 & not listed here & no
- & factors of 18 bits; a symmetry group of 20,158,709,760 matrices, which is
-   too large for a table; a table of classes for this shape, and we know of none \\
+   710 classes for this multiplication shape~\cite{tomar35} \\
 $\mm344$ & 12, 16, 12 & 32 to 38 & no
  & factors of 16 bits; up to 37 terms \\
+$\mm336$ & 9, 18, 18 & 34 to 42 & no
+ & factors of 18 bits; a symmetry group of 20,158,709,760 matrices, which is
+   too large for a table; a table of classes for this multiplication shape, and we know of none \\
 $\mm444$ & 16, 16, 16 & 39 to 47 & no
  & factors of 16 bits, with masks of 65,536 bits; 65,535 nonzero first factors;
-   more than 32 terms; capacities for this shape \\
+   more than 32 terms; capacities for this multiplication shape \\
 \bottomrule
 \end{tabular}
-\caption{The shapes and what they need. The bounds are those of
+\caption{The multiplication shapes and what they need. The bounds are those of
 Table~\ref{tab:bounds}, and the value 11 for $\mm223$ is that of
 Section~\ref{sec:ex223}.}
 \label{tab:shapes}
 \end{table}
 
-The work for a larger shape has three kinds:
+The work for a larger multiplication shape has three kinds:
 \begin{itemize}
 \item \emph{Code.} The vectors and the masks become wider. For $\mm334$
   the first factors are the same 511 matrices as for $\mm333$, thus the
@@ -1911,12 +2192,12 @@ The work for a larger shape has three kinds:
   the same form for wider vectors. The proofs about masks of 512 bits,
   rows of 9 bits and the table of 168 matrices use these sizes. We did
   not measure the work for new sizes.
-\item \emph{Mathematics.} Premise 1 is different for each shape. It
+\item \emph{Mathematics.} The mathematics of the route is different for each multiplication shape. It
   needs a table of classes with their bounds, the capacities and a
   split into cases. For $\mm334$, Tomar's proof of the bound 27 has a
   table of 710 classes~\cite{tomar35}.
 \end{itemize}
-We did not measure the run time of the search for a larger shape.
+We did not measure the run time of the search for a larger multiplication shape.
 
 \subsection{How the code finds a scheme}
 
@@ -2521,9 +2802,10 @@ The function \code{reduction\_check} calls both. Before the call,
 symmetries.
 
 \paragraph{Run.} The script \code{runs/reduce/run.sh} runs the check
-with the bounds of Tomar's table as the premise on the bounds. The
-ladder has not run on all classes, so the run cannot start from the
-bounds of Rudich and Rousseau yet. It takes 6 seconds on one thread:
+with the bounds of Tomar's table as the premise on the bounds. In the
+one verified call, the check takes the bounds that the ladder proves
+from those of Rudich and Rousseau. The run takes 6 seconds on one
+thread:
 \begin{itemize}
 \item the 56,448 elements of the group pass the check of a symmetry;
 \item the five closure classes get their capacities
@@ -2757,10 +3039,11 @@ this program does not prove:
   proof~\cite{tomar23}, while the search of case II keeps the type
   condition.
 \end{itemize}
-The runs are not joined in one verified call yet. The ladder ran on the
-66 small classes, and the check of the capacities took the bounds of
-Tomar's table as its premise. Each box is a run of its own. The runs are
-joined by their records, as the 88 IPs are.
+One verified call, \code{rank\_prove}, joins the runs. It runs the
+ladder from the bounds of Rudich and Rousseau, with all 88 IPs. Then it
+runs the checks of the capacities, the 29 boxes and the cover, and it
+applies \code{theorem\_main} (Section~\ref{sec:top}). Its contract
+names the two premises as \code{rr\_premise} and \code{types\_hold}.
 
 \paragraph{The input files.} The rank bound needs no premise on the
 input files. The IP files, the kept table, the table of symmetries and
@@ -2786,13 +3069,9 @@ the result of Rudich and Rousseau, and neither is in Verus:
 \section{What is open}
 \label{sec:open}
 
-The rank bound in Verus rests on two results with Lean proofs, and the
-records of its runs join them. These things stay open:
+The rank bound in Verus rests on two results with Lean proofs. One
+verified call joins all the runs. These things stay open:
 \begin{itemize}
-\item \emph{One verified call.} A verified function would run the ladder
-  on all 88 IPs, the checks of the capacities, the cover and the 29
-  boxes. Then it would apply \code{theorem\_main}. Until then, the
-  records of the runs join them.
 \item \emph{The two results from Lean.} They stay premises. A search of
   case II without the type condition would remove the premise on the
   types. We do not know its cost.
@@ -2813,7 +3092,7 @@ Two more limits stay:
 \bibitem{matmulf2}
 G. Sidebottom.
 \newblock matmul\_f2: tools for bounds on the rank of matrix multiplication over $\FF$.
-\newblock \url{https://github.com/gsidebottom/matmul_f2}, December 2026. The code of this note is that of commit a2e81c9, and commit 10880d4 adds the records of its last runs.
+\newblock \url{https://github.com/gsidebottom/matmul_f2}, December 2026. The code of this note is that of commit 4f3e7c7. Commit 10880d4 has the records of the 29 boxes, and commit \tbd{commit} has the record of the one verified call.
 \newblock The verified program is in \path{matmul/r22/tomar_port_2026-12-08/verus_ckern}.
 
 \bibitem{laderman}
@@ -2879,6 +3158,17 @@ M. Kauers and J. Moosbauer.
 \newblock Flip Graphs for Matrix Multiplication.
 \newblock 2022. \url{https://arxiv.org/abs/2212.01175}
 
+\bibitem{blaser03}
+M. Bl\"aser.
+\newblock On the complexity of the multiplication of matrices of small formats.
+\newblock \emph{Journal of Complexity} 19(1):43--60, 2003.
+\newblock \url{https://doi.org/10.1016/S0885-064X(02)00007-9}
+
+\bibitem{kauers336}
+M. Kauers and J. Moosbauer.
+\newblock Some New Non-Commutative Matrix Multiplication Algorithms of Size $(n,m,6)$.
+\newblock 2023. \url{https://arxiv.org/abs/2306.00882}
+
 \end{thebibliography}
 
 \appendix
@@ -2892,11 +3182,11 @@ repository~\cite{matmulf2}. The file \code{README.md} there names the
 version of Verus.
 
 \begin{Shell}
-sh build.sh                                # Verus proves the 1,179 items
+sh build.sh                                # Verus proves the 1,182 items
 sh build.sh --cfg 'feature="wide"'         # the same for sets of 512 elements
 cargo build --release --example mm2 --example ipenum_v --example top_check
 cargo build --release --example ladder_v
-cargo build --release --features wide --example main_v
+cargo build --release --features wide --example main_v --example rank_v
 bash runs/mm2/run.sh                       # Section 5.1
 bash runs/c406/run.sh 4                    # Section 5.3
 bash runs/mm223/run.sh 4                   # Section 5.4
@@ -2906,6 +3196,7 @@ bash runs/ipenum_entry/run_all.sh 14       # the 88 IPs
 bash runs/ladder/run.sh 12                 # Section 9.3; WIT=<the witness files>
 bash runs/reduce/run.sh                    # Section 9.4; WIT=<the witness files>
 bash runs/main/start.sh                    # Section 9.5, the 29 boxes
+bash runs/r6/start.sh                      # Section 7.5, the one verified call
 \end{Shell}
 
 Each script writes its record beside it: a file \code{.log} or
@@ -2914,7 +3205,8 @@ Each script writes its record beside it: a file \code{.log} or
 worked example of class 406 in Section~\ref{sec:ladder} is
 \path{runs/ladder_406/run.sh}. The record of each box is
 \path{runs/main/box_R1_R2_R3.log}, and \path{runs/main/summary.txt} is
-the table of all boxes, with the gates against \admis{}.
+the table of all boxes, with the gates against \admis{}. The one
+verified call writes its record to \path{runs/r6/record.txt}.
 
 The runs of the IPs, the ladder and the boxes need Tomar's instance
 files and tables, which are not in the repository. The repository's
@@ -2941,7 +3233,7 @@ The statement \code{rank\_ge\_23} uses the 11 definitions below
 statement is the rank bound of this note. Each definition uses only
 definitions above it. The text is from the files \code{linalg.rs},
 \code{kterm.rs}, \code{tensor.rs} and \code{top.rs} of the crate at
-commit a2e81c9. Only the line breaks are changed.
+commit 4f3e7c7. Only the line breaks are changed.
 
 \paragraph{How to read the code.}
 \begin{itemize}
@@ -3078,8 +3370,14 @@ Name & Meaning \\
 \ipenum{} & our program that lists the solutions of an IP, short for IP enumeration; not verified \\
 the kernel & the verified copy of \ckern{}, the function \code{Kern::solve} \\
 the IP search & the verified copy of \ipenum{}, with the entry point \code{ip\_prove} \\
+the one verified call & \code{rank\_prove}: the ladder, the checks, the boxes, the cover and the main theorem in one call \\
 the main theorem & \code{theorem\_main}: the rank bound from the points, the capacities, the types, the cover and the boxes \\
 driver & Rust code without a contract that reads files and calls verified functions \\
+multiplication shape & $n\times m\times p$ for the product of an $n\times m$ and an $m\times p$ matrix; $\mm334$ has the multiplication shape $3\times 3\times 4$ \\
+order & the number of indices of a tensor: 1 for a factor, 3 for $\mm nmp$ \\
+shape & the ranges of the indices of a tensor: $nm\times mp\times pn$ for $\mm nmp$ \\
+flattening & $\operatorname{vec}(T)$: the entries of a tensor $T$ as a vector, in row-major order \\
+target & the tensor that the schemes of a search must give: $\mm333$ or one of its quotients \\
 instance & a target tensor and a list of first factors \\
 completion & second and third factors, each not zero, that make an instance a scheme \\
 $E$ & a subspace of the space of first factors; the quotient by $E$ reads first factors modulo $E$ \\

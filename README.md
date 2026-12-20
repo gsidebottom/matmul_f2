@@ -11,7 +11,8 @@ fewer [2]. This work builds on his proof, his programs and his data.
 
 The tensor <n,m,p> describes the product of an n x m matrix and an
 m x p matrix. Its rank over F2 is the least number of multiplications in
-a bilinear algorithm, a scheme, that computes this product over F2.
+a bilinear algorithm, a scheme, that computes this product over F2. We
+call n x m x p the multiplication shape of this product.
 
 - A scheme with r multiplications proves the upper bound r.
 - A lower bound needs a proof that no shorter scheme exists. Over F2
@@ -22,11 +23,12 @@ a bilinear algorithm, a scheme, that computes this product over F2.
 
 The best bounds over F2 that we know of, in December 2026:
 
-| Shape, and its permutations | Lower bound | Upper bound |
+| Multiplication shape, and its permutations | Lower bound | Upper bound |
 |---|---|---|
 | <3,3,3> | 23 [2] | 23 [1] |
 | <3,3,4> | 27 [5] | 29 [7] |
 | <3,4,4> | 32 [6] | 38 [7] |
+| <3,3,6> | 34 [11] | 42 [12] |
 | <4,4,4> | 39 [6] | 47 [7] |
 
 - For <3,3,3>, the lower bound rose three times in 2026: to 20 (Wang
@@ -50,6 +52,13 @@ The best bounds over F2 that we know of, in December 2026:
   over F2. Fawzi et al. [7] list all three.
 - Yang [8] and Tsyganov, Parkina, Samsonov and Rakhuba [9] prove lower
   bounds for <n,2,m> and <3,2,m> over every field.
+- For <3,3,6>, the lower bound 34 is Bläser's bound
+  R(<n,m,n>) >= 2mn + 2n - m - 2 for m >= n >= 3, over every field [11],
+  as Wang [4] quotes it, taken for <3,6,3>. We know of no bound for this
+  multiplication shape that is specific to F2. The upper bound 42 is a
+  scheme with integer coefficients by Kauers and Moosbauer [12].
+  Smirnov's scheme with 40 terms needs the coefficient 1/2, so it does
+  not hold over F2 [12].
 
 ## Aim
 
@@ -61,15 +70,15 @@ cores and a GPU.
    again with about 500 CPU-hours, about a thousandth of the compute of
    his published run. That run also wrote certificates and checked them
    in Lean, which these programs do not do yet (see "What this is not").
-2. The next targets are the shapes in the table above whose rank is not
-   known: <3,3,4> (27 to 29), <3,4,4> (32 to 38) and <4,4,4> (39 to 47),
-   for lower bounds and for shorter schemes.
+2. The next targets are three multiplication shapes in the table above
+   whose rank is not known: <3,3,4> (27 to 29), <3,4,4> (32 to 38) and
+   <4,4,4> (39 to 47), for lower bounds and for shorter schemes.
 
 The programs here use Tomar's mathematics, his tables and his exact
 counts, which serve as their gates. They would not exist without his
 work.
 
-## Toward other shapes
+## Toward other multiplication shapes
 
 - Rudich and Rousseau's table [3]: the class searches here could rebuild
   its 496 bounds from the bottom up, gated on their 359 exact values.
@@ -282,3 +291,9 @@ The first commit is a copy from the `logic` repository at its commit
    [arXiv:2609.22054](https://arxiv.org/abs/2609.22054)
 10. M. Kauers and J. Moosbauer. "Flip Graphs for Matrix Multiplication."
     2022. [arXiv:2212.01175](https://arxiv.org/abs/2212.01175)
+11. M. Bläser. "On the complexity of the multiplication of matrices of
+    small formats." Journal of Complexity 19(1):43-60, 2003.
+    [doi:10.1016/S0885-064X(02)00007-9](https://doi.org/10.1016/S0885-064X%2802%2900007-9)
+12. M. Kauers and J. Moosbauer. "Some New Non-Commutative Matrix
+    Multiplication Algorithms of Size (n,m,6)." 2023.
+    [arXiv:2306.00882](https://arxiv.org/abs/2306.00882)

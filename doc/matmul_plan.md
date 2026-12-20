@@ -15,6 +15,43 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE PAPER: SECTION 2 ON GREG'S QUESTIONS, TWO FIGURES, <3,3,6>, AND
+  STAGE R6 WRITTEN AHEAD OF ITS RUN (2026-12-18, 21:53, to 2026-12-19,
+  17:37; the session forked from the matmul_f2 session)**:
+  doc/verus_rank23.tex and README.md. (1) Section 2.1: a sum over F2 is
+  a choice of entries (over the rationals it has coefficients), and its
+  value is a parity; "multiplication shape" names n x m x p, and "shape"
+  stays for tensors, in the paper and the README; the tensor <n,m,p> as
+  the set of triples (x_ij, y_jk, z_ik), with the 8 of <2,2,2>; "Orders
+  and shapes": the row-major flattening vec, a = vec(A), b = vec(B), c =
+  vec(C^T), the shapes nm, mp and pn, the r first factors as an nm x r
+  matrix and why the searches fix them, equation (2) for the tensor
+  product; the 9 bits of a factor and the target ts (a 9x9x9 tensor in
+  81 rows) as flattenings. (2) Figure 1 adds the tensor of term 5 as a
+  4x4x4 cube in four layers: its two 1s of <2,2,2> in blue, its six
+  other 1s each cancelled by one other term (checked on Table 2). (3)
+  Section 2.2: each search fixes its target; new Figure 2, the quotient
+  by E = {0, x00+x11} on <2,2,2> and on term 5, with the two grids of E
+  and the dimensions 4, 1 and 3. (4) <3,3,6> in Table 3, Section 8 and
+  the README: 34 (Blaser 2003, for <n,m,n> over every field, as Wang
+  quotes it) to 42 (Kauers and Moosbauer 2023, integer coefficients;
+  Smirnov's 40 terms need 1/2); the tables by upper bound. (5) Greg
+  (17:15): "let's write like it is finished successfully for now and
+  revise later if the run results aren't what we are assuming": stage R6
+  as if the long run of rank_prove ended with PROVED: the abstract,
+  Table 1, Figure 3 with solid arrows, a chain of 18 statements with
+  rank_prove as statement 0 and its contract as Listing 2 (41
+  definitions in 218 lines; equal to the source token for token),
+  main_theorem in the modules (322 lines; 28,077 lines, 1,182 items),
+  Section 7.5 on the one call and the fault of the long-jobs hint,
+  Sections 9.6 and 10; the programs without verification stay, as the
+  gates and the cost baseline. RED MARKS wait for the record of the run:
+  CPU-hours, hours on the machine, memory, end time, the commit of the
+  record, and the Verus time of 1,182 items (to time on an idle
+  machine); if the run does not return PROVED, or its leaves differ,
+  these places change. Build: 44 pages, xdvipdfmx, no overfull line, no
+  undefined reference; the STE check flags nothing new. Greg (22:37):
+  "commit the paper and README changes and push".
 - **R6 DRIVER: THE LONG JOBS BY THEIR ELEMENTS (2026-12-19, 07:31 to
   08:25; matmul_f2 session)**: Greg (07:31): "what is the status of the
   run?". The long run of stage R6 ran the long jobs of eight classes
