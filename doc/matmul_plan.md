@@ -15,6 +15,43 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE PAPER: THE RESULT OF THE ONE VERIFIED CALL, THE HOURS ON THE
+  MACHINE, AND TABLE 3 BY FIELD AND BY CHECK (2026-12-20, 12:14 to
+  13:26; the session forked from the matmul_f2 session)**:
+  doc/verus_rank23.tex and README.md. (1) Greg (12:14): "The long run
+  finished, can you update the paper with the results." Every red mark
+  filled from the record of 07b829b: 444.2 CPU-hours, 38.2 hours on the
+  machine (the ladder 16.4, the boxes 21.7), 17.5 GB, end 2026-12-20
+  11:06, reference [1] cites 07b829b; the long jobs cost about 4.3
+  hours, not 7; the leaves, check values and kernel counts of the 88 IPs
+  and the 29 boxes equal the earlier records (checked again here); Verus
+  timed again on the idle machine, because the first pass overlapped the
+  parent's check: 1,182 verified, 11.9 to 12.3 s and 59 to 61
+  CPU-seconds in each build; Figure 8 gets a bar "One verified call:
+  444.2"; the macro of the red marks removed. (2) Greg: a figure of the
+  wall time with the parallelism of the M4 Pro: new Figure 9 in Section
+  7.5, the hours and the mean busy cores; measured: the route on the CPU
+  alone 33.6 h (13.5 cores), with the GPU 19.8 h, the one verified call
+  38.2 h (11.6 cores); estimates of the parent session: with the driver
+  fix about 34 h, the GPU for part 0 after the ladder about 19.5 h,
+  beside the ladder about 15.5 to 16 h (part 0 then not verified; the
+  ladder's 151 CPU-hours is the parent's estimate). (3) Greg: did Tomar
+  compute the IP files with Lean checks, and at what cost? His programs
+  made them and his Lean proofs check them; the packages.tsv.zst of his
+  kernel-only proof gives 529,503.8 CPU-hours, 46,969.0 of them for the
+  point and the 21 large classes (classes 44,296.0, their leaf packages
+  218.9, the point 2,454.2): new paragraph "His proof in the Lean
+  kernel", beside our 158.7 for the same 22 IPs. (4) Greg: are the
+  bounds of Table 3 all for F2? The 7 for <2,2,2> cited Winograd, whose
+  proof is over Q (Wang, arXiv 2603.07280); Hopcroft and Kerr proved it
+  over F2: cited now in Table 3 and Section 5.1. (5) Greg asked about
+  Tomar's 4x4 paper (hexagon 2611.00372v2): its 27, 31 and 35 are
+  checked in Lean 4; Wu and Peng's 32 and 39 (hexagon 2612.00461v1) are
+  a counting proof on paper with Python and C++ checks and no proof
+  assistant: Table 3 and the README show both ("32 [9], 31 [7]", "39
+  [9], 35 [7]"), and the caption says how each bound is checked. Build:
+  45 pages, xdvipdfmx, no overfull line, no undefined reference; the STE
+  check flags nothing new. Greg (13:27): "Yes commit and push".
 - **STAGE R6 DONE: THE RANK BOUND IN ONE VERIFIED CALL, PROVED
   (2026-12-20, 11:06 to 12:40; matmul_f2 session)**: the long run of
   rank_prove (verus_ckern/runs/r6, 14 threads at nice 10, from

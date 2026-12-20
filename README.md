@@ -27,9 +27,9 @@ The best bounds over F2 that we know of, in December 2026:
 |---|---|---|
 | <3,3,3> | 23 [2] | 23 [1] |
 | <3,3,4> | 27 [5] | 29 [7] |
-| <3,4,4> | 32 [6] | 38 [7] |
+| <3,4,4> | 32 [6], 31 [5] | 38 [7] |
 | <3,3,6> | 34 [11] | 42 [12] |
-| <4,4,4> | 39 [6] | 47 [7] |
+| <4,4,4> | 39 [6], 35 [5] | 47 [7] |
 
 - For <3,3,3>, the lower bound rose three times in 2026: to 20 (Wang
   [4], an automated proof with a table of 496 classes of subspaces), to
@@ -46,7 +46,11 @@ The best bounds over F2 that we know of, in December 2026:
 - Tomar [5] proved 27 for <3,3,4> with two searches of half an hour each
   on 180 vCPUs, and from it 31 for <3,4,4> and 35 for <4,4,4>. Wu and
   Peng [6] raised the last two to 32 and 39 by a counting argument that
-  uses his table of 710 classes for <3,3,4>.
+  uses his table of 710 classes for <3,3,4>. Tomar's bounds are checked
+  in Lean 4. Wu and Peng's argument is a proof on paper, and Python and
+  C++ programs check its finite steps; no proof assistant checks it.
+  Where a lower bound has two entries in the table, the second is the
+  best bound checked in Lean.
 - The upper bounds 29 and 38 come from schemes with integer
   coefficients, which also hold over F2. The 47 for <4,4,4> is a scheme
   over F2. Fawzi et al. [7] list all three.

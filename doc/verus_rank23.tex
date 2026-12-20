@@ -5,8 +5,8 @@
 %   matmul/r22/tomar_port_2026-12-08/verus_ckern/runs/mm2/run.sh
 % Written 2026-12-15 and rewritten 2026-12-18 to describe the final program: the code of
 % commit a2e81c9 and the records of commit 10880d4, with the worked example runs/ladder_406.
-% On 2026-12-19 written for the code of commit 4f3e7c7 (stage R6, rank_prove) as if the long
-% run of rank_prove had ended with PROVED; each red \tbd mark waits for the record of that run.
+% Revised 2026-12-19 for the code of commit 4f3e7c7 (stage R6, rank_prove), and 2026-12-20 for
+% the record of its long run, commit 07b829b.
 % The prose follows the writing rules of Simplified Technical English
 % (ASD-STE100): sentences of 25 words at most, six sentences at most in a
 % paragraph, the active voice, simple tenses, lists for complex text, one name
@@ -119,8 +119,6 @@
 \newcommand{\FF}{\mathbb{F}_2}
 \newcommand{\mm}[3]{\langle #1,#2,#3\rangle}
 \newcommand{\code}[1]{\texttt{#1}}
-% a number that waits for the record of the long run of rank_prove (stage R6)
-\newcommand{\tbd}[1]{\textcolor{red}{[#1]}}
 \newcommand{\ckern}{\code{ckern}}
 \newcommand{\ipenum}{\code{ipenum}}
 \newcommand{\admis}{\code{admis}}
@@ -214,8 +212,8 @@ more than the same searches without verification. The search at rank 22
 took 574.7 CPU-hours, most of them with early, slower code. Without
 verification, all searches take 451.9 CPU-hours, or 218.8 CPU-hours and
 5.05 GPU-hours with the GPU. The one verified call ran all of it again
-with the final code in \tbd{N} CPU-hours. Verus proves the 1,182 items
-of the code in \tbd{12} seconds.
+with the final code in 444.2 CPU-hours, close to the 451.9 without
+verification. Verus proves the 1,182 items of the code in 12 seconds.
 
 The verified code works without a change on each tensor that fits in
 $9\times 9\times 9$ bits and 32 terms. This note shows two such tensors.
@@ -255,7 +253,7 @@ Which Verus theorems join the mathematics to the code?
  & \ref{sec:chain} \\[3pt]
 How long does it take?
  & The 88 enumerations: 162.3 CPU-hours. The search at rank 22: 574.7
-   CPU-hours. All in the one verified call: \tbd{N} CPU-hours. No GPU.
+   CPU-hours. All in the one verified call: 444.2 CPU-hours. No GPU.
    Without verification: 451.9 CPU-hours, or 218.8 CPU-hours and 5.05
    GPU-hours.
  & \ref{sec:cost} \\[3pt]
@@ -467,7 +465,18 @@ term, so it cancels in the sum~\eqref{eq:scheme}.}
 
 \paragraph{The best bounds that we know of.} Table~\ref{tab:bounds}
 lists them for six multiplication shapes, in December 2026. The rank does not change
-when $n$, $m$ and $p$ change places.
+when $n$, $m$ and $p$ change places. The rank can depend on the field:
+\begin{itemize}
+\item A lower bound over $\mathbb{Q}$ need not hold over $\FF$.
+\item A scheme with the coefficient $1/2$ does not hold over $\FF$.
+  Smirnov's scheme with 40 terms for $\mm336$ is one~\cite{kauers336}.
+\item A scheme over $\FF$ need not hold over $\mathbb{Q}$. The 47 for
+  $\mm444$ is one.
+\end{itemize}
+Each lower bound in the table is proved for $\FF$ or for every field.
+Each upper bound is a scheme with integer coefficients, which also holds
+over $\FF$, or a scheme over $\FF$. The README~\cite{matmulf2} gives the
+sources of the rows for $\mm334$, $\mm344$ and $\mm444$.
 
 \begin{table}[H]
 \centering
@@ -476,20 +485,21 @@ when $n$, $m$ and $p$ change places.
 \toprule
 Multiplication shape & Lower bound & Upper bound \\
 \midrule
-$\mm222$ & 7 \cite{winograd} & 7 \cite{strassen} \\
+$\mm222$ & 7 \cite{hopcroft} & 7 \cite{strassen} \\
 $\mm333$ & 23 \cite{tomar23} & 23 \cite{laderman} \\
 $\mm334$ & 27 \cite{tomar35} & 29 \cite{fawzi} \\
-$\mm344$ & 32 \cite{wupeng} & 38 \cite{fawzi} \\
+$\mm344$ & 32 \cite{wupeng}, 31 \cite{tomar35} & 38 \cite{fawzi} \\
 $\mm336$ & 34 \cite{blaser03} & 42 \cite{kauers336} \\
-$\mm444$ & 39 \cite{wupeng} & 47 \cite{fawzi} \\
+$\mm444$ & 39 \cite{wupeng}, 35 \cite{tomar35} & 47 \cite{fawzi} \\
 \bottomrule
 \end{tabular}
-\caption{The best bounds on the rank over $\FF$ that we know of. The
-repository's README~\cite{matmulf2} has the sources of the rows for
-$\mm334$, $\mm344$ and $\mm444$. For $\mm336$, the lower bound is
-Bl\"aser's bound for $\mm nmn$ over every field, for $\mm363$. Smirnov's
-scheme with 40 terms for this multiplication shape needs the coefficient $1/2$, so it
-does not hold over $\FF$~\cite{kauers336}.}
+\caption{The best bounds on the rank over $\FF$ that we know of. Where a
+cell has two lower bounds, the second is the best bound checked in Lean.
+Tomar's 23, 27, 31 and 35 are checked in Lean~4. Wu and Peng's 32 and 39
+are proofs on paper, and programs in Python and C++ check their finite
+steps. Hopcroft and Kerr's 7 and Bl\"aser's 34 are proofs on paper, and
+Section~\ref{sec:ex222} proves the 7 again with the verified code.
+Bl\"aser's 34, for $\mm363$, holds over every field.}
 \label{tab:bounds}
 \end{table}
 
@@ -746,7 +756,7 @@ result (Figure~\ref{fig:proved}).
 \centering
 \begin{tikzpicture}[node distance=4mm and 7mm]
 \node[bbox, text width=3.6cm] (src) {Rust source with contracts and proofs};
-\node[vbox, right=of src, text width=3.9cm] (ver) {Verus proves each contract, for all inputs\\ (1,182 items, \tbd{12} s)};
+\node[vbox, right=of src, text width=3.9cm] (ver) {Verus proves each contract, for all inputs\\ (1,182 items, 12 s)};
 \node[gbox, right=of ver, text width=3.5cm] (bin) {The compiler removes the ghost code and makes the binary};
 \node[bbox, below=9mm of src, text width=3.6cm] (inp) {The IP file, the vectors of the labels, the vectors of $E$};
 \node[gbox, right=of inp, text width=3.9cm] (run) {The binary runs \code{ip\_prove} on these inputs\\ (seconds to hours)};
@@ -793,7 +803,7 @@ lines, because it speaks of the model that the build makes.
 The verified program is the Rust crate \code{ckern\_verified}. It is in
 the folder \code{verus\_ckern} of the repository~\cite{matmulf2}. It
 has 28,077 lines of code and proofs, without blank lines and comments.
-Verus proves its 1,182 items in \tbd{12} seconds, in each of its two builds
+Verus proves its 1,182 items in 12 seconds, in each of its two builds
 (Section~\ref{sec:cost}). The program has three parts: the kernel, the
 IP search and the mathematics of the route (Table~\ref{tab:modules}).
 
@@ -1599,8 +1609,9 @@ each instance. Three steps are not in Verus:
 \item the driver's list of all multisets;
 \item the short argument of the paragraph ``Six terms are too few''.
 \end{itemize} The result agrees with the known rank 7: Strassen gave a scheme
-with 7 terms~\cite{strassen}, and Winograd proved that 7 are
-necessary~\cite{winograd}.
+with 7 terms~\cite{strassen}. Winograd proved over $\mathbb{Q}$ that 7
+are necessary~\cite{winograd}, and Hopcroft and Kerr proved it over
+$\FF$~\cite{hopcroft}.
 
 \subsection{The $3\times 3$ product with Laderman's first factors}
 \label{sec:exladerman}
@@ -1928,8 +1939,8 @@ the final code, with the same leaves (Section~\ref{sec:costcall}).
 
 Verus proves the 1,182 items of the program in each of its two builds:
 with sets of 256 elements and with sets of 512. Each build takes
-\tbd{12} seconds on the machine, and \tbd{58 to 60} CPU-seconds. The
-check ran for this note on \tbd{date}.
+12 seconds on the machine, and 59 to 61 CPU-seconds. The
+check ran for this note on 2026-12-20.
 
 \subsection{The 88 proofs}
 
@@ -2032,18 +2043,24 @@ ran at different times.}
 % all verified: 574.66 (the 29 boxes) + 162.3 (88 IPs)
 \fill[vgreen, draw=black] (0,0.2) rectangle (574.7,0.7);
 \fill[vgreen, draw=black] (575.0,0.2) rectangle (737.3,0.7);
-\node[anchor=east] at (-6,0.45) {All verified};
+\node[anchor=east] at (-6,0.45) {Separate verified runs};
 \node at (287.4,0.45) {parts 0 and 1: 574.7};
 \node at (656.2,0.45) {2 to 4: 162.3};
 \node[anchor=west] at (743,0.45) {737.0};
-\draw[line width=0.4pt] (0,-0.35) -- (750,-0.35);
-\foreach \x in {0,100,200,300,400,500,600,700} {\draw (\x,-0.35) -- (\x,-0.43) node[below, font=\scriptsize] {\x};}
-\node[font=\scriptsize, anchor=west] at (752,-0.57) {hours};
+% the one verified call: all parts again, with the final code
+\fill[vgreen, draw=black] (0,-0.8) rectangle (444.2,-0.3);
+\node[anchor=east] at (-6,-0.55) {One verified call};
+\node at (222.1,-0.55) {parts 0 to 4, the final code};
+\node[anchor=west] at (450.2,-0.55) {444.2};
+\draw[line width=0.4pt] (0,-1.35) -- (750,-1.35);
+\foreach \x in {0,100,200,300,400,500,600,700} {\draw (\x,-1.35) -- (\x,-1.43) node[below, font=\scriptsize] {\x};}
+\node[font=\scriptsize, anchor=west] at (752,-1.57) {hours};
 \end{tikzpicture}
 \caption{The CPU-hours and GPU-hours of the route. Orange: part 0
 without verification. Blue: the GPU-hours of part 0. Green: the verified
-runs, the 88 IPs and the 29 boxes. Part 1 without verification (0.29
-CPU-hours) is too small to see.}
+runs of the 88 IPs and the 29 boxes, as separate runs and in the one
+verified call. Part 1 without verification (0.29 CPU-hours) is too small
+to see.}
 \label{fig:cost}
 \end{figure}
 
@@ -2055,6 +2072,16 @@ run also wrote the certificates and verified them in Lean with
 compiled code. Our programs write no certificates. Our route builds on his
 mathematics, his tables and his exact counts, and it does not exist
 without them.
+
+\paragraph{His proof in the Lean kernel.} Tomar also gives a second Lean
+proof, which checks each certificate in the Lean kernel, without
+compiled code~\cite{tomar23}. Its records give the CPU time of each
+package of Lean modules, 529,503.8 CPU-hours in all. The point and the
+21 large classes, with the packages of their leaves, took 46,969.0 of
+these CPU-hours. Our verified program did the same 22 IPs in 158.7
+CPU-hours (Table~\ref{tab:cost88}). His proof trusts only the Lean
+kernel, and ours also trusts Verus, its solver Z3 and the Rust compiler.
+The records of his first proof give no time for each part.
 
 \subsection{The verified search at rank 22}
 \label{sec:cost22}
@@ -2094,7 +2121,7 @@ one verified call did.
 \label{sec:costcall}
 
 The long run of \code{rank\_prove} was one process on 14 threads at low
-priority, from 2026-12-18 20:53 to \tbd{end}. It ran, with the final
+priority, from 2026-12-18 20:53 to 2026-12-20 11:06. It ran, with the final
 code:
 \begin{itemize}
 \item the ladder from the bounds of Rudich and Rousseau: 111 steps, the
@@ -2105,15 +2132,102 @@ code:
 \item \code{theorem\_main}.
 \end{itemize}
 It returned PROVED, and its second result was true. Each IP and each box
-gave the leaves of Tables~\ref{tab:cost88} and~\ref{tab:cost22}. The run
-took \tbd{N} CPU-hours and \tbd{H} hours on the machine, with
-\tbd{M}~GB of memory at most.
+gave the leaves, the check value and the counts of the kernel of its
+earlier run (Tables~\ref{tab:cost88} and~\ref{tab:cost22}). The run took
+444.2 CPU-hours and 38.2 hours on the machine, with 17.5~GB of memory at
+most. The ladder took 16.4 hours, and the 29 boxes 21.7 hours. The
+separate runs took 737.0 CPU-hours, most of them with early, slower code
+(Figure~\ref{fig:cost}).
 
 In this run, the driver's list of the long jobs named other jobs. Thus
-the long jobs of eight classes ran on one thread each, and the run took
-about 7 more hours on the machine. The driver now finds these jobs by
-their elements. The list only shares the work among the threads, so the
-results do not depend on it.
+the long jobs of eight classes ran on one thread each. The run took
+about 4.3 more hours on the machine, most of them in class 485. The
+driver now finds these jobs by their elements. The list only shares the
+work among the threads, so the results do not depend on it.
+
+\paragraph{The time on the machine.} The machine is an M4 Pro with 14
+cores, 10 performance cores and 4 efficiency cores.
+Figure~\ref{fig:wall} gives the hours on the machine of each run. After
+each bar is its mean number of busy cores, which is its CPU-hours
+divided by its hours. The hours of the route are the sum of its parts,
+which ran at different times. The separate verified runs shared the
+machine with other jobs, so the figure leaves them out. With the driver
+fix, the one verified call takes about 34 hours, about the time of the
+route on the CPU alone.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.24cm, y=1cm, font=\small]
+\node[anchor=east, font=\small\itshape] at (-1.5,6.75) {Measured};
+% the route on the CPU alone: part 0 21 h 07 min, part 1 6.5 min, parts 2 to 4 12 h 22 min
+\fill[vopen, draw=black] (0,6.0) rectangle (21.12,6.4);
+\fill[vgreen, draw=black] (21.23,6.0) rectangle (33.58,6.4);
+\node[anchor=east] at (-1.5,6.2) {CPU alone};
+\node at (10.56,6.2) {part 0: 21.1};
+\node at (27.4,6.2) {2 to 4: 12.4};
+\node[anchor=west] at (34.2,6.2) {33.6 h, 13.5 cores};
+% the route with the GPU: part 0 7 h 18 min, part 1 6.5 min, parts 2 to 4 12 h 22 min
+\fill[vblue, draw=black] (0,5.3) rectangle (7.30,5.7);
+\fill[vgreen, draw=black] (7.41,5.3) rectangle (19.78,5.7);
+\node[anchor=east] at (-1.5,5.5) {With the GPU};
+\node[font=\footnotesize] at (3.65,5.5) {part 0: 7.3};
+\node at (13.6,5.5) {2 to 4: 12.4};
+\node[anchor=west] at (20.4,5.5) {19.8 h, 11.1 cores and the GPU};
+% the one verified call: the ladder 59,200 s, the 29 boxes 78,196 s, 137,528 s in all
+\fill[vgreen, draw=black] (0,4.6) rectangle (16.44,5.0);
+\fill[vgreen, draw=black] (16.48,4.6) rectangle (38.20,5.0);
+\node[anchor=east] at (-1.5,4.8) {One verified call};
+\node at (8.22,4.8) {ladder: 16.4};
+\node at (27.34,4.8) {29 boxes: 21.7};
+\node[anchor=west] at (38.8,4.8) {38.2 h, 11.6 cores};
+\node[anchor=east, font=\small\itshape] at (-1.5,4.05) {Estimates};
+% the one verified call with the driver fix: the ladder 12.1 h, the boxes 21.7 h
+\filldraw[fill=vgreen, draw=black, dashed] (0,3.3) rectangle (12.13,3.7);
+\filldraw[fill=vgreen, draw=black, dashed] (12.17,3.3) rectangle (33.89,3.7);
+\node[anchor=east] at (-1.5,3.5) {With the driver fix};
+\node at (6.07,3.5) {ladder: 12.1};
+\node at (23.03,3.5) {29 boxes: 21.7};
+\node[anchor=west] at (34.5,3.5) {about 34 h, 13 cores};
+% part 0 with the GPU, after the ladder
+\filldraw[fill=vgreen, draw=black, dashed] (0,2.6) rectangle (12.13,3.0);
+\filldraw[fill=vblue, draw=black, dashed] (12.17,2.6) rectangle (19.47,3.0);
+\node[anchor=east] at (-1.5,2.8) {GPU, after the ladder};
+\node at (6.07,2.8) {ladder: 12.1};
+\node[font=\footnotesize] at (15.82,2.8) {part 0: 7.3};
+\node[anchor=west] at (20.1,2.8) {about 19.5 h, 11 cores and the GPU};
+% part 0 with the GPU, beside the ladder
+\filldraw[fill=vgreen, draw=black, dashed] (0,2.1) rectangle (15.75,2.4);
+\filldraw[fill=vblue, draw=black, dashed] (0,1.8) rectangle (7.30,2.1);
+\node[anchor=east] at (-1.5,2.1) {GPU, beside the ladder};
+\node[font=\scriptsize] at (7.9,2.25) {ladder};
+\node[font=\scriptsize] at (3.65,1.95) {part 0};
+\node[anchor=west] at (16.4,2.1) {about 15.5 to 16 h, 13 cores and the GPU};
+% the axis
+\draw[line width=0.4pt] (0,1.35) -- (40,1.35);
+\foreach \x in {0,5,10,15,20,25,30,35,40} {\draw (\x,1.35) -- (\x,1.27) node[below, font=\scriptsize] {\x};}
+\node[font=\scriptsize, anchor=west] at (40.6,1.15) {hours};
+\end{tikzpicture}
+\caption{The hours on the machine of the runs, and after each bar its
+mean number of busy cores. Part 0 without verification is orange on the
+CPU alone and blue with the GPU, and verified runs are green. Dashed
+outlines mark estimates. In the last row, the ladder and part 0 run at
+the same time.}
+\label{fig:wall}
+\end{figure}
+
+With the GPU, part 0 takes less time, but the GPU phase of \admis{} has
+no proof in Verus. The estimates take their parts from measured runs:
+\begin{itemize}
+\item The ladder without the 4.3 hours of the long jobs: 12.1 hours, and
+  about 151 CPU-hours.
+\item Part 0 with the GPU: 7.3 hours, with 56.3 CPU-hours and 5.05
+  GPU-hours (Table~\ref{tab:costroute}).
+\item Beside the ladder, the CPU must do about 207 CPU-hours. On about
+  13.5 cores, this takes at least 15.3 hours. The GPU needs only 7.3
+  hours, so the CPU sets the time.
+\end{itemize}
+Thus the GPU cuts the time to about 16 hours, but part 0 is then not
+verified.
 
 \section{Other multiplication shapes, and schemes}
 \label{sec:shapes}
@@ -3092,7 +3206,7 @@ Two more limits stay:
 \bibitem{matmulf2}
 G. Sidebottom.
 \newblock matmul\_f2: tools for bounds on the rank of matrix multiplication over $\FF$.
-\newblock \url{https://github.com/gsidebottom/matmul_f2}, December 2026. The code of this note is that of commit 4f3e7c7. Commit 10880d4 has the records of the 29 boxes, and commit \tbd{commit} has the record of the one verified call.
+\newblock \url{https://github.com/gsidebottom/matmul_f2}, December 2026. The code of this note is that of commit 4f3e7c7. Commit 10880d4 has the records of the 29 boxes, and commit 07b829b has the record of the one verified call.
 \newblock The verified program is in \path{matmul/r22/tomar_port_2026-12-08/verus_ckern}.
 
 \bibitem{laderman}
