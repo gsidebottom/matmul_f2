@@ -220,3 +220,6 @@
 2026-12-19 07:31 Greg: "what is the status of the run?"; the long jobs of eight classes ran unsplit (the index in the route's job logs names other jobs in the shorter job list of the verified search); end re-estimated
 2026-12-19 07:44 Greg: "yes, fix the driver for later runs"; 07:45 to 08:25 runs/r6/make_heavy.sh and heavy_jobs.txt (229 long jobs by their elements), examples/rank_v.rs finds them in the job list of the verified search (--heavy), tests (runs/r6/heavy_test.txt)
 2026-12-19 10:17 Greg (10:17): "yes, commit and push"; the commit of the driver fix from a private index
+2026-12-20 11:06 the long run of stage R6 ended: rank_v PROVED with no claims; 137,528 s, 444.2 CPU-hours
+2026-12-20 11:09 to 11:20 the comparison with the records (runs/r6/compare_records.py): the 88 raises and the 29 boxes equal to their records
+2026-12-20 12:13 Greg (12:13): "yes commit the run's records to the main branch and push them to GitHub"; 12:14 to 12:40 the README section, the plan entries, the commit from a private index

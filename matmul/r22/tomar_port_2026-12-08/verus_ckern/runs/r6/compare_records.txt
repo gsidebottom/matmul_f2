@@ -1,0 +1,17 @@
+# python3 runs/r6/compare_records.py (2026-12-20): the counts of the long run of stage R6 against the earlier records,
+# and the time of the eight classes whose long jobs ran unsplit.
+c460 is in both records: equal counts
+records: 88 IPs (68 of step 3, 20 large)
+ladder: 88 raised, 23 by monotonicity, 0 differ from the records; leaves 6204899021
+records not in the ladder: []
+the eight classes whose long jobs ran unsplit:
+  c303: 1148.4 s in the long run, 424.2 s through the entry point (2026-12-14): 724.2 s more
+  c321: 1199.7 s in the long run, 597.2 s through the entry point (2026-12-14): 602.5 s more
+  c455: 2159.2 s in the long run, 918.2 s through the entry point (2026-12-15): 1241.0 s more
+  c465: 501.8 s in the long run, 380.1 s through the entry point (2026-12-15): 121.7 s more
+  c472: 855.1 s in the long run, 424.1 s through the entry point (2026-12-15): 431.0 s more
+  c485: 14243.2 s in the long run, 4952.0 s through the entry point (2026-12-15): 9291.2 s more
+  c487: 14193.3 s in the long run, 13148.6 s through the entry point (2026-12-15): 1044.7 s more
+  c490: 15155.9 s in the long run, 13097.5 s through the entry point (2026-12-15): 2058.4 s more
+the eight classes: 49456.6 s in the long run, 33941.9 s through the entry point: 15514.7 s (4.31 hours) more
+boxes: 29, 0 differ from stage R5 or not proved; leaves 2897115476; from 59204 s to 137400 s in the call (21.72 h)

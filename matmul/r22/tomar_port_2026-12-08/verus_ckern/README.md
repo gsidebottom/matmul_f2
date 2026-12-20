@@ -2284,14 +2284,13 @@ time than the sets of 256 elements (`runs/r6/measure_c464.txt`).
 - A record of other inputs: refused.
 
 **The long run** (`runs/r6/start.sh`, `pause.sh`, `continue.sh`,
-`stop.sh`, `status.sh`).  One process on 14 threads at nice 10, since
-2026-12-18 20:53.  It runs the 111 steps of the ladder, then the 29
-boxes.  The first estimate was about 420 to 460 CPU-hours, with the end
-on 2026-12-20 between about 04:00 and 10:00.  The long jobs (the next
-section) move the end to between about 13:00 and 19:00.  The witness
-files come from `../classes/run_rowcls.sh` of this commit, in
-`../inputs/rowcls_r6/wit` (not in the repository).  They are the same
-bytes as the files of stage R3.
+`stop.sh`, `status.sh`).  One process on 14 threads at nice 10, from
+2026-12-18 20:53 to 2026-12-20 11:06.  It ran the 111 steps of the
+ladder, then the 29 boxes.  The estimate was about 420 to 460
+CPU-hours, and the run took 444 (the section "The result of the long
+run" below).  The witness files come from `../classes/run_rowcls.sh`
+(commit 4f3e7c7), in `../inputs/rowcls_r6/wit` (not in the
+repository).  They are the same bytes as the files of stage R3.
 
 ### The long jobs (2026-12-19)
 
@@ -2308,8 +2307,9 @@ job list is shorter (class 485: 19,960 jobs against 21,382), and an
 index names another job there.  In the long run, the long jobs of eight
 classes ran unsplit, each on one thread.  Each of these classes took
 about the time of its longest job: class 485 took 14,243 s, against
-4,952 s on 2026-12-15.  This costs the long run about 7 hours (an
-estimate), so it ends on 2026-12-20 between about 13:00 and 19:00.
+4,952 s on 2026-12-15.  On 2026-12-19 the estimate of the cost was
+about 7 hours.  The records of the run give about 4.3 hours (the next
+section).
 
 The driver now takes these jobs by their elements:
 
@@ -2342,3 +2342,51 @@ The tests (`runs/r6/heavy_test.txt`):
 
 The long run keeps its driver.  `start.sh` copies the driver that cargo
 builds, so a restart of the long run would use the new driver.
+
+### The result of the long run (2026-12-20)
+
+On Greg's word (2026-12-20, 12:13): the records of the long run
+(`runs/r6/run_1218_205354.out`, `record.txt`, `run_1218_205354.time`,
+`control.log`) and their comparison with the earlier records
+(`runs/r6/compare_records.py`, `compare_records.txt`).
+
+**The result.**  The call returned PROVED, with no claims: the record
+was empty at the start, and the ladder started from the bounds of
+Rudich and Rousseau.  The last line of the driver:
+
+    rank_v: PROVED: with the premise RR (every class has the bound of
+    Rudich and Rousseau) and the premise on the types (no decomposition
+    into 22 terms has a type that Tomar's Corollary 4.6 excludes),
+    <3,3,3> has no decomposition with 22 terms or fewer
+
+**The time** (`run_1218_205354.time`), from 2026-12-18 20:53:54 to
+2026-12-20 11:06:02:
+- 137,528 s on the machine (38.2 hours), on about 11.6 cores;
+- 1,599,299 s of CPU time (444.2 CPU-hours: 1,597,156 s user, 2,143 s
+  system);
+- a peak memory of 17.5 GB.
+
+| Part of the run | Time |
+|---|---|
+| The driver reads and prepares the inputs | 128 s |
+| The ladder: 88 raises and 23 steps of monotonicity | 59,200 s (16.4 hours) |
+| The checks of phase 3 | 4.5 s |
+| The 29 boxes | 78,196 s (21.7 hours) |
+
+**The counts** (`compare_records.txt`):
+- Each of the 88 raises has the leaves, the check value and the counts
+  of the verified kernel of its record.  For 68 IPs the record is
+  `runs/speed/ipenum_queue_step3.txt` (the 66 small classes, class 460
+  and the point, with the code of step 3), and their nodes are equal
+  too.  For the other 20 large classes the record is
+  `runs/ipenum_entry/theorem_large.log`.  The ladder has 6,204,899,021
+  leaves.
+- Each of the 29 boxes has the counts of `runs/main/summary.txt` (stage
+  R5): 2,897,115,476 leaves, each refuted by the verified kernel.
+- The checks of phase 3 and the cover passed.
+
+**The long jobs.**  The eight classes of the section before took
+49,457 s, against 33,942 s through the entry point (2026-12-14 and
+2026-12-15).  So the marks by index cost the run about 4.3 hours, not
+7.  Most of it is class 485 (9,291 s).  Classes 487 and 490 lost 3,103 s
+together.

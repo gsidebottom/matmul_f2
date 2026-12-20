@@ -15,6 +15,23 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **STAGE R6 DONE: THE RANK BOUND IN ONE VERIFIED CALL, PROVED
+  (2026-12-20, 11:06 to 12:40; matmul_f2 session)**: the long run of
+  rank_prove (verus_ckern/runs/r6, 14 threads at nice 10, from
+  2026-12-18 20:53:54 to 2026-12-20 11:06:02) returned PROVED with no
+  claims: with the bounds of Rudich and Rousseau and Tomar's Corollary
+  4.6 as premises, <3,3,3> over F2 has no decomposition with 22 terms
+  or fewer. 137,528 s on the machine (38.2 hours), 444.2 CPU-hours,
+  17.5 GB at the peak; the ladder (88 raises, 23 steps of monotonicity)
+  59,200 s, the 29 boxes 78,196 s. Every count equals its record
+  (runs/r6/compare_records.txt): the 88 raises those of the step-3
+  queue and of the runs through the entry point, the 29 boxes those of
+  stage R5 (2,897,115,476 leaves). The long jobs of the old driver cost
+  about 4.3 hours, not the 7 of the estimate. Greg (12:13): "yes commit
+  the run's records to the main branch and push them to GitHub":
+  COMMITTED AND PUSHED, with the README section "The result of the long
+  run" and the status of R6 in PLAN_reduction.md.
+
 - **THE PAPER: SECTION 2 ON GREG'S QUESTIONS, TWO FIGURES, <3,3,6>, AND
   STAGE R6 WRITTEN AHEAD OF ITS RUN (2026-12-18, 21:53, to 2026-12-19,
   17:37; the session forked from the matmul_f2 session)**:
