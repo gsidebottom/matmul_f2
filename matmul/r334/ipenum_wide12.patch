@@ -1,0 +1,16 @@
+--- classes/ipenum.rs
++++ classes/ipenum.rs
+@@ -40,9 +40,11 @@
+     include!("ckern_lib.rs");
+ }
+ 
+-#[cfg(wide)]
++#[cfg(all(wide, not(wide12)))]
+ const W: usize = 8;
+-#[cfg(not(wide))]
++#[cfg(wide12)]
++const W: usize = 12;     // <3,3,4> point IPs at L = 26 have 513 copies
++#[cfg(not(any(wide, wide12)))]
+ const W: usize = 4;
+ type Mask = [u64; W];
+ const NONE: u16 = u16::MAX;

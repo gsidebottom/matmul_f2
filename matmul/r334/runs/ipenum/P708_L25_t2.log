@@ -1,0 +1,34 @@
+model: R 25, 255 labels, 255 elements, 411915 of 416943 rows can bind, 167 of 168 group elements act (identity and repeats left out); loaded in 0.2 s
+  orbit 0: 21 labels, bound [1], elements 0..245, first vectors [1, 2, 3, 8]
+  orbit 1: 28 labels, bound [1], elements 3..239, first vectors [4, 5, 6, 7]
+  orbit 2: 42 labels, bound [1], elements 9..254, first vectors [10, 11, 33, 41]
+  orbit 3: 84 labels, bound [1], elements 11..253, first vectors [12, 13, 14, 15]
+  orbit 4: 56 labels, bound [1], elements 37..251, first vectors [38, 39, 46, 47]
+  orbit 5: 24 labels, bound [1], elements 98..252, first vectors [163, 165, 169, 174]
+top: 9839 jobs, 9839 in the range, 9839 to run, 0 finished before; 9.3 s
+INCOMPLETE: stopped at the time limit of 840 s; the counts below are partial
+search: 3502741 nodes and 0 solutions in this run, 841.9 s wall on 2 threads
+jobs: 9839 in all, 2 taken (0 finished in an earlier run), 0 finished now; seconds on their threads 1665.0
+TOTAL with earlier runs: nodes 3502741, solutions 0, check value 0000000000000000
+depth: nodes | children tried | rejected by count, canonicity, look-ahead, several rows | mean rows that can bind | mean live group elements
+   0:            1 |           255 |           64          185            0            0 |    411915 |    167
+   1:            6 |           763 |          250          412            7            0 |    209015 |    167
+   2:           94 |          6763 |         3199         2038          475            0 |     95084 |    117
+   3:         1051 |         58394 |        32413        10004         6138            0 |     63676 |     97
+   4:            2 |           416 |          112          209           13            0 |    405940 |    167
+   5:           82 |           890 |          298          251          107            0 |     23462 |     12
+   6:          234 |          8718 |         4262          728         1660            0 |     67150 |     47
+   7:         2068 |         99916 |        58923         2949        20177            0 |     71123 |     69
+   8:        17867 |        729217 |       479657         9439       146292            0 |     48035 |     65
+   9:        93829 |       3329947 |      2358374        24496       633815            0 |     34418 |     61
+  10:       313262 |       9907911 |      7454807        41409      1728561            0 |     25353 |     59
+  11:       683134 |      19539305 |     15523371        47876      2990305            0 |     18591 |     58
+  12:       977753 |      25347888 |     21162485        35778      3273065            0 |     13154 |     56
+  13:       876560 |      20466714 |     17819556        15833      2199974            0 |      9043 |     53
+  14:       431351 |       9015835 |      8111323         4368       803459            0 |      6335 |     49
+  15:        96685 |       1800133 |      1668717          682       122442            0 |      4625 |     43
+  16:         8292 |        138157 |       130456           66         7183            0 |      3548 |     37
+  17:          452 |          6629 |         6310            4          298            0 |      2644 |     33
+  18:           17 |           224 |          215            0            8            0 |      2249 |     22
+  19:            1 |            11 |           11            0            0            0 |      1248 |     16
+IPENUM_THREADS=2 timeout 900 ipenum_wide/ipenum search ips/ip_P708_L25.txt  4  1664.02s user 1.80s system 197% cpu 14:02.04 total

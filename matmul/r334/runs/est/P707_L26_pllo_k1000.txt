@@ -1,0 +1,7 @@
+vsep: 416943 separable rows
+R 26 N 255 rows 416943 (avg incidences 29211) lookahead rows 11051 group 96
+PACKLP solves 90754 pivots 11621074 fails 0 fallbacks 0
+LP calls/kills by depth: d1 1000/0+0+s0 d2 1000/36+0+s0 d3 878/112+0+s0 d4 737/321+0+s0 d5 398/231+0+s0 d6 167/131+0+s0 d7 36/25+0+s0 d8 11/9+0+s0 d9 2/2+0+s0  rounds 90754 fails 0 fixed 125
+estimate nodes 2.27e+12 +- 2.2e+12 leaves 0 (53.4s)
+depth hist: 0 0 122 141 339 231 131 25 9 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+per-depth est: 1 14 4.3e+02 1.7e+04 6.7e+05 1.5e+07 3.2e+08 7.7e+09 1.1e+11 2.2e+12 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0

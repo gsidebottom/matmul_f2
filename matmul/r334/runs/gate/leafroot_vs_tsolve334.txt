@@ -1,0 +1,14 @@
+# leafroot against Tomar's tsolve334 on 100,000 leaves of class 658 at L = 24 (2026-12-20): every 90th leaf of the
+# 9.2 million leaves that his search wrote before it was stopped (runs/raise/c658_L24), leaf questions by leafq.py.
+# tsolve334 --timelimit 60, 12 processes: 2,843 CPU-seconds; leafroot on 12 threads: 0.12 s (10.6 us a leaf a thread).
+tsolve334 results: ABORT 5, UNSAT 99995
+ABORT, tsolve334 searched (more nodes), leafroot passed on: 5
+UNSAT, tsolve334 searched (more nodes), leafroot passed on: 22494
+UNSAT, tsolve334 at the root (1 node), leafroot refuted at the root: 77501
+disagreements: 0
+# the 5 leaves over 60 s, again with --timelimit 1800:
+UNSAT, 89217 nodes, 74.2397s
+UNSAT, 432609 nodes, 123.8370s
+UNSAT, 4569515 nodes, 1180.2616s
+UNSAT, 436097 nodes, 100.1546s
+UNSAT, 61645 nodes, 108.0836s

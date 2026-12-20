@@ -1,0 +1,3 @@
+class 658: dim 3, seeded lb 24; images 49918, distinct strict superspaces 2824 (expected 2824), class inconsistencies 0
+class 658 (dim 3, lb 24) at L=24: 63 cosets, 2824 rows, |Stab|=1; label caps min 2 max 3
+wrote ip.txt

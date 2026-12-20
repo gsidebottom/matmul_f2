@@ -1,0 +1,180 @@
+# <3,3,4> over F2: the pilot toward rank >= 28 (started 2026-12-20)
+
+Greg (2026-12-20): "Yes, start the <3,3,4> pilot. Make it as fast and efficient as possible using NEON, SME, and GPU
+where applicable. Don't worry about verification to start."
+
+## What 28 needs
+
+Tomar proved R(<3,3,4>) >= 27 over F2 [1]. His split flattening shows that the ranks of the first factors of a
+decomposition sum to at least 36, so a decomposition with at most 27 terms has a first factor of rank 2 or 3. Then
+28 follows if both "point" quotients, by span(v2) (class 707) and by span(v3) (class 708), have rank at least 27: his
+two point searches with L = 26 instead of 25, every cap one larger (his Section 8).
+
+A point search enumerates the profiles of length L: multisets of the 255 nonzero cosets of the point, canonical under
+the stabilizer of the point (96 or 168 elements), with at most cap(S) = L - lb(S) elements in every one of the 417,198
+strict superspaces S. Tomar's search prunes with a linear program at every node. A profile that meets every cap is a
+leaf; its completion (a decomposition of T mod E with that profile) is refuted by an exact search.
+
+## The verdict of the pilot (2026-12-20, 15:15)
+
+R(<3,3,4>) >= 28 by Tomar's route is out of reach in seven days on this machine. The point searches at L = 26 need
+the bounds of 40 plane classes raised by one first, and the 40 plane raises produce tens of millions of leaves each,
+a fifth of which need a completion search of about 0.1 s with his solver (details below). What could change this: a
+completion test that refutes partial profiles inside the search, a completion search about 100 times as fast as his,
+or another argument.
+
+## Files
+
+- `ip334.rs`, `leafq.py`, `leafroot.rs`: the programs (build lines in their headers).
+- `run_plane.sh C L ENUM THREADS`: one class raise with his programs (IP, search, leaf questions, `tsolve334`).
+  `sample_planes.sh SECS THREADS`: the sample of the 40 plane raises. Both find his programs and inputs in
+  `$B334` (default `~/projects/rank444-f2-search`, with `src/` unpacked and `bin/` built).
+- `ipenum_wide12.patch`: the change to `../r22/tomar_port_2026-12-08/classes/ipenum.rs` for 768 copies.
+- `runs/est`: the estimates; `runs/ipenum`: the runs of ipenum (with the one leaf of point 707); `runs/raise`,
+  `runs/planes`: the logs and job states of the plane searches; `runs/sample/summary.tsv`: the 40-plane sample;
+  `runs/gate/leafroot_vs_tsolve334.txt`: the check of the leaf filter.
+- Not in the repository (they can be made again): the IP files (30 MB each for the points), the leaves (9.2 million
+  of class 658 alone) and the binaries.
+
+## Inputs
+
+Tomar's search archive, `B334-search.zip` of the v1.1 release of github.com/tejasvi/rank444-f2 (code Apache-2.0,
+data CC-BY-4.0; sha256 2c637ae4..., equal to the release's SHA256SUMS), downloaded on Greg's word to
+`~/projects/rank444-f2-search` (outside this repository) and unpacked in `src/`. Its programs build on the M4 Pro with
+Apple clang and Homebrew's HiGHS 1.16.1 (32-bit HighsInt, as the program declares), with the `bits/stdc++.h` stand-in
+of `../r22/tomar_port_2026-12-08/shim`, into `~/projects/rank444-f2-search/bin`.
+
+## ip334: the point IPs
+
+`ip334.rs` writes the IP file of a point search, in the format of his `mkip334.py` and `mkcand.py raise`, from the
+seeded table `seeded334.tsv` alone (his pipeline needs numba and Wang's certificate files). Gates: 417,199 subspaces
+contain the point, each in one class; the rows of every class and the bound of every class equal the columns
+`rows707`, `lb707`, `rows708` and `lb708` of his class table `table_v2.tsv` (0 differ, at L = 25). The stabilizers
+have 96 and 168 elements, as in his paper. 1.2 s per IP.
+
+Build: `rustc --edition 2021 -O -C target-cpu=native ip334.rs -o ip334`. Usage:
+`ip334 SEEDED_TSV TABLE_V2_TSV POINT_CLASS L OUT [--assume DIMS]`; `--assume` writes a what-if IP in which the
+bounds of all classes of the listed dimensions are one higher (not proved, for sizing only).
+
+## Sizing (runs/est)
+
+His search has an estimator (`--estimate K`: K random dives, Knuth's estimate of the size of the tree). With his
+options (`--lp 1 L-1 --sepmode 1 --inherit 0 --lpadd 50`), 14 threads:
+
+| Point | L | Dives | Estimated nodes | His run |
+|---|---|---|---|---|
+| 707 | 25 | 200 | 5.5e5 +- 5.4e5 | 1,529,941 nodes, 1 leaf |
+| 707 | 26 | 300 | 8.7e10 +- 8.2e10 | |
+| 708 | 26 | 300 | 9.9e11 +- 9.6e11 | |
+
+The estimator is not reliable here: at L = 25, with 2,000 dives, it gives 3.6e4 nodes for 707 (his run: 1,529,941)
+and 3.3e4 for 708 (his run: 12,833,599). Most dives end within 3 levels, where the LP prunes, and the mass of the tree
+lies in rare deep subtrees. Its counts at small depths are better, since many dives pass them:
+
+| Search | Nodes at depth 3 | depth 4 | depth 5 |
+|---|---|---|---|
+| 707, L = 25 | 990 | 3,800 | 8,400 |
+| 707, L = 26 | 16,000 | 710,000 | 1.7e7 |
+| 708, L = 25 | 960 | 6,400 | 26,000 |
+| 708, L = 26 | 10,000 | 480,000 | 1.5e7 |
+
+At L = 26 every cap is one larger: each coset may occur 2 or 3 times instead of 1 or 2, and the caps of the larger
+superspaces grow too. The tree is about 1,000 times wider at depth 5 and still grows about 25 to 40 times a level at
+depth 8, where the estimates end. His search spends about 0.23 CPU-seconds per node near the root (it solves the LP
+again from the start in each of about 16 rounds of row generation). At L = 26 the point searches are out of reach of
+his search, and of a search 100 times faster.
+
+**What-if: raised classes** (`ip334 --assume`, 1,000 dives, L = 26). If the bounds of all classes of some dimensions
+were one higher (not proved):
+
+| Raised dimensions | 707: nodes at depth 3, 4, 5 | 708: nodes at depth 3, 4, 5 |
+|---|---|---|
+| none (300 dives) | 16,000; 710,000; 1.7e7 | 10,000; 480,000; 1.5e7 |
+| 2 (lines) | 16,000; 650,000; 1.8e7 | 10,000; 450,000; 1.1e7 |
+| 2 and 3 (lines and planes) | 1,100; 5,500; 20,000 | 1,100; 11,000; 7,200 |
+| 2, 3 and 4 | 1,100; 5,600; 15,000 | 1,100; 11,000; 87,000 |
+| 3 (planes) | 1,700; 7,900; 42,000 | 1,600; 18,000; 170,000 |
+
+Raising the lines alone does not help. With the planes one higher, the point searches at L = 26 come within 2 to 6
+times his point searches at L = 25 near the root, and with the lines and the planes one higher they look like them. So the route to 28 is a ladder, as for <3,3,3>: first raise the
+bounds of the line and plane classes that the point IPs use by one, each by a search of his kind one rank higher,
+then the two point searches at L = 26. A class whose quotient has rank exactly its present bound cannot be raised:
+its search finds a decomposition instead.
+
+## The first raises (runs/planes)
+
+The IP of a class search comes from his `mkipS9` (with `--raise` for his raised lines and planes, and
+`--maxgroup 2048`), the search from his `lineenum9vr` with the options of his table searches (`--lp 1 L-1 --sepmode 1
+--inherit 0 --lpadd 50 --sibk 4`), on 14 threads with jobs at depth 3.
+
+- Class 640 (a plane, bound 22) at L = 22: no profile meets the caps, so its bound rises to 23 at once.
+- Class 658 (a plane, bound 24) at L = 24: stopped after 303 s, with 6.9% of its 8,768 jobs done: 3.1e7 nodes,
+  1,589,176 leaves, about 1.0e5 nodes a second; the estimate for the whole search is 4.5e8 nodes, about 23 million
+  leaves and 1.2 hours on the machine.
+- The leaves: `leafq.py` writes his leaf questions (the same files as his `mkcompS9`, checked on 2,000 leaves). His
+  `tsolve334` refutes the first 2,000 leaves of class 658 in 2.5 s, 1,941 of them at the root. But a sample spread
+  over the 9.2 million leaves that the stopped run wrote (every 90th, 100,000 leaves) is harder: 77,501 are refuted
+  at the root, 22,494 need a search, and 5 pass the time limit of 60 s; 2,843 CPU-seconds in all, 28 ms a leaf.
+  With a limit of 1,800 s the 5 are refuted too (UNSAT), in 74, 100, 108, 124 and 1,180 s (4,569,515 nodes for the
+  last). With them the sample costs about 4,100 CPU-seconds, 41 ms a leaf.
+- The full raise of class 658 with his programs (`run_plane.sh`) was stopped after 18 minutes on 12 threads: 630 of
+  8,768 jobs done, 9.2 million leaves written, an estimate of 8.9e8 nodes (about 3 to 4 hours). The leaves are
+  concentrated in a few large jobs; a guess for the whole search is 20 to 100 million, which at 28 ms a leaf is 150
+  to 800 CPU-hours of his `tsolve334` for this one class.
+- With the bounds of its 5-dimensional superspaces one higher (what-if), the search of class 658 shrinks only 2 to
+  4 times (6,939 jobs instead of 8,768; about three times as fast in its first 3 minutes).
+
+## A sample of the 40 plane raises (sample_planes.sh, runs/sample/summary.tsv)
+
+The 40 planes of the point IPs with bound 23 or 24, each raised by one: his IP (`mkipS9`, his raised lines and planes
+one higher), his search for 60 s on 12 threads (`lineenum9vr`, or `m4`/`m8` when a label cap exceeds 3), then
+`leafroot` on the leaves it wrote. (The 60 s ended before the first progress line, so the fraction of jobs done is not
+known.)
+
+- In their first minute the 40 searches wrote 11,197,475 leaves: 39,381 to 730,682 a plane (median 250,291).
+- `leafroot` passed on 2,206,728 of them (20%; 1% to 74% a plane, median 43,308): these need a completion search.
+- At 41 ms a leaf (his `tsolve334` on the sample of class 658, its hard leaves included), every minute of search on
+  12 threads makes about 3 CPU-hours of leaf work per plane, 128 for the 40. Class 658's search alone was estimated
+  at 3 to 4 hours.
+
+So the 40 raises would cost thousands to tens of thousands of CPU-hours of completion searches, besides their own
+searches: far beyond the 2,200 CPU-hours that this machine gives in seven days, also with a completion search ten
+times as fast as his.
+
+## The leaf filter (leafroot.rs)
+
+`leafroot` makes the root step of his `tsolve334` for many leaves on threads: the hyperplane test, then, term by
+term, whether a candidate pair (b, c) exists under the rules of his Lemma 6.1 (with the GL4 restriction on the first
+branching, as his program has it). A leaf that it does not refute goes on to `tsolve334`. It stops at the first
+candidate of a term, tries the terms with the most tight functionals first and enumerates the solutions of the
+b-system by Gray code: 10 microseconds a leaf on one thread, against 1.24 ms for `tsolve334` on the easy leaves.
+
+Gates: with `LEAFROOT_CHECK=1` it also runs an exact replica of his root step (the same counts, in his order) on
+every leaf and stops if the verdicts differ (none on 2,000 leaves). On the 100,000 leaves above, its verdicts equal
+those of `tsolve334` leaf for leaf: 77,501 refuted at the root by both, 22,499 passed on (`tsolve334` needed more
+than one node for each of them).
+
+Build: `rustc --edition 2021 -O -C target-cpu=native leafroot.rs -o leafroot`; usage:
+`leafroot TARGET INSTANCES THREADS OUT_SURVIVORS`.
+
+## ipenum on the point IPs (runs/ipenum)
+
+`ipenum` (our search of the <3,3,3> class IPs, `../r22/tomar_port_2026-12-08/classes/ipenum.rs`) reads the same IP
+format. It has no LP: per level it keeps the elements that can still be taken, the rows that can still bind and the
+group elements that can still matter. Built with `--cfg wide`, it takes 512 copies of labels (the point IPs at L = 25
+have 258); for the point IPs at L = 26 (513 copies) apply `ipenum_wide12.patch` and build with `--cfg wide12` (768).
+
+- Point 707 at L = 25, 2 threads, stopped at its time limit of 840 s: 1,482 of 9,662 jobs at depth 4 (15%), 30,756,965
+  nodes, about 54 microseconds a node. It found one solution, `2,2,3,3,4,6,18,36,54,64,67,128,146,260,288,320,325,
+  354,359,390,432,448,455,498,501`: exactly the leaf of Tomar's Table 3 (his single leaf of the span(v2) search).
+  The whole search would take about 3 CPU-hours, against about 90 vCPU-hours for his (31 minutes on 176 threads).
+- Point 708 at L = 25, the same run: in 840 s it took 2 jobs and finished neither (3.5 million nodes). Without the LP
+  this tree is far larger.
+- Class 658 at L = 24, the 40 jobs of his run above: the same leaves job for job (2 and 2, 6 and 6, none elsewhere),
+  but up to 31 million nodes where his LP prunes the job at its root. On the class searches the LP is essential.
+
+## References
+
+1. T. S. Tomar. "The rank of 4x4 matrix multiplication over F2 is at least 35." 2026.
+   [hexagonmath.org/2611.00372v2](https://hexagonmath.org/2611.00372v2); programs and Lean proof:
+   [github.com/tejasvi/rank444-f2](https://github.com/tejasvi/rank444-f2), doi:10.5281/zenodo.23761132.

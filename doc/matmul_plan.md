@@ -15,6 +15,21 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE <3,3,4> PILOT: RANK >= 28 OVER F2 BY TOMAR'S ROUTE IS OUT OF REACH IN SEVEN DAYS ON THIS
+  MACHINE (2026-12-20, 13:20 to 15:15; matmul_f2 session)**: Greg (13:20): "yes, download it and start
+  the pilot" (Tomar's B334-search.zip, 0.5 MB, its checksum equal to the release's; kept outside the
+  repository). 28 needs his two point searches at L = 26. With today's class table they are about
+  1,000 times wider at depth 5 than at L = 25; with the bounds of the 40 plane classes of bound 23 and
+  24 one higher (what-if), they look like his L = 25 searches, and other raises do nothing. The 40
+  plane raises: in one minute each on 12 threads they wrote 11.2 million leaves, 20% of which pass the
+  root step of his completion search; at 41 ms a leaf (class 658, his tsolve334) that is about 3
+  CPU-hours of leaf work per plane per minute of search, thousands to tens of thousands of CPU-hours in
+  all, against about 2,200 in a week. Tools checked against his programs (matmul/r334): ip334 (the
+  point IPs; rows and bounds of every class equal his table), leafq.py (his leaf questions byte for
+  byte), leafroot (the root step of tsolve334, 10 us a leaf, the same verdicts on 100,000 leaves), and
+  ipenum on <3,3,4> (his single leaf of the span(v2) search). 28 would be new: the best known bounds
+  over F2 are 27 (Tomar) and 29. Greg (17:02): "yes commit and push": COMMITTED AND PUSHED.
+
 - **THE PAPER: THE RESULT OF THE ONE VERIFIED CALL, THE HOURS ON THE
   MACHINE, AND TABLE 3 BY FIELD AND BY CHECK (2026-12-20, 12:14 to
   13:26; the session forked from the matmul_f2 session)**:

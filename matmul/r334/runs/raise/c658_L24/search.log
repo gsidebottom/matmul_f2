@@ -1,0 +1,23 @@
+vsep: 2761 separable rows
+R 24 N 63 rows 2761 (avg incidences 373) lookahead rows 715 group 1
+frontier depth 3: 8768 nodes, leaves above 0
+frontier hash 2e94060bf85e4887 (8768 nodes)
+resumed 0 done
+t=61s done 247/8768 (2.817%) nodes 3.629e+06 mean 1.469e+04 EST 1.288e+08 rate 5.96e+04 n/s ETA 0.584 h leaves 217281 heavy 0
+t=121s done 313/8768 (3.570%) nodes 1.105e+07 mean 3.529e+04 EST 3.094e+08 rate 9.1e+04 n/s ETA 0.911 h leaves 434903 heavy 0
+t=182s done 373/8768 (4.254%) nodes 1.462e+07 mean 3.92e+04 EST 3.437e+08 rate 8.04e+04 n/s ETA 1.14 h leaves 681322 heavy 0
+t=242s done 434/8768 (4.950%) nodes 1.974e+07 mean 4.548e+04 EST 3.988e+08 rate 8.14e+04 n/s ETA 1.29 h leaves 933666 heavy 0
+t=303s done 497/8768 (5.668%) nodes 3.006e+07 mean 6.048e+04 EST 5.303e+08 rate 9.93e+04 n/s ETA 1.4 h leaves 1248266 heavy 0
+t=363s done 541/8768 (6.170%) nodes 3.056e+07 mean 5.649e+04 EST 4.953e+08 rate 8.41e+04 n/s ETA 1.53 h leaves 1708190 heavy 0
+t=424s done 562/8768 (6.410%) nodes 3.606e+07 mean 6.417e+04 EST 5.626e+08 rate 8.51e+04 n/s ETA 1.72 h leaves 2186334 heavy 0
+t=484s done 567/8768 (6.467%) nodes 3.613e+07 mean 6.373e+04 EST 5.587e+08 rate 7.46e+04 n/s ETA 1.95 h leaves 2715442 heavy 0
+t=545s done 567/8768 (6.467%) nodes 3.613e+07 mean 6.373e+04 EST 5.587e+08 rate 6.63e+04 n/s ETA 2.19 h leaves 3187373 heavy 0
+t=605s done 610/8768 (6.957%) nodes 4.095e+07 mean 6.713e+04 EST 5.886e+08 rate 6.77e+04 n/s ETA 2.25 h leaves 3832097 heavy 0
+t=666s done 610/8768 (6.957%) nodes 4.095e+07 mean 6.713e+04 EST 5.886e+08 rate 6.15e+04 n/s ETA 2.47 h leaves 4333666 heavy 0
+t=726s done 610/8768 (6.957%) nodes 4.095e+07 mean 6.713e+04 EST 5.886e+08 rate 5.64e+04 n/s ETA 2.7 h leaves 4961118 heavy 0
+t=787s done 610/8768 (6.957%) nodes 4.095e+07 mean 6.713e+04 EST 5.886e+08 rate 5.2e+04 n/s ETA 2.92 h leaves 5544439 heavy 0
+t=847s done 616/8768 (7.026%) nodes 4.574e+07 mean 7.426e+04 EST 6.511e+08 rate 5.4e+04 n/s ETA 3.11 h leaves 6191132 heavy 0
+t=908s done 616/8768 (7.026%) nodes 4.574e+07 mean 7.426e+04 EST 6.511e+08 rate 5.04e+04 n/s ETA 3.34 h leaves 6931458 heavy 0
+t=968s done 623/8768 (7.105%) nodes 6.35e+07 mean 1.019e+05 EST 8.937e+08 rate 6.56e+04 n/s ETA 3.52 h leaves 7735828 heavy 0
+t=1029s done 630/8768 (7.185%) nodes 6.369e+07 mean 1.011e+05 EST 8.864e+08 rate 6.19e+04 n/s ETA 3.69 h leaves 8406982 heavy 0
+t=1089s done 630/8768 (7.185%) nodes 6.369e+07 mean 1.011e+05 EST 8.864e+08 rate 5.85e+04 n/s ETA 3.91 h leaves 9208637 heavy 0

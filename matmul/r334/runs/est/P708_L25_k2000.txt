@@ -1,0 +1,8 @@
+vsep: 416943 separable rows
+R 25 N 255 rows 416943 (avg incidences 29211) lookahead rows 11051 group 168
+PACKLP solves 64110 pivots 12948928 fails 0 fallbacks 0
+LP calls/kills by depth: d1 2000/352+0+s0 d2 1648/1435+0+s0 d3 213/192+0+s0 d4 21/20+0+s0 d5 1/1+0+s0  rounds 64110 fails 0 fixed 0
+estimate nodes 3.309e+04 +- 2.6e+04 leaves 0 (94.5s)
+depth hist: 0 352 1435 192 20 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+per-depth est: 1 6 92 9.6e+02 6.4e+03 2.6e+04 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+timeout 900 $B/lineenum9vr ips/ip_P${P}_L25.txt --estimate 2000 --threads 14   1246.82s user 3.45s system 1314% cpu 1:35.13 total
