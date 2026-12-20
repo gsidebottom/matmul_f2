@@ -173,6 +173,41 @@ have 258); for the point IPs at L = 26 (513 copies) apply `ipenum_wide12.patch` 
 - Class 658 at L = 24, the 40 jobs of his run above: the same leaves job for job (2 and 2, 6 and 6, none elsewhere),
   but up to 31 million nodes where his LP prunes the job at its root. On the class searches the LP is essential.
 
+## The completion search in Rust (csolve.rs, 2026-12-20)
+
+Greg (17:20): "Yes start here with step 1, the profile of his solver on the hard leaves and then the faithful Rust
+port". The leaves that the root step does not refute ("hard leaves") take almost all the leaf time: in the sample of
+100,000 leaves of class 658, the 22,499 hard leaves took 4,096 of about 4,100 CPU-seconds of his `tsolve334`.
+
+**The profile** (`sample`, 30 s, 1,125 hard leaves): 51% in his `candidates`, 41% in `Sys::solutions` (the lists of
+all b of a term, at every node and for every term, to find the term with the fewest candidate pairs), 4% in
+`computeInfo`.
+
+**csolve** is his search with the same tree: at every node the same branching term (the least count of candidate
+pairs, ties to the lowest term; at the root the terms whose coset occurs once, with his GL4 restriction), the same
+candidate rules and the same order of equal first factors. On a leaf without a completion the number of nodes does
+not depend on the order of the candidates, so equal node counts are a strict test. What changed:
+- the count of a term runs over the b of its system by a Gray code without lists; along it the combination of each
+  tight functional and the left-kernel products of each slack-1 functional change by one XOR; the count stops when
+  it exceeds the best count so far; the likely-small terms are counted first (the choice stays his);
+- the information of a functional (rank, bases, kernels) is computed again only for the functionals of the term
+  that the parent assigned (saved and restored), and its bases only when its slack is 0 or 1;
+- his rank check after each assignment is skipped: by his Lemma 6.1 it cannot fail on a pair that passes the
+  candidate rules, and it never failed on any node of the 1,125 leaves (`CSOLVE_CHECK=1` runs it);
+- the residual update is one 16-lane XOR for each functional.
+
+**Gates and speed:**
+- On the 1,125 hard leaves of the profile: every verdict and node count equal his; 7.7 s against 97.8 s (12.8x).
+- On all 22,499 hard leaves of the sample, the 5 that took 74 to 1,180 s included (30,005,948 nodes): every verdict
+  (UNSAT) and node count equal his; 265 CPU-seconds against 4,096 (15.4x), 33 s on 12 threads. The slowest leaf
+  takes 30 s against 1,180 s.
+- With `leafroot` first, the 100,000 leaves cost about 266 CPU-seconds instead of about 4,100: 2.7 ms a leaf
+  instead of 41. For class 658, with 20 to 100 million leaves, that is 15 to 75 CPU-hours of leaf work instead of
+  230 to 1,150.
+
+Build: `rustc --edition 2021 -O -C target-cpu=native csolve.rs -o csolve`; usage:
+`csolve TARGET INSTANCES [--threads T] [--timelimit S] [--maxnodes N]`, output lines as `tsolve334` writes them.
+
 ## References
 
 1. T. S. Tomar. "The rank of 4x4 matrix multiplication over F2 is at least 35." 2026.

@@ -15,6 +15,20 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE <3,3,4> COMPLETION SEARCH IN RUST: TOMAR'S TREE, 15 TIMES AS FAST ON THE HARD LEAVES
+  (2026-12-20, 17:20 to 18:20; matmul_f2 session)**: Greg (17:20): "Yes start here with step 1, the
+  profile of his solver on the hard leaves and then the faithful Rust port". The profile of his
+  tsolve334: 92% of its time counts candidate pairs (lists of all b of every term at every node).
+  matmul/r334/csolve.rs keeps his tree (the branching term, the candidate rules, the order of equal
+  first factors); its counts run by a Gray code with XOR updates and stop at his cap, the information
+  of a functional is computed again only when the last assignment changed it, and his after-step rank
+  check is skipped (Lemma 6.1; it never failed on any node of 1,125 leaves). GATE: on all 22,499 hard
+  leaves of the 100,000-leaf sample of class 658 (30,005,948 nodes, the 5 slow ones included) every
+  verdict and node count equal his; 265 CPU-seconds against 4,096 (15.4x); the slowest leaf 30 s
+  against 1,180 s. With leafroot first a leaf costs 2.7 ms instead of 41: the leaf work of class 658
+  drops to 15 to 75 CPU-hours. Greg (18:19): "yes commit the Rust solver and the README update to the
+  main branch and push them, and then start step 2 here": COMMITTED AND PUSHED.
+
 - **THE <3,3,4> PILOT: RANK >= 28 OVER F2 BY TOMAR'S ROUTE IS OUT OF REACH IN SEVEN DAYS ON THIS
   MACHINE (2026-12-20, 13:20 to 15:15; matmul_f2 session)**: Greg (13:20): "yes, download it and start
   the pilot" (Tomar's B334-search.zip, 0.5 MB, its checksum equal to the release's; kept outside the
