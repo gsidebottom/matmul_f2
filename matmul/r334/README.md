@@ -30,6 +30,9 @@ or another argument.
   `sample_planes.sh SECS THREADS`: the sample of the 40 plane raises. Both find his programs and inputs in
   `$B334` (default `~/projects/rank444-f2-search`, with `src/` unpacked and `bin/` built).
 - `ipenum_wide12.patch`: the change to `../r22/tomar_port_2026-12-08/classes/ipenum.rs` for 768 copies.
+- `csolve.rs`: the completion search; `exp/gen_sat.py`: leaves with a completion, for the soundness test of csolve.
+- `run_plane2.sh`, `run_plane3.sh`, `exp/keep_done_leaves.cc`, `lp/`: the faster plane search and its scripts (see
+  "A faster plane search" below).
 - `runs/est`: the estimates; `runs/ipenum`: the runs of ipenum (with the one leaf of point 707); `runs/raise`,
   `runs/planes`: the logs and job states of the plane searches; `runs/sample/summary.tsv`: the 40-plane sample;
   `runs/gate/leafroot_vs_tsolve334.txt`: the check of the leaf filter.
@@ -239,6 +242,89 @@ the time limit in both runs (these leaves are hard to complete: 396 with the rul
 matrices of GL4 and the stabilizers of every b). Without the option csolve is still his search: on the 1,125 leaves
 every verdict and node count equal his again. The rule was first tried in an experimental copy of csolve (not in the
 repository); with `--pairsym`, csolve gives the same verdicts and node counts as that copy on the 22,499 hard leaves.
+
+## A faster plane search (lp/, 2026-12-20 and 21)
+
+**Where the time goes.** A profile of his search (`lineenum9vr` built with masks of one word, `--inherit 1
+--lpadd 10`) during the raise of plane 658 on 12 threads: the LP solver (`PackLP::solve` of `packlp.h`) takes 67% of the time, the lookahead (`prep`) 14% and
+the separation of rows (`lpCustom`) 7%. On 10 jobs, 93% of the LP solves are the first round of a node, with about
+110 rows, 12 columns and 20 pivots.
+
+**The changes**, in `lp/lineenum9vrf.cc`, a modified copy of his `lineenum9vr.cc` (its header lists every change):
+1. `lp/packlp_fast.h` (`-DFASTLP`): his `PackLP` with the dictionary kept by columns, the ratio test in two passes (the
+   limit of every row without branches, then his scan, which skips blocks of 8 rows that it could not take), and no work
+   on columns with a zero in the pivot row. Each entry gets the same floating-point operations as in `packlp.h`: on
+   10,696 node LPs dumped from the search, every iteration count, objective, primal and dual equal his
+   (`lp/lpb/bench_lp`), and the solver is 1.8 times as fast.
+2. A lookahead without loads by row id (`-DNW=1`, IPs of at most 64 labels): the need of each active row from popcounts
+   of three masks (the labels taken at least once, twice, three times), and the weights of all rows in one pass. The
+   needs equal the counts that `add()` keeps at every node of 10 jobs (`-DCHECKNEED`).
+3. `INHTAU=0.5`: with `--inherit 1` a child takes from its parent's final LP only the rows whose slack is at most 0.5 at
+   the parent's optimum (his option takes all of them). The LPs fall from about 110 rows to 40.
+
+**Results** on 60 jobs of the raise of plane 658 at L = 24 (`lp/bench/jobs60.txt`, 2 threads, `lp/bench/run2.sh`).
+Every run has the 78,165 leaves of his program on these jobs:
+
+| Search | Nodes | CPU seconds | Speed-up |
+|---|---|---|---|
+| his `lineenum9vr`, the options of his table searches (`--inherit 0 --lpadd 50`) | 5.96 million | 359 | 1.0 |
+| his `lineenum9vr`, `--inherit 1 --lpadd 10` | 5,969,457 | 227 | 1.6 |
+| and `packlp_fast.h` | 5,969,457 | 137 | 2.6 |
+| and the lookahead of change 2 (`lineenum9vrf`) | 5,969,457 | 122 | 2.9 |
+| and `INHTAU=0.5` | 5,977,797 | 78 | 4.6 |
+
+Then the LP takes 55% of the time, the lookahead 20% and the separation 13%. Every LP prune is still certified by his
+exact integer check, so a change of the LP path changes the node count but not the leaves.
+
+**Tried and dropped**, each on the same jobs or on the dumped LPs:
+- Warm starts of the later rounds of a node (`--warmlp`: the separated rows go into the last dictionary, then a dual
+  simplex): 83 CPU-seconds against 79. A warm round needs about 38 dual pivots, as many as a cold solve, because the
+  added rows are the ones that the last point violates. The dual simplex needed Bland's rule after a run of degenerate
+  steps: without it 279 of 2,000 random LPs cycled (`lp/test_dual`), with it none of 20,000; with pivots of at least
+  1e-7 and a check of the result it gave no wrong optimum on the dumped LPs (`lp/lpb/test_warm`).
+- A dual simplex from x = u that stops at the prune bound: 26 to 90 pivots against 15 to 36 for the primal simplex from
+  x = 0 (`lp/lpb/test_dualstart`). Only 37% of the first-round LPs prune.
+- The counts by popcounts in the separation pass too: 87 CPU-seconds against 81.
+- The parent's LP gap as a sign that a child will not prune: at every node that the LP keeps, the LP value equals the
+  number of slots left (the LP is a test of feasibility), so the gap is always 0.
+
+**Stops and resumes.**
+- `DRAINFILE=f` or `DRAINAFTER=s` (environment of `lineenum9vrf`): once the file f exists, or after s seconds, no new
+  job starts; the started jobs finish and are recorded, and the run ends with `DRAINED` (exit code 4).
+  `lp/bench/drain_test.sh`: the 60 jobs stopped after 15 s and resumed give his 78,165 leaves, none twice, and every
+  job is recorded once.
+- `exp/keep_done_leaves.cc FRONTIER STATE LEAVES OUT`: keeps the leaves of the jobs that the state file records as done
+  (a leaf line starts with the three elements of its job) and checks the count of each job against the state file. A
+  search that is stopped hard runs its started jobs again when it resumes, so without this filter their leaves would
+  appear twice.
+- The state file names a job by its index in the list of depth-3 nodes, and the options can change that list: with
+  `INHTAU=0.5` plane 658 has 8,765 jobs, without it 8,768. A resume must use the options of the run that wrote the
+  state file.
+- `run_plane3.sh C L ENUM THREADS`: `run_plane2.sh` with `lp/lineenum9vrf`, `INHTAU=0.5` and `--inherit 1 --lpadd 10`;
+  `touch STOP` in the run's folder stops the search cleanly, and the time limit `SECS` does the same. A run again
+  resumes: it refuses a job list other than the recorded one (`frontier3.txt`), then filters the leaves.
+- `run_plane2.sh C L ENUM THREADS`: his search and our leaf tools (`leafroot --raw`, then `csolve --pairsym`);
+  `ENUMBIN` and `LPOPTS` choose another search binary and other LP options.
+- `leafroot --raw SEEDED_TSV CLASS QS_FILE LEAVES THREADS OUT` reads the leaves as his search writes them, in batches
+  (the same survivors as `leafq.py` and then `leafroot`, byte for byte, on the 100,000 leaves of the sample), and
+  `csolve` reads its input in batches (the same output).
+
+**The raise of plane 658** (`runs/raise2/c658_L24`, not in the repository) has run since 2026-12-20 20:47 with
+`--inherit 1 --lpadd 10`. At 22:22 its search binary was changed to one with `packlp_fast.h`; the work of the jobs that
+had started was lost, and their leaves were removed with `keep_done_leaves`. Its size estimate grew from 5 x 10^9 nodes
+(at 23% of the jobs) to 1.5 x 10^10 (at 76%): the jobs are heavy-tailed, and the long jobs finish last. On 2026-12-21
+at 07:00 it had 6,676 of its 8,768 jobs done and 887 million leaves (73 GB).
+
+**The point searches after the plane raises** (`lp/bench_pt`): his search on 30 random jobs of the point IPs at L = 26
+with the planes one higher (`ip334 --assume 3`): point 707 has 1,631 jobs, and the 30 took 150 CPU-seconds with 35
+leaves (about 2.3 CPU-hours for all); point 708 has 1,368 jobs, and the 30 took 227 CPU-seconds with no leaf (about 2.9
+CPU-hours). Heavy tails could make these ten times larger.
+
+**Building and the benchmark.** `lp/build.sh` builds `lp/lineenum9vrf` and the tests (Apple clang, Homebrew's HiGHS).
+`lp/bench/run2.sh NAME BINARY THREADS "OPTIONS"` (with `INHTAU` in the environment) needs `ip.txt` and `frontier3.txt`
+in `runs/raise/c658_L24` (not in the repository: `run_plane.sh 658 24 vr 12` writes the IP, and
+`DUMPFRONTIER=frontier3.txt DUMPONLY=1` with the options of `lp/bench/run.sh` writes the job list), and the leaves of
+his program on the same jobs (`lp/bench/run.sh his HIS_LINEENUM9VR 2` writes them to `lp/bench/lv_his.txt`).
 
 ## References
 

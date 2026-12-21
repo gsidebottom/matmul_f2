@@ -1,7 +1,7 @@
 matmul_f2
 
-This repository contains material derived from two works of Tejasvi Singh
-Tomar, both under the Apache License 2.0:
+This repository contains material derived from three works of Tejasvi
+Singh Tomar, under the Apache License 2.0 (programs) and CC-BY-4.0 (data):
 
   Programs, data and Lean formalization for the rank of 3x3 matrix
   multiplication over F2.
@@ -11,8 +11,14 @@ Tomar, both under the Apache License 2.0:
   F2 is 23.
   https://github.com/tejasvi/rank333-f2-kernel   (DOI 10.5281/zenodo.23304899)
 
-The paper: Tejasvi Singh Tomar, "The rank of 3x3 matrix multiplication
-over F2 is 23", 2026, arXiv:2610.11823.
+  Programs, data and Lean proof for the rank of 4x4 matrix
+  multiplication over F2 (version 1.1, with B334-search.zip, the search
+  programs of the bound R(<3,3,4>) >= 27).
+  https://github.com/tejasvi/rank444-f2   (DOI 10.5281/zenodo.23761132)
+
+The papers: Tejasvi Singh Tomar, "The rank of 3x3 matrix multiplication
+over F2 is 23", 2026, arXiv:2610.11823; and "The rank of 4x4 matrix
+multiplication over F2 is at least 35", 2026, doi:10.5281/zenodo.23749576.
 
 Derived material, all under matmul/r22/tomar_port_2026-12-08/:
 
@@ -56,9 +62,34 @@ Derived material, all under matmul/r22/tomar_port_2026-12-08/:
       positive controls (data/checks/controls).  The control files are
       read from a clone of his first repository; they are not copied.
 
+Derived material under matmul/r334/ (from the third work, B334-search.zip):
+
+  lp/lineenum9vrf.cc, lp/packlp_w.h
+      modified copies of his enum/lineenum9vr.cc and enum/packlp.h (the
+      Apache License 2.0); the header of each says what changed.
+
+  lp/packlp_fast.h
+      his packlp.h rewritten for speed: the same pivots and the same
+      floating-point operations on every entry, the dictionary by columns.
+
+  ip334.rs, leafq.py, leafroot.rs, csolve.rs, exp/gen_sat.py
+      programs written after his IP writers (ip/mkip334.py, ip/mkcand.py),
+      his leaf question writer (leaves/mkcompS9.cc) and his completion search
+      (leaves/tsolve334.cc): the same formats, rules and search tree.
+
+  run_plane.sh, run_plane2.sh, run_plane3.sh, sample_planes.sh
+      scripts that run his programs (from a separate copy of his archive)
+      with the options of his table searches; the lists RL and PL in them
+      are his raised line and plane classes.
+
+  runs/ and lp/bench/, lp/bench_pt/
+      logs, counts and job lists of searches on IPs made from his table
+      inputs/seeded334.tsv (CC-BY-4.0).
+
 The files under shim/ and enum/shim/ are stand-ins for system and vendor
 headers (AVX-512 intrinsics as plain loops, a stub of the HiGHS C API).
 They were written for this repository and hold none of his code.
 
-No source file of his repositories is copied here.  To build his programs,
-clone his repositories and follow the READMEs.
+Except for the three files under matmul/r334/lp/ named above, no source
+file of his repositories is copied here.  To build his programs, clone his
+repositories and follow the READMEs.

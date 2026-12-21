@@ -15,6 +15,19 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> THE PLANE SEARCH 4.6 TIMES AS FAST, SAME LEAVES (2026-12-21, on Greg's "Yes, commit and push the speed work
+  (the lp folder's sources and tests, the two raise scripts, the leaf filter and a README section)").** The LP solver,
+  not the lookahead, takes most of the time of his plane search (67%; lookahead 14%). In matmul/r334/lp:
+  `lineenum9vrf.cc`, a modified copy of his `lineenum9vr.cc` (Apache-2.0, header lists the changes), with
+  `packlp_fast.h` (his `PackLP` by columns: the same pivots and results on 10,696 dumped node LPs, 1.8x), a lookahead by
+  popcounts, and `INHTAU=0.5` (a child inherits only the rows of slack <= 0.5 at its parent's optimum). On 60 jobs of
+  plane 658: 359 CPU-seconds with the options of his table searches, 227 with his `--inherit 1 --lpadd 10`, 78 with all
+  changes; 78,165 leaves in every run, equal to his. Dropped: warm starts between rounds (slower), a dual simplex from
+  the upper bounds (more pivots), popcounts in the separation (slower). A clean stop (`DRAINFILE`, `DRAINAFTER`),
+  `exp/keep_done_leaves.cc` (the leaves of finished jobs, checked against the state file), `run_plane3.sh` (the fast
+  build, the clean stop, a resume only with the recorded job list), `run_plane2.sh`, `leafroot --raw` and csolve in
+  batches. NOTICE names his third work and the derived files. The raise of plane 658 is still running (1.5e10 nodes
+  estimated, 887 million leaves at 76% of the jobs); its result comes later.
 - **<3,3,4> COMPLETION, STEP 2: THE SYMMETRY OF THE PAIRS (b, c) UNDER GL4 CUTS THE HARD LEAVES 63
   TIMES (2026-12-20, 18:20 to 19:45; matmul_f2 session)**: the trees of the hard leaves are shallow and
   wide (depth at most 2 on the 1,125-leaf profile set), and most root pairs keep a GL4 stabilizer of 4

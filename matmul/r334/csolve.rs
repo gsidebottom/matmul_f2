@@ -424,35 +424,49 @@ fn main() {
     if pos.len() != 2 { eprintln!("usage: csolve TARGET INSTANCES [--threads T] [--timelimit S] [--maxnodes N] [--pairsym]"); std::process::exit(2); }
     let cl = setup(&std::fs::read_to_string(&pos[0]).unwrap());
     eprintln!("target: XLT {}, GL4 symmetry {}", cl.xlt, if cl.usesym { "on" } else { "off" });
-    let text = std::fs::read_to_string(&pos[1]).unwrap();
-    let lines: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
-    let next = AtomicUsize::new(0);
-    let out: Vec<std::sync::Mutex<String>> = (0..lines.len()).map(|_| std::sync::Mutex::new(String::new())).collect();
-    std::thread::scope(|sc| {
-        for _ in 0..th.max(1) {
-            sc.spawn(|| loop {
-                let k = next.fetch_add(1, Ordering::Relaxed); if k >= lines.len() { break; }
-                let ln = lines[k];
-                let body = match ln.find(':') { Some(p) => &ln[p + 1..], None => ln };
-                let v: Vec<usize> = body.split_whitespace().map(|x| x.parse().unwrap()).collect();
-                let mut s = Solver::new(&cl, &v, maxnodes, tlim, pairsym);
-                let pre = s.pre();
-                if pre { s.dfs(0); }
-                let dt = s.t0.elapsed().as_secs_f64();
-                let res = if s.found { "SAT" } else if s.aborted { "ABORT" } else { "UNSAT" };
-                let mut line = format!("{} {}| nodes {} time {:.4}s{}", res, ln, s.nodes, dt, if pre { "" } else { " (hyperplane fail)" });
-                if s.found {
-                    let mut ok = true; let tt = &cl.tx;
-                    // verify: for every functional X, T(X) = sum over the terms with X(a) = 1 of b c^T
-                    for x in 1..(1usize << 9) { let mut m = [0u16; 16]; for l in 0..s.r { if (v[l] & x).count_ones() & 1 == 1 { for y in 0..NB { if (s.bb[l] >> y) & 1 == 1 { m[y] ^= s.cc[l]; } } } } if m[..NB] != tt[x][..NB] { ok = false; } }
-                    line.push_str(&format!(" | verified {} | B", ok as u8)); for l in 0..s.r { line.push_str(&format!(" {}", s.bb[l])); }
-                    line.push_str(" C"); for l in 0..s.r { line.push_str(&format!(" {}", s.cc[l])); }
-                }
-                *out[k].lock().unwrap() = line;
-            });
+    // the leaves stream through in batches; the results are written in the order of the input
+    use std::io::BufRead;
+    let mut rd = std::io::BufReader::with_capacity(1 << 22, std::fs::File::open(&pos[1]).unwrap());
+    let mut w = std::io::BufWriter::with_capacity(1 << 22, std::io::stdout().lock());
+    let batch = 1usize << 16;
+    loop {
+        let mut lines: Vec<String> = Vec::with_capacity(batch);
+        let mut ln = String::new();
+        while lines.len() < batch {
+            ln.clear();
+            if rd.read_line(&mut ln).unwrap() == 0 { break; }
+            let s = ln.trim_end();
+            if !s.trim().is_empty() { lines.push(s.to_string()); }
         }
-    });
+        if lines.is_empty() { break; }
+        let next = AtomicUsize::new(0);
+        let out: Vec<std::sync::Mutex<String>> = (0..lines.len()).map(|_| std::sync::Mutex::new(String::new())).collect();
+        std::thread::scope(|sc| {
+            for _ in 0..th.max(1) {
+                sc.spawn(|| loop {
+                    let k = next.fetch_add(1, Ordering::Relaxed); if k >= lines.len() { break; }
+                    let ln = lines[k].as_str();
+                    let body = match ln.find(':') { Some(p) => &ln[p + 1..], None => ln };
+                    let v: Vec<usize> = body.split_whitespace().map(|x| x.parse().unwrap()).collect();
+                    let mut s = Solver::new(&cl, &v, maxnodes, tlim, pairsym);
+                    let pre = s.pre();
+                    if pre { s.dfs(0); }
+                    let dt = s.t0.elapsed().as_secs_f64();
+                    let res = if s.found { "SAT" } else if s.aborted { "ABORT" } else { "UNSAT" };
+                    let mut line = format!("{} {}| nodes {} time {:.4}s{}", res, ln, s.nodes, dt, if pre { "" } else { " (hyperplane fail)" });
+                    if s.found {
+                        let mut ok = true; let tt = &cl.tx;
+                        // verify: for every functional X, T(X) = sum over the terms with X(a) = 1 of b c^T
+                        for x in 1..(1usize << 9) { let mut m = [0u16; 16]; for l in 0..s.r { if (v[l] & x).count_ones() & 1 == 1 { for y in 0..NB { if (s.bb[l] >> y) & 1 == 1 { m[y] ^= s.cc[l]; } } } } if m[..NB] != tt[x][..NB] { ok = false; } }
+                        line.push_str(&format!(" | verified {} | B", ok as u8)); for l in 0..s.r { line.push_str(&format!(" {}", s.bb[l])); }
+                        line.push_str(" C"); for l in 0..s.r { line.push_str(&format!(" {}", s.cc[l])); }
+                    }
+                    *out[k].lock().unwrap() = line;
+                });
+            }
+        });
+        for o in out.iter() { writeln!(w, "{}", o.lock().unwrap()).unwrap(); }
+    }
+    w.flush().unwrap();
     eprintln!("check_after failed {} times", CHECK_FAILS.load(Ordering::Relaxed));
-    let mut w = std::io::BufWriter::new(std::io::stdout().lock());
-    for o in out.iter() { writeln!(w, "{}", o.lock().unwrap()).unwrap(); }
 }

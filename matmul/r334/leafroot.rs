@@ -234,14 +234,42 @@ fn root(cl: &Class, a: &[usize]) -> u8 {
     if best < 0 || bc == 0 { 1 } else { 2 }
 }
 
+// the quotient map of leafq.py for a class of seeded334.tsv: reduce by the class's reduced echelon basis, then keep
+// the non-pivot bits in order
+fn quotient_map(seeded: &str, class: usize) -> Vec<usize> {
+    let txt = std::fs::read_to_string(seeded).unwrap();
+    let mut lines = txt.lines();
+    let hdr: Vec<&str> = lines.next().unwrap().split('\t').collect();
+    let (ci, cb) = (hdr.iter().position(|h| *h == "idx").unwrap(), hdr.iter().position(|h| *h == "basis").unwrap());
+    let row = lines.map(|l| l.split('\t').collect::<Vec<&str>>()).find(|f| f[ci].parse::<usize>().unwrap() == class).expect("no such class");
+    let sb: Vec<usize> = row[cb].split(',').filter(|x| !x.is_empty()).map(|x| x.parse().unwrap()).collect();
+    let mut basis: Vec<(usize, usize)> = vec![];
+    for &v0 in sb.iter() {
+        let mut v = v0;
+        for &(p, b) in basis.iter() { if (v >> p) & 1 == 1 { v ^= b; } }
+        if v != 0 {
+            let p = (usize::BITS - 1 - v.leading_zeros()) as usize;
+            basis = basis.iter().map(|&(pp, bb)| (pp, if (bb >> p) & 1 == 1 { bb ^ v } else { bb })).collect();
+            basis.push((p, v));
+        }
+    }
+    let comp: Vec<usize> = (0..9).filter(|x| !basis.iter().any(|&(p, _)| p == *x)).collect();
+    (0..512usize).map(|mut a| {
+        for &(p, b) in basis.iter() { if (a >> p) & 1 == 1 { a ^= b; } }
+        comp.iter().enumerate().fold(0usize, |s, (i, &x)| if (a >> x) & 1 == 1 { s | (1 << i) } else { s })
+    }).collect()
+}
+
 fn main() {
-    let a: Vec<String> = std::env::args().collect();
-    if a.len() != 5 { eprintln!("usage: leafroot TARGET INSTANCES THREADS OUT_SURVIVORS"); std::process::exit(2); }
+    let mut a: Vec<String> = std::env::args().collect();
+    // --raw SEEDED CLASS: the leaves are lines of 9-bit labels, as Tomar's search writes them (converted as leafq.py does)
+    let mut raw: Option<(String, usize)> = None;
+    if let Some(i) = a.iter().position(|x| x == "--raw") { raw = Some((a[i + 1].clone(), a[i + 2].parse().unwrap())); a.drain(i..i + 3); }
+    if a.len() != 5 { eprintln!("usage: leafroot [--raw SEEDED_TSV CLASS] TARGET LEAVES THREADS OUT_SURVIVORS"); std::process::exit(2); }
     let t0 = std::time::Instant::now();
     let cl = setup(&std::fs::read_to_string(&a[1]).unwrap());
     eprintln!("target: XLT {}, GL4 symmetry {}; setup {:.2}s", cl.xlt, if cl.usesym { "on" } else { "off" }, t0.elapsed().as_secs_f64());
-    let text = std::fs::read_to_string(&a[2]).unwrap();
-    let lines: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
+    let lq: Option<Vec<usize>> = raw.as_ref().map(|(s, c)| quotient_map(s, *c));
     let th: usize = a[3].parse().unwrap();
     let check = std::env::var("LEAFROOT_CHECK").is_ok();
     // the functionals X < XL with X(v) = 1, for every coset v and every XL
@@ -249,27 +277,56 @@ fn main() {
         (0..512usize).map(|v| (1..xl).filter(|&x| (v & x).count_ones() & 1 == 1).collect()).collect() }).collect();
     let xs_cache = &xs_cache;
     let t1 = std::time::Instant::now();
-    let chunk = (lines.len() + th - 1) / th.max(1);
-    let results: Vec<Vec<u8>> = std::thread::scope(|sc| {
-        let hs: Vec<_> = lines.chunks(chunk.max(1)).map(|part| { let cl = &cl; sc.spawn(move || {
-            part.iter().map(|ln| {
-                let body = match ln.find(':') { Some(p) => &ln[p + 1..], None => ln };
-                let v: Vec<usize> = body.split_whitespace().map(|x| x.parse().unwrap()).collect();
-                let or_a = v.iter().fold(0usize, |s, &x| s | x);
-                let mut xl = cl.xlt; while xl < 512 && (or_a >> xl.trailing_zeros()) != 0 { xl <<= 1; }
-                let xs_of = &xs_cache[xl.trailing_zeros() as usize];
-                let f = root_fast(cl, &v, xs_of);
-                if check { let s = root(cl, &v); assert_eq!(f, s, "root_fast and root differ on {}", ln); }
-                f
-            }).collect::<Vec<u8>>() }) }).collect();
-        hs.into_iter().map(|h| h.join().unwrap()).collect()
-    });
-    let res: Vec<u8> = results.into_iter().flatten().collect();
-    let mut out = std::io::BufWriter::new(std::fs::File::create(&a[4]).unwrap());
-    let mut n = [0usize; 3];
-    for (ln, &r) in lines.iter().zip(res.iter()) { n[r as usize] += 1; if r == 2 { writeln!(out, "{}", ln).unwrap(); } }
+    // the leaves are read and judged in batches, so that a file of any size streams through
+    use std::io::BufRead;
+    let mut rd = std::io::BufReader::with_capacity(1 << 22, std::fs::File::open(&a[2]).unwrap());
+    let mut out = std::io::BufWriter::with_capacity(1 << 22, std::fs::File::create(&a[4]).unwrap());
+    let mut n = [0usize; 3]; let mut total = 0usize;
+    let batch = 1usize << 20;
+    loop {
+        // a batch: (instance line, coset coordinates)
+        let mut items: Vec<(String, Vec<usize>)> = Vec::with_capacity(batch);
+        let mut ln = String::new();
+        while items.len() < batch {
+            ln.clear();
+            if rd.read_line(&mut ln).unwrap() == 0 { break; }
+            let s = ln.trim();
+            if s.is_empty() { continue; }
+            match &lq {
+                Some(q) => {
+                    let mut v: Vec<usize> = s.split(|c: char| c == ' ' || c == ',').filter(|x| !x.is_empty()).map(|x| x.parse().unwrap()).collect();
+                    v.sort_unstable();
+                    let cs: Vec<usize> = v.iter().map(|&x| q[x]).collect();
+                    let k = total + items.len() + 1;
+                    let line = format!("leaf{}: {}", k, cs.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(" "));
+                    items.push((line, cs));
+                }
+                None => {
+                    let body = match s.find(':') { Some(p) => &s[p + 1..], None => s };
+                    let v: Vec<usize> = body.split_whitespace().map(|x| x.parse().unwrap()).collect();
+                    items.push((s.to_string(), v));
+                }
+            }
+        }
+        if items.is_empty() { break; }
+        let chunk = (items.len() + th - 1) / th.max(1);
+        let res: Vec<u8> = std::thread::scope(|sc| {
+            let hs: Vec<_> = items.chunks(chunk.max(1)).map(|part| { let cl = &cl; sc.spawn(move || {
+                part.iter().map(|(ln, v)| {
+                    let or_a = v.iter().fold(0usize, |s, &x| s | x);
+                    let mut xl = cl.xlt; while xl < 512 && (or_a >> xl.trailing_zeros()) != 0 { xl <<= 1; }
+                    let xs_of = &xs_cache[xl.trailing_zeros() as usize];
+                    let f = root_fast(cl, v, xs_of);
+                    if check { let s = root(cl, v); assert_eq!(f, s, "root_fast and root differ on {}", ln); }
+                    f
+                }).collect::<Vec<u8>>() }) }).collect();
+            hs.into_iter().flat_map(|h| h.join().unwrap()).collect()
+        });
+        for ((ln, _), &r) in items.iter().zip(res.iter()) { n[r as usize] += 1; if r == 2 { writeln!(out, "{}", ln).unwrap(); } }
+        total += items.len();
+    }
     out.flush().unwrap();
     let dt = t1.elapsed().as_secs_f64();
     println!("leaves {}: hyperplane fail {}, refuted at the root {}, passed on {}; {:.2}s on {} threads ({:.1} us a leaf per thread)",
-             lines.len(), n[0], n[1], n[2], dt, th, dt * th as f64 / lines.len().max(1) as f64 * 1e6);
+             total, n[0], n[1], n[2], dt, th, dt * th as f64 / total.max(1) as f64 * 1e6);
 }
