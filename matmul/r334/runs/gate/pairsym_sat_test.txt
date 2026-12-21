@@ -1,0 +1,19 @@
+# csolve with and without the symmetry of the pairs on leaves that have a completion (2026-12-20): exp/gen_sat.py, 200
+# leaves for each class (the schoolbook moved into S, random flips, each checked), --timelimit 60, 12 threads.
+# A run may stop a leaf at the time limit (ABORT); it must never refute one (UNSAT).
+c595 pairsym off:   65 ABORT  135 SAT  verified: 135 / not verified: 0; nodes 913477406, time 4269.1 s
+c595 pairsym on:   59 ABORT  141 SAT  verified: 141 / not verified: 0; nodes 835787614, time 4032.0 s
+c605 pairsym off:   43 ABORT  157 SAT  verified: 157 / not verified: 0; nodes 446956760, time 2749.7 s
+c605 pairsym on:   41 ABORT  159 SAT  verified: 159 / not verified: 0; nodes 376398327, time 2579.4 s
+c690 pairsym off:  122 ABORT   78 SAT  verified: 78 / not verified: 0; nodes 829518841, time 7761.9 s
+c690 pairsym on:  104 ABORT   96 SAT  verified: 96 / not verified: 0; nodes 717518221, time 6853.0 s
+c610 pairsym off:   98 ABORT  102 SAT  verified: 102 / not verified: 0; nodes 840985962, time 6230.3 s
+c610 pairsym on:   98 ABORT  102 SAT  verified: 102 / not verified: 0; nodes 817077942, time 6253.4 s
+c706 pairsym off:  101 ABORT   99 SAT  verified: 99 / not verified: 0; nodes 344916624, time 6218.5 s
+c706 pairsym on:   94 ABORT  106 SAT  verified: 106 / not verified: 0; nodes 289998683, time 5784.4 s
+class 595: refuted in either run 0; completed without the rule but not with it 0; completed only with it 6
+class 605: refuted in either run 0; completed without the rule but not with it 0; completed only with it 2
+class 690: refuted in either run 0; completed without the rule but not with it 0; completed only with it 18
+class 610: refuted in either run 0; completed without the rule but not with it 0; completed only with it 0
+class 706: refuted in either run 0; completed without the rule but not with it 0; completed only with it 7
+all: refuted 0, lost 0

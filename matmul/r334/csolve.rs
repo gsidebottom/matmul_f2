@@ -14,7 +14,9 @@
 // not build lists, stops as soon as the count exceeds the best count so far (his cap), and the terms are counted with
 // the likely-small ones first (the choice is the same: the least count, ties to the lowest term).
 //
-// usage: csolve TARGET INSTANCES [--threads T] [--timelimit S] [--maxnodes N]
+// --pairsym: also the symmetry of the pairs (b, c) under GL4 beyond his root rule (a smaller tree; not his).
+//
+// usage: csolve TARGET INSTANCES [--threads T] [--timelimit S] [--maxnodes N] [--pairsym]
 //   TARGET: lines "x y z" (T mod S); INSTANCES: lines "tag: v1 .. vR" (as leafq.py writes).  Output lines as tsolve334:
 //   "UNSAT|SAT|ABORT <line>| nodes N time Ts", in the order of the input.
 // build: rustc --edition 2021 -O -C target-cpu=native csolve.rs -o csolve
@@ -103,7 +105,18 @@ impl Sys {
     }
 }
 
-struct Class { tx: Vec<[u16; 16]>, txt: Vec<[u16; 16]>, rank: Vec<u32>, xlt: usize, orbit_min: Vec<bool>, usesym: bool }
+struct Class { tx: Vec<[u16; 16]>, txt: Vec<[u16; 16]>, rank: Vec<u32>, xlt: usize, orbit_min: Vec<bool>, usesym: bool,
+               gl4: Vec<[u16; 4]>, gl4i: Vec<[u16; 4]>,   // S and the rows e of S^-1 (his Gauss-Jordan), for (b, c) -> (b S, S^-1 c)
+               stab_b: Vec<Vec<u32>> }                   // per b: the S with b S = b
+
+impl Class {
+    #[inline] fn act_b(&self, g: usize, b: u16) -> u16 { mul_b(b, &self.gl4[g]) }
+    #[inline] fn act_c(&self, g: usize, c: u16) -> u16 {
+        let e = &self.gl4i[g]; let mut r = 0u16;
+        for rr in 0..4 { let mut o = 0u16; for k in 0..4 { if (e[rr] >> k) & 1 == 1 { o ^= (c >> (3 * k)) & 7; } } r |= o << (3 * rr); }
+        r
+    }
+}
 
 fn mul_b(b: u16, s: &[u16; 4]) -> u16 {
     let mut r = 0u16;
@@ -129,6 +142,18 @@ fn setup(target: &str) -> Class {
     for a in 1u16..16 { for b in 1u16..16 { for c in 1u16..16 { for d in 1u16..16 { if rank_rows(&[a, b, c, d]) == 4 { gl4.push([a, b, c, d]); } } } } }
     assert_eq!(gl4.len(), 20160);
     let orbit_min: Vec<bool> = (0u16..4096).map(|b| gl4.iter().all(|s| mul_b(b, s) >= b)).collect();
+    let mut gl4i: Vec<[u16; 4]> = Vec::with_capacity(gl4.len());
+    for s in gl4.iter() {
+        let (mut a, mut e) = (*s, [1u16, 2, 4, 8]);
+        for col in 0..4 {
+            let pv = (col..4).find(|&r| (a[r] >> col) & 1 == 1).unwrap();
+            a.swap(col, pv); e.swap(col, pv);
+            for r in 0..4 { if r != col && (a[r] >> col) & 1 == 1 { a[r] ^= a[col]; e[r] ^= e[col]; } }
+        }
+        gl4i.push(e);
+    }
+    let mut stab_b: Vec<Vec<u32>> = vec![Vec::new(); 4096];
+    for (g, s) in gl4.iter().enumerate() { for b in 0u16..4096 { if mul_b(b, s) == b { stab_b[b as usize].push(g as u32); } } }
     let mut inv = true;
     'outer: for s in gl4.iter() {
         let (mut a, mut e) = (*s, [1u16, 2, 4, 8]);
@@ -145,7 +170,7 @@ fn setup(target: &str) -> Class {
             for y in 0..NB { for z in 0..NC { if img[y][z] != tt[x][y][z] { inv = false; break 'outer; } } }
         }
     }
-    Class { tx, txt, rank, xlt: 1usize << (mx + 1), orbit_min, usesym: inv }
+    Class { tx, txt, rank, xlt: 1usize << (mx + 1), orbit_min, usesym: inv, gl4, gl4i, stab_b }
 }
 
 struct Solver<'a> {
@@ -155,11 +180,12 @@ struct Solver<'a> {
     assigned: u32, bb: [u16; MAXR], cc: [u16; MAXR],
     nodes: u64, maxnodes: u64, aborted: bool, found: bool, t0: std::time::Instant, tlim: f64,
     check: bool,                         // CSOLVE_CHECK: also run his after-step rank check (it never fails: Lemma 6.1)
+    pairsym: bool,                       // --pairsym: the symmetry of the pairs (b, c) under GL4 beyond his root rule
     bl: Vec<u16>, cl_buf: Vec<u16>,
 }
 
 impl<'a> Solver<'a> {
-    fn new(cl: &'a Class, a: &[usize], maxnodes: u64, tlim: f64) -> Solver<'a> {
+    fn new(cl: &'a Class, a: &[usize], maxnodes: u64, tlim: f64, pairsym: bool) -> Solver<'a> {
         let r = a.len(); assert!(r <= MAXR);
         let or_a = a.iter().fold(0usize, |s, &x| s | x);
         let mut xl = cl.xlt; while xl < 512 && (or_a >> xl.trailing_zeros()) != 0 { xl <<= 1; }
@@ -172,7 +198,7 @@ impl<'a> Solver<'a> {
         for l in 0..r { for &x in xs[l].iter() { u[x] += 1; } }
         let res = cl.tx[..xl].to_vec(); let rest = cl.txt[..xl].to_vec();
         Solver { cl, r, a: aa, xl, grp, gsz, xs, res, rest, u, inf: vec![Info::default(); xl], assigned: 0, bb: [0; MAXR], cc: [0; MAXR],
-                 nodes: 0, maxnodes, aborted: false, found: false, t0: std::time::Instant::now(), tlim, check: std::env::var("CSOLVE_CHECK").is_ok(),
+                 nodes: 0, maxnodes, aborted: false, found: false, t0: std::time::Instant::now(), tlim, check: std::env::var("CSOLVE_CHECK").is_ok(), pairsym,
                  bl: Vec::with_capacity(4096), cl_buf: Vec::with_capacity(4096) }
     }
 
@@ -265,6 +291,14 @@ impl<'a> Solver<'a> {
 
     fn dfs(&mut self, depth: usize) { self.dfs_from(depth, usize::MAX); }
 
+    // a group of equal cosets with assigned and unassigned members
+    fn mixed_group(&self) -> bool {
+        (0..self.r).any(|g| self.grp[g] == g && self.gsz[g] > 1 && {
+            let mut na = 0; let mut n = 0;
+            for t in 0..self.r { if self.grp[t] == g { n += 1; if (self.assigned >> t) & 1 == 1 { na += 1; } } }
+            na > 0 && na < n })
+    }
+
     #[inline] fn update_info(&mut self, x: usize) {
         if self.u[x] == 0 { self.inf[x].rk = 0; return; }
         let rk = rank_rows(&self.res[x][..NB]);
@@ -330,6 +364,26 @@ impl<'a> Solver<'a> {
         let l = best as usize;
         let mut cand: Vec<(u16, u16)> = Vec::new();
         self.list(l, sym_now, &mut cand);
+        // --pairsym: keep a pair only when it is the smallest of its orbit (key b * 4096 + c) under H, the elements of
+        // GL4 that fix every assigned pair; only for a branching term whose coset occurs once, and when no group of
+        // equal cosets is partly assigned (so his ordering of equal first factors and this rule do not interfere)
+        if self.pairsym && self.cl.usesym && self.gsz[self.grp[l]] == 1 && !self.mixed_group() {
+            let cl = self.cl;
+            match (0..self.r).find(|&t| (self.assigned >> t) & 1 == 1) {
+                None => {
+                    // the root: b is already the smallest of its GL4 orbit, so only the stabilizer of b can lower the pair
+                    cand.retain(|&(b, c)| cl.stab_b[b as usize].iter().all(|&g| cl.act_c(g as usize, c) >= c));
+                }
+                Some(t0) => {
+                    let h: Vec<usize> = cl.stab_b[self.bb[t0] as usize].iter().map(|&g| g as usize).filter(|&g| {
+                        (0..self.r).all(|t| (self.assigned >> t) & 1 == 0 || (cl.act_b(g, self.bb[t]) == self.bb[t] && cl.act_c(g, self.cc[t]) == self.cc[t])) }).collect();
+                    if h.len() > 1 {
+                        cand.retain(|&(b, c)| { let key = ((b as u32) << 12) | c as u32;
+                            h.iter().all(|&g| ((cl.act_b(g, b) as u32) << 12 | cl.act_c(g, c) as u32) >= key) });
+                    }
+                }
+            }
+        }
         self.assigned |= 1 << l;
         for &(b, c) in cand.iter() {
             if self.gsz[self.grp[l]] > 1 {
@@ -355,18 +409,19 @@ impl<'a> Solver<'a> {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let mut pos: Vec<String> = vec![]; let mut th = 1usize; let mut tlim = 1e30f64; let mut maxnodes = u64::MAX;
+    let mut pos: Vec<String> = vec![]; let mut th = 1usize; let mut tlim = 1e30f64; let mut maxnodes = u64::MAX; let mut pairsym = false;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
             "--threads" => { i += 1; th = args[i].parse().unwrap(); }
             "--timelimit" => { i += 1; tlim = args[i].parse().unwrap(); }
             "--maxnodes" => { i += 1; maxnodes = args[i].parse().unwrap(); }
+            "--pairsym" => { pairsym = true; }
             _ => pos.push(args[i].clone()),
         }
         i += 1;
     }
-    if pos.len() != 2 { eprintln!("usage: csolve TARGET INSTANCES [--threads T] [--timelimit S] [--maxnodes N]"); std::process::exit(2); }
+    if pos.len() != 2 { eprintln!("usage: csolve TARGET INSTANCES [--threads T] [--timelimit S] [--maxnodes N] [--pairsym]"); std::process::exit(2); }
     let cl = setup(&std::fs::read_to_string(&pos[0]).unwrap());
     eprintln!("target: XLT {}, GL4 symmetry {}", cl.xlt, if cl.usesym { "on" } else { "off" });
     let text = std::fs::read_to_string(&pos[1]).unwrap();
@@ -380,7 +435,7 @@ fn main() {
                 let ln = lines[k];
                 let body = match ln.find(':') { Some(p) => &ln[p + 1..], None => ln };
                 let v: Vec<usize> = body.split_whitespace().map(|x| x.parse().unwrap()).collect();
-                let mut s = Solver::new(&cl, &v, maxnodes, tlim);
+                let mut s = Solver::new(&cl, &v, maxnodes, tlim, pairsym);
                 let pre = s.pre();
                 if pre { s.dfs(0); }
                 let dt = s.t0.elapsed().as_secs_f64();

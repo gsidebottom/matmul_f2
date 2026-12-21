@@ -15,6 +15,20 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> COMPLETION, STEP 2: THE SYMMETRY OF THE PAIRS (b, c) UNDER GL4 CUTS THE HARD LEAVES 63
+  TIMES (2026-12-20, 18:20 to 19:45; matmul_f2 session)**: the trees of the hard leaves are shallow and
+  wide (depth at most 2 on the 1,125-leaf profile set), and most root pairs keep a GL4 stabilizer of 4
+  to 31 elements, which his search uses only for b at the root. csolve --pairsym keeps a candidate pair
+  of the branching term only when it is the smallest of its orbit under the elements of GL4 that fix
+  every assigned pair (only for a term whose coset occurs once, with no group of equal cosets partly
+  assigned). On the 22,499 hard leaves of class 658: all refuted, 478,624 nodes instead of 30,005,948,
+  14 CPU-seconds instead of 265 (his: 4,096); with leafroot first 0.15 ms a leaf instead of his 41.
+  SOUNDNESS TEST (exp/gen_sat.py: 1,000 leaves with a completion from the schoolbook algorithm moved
+  into five classes and scrambled by flips, each checked): no leaf refuted in either mode, none lost,
+  33 more completed with the rule within 60 s. Without the option csolve is still his search node for
+  node. Greg (20:09): "yes commit step 2 ... to the main branch and push it, then start the full raise
+  of plane 658 and the linear-program work": COMMITTED AND PUSHED.
+
 - **THE <3,3,4> COMPLETION SEARCH IN RUST: TOMAR'S TREE, 15 TIMES AS FAST ON THE HARD LEAVES
   (2026-12-20, 17:20 to 18:20; matmul_f2 session)**: Greg (17:20): "Yes start here with step 1, the
   profile of his solver on the hard leaves and then the faithful Rust port". The profile of his

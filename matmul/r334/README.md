@@ -208,6 +208,38 @@ not depend on the order of the candidates, so equal node counts are a strict tes
 Build: `rustc --edition 2021 -O -C target-cpu=native csolve.rs -o csolve`; usage:
 `csolve TARGET INSTANCES [--threads T] [--timelimit S] [--maxnodes N]`, output lines as `tsolve334` writes them.
 
+## Step 2: the symmetry of the pairs (csolve.rs --pairsym, 2026-12-20)
+
+Greg (18:19): "... and then start step 2 here". The trees of the hard leaves are shallow and wide: on the 1,125
+leaves of the profile every node has depth 0, 1 or 2 (1,125 roots, 469,731 nodes at depth 1, 694,764 at depth 2).
+Most of the candidate pairs (b, c) at the root keep a large stabilizer in GL4 (the symmetry (b, c) -> (b S, S^-1 c)
+fixes T mod S for every S in GL4): 4 to 31 elements for most. His search uses this symmetry only for b at the root.
+
+**The rule** (`CSOLVE_PAIRSYM=1`): the candidates of the branching term are kept only when the pair (b, c) is the
+smallest of its orbit (by the key b * 4096 + c) under H, the elements of GL4 that fix every assigned pair. At the root
+H is GL4, and b is already the smallest of its orbit, so only the stabilizer of b can lower the pair. The rule is
+applied only when the coset of the branching term occurs once in the leaf and no group of equal cosets is partly
+assigned: then his ordering of equal first factors and the rule do not interfere (a solution moved by an element of H
+keeps the assigned pairs, and the unassigned groups can be sorted again). The branching term is his.
+
+**Results** on hard leaves of class 658 (every leaf without a completion):
+- the 1,125 leaves of the profile: 21,910 nodes instead of 1,165,620 (53x), 0.6 s instead of 7.6 s;
+- all 22,499 hard leaves of the sample: all refuted, 478,624 nodes instead of 30,005,948 (63x), 14 CPU-seconds instead
+  of 265 (and 4,096 for his solver); the slowest leaf in 0.32 s instead of 30 s (his: 1,180 s).
+With `leafroot` first, the 100,000 leaves of the sample cost about 15 CPU-seconds: 0.15 ms a leaf instead of 41 ms.
+
+**The soundness test** (`exp/gen_sat.py`, `runs/gate/pairsym_sat_test.txt`): leaves that have a completion, from the
+schoolbook algorithm moved by the element of G0 that puts the most of its first factors into a class, then scrambled
+by random flips; each is checked against T mod S. 200 leaves for each of the classes 595 and 605 (24 terms), 690 (28),
+610 and 706 (32), with a time limit of 60 s a leaf. No run refuted any of the 1,000 leaves. Every leaf completed
+without the rule was completed with it too (571 leaves), and 33 more were completed only with it; the others reached
+the time limit in both runs (these leaves are hard to complete: 396 with the rule, 429 without).
+
+**In csolve:** the rule is the option `--pairsym` of `csolve.rs` (the group action is computed from the 20,160
+matrices of GL4 and the stabilizers of every b). Without the option csolve is still his search: on the 1,125 leaves
+every verdict and node count equal his again. The rule was first tried in an experimental copy of csolve (not in the
+repository); with `--pairsym`, csolve gives the same verdicts and node counts as that copy on the 22,499 hard leaves.
+
 ## References
 
 1. T. S. Tomar. "The rank of 4x4 matrix multiplication over F2 is at least 35." 2026.
