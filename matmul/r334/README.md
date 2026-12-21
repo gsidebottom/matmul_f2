@@ -36,8 +36,12 @@ or another argument.
 - `runs/est`: the estimates; `runs/ipenum`: the runs of ipenum (with the one leaf of point 707); `runs/raise`,
   `runs/planes`: the logs and job states of the plane searches; `runs/sample/summary.tsv`: the 40-plane sample;
   `runs/gate/leafroot_vs_tsolve334.txt`: the check of the leaf filter.
+- `exp/flipub.rs`, `exp/check_ub.py`, `exp/ub_classes.py`, `exp/prefix_root.rs`, `lp/bench/kill_test.sh`: the tools of
+  2026-12-21 (upper bounds, their check, the experiment with the root step, hard stops; see the last section).
+  `runs/ub`: the upper bounds of the 40 planes with their decompositions, and of all classes;
+  `runs/est/whatif_planes.txt`: the point searches with sets of planes raised.
 - Not in the repository (they can be made again): the IP files (30 MB each for the points), the leaves (9.2 million
-  of class 658 alone) and the binaries.
+  of class 658 alone in the pilot, more than 1.8 billion in its full raise) and the binaries.
 
 ## Inputs
 
@@ -401,8 +405,123 @@ The search was stopped and resumed at 08:35 with the build of the perturbation r
 second, against 27,000 before. `run_plane3.sh` now takes the jobs from the list of the first run (`--frontierfile
 frontier3.txt`), so a resume has the same jobs whatever the options are.
 
+## Plane 658 in full, exact planes, and the planes that the point searches need (2026-12-21)
+
+**The size of plane 658.** On 2026-12-21 at 15:10 the raise of plane 658 (L = 24, `runs/raise2/c658_L24`) had finished
+8,766 of its 8,768 jobs: 3.06e10 nodes and 1,524,571,641 leaves, in 474,227 thread-seconds (132 CPU-hours, over the
+three builds of the search that the run used). The two jobs left, with the labels (1,2,3) and (2,3,4), had written
+about 320 million leaves more. The earlier estimates of this search (4.5e8 nodes, then 8.9e8, 5e9 and 1.5e10) were
+means over the finished jobs, and the largest jobs finish last:
+- the median job has 1 node, the mean job 3.5 million;
+- 10 jobs hold 53% of the nodes of the finished jobs, 45 jobs hold 89%, and 236 jobs hold 99.5%;
+- the 20 jobs with three distinct labels among the six smallest (1 to 6) hold 70% of the nodes and 83% of the leaves
+  (18 of them were finished, with up to 2.6e9 nodes and 193 million leaves a job).
+
+Random dives do not see these jobs either: 300,000 dives of his estimator into this search all end by depth 9. With
+`--donate 12` idle threads take parts of a running job only when no job of the list is left to start; until then a
+large job has one thread.
+
+**The lock of the leaf file (`LEAFBUF`).** His search writes each leaf at once, under a lock and with a flush, which
+is the safest way. In a sample of the running raise (12 threads in jobs with many leaves) the threads waited for this
+lock 23% of their time. `lp/lineenum9vrf.cc` now keeps the leaves of a thread in a buffer of that thread. It writes
+the buffer under the lock when it holds `LEAFBUF` bytes (default 65536; 0 is his way) and at the end of every job and
+of every donated piece, before the job's state line. So the leaf file has all leaves of every job that the state file
+records, also after a hard stop. Checks (`lp/bench/leafbuf_tests.txt`):
+- The 60 benchmark jobs: his 78,165 leaves on 2 threads (2,879,311 nodes, 26.0 thread-seconds, as before the
+  change), on 6 threads with work sharing, with `LEAFBUF=0` and with `LEAFBUF=100`; a clean stop and resume: his
+  leaves, none twice.
+- The 14 jobs with many leaves on 4 threads with work sharing: 4,515,614 leaves, each job with the count that the
+  raise recorded, and the same lines as sorted lists.
+- `lp/bench/kill_test.sh`: the search killed (`kill -9`) after 5 s and 9 s (2 threads) and 3 s (6 threads) on the 60
+  jobs and after 150 s on the 14 jobs. Each time `exp/keep_done_leaves` finds every leaf of every recorded job
+  (34,980, 54,976, 52,596 and 2,323,162 leaves of 18, 38, 38 and 6 jobs), and the file ends with a whole line.
+
+The gain on 12 threads is not measured yet: the raise of plane 658 runs with the build before this change.
+
+**The root step inside the search does not help (`exp/prefix_root.rs`).** The root step of the completion search
+(`leafroot`) refutes 74% of the leaves of plane 658. Could it refute a node of the profile search, so that its leaves
+are never made? For a node with d placed terms the test replaces the number of terms in the kernel of a functional
+by its upper bound (the placed terms in the kernel and all open slots). On 509,389 leaves spread over the leaf file
+(`runs/gate/prefix_root_c658.txt`) the smallest depth at which this test refutes all leaves below a node is 24 for
+292,992 leaves (the leaf itself), 23 for 81,708, 22 for 1,931 and 21 for 12. So the test would remove 0.4% of the
+leaves two levels early and none of the search. On the same sample `leafroot` passes on 134,385 leaves (26.4%), and
+`csolve --pairsym` refutes all of them in 73.5 CPU-seconds (0.55 ms a hard leaf, 0.155 ms a leaf with the root step).
+
+**Raising smaller classes first helps little.** In a sample of 169,797 leaves every leaf has a tight row (a superspace
+that holds as many terms as its cap allows) of dimension 7 and of dimension 8, 99.95% have one of dimension 6, 75.8%
+one of dimension 5 and 13.2% one of dimension 4. If the 40 classes of dimension 6 with a bound below their upper
+bound (next paragraph) were one higher, 29% of the leaves would remain; with the 160 such classes of dimension 5
+one higher, 45%; with both, 21%. So a ladder from the smaller classes, each step a search of its own, would cut the
+leaves of a plane 3 to 5 times at best.
+
+**T mod U is four copies, and an upper bound for every class (`exp/ub_classes.py`).** For a functional X on the
+first factors (a 3x3 matrix), the slice of <3,3,4> is the transpose of X tensor the 4x4 unit matrix. So T mod U is
+the tensor of the matrix space U^perp (the 3x3 matrices that vanish on U) tensor the 4x4 unit matrix: four copies of
+one small tensor with the first factor shared. If U^perp lies in a space spanned by m matrices of rank one, then
+rank(T mod U) <= 4m. `runs/ub/ub_classes.tsv` has the least m for each of the 710 classes (class, dimension, bound of
+his table with his raises, 4m):
+- no bound of his table exceeds 4m (a check of the table);
+- the bound equals 4m, so the rank is known exactly, for the 3 classes of dimension 8, 16 of the 17 of dimension 7, 55
+  of the 95 of dimension 6, 79 of the 239 of dimension 5, 18 of the 239 of dimension 4 and 3 of the 95 planes (663, 666
+  and 670, at 24);
+- 4m is not the rank in general. For class 20 (dimension 7) U^perp is spanned by the unit matrix and a matrix with the
+  irreducible characteristic polynomial x^3 + x^2 + 1; one copy has rank 5, so 4m = 20, but his bound is 18 and
+  `runs/ub/ub_c20_r18.txt` is a decomposition with 18 terms. Over F2 the rank of copies is not additive.
+
+**Upper bounds by a walk in the flip graph (`exp/flipub.rs`).** The walk of Kauers and Moosbauer [2] starts from the
+schoolbook decomposition with its first factors taken mod U and applies flips, reductions and, when it is stuck, a
+step that adds a term. Each new best decomposition is multiplied out and compared with T mod U before it is reported,
+and `exp/check_ub.py` checks the files again against the target of `leafq.py` (`runs/ub/check.txt`). For the 40 planes
+(`runs/ub/planes_ub.txt`; 12 s on 2 threads and 40 s on 4 threads a plane):
+
+| Best decomposition | Planes |
+|---|---|
+| 24 terms | 618, 663, 666, 670 (bound 24); 632, 636 (bound 23) |
+| 25 terms | 613, 619, 665 |
+| 26 terms | 658 (also after 10 minutes on 4 threads) and 20 more |
+| 27 terms | 10 planes |
+
+- **Classes 618, 663, 666 and 670 have rank exactly 24 and cannot be raised.** For 618 and 663 the completion search
+  agrees: `leafroot` passes the profile of the 24 first factors on, and `csolve` finds a completion, with and without
+  `--pairsym`.
+- Classes 632 and 636 can rise from 23 to 24 and no further; classes 613, 619 and 665 can rise to 25 and no further.
+- For plane 658 the best decomposition has 26 terms, so nothing known speaks against its raise to 25.
+
+**Which planes the point searches need** (`runs/est/whatif_planes.txt`). The point searches at L = 26 with the bounds
+of a set of planes one higher (not proved), by 2,000 dives of his estimator. The counts near the root show the
+trend; the totals of such dives are not reliable (see "Sizing").
+
+| Planes one higher | 707: nodes at depth 5 | 708: nodes at depth 5 |
+|---|---|---|
+| all 40 | 120,000 | 110,000 |
+| 37: without 663, 666 and 670 | 89,000 | 120,000 |
+| the 29 of the 37 with most rows in the two point IPs | 140,000 | 190,000 |
+| the 23 with most rows | no result in 900 s | 230,000 |
+| the 17 with most rows | 410,000 | 280,000 |
+| the 12 with most rows | no result in 900 s | 410,000 |
+| only 663, 666 and 670 | 13,000,000 | 8,900,000 |
+| none | 17,000,000 | 15,000,000 |
+
+The planes that cannot be raised are not needed, and about 17 raises give most of the effect. The 17, by rows: 677,
+683, 679, 672, 658, 659, 682, 680, 673, 660, 668, 619, 657, 687, 686, 678 and 685.
+How large the point searches are in full is still not known: his point searches at L = 25 have 1.5 and 12.8 million
+nodes, and samples by dives do not size such trees.
+
+**The cost of a plane like 658 and of the route.** The search of plane 658 has more than 3e10 nodes and more than 1.8
+billion leaves. With the present build (7.85 microseconds a node on the 14 jobs with many leaves) such a search costs about 70 to
+100 CPU-hours, and the leaf checks cost about 0.155 ms a leaf, 80 CPU-hours: 150 to 180 CPU-hours a plane, 13 to 15
+hours on the 12 threads of this machine. Then 17 planes like it take 9 to 11 days and 36 planes about 3 weeks, before the point searches. The
+other planes may be smaller or larger than 658: their one-minute samples differ by a factor of 19 in leaves.
+
+**Open.** The verdict on plane 658 (its leaf checks follow the search). Estimates of the other planes that count the
+large jobs (a sample from deeper levels of each job, checked on plane 658). The leaf checks at the time of the search,
+so that only the leaves that pass the root step are kept (the leaf file of plane 658 has more than 150 GB). The leaf
+checks on the GPU. A choice of the planes by their effect on the point searches, not by their rows.
+
 ## References
 
 1. T. S. Tomar. "The rank of 4x4 matrix multiplication over F2 is at least 35." 2026.
    [hexagonmath.org/2611.00372v2](https://hexagonmath.org/2611.00372v2); programs and Lean proof:
    [github.com/tejasvi/rank444-f2](https://github.com/tejasvi/rank444-f2), doi:10.5281/zenodo.23761132.
+2. M. Kauers and J. Moosbauer. "Flip graphs for matrix multiplication." ISSAC 2023.
+   [arXiv:2212.01175](https://arxiv.org/abs/2212.01175).

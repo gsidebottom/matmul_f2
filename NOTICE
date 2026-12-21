@@ -82,6 +82,15 @@ Derived material under matmul/r334/ (from the third work, B334-search.zip):
       his leaf question writer (leaves/mkcompS9.cc) and his completion search
       (leaves/tsolve334.cc): the same formats, rules and search tree.
 
+  exp/prefix_root.rs, exp/check_ub.py
+      programs written after the same rules and formats (the root step of
+      his completion search, the target of his leaf questions).
+
+  exp/flipub.rs, exp/ub_classes.py
+      upper bounds for the classes of his table inputs/seeded334.tsv,
+      written for this repository; the walk of flipub.rs is the flip graph
+      of M. Kauers and J. Moosbauer (arXiv:2212.01175).
+
   run_plane.sh, run_plane2.sh, run_plane3.sh, sample_planes.sh
       scripts that run his programs (from a separate copy of his archive)
       with the options of his table searches; the lists RL and PL in them

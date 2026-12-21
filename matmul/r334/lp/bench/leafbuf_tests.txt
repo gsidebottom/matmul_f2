@@ -1,0 +1,33 @@
+# The checks of the leaf buffer per thread (LEAFBUF) of lp/lineenum9vrf.cc, 2026-12-21 15:13 to 15:21, on the M4 Pro
+# while the raise of plane 658 ran on 12 threads: the output of
+#   OLDB=<the leaf lines of the 14 jobs from the search of 2026-12-20> bash bench/leafbuf_tests.sh ./lineenum9vrf
+# with the binary of lp/build.sh.  "his" = the leaves of his lineenum9vr on the 60 jobs (bench/lv_his.txt).
+== 60 jobs, 2 threads
+lb           jobs 60, nodes   2879311, leaves  78165 (the same as his: True), thread-seconds    26.0, user	0m25.961s
+== 60 jobs, 6 threads, work sharing
+lbd          jobs 60, nodes   2880431, leaves  78165 (the same as his: True), thread-seconds    25.7, user	0m26.764s
+== 60 jobs, 2 threads, LEAFBUF=0 (each leaf written at once, as in his search)
+lbz          jobs 60, nodes   2879311, leaves  78165 (the same as his: True), thread-seconds    28.2, user	0m26.386s
+== 60 jobs, 2 threads, LEAFBUF=100 (a write after every leaf or two)
+lbs          jobs 60, nodes   2879311, leaves  78165 (the same as his: True), thread-seconds    26.4, user	0m26.210s
+== clean stop and resume
+first run: exit 4, DRAINED: stopped cleanly (bench/drain.stop) with 43 jobs not started (resume with the same --state and --out), jobs recorded       17, leaves so far    34582
+second run: exit 0, resumed 17 done DONE frontier run leaves 43583 heavy 0 
+leaves 78165 (his 78165), distinct 78165, equal to his: True; jobs recorded 60, distinct 60
+== 14 jobs with many leaves, 4 threads, work sharing
+lbB        jobs 14 of 14, leaves 4515614 (recorded by the raise 4515614; jobs with another count 0; lines in the file 4515614, twice 0), nodes 127378578 (raise 228657826), thread-seconds 1002.0 (raise 4695.7), real	4m24.967s
+leaf lines of the 14 jobs: 4515614, equal to the lines of the search without the buffer as sorted lists: True
+== hard stops (kill -9)
+60 jobs, 2 threads: killed after 5 s: state lines 18, leaf lines 37114, last byte \n
+kept 34980 leaves of 18 finished jobs, dropped 2134 of unfinished jobs, bad lines 0, jobs with another count 0
+   finished jobs 18, their leaves by the state file 34980, lines kept 34980, equal: True; counts equal to the complete run: True
+60 jobs, 2 threads: killed after 9 s: state lines 38, leaf lines 57782, last byte \n
+kept 54976 leaves of 38 finished jobs, dropped 2806 of unfinished jobs, bad lines 0, jobs with another count 0
+   finished jobs 38, their leaves by the state file 54976, lines kept 54976, equal: True; counts equal to the complete run: True
+60 jobs, 6 threads: killed after 3 s: state lines 38, leaf lines 56255, last byte \n
+kept 52596 leaves of 38 finished jobs, dropped 3659 of unfinished jobs, bad lines 0, jobs with another count 0
+   finished jobs 38, their leaves by the state file 52596, lines kept 52596, equal: True; counts equal to the complete run: True
+14 leaf-rich jobs, 4 threads: killed after 150 s: state lines 6, leaf lines 2817954, last byte \n
+kept 2323162 leaves of 6 finished jobs, dropped 494792 of unfinished jobs, bad lines 0, jobs with another count 0
+   finished jobs 6, their leaves by the state file 2323162, lines kept 2323162, equal: True; counts equal to the complete run: True
+== done

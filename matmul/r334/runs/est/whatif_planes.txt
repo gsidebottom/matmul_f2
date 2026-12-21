@@ -1,0 +1,31 @@
+# What-if point searches at L = 26 with the bounds of some plane classes one higher (not proved, for sizing only).
+# IPs: ip334 SEEDED_TSV TABLE_V2_TSV POINT 26 OUT --assume-classes LIST (2026-12-21).
+# Estimates: Tomar's lineenum9vr with --lp 1 25 --sepmode 1 --inherit 0 --lpadd 50 --sibk 4 --estimate 2000 --threads 4
+# --seed 1 (2,000 random dives; the totals are not reliable, see "Sizing" in the README; the counts at depths 3 to 5,
+# which many dives pass, show the trend).  A run had 900 s; "no result" = not finished in that time.
+# Sets of planes:
+#   all40   the 40 plane classes of runs/ub/planes_ub.txt
+#   pl37    the 40 without 663, 666 and 670 (rank exactly 24)
+#   topK    the K planes of pl37 with most rows in the two point IPs (rows707 + rows708), in this order:
+#           677 683 679 672 658 659 682 680 673 660 668 619 657 687 686 678 685 | 684 681 669 675 662 665 | 618 674 661
+#           655 667 654 | 615 613 636 632 664 671 656 610     (the bars end the sets of 17, 23 and 29 planes; class
+#           618, also of rank exactly 24, is in top29 only)
+#   pl3     only 663, 666 and 670
+#   none    no plane raised (300 dives, from "Sizing")
+# point set    estimated nodes at depth 3, 4, 5, 6      total estimate of the dives
+707 all40   1.7e+03  1.5e+04  1.2e+05  1.1e+05      6.213e+05 +- 3.8e+05
+708 all40   1.2e+03  7.3e+03  1.1e+05  9.2e+05      1.041e+06 +- 9.7e+05
+707 pl37    1.8e+03  1.4e+04  8.9e+04  9.4e+04      5.407e+05 +- 3.8e+05
+708 pl37    1.2e+03  7.8e+03  1.2e+05  9.2e+05      1.049e+06 +- 9.7e+05
+707 top29   2.1e+03    2e+04  1.4e+05  3.8e+04      2.353e+05 +- 8.8e+04
+708 top29   1.5e+03  1.5e+04  1.9e+05    4e+06      4.168e+06 +- 3.7e+06
+707 top23  no result
+708 top23   1.8e+03  2.2e+04  2.3e+05  2.9e+06      3.126e+06 +- 2.9e+06
+707 top17   3.9e+03  4.1e+04  4.1e+05  5.1e+06      6.01e+06 +- 3.4e+06
+708 top17   2.3e+03  2.4e+04  2.8e+05     0.81      3.056e+05 +- 1.6e+05
+707 top12  no result
+708 top12   3.1e+03  4.2e+04  4.1e+05    3e+06      3.497e+06 +- 2.4e+06
+707 pl3     1.6e+04  5.7e+05  1.3e+07  3.7e+08      2.17e+11 +- 1.4e+11
+708 pl3       1e+04  4.1e+05  8.9e+06  2.8e+08      4.081e+11 +- 3.9e+11
+707 none    1.6e+04  7.1e+05  1.7e+07
+708 none    1.0e+04  4.8e+05  1.5e+07

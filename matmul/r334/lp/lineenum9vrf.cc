@@ -30,6 +30,11 @@
 //  Runs
 //  - DRAINFILE=f, DRAINAFTER=s (environment): a clean stop; once f exists (or after s seconds) no new job starts, the
 //    started jobs and their donated pieces finish and are recorded, and the run ends with "DRAINED" (exit code 4).
+//  - LEAFBUF=n (environment, default 65536): a thread keeps its leaves in a buffer and writes whole lines in blocks of
+//    n bytes, and at the end of every job and of every donated piece, before the job's state line is written.  A stopped
+//    run can so lack leaves only of jobs that have no state line.  LEAFBUF=0 writes each leaf at once, as his search
+//    does (the safest way; with 12 threads on the leaf-rich jobs of plane 658 the threads waited 23% of their time for
+//    the lock of the leaf file).  The lines of the leaf file come in another order; the set of lines is the same.
 //  - The counters of the new parts are kept by thread and added up at the end.
 //  Kept for measurements
 //  - --warmlp: after the first round of a node's cold LP, the separated rows are added to the last dictionary and a dual
@@ -122,6 +127,7 @@ static double WXI=getenv("WXI")?atof(getenv("WXI")):0; static std::atomic<long l
 static bool WARMX=getenv("WARMX")&&atoi(getenv("WARMX"))>0; static double WTAU=getenv("WTAU")?atof(getenv("WTAU")):0.5;
 static std::atomic<long long> wCalls{0}, wKills{0}, wKept{0}, wFallback{0}, wPivots{0}, wFreeBad{0};
 static int SKIPX=getenv("SKIPX")?atoi(getenv("SKIPX")):0; static std::atomic<long long> skLazy{0}, skLazyOk{0}, skTests{0}, skW{0}, skOwn{0}, skRing{0}, skSib{0}, skLP{0}, skLPok{0};
+static long long LEAFBUF=getenv("LEAFBUF")?atoll(getenv("LEAFBUF")):65536;   // lineenum9vrf: bytes of leaves a thread keeps before it writes them (0: each leaf at once)
 static const char* DRAINF=getenv("DRAINFILE"); static std::atomic<long long> drainedAt{-1}; static double DRAINSECS=getenv("DRAINAFTER")?atof(getenv("DRAINAFTER")):0;
 static bool WARMLP=false; static double INHTAU=getenv("INHTAU")?atof(getenv("INHTAU")):-1;
 #ifdef LPDUMP
@@ -702,7 +708,14 @@ struct State {
     for(size_t r=0;r<rows.size();r++) if(c[r]>rows[r].cap){ ok=false; if(capv[r]<255) tracked=false; }
     int m[256]={0}; for(int i=0;i<d;i++) m[seq[i]]++; for(int l=0;l<N;l++) if(m[l]>ub[l]) tracked=false; if(d!=R) tracked=false; return ok&&tracked; }
   void emit(){ bool tr; bool ok=verifyLeaf(tr); if(!tr){ fprintf(stderr,"LEAF VERIFY FAILED\n"); exit(7); } if(!ok) return; nleaf++; leaves++;
-    std::lock_guard<std::mutex> lk(outmu); if(OUT){ for(int i=0;i<d;i++) fprintf(OUT,"%d%c",vecs[seq[i]],i+1==d?'\n':' '); fflush(OUT); } }
+    if(!OUT) return;
+    if(LEAFBUF<=0){ std::lock_guard<std::mutex> lk(outmu); for(int i=0;i<d;i++) fprintf(OUT,"%d%c",vecs[seq[i]],i+1==d?'\n':' '); fflush(OUT); return; }
+    // lineenum9vrf: the leaf goes to a buffer of this thread; whole lines reach the file in blocks (flushOut)
+    size_t o=ob.size(); ob.resize(o+12*(size_t)d); char* p=&ob[o];
+    for(int i=0;i<d;i++){ unsigned v=(unsigned)vecs[seq[i]]; char tb[12]; int n=0; do{ tb[n++]=(char)('0'+v%10); v/=10; }while(v); while(n) *p++=tb[--n]; *p++=(i+1==d)?'\n':' '; }
+    ob.resize((size_t)(p-ob.data())); if((long long)ob.size()>=LEAFBUF) flushOut(); }
+  std::string ob;
+  void flushOut(){ if(ob.empty()) return; { std::lock_guard<std::mutex> lk(outmu); if(OUT){ fwrite(ob.data(),1,ob.size(),OUT); fflush(OUT); } } ob.clear(); }
   void dfs(int pos){
     if(aborted) return; if(visited>=budgetEnd){ aborted=true; return; }
     visited++; depthCnt[d]++; xval[d]=false;
@@ -860,7 +873,7 @@ int main(int argc,char** argv){
       for(auto& P:G){ std::vector<int> im; for(int l:ls) im.push_back(P[l]); std::sort(im.begin(),im.end()); if(best.empty()||im<best) best=im; }
       pre.insert(std::vector<int>(best.begin(),best.begin()+PREFD)); }
     OUT=fopen(outp,"a"); long long tn=0, tl=0; int k=0; auto t0=std::chrono::steady_clock::now();
-    for(const auto& job:pre){ State s; for(size_t i=0;i<job.size();i++){ if(i>0) s.prep(job[i-1]); s.add(job[i]); } s.dfs(job.back());
+    for(const auto& job:pre){ State s; for(size_t i=0;i<job.size();i++){ if(i>0) s.prep(job[i-1]); s.add(job[i]); } s.dfs(job.back()); s.flushOut();
       fprintf(stderr,"prefix %d nodes %lld leaves %lld\n",k++,s.visited,s.leaves); tn+=s.visited; tl+=s.leaves; }
     double el=std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();
     fprintf(stderr,"PREFIXES %zu nodes %lld leaves %lld time %.1fs\n",pre.size(),tn,tl,el); lpReport(); if(OUT) fclose(OUT); return 0; }
@@ -875,7 +888,7 @@ int main(int argc,char** argv){
     double el=std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();
     printf("estimate nodes %.4g +- %.2g leaves %.4g (%.1fs)\ndepth hist:",mean,sd,sL/K,el); for(int d=0;d<=R;d++) printf(" %lld",dh[d]); printf("\nper-depth est:"); for(int d=0;d<=R;d++) printf(" %.2g",pdep[d]/K); printf("\n"); lpReport(); return 0; }
   OUT=fopen(outp,"a");
-  if(FRONTIER_D<0 && !ROOTSF && !FRONTF){ State s; s.cert=(CERTP!=nullptr); auto t0=std::chrono::steady_clock::now(); s.cbegin('T',nullptr,0,255); s.dfs(0); s.cend(TOPF,s.visited); if(TOPF) fclose(TOPF);
+  if(FRONTIER_D<0 && !ROOTSF && !FRONTF){ State s; s.cert=(CERTP!=nullptr); auto t0=std::chrono::steady_clock::now(); s.cbegin('T',nullptr,0,255); s.dfs(0); s.flushOut(); s.cend(TOPF,s.visited); if(TOPF) fclose(TOPF);
     double el=std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();
     fprintf(stderr,"DONE nodes %lld leaves %lld time %.1fs\n",s.visited,(long long)nleaf,el); for(int d=0;d<=R;d++) fprintf(stderr," %lld",s.depthCnt[d]); fprintf(stderr,"\n"); lpReport(); return 0; }
   auto t0=std::chrono::steady_clock::now();
@@ -891,10 +904,10 @@ int main(int argc,char** argv){
       if(CERTP){ // prefix replay without LP fixing (self-contained block); each label must be allowed where it is added
         for(size_t i=0;i<root.size();i++){ if(i>0) s.prep(root[i-1]); if(!TST(s.allowed,root[i])){ fprintf(stderr,"root %s: label %zu not allowed\n",line.c_str(),i); return 2; } s.add(root[i]); }
         FRONTIER_D=(int)root.size()+REL; s.cert=true; s.cbegin('T',root.data(),(int)root.size(),FRONTIER_D); long long v0=s.visited;
-        collecting=true; s.dfs(root.back()); collecting=false; s.cend(TOPF,s.visited-v0); continue; }
+        collecting=true; s.dfs(root.back()); s.flushOut(); collecting=false; s.cend(TOPF,s.visited-v0); continue; }
       std::string why=s.walk(root);
       if(!why.empty()){ if(why.find("LP")!=std::string::npos){ npr++; continue; } fprintf(stderr,"root %s rejected on replay: %s\n",line.c_str(),why.c_str()); return 2; }
-      FRONTIER_D=(int)root.size()+REL; collecting=true; s.dfs(root.back()); collecting=false; }
+      FRONTIER_D=(int)root.size()+REL; collecting=true; s.dfs(root.back()); s.flushOut(); collecting=false; }
     fprintf(stderr,"roots %lld (LP-pruned on replay %lld): frontier %zu nodes (%d below each root), leaves above %lld\n",nr,npr,frontier.size(),REL,(long long)nleaf); }
   else if(ROOTS){ // jobs = the depth-FRONTIER_D frontier of the subtree of the node with the given label prefix (vec values)
     std::map<int,int> lab; for(int l=0;l<N;l++) lab[vecs[l]]=l; std::vector<int> root; { std::stringstream ss(ROOTS); std::string t; while(std::getline(ss,t,',')) root.push_back(lab.at(std::stoi(t))); }
@@ -905,19 +918,19 @@ int main(int argc,char** argv){
     if(!why.empty()){ if(why.find("LP")!=std::string::npos){ fprintf(stderr,"root pruned on replay (%s): subtree has no solution\nDONE frontier run leaves 0\n",why.c_str()); return 0; }
       fprintf(stderr,"root rejected on replay: %s\n",why.c_str()); return 2; }
     s.cert=(CERTP!=nullptr); s.cbegin('T',root.data(),(int)root.size(),FRONTIER_D); long long v0=s.visited;
-    collecting=true; s.dfs(root.back()); collecting=false; s.cend(TOPF,s.visited-v0);
+    collecting=true; s.dfs(root.back()); s.flushOut(); collecting=false; s.cend(TOPF,s.visited-v0);
     fprintf(stderr,"root %s: frontier depth %d: %zu nodes, leaves above %lld\n",ROOTS,FRONTIER_D,frontier.size(),(long long)nleaf); }
   else if(SUBD>0){ // jobs = the depth-FRONTIER_D frontier of the subtree of node #SUBIX of the depth-SUBD frontier
     if(FRONTIER_D<=SUBD){ fprintf(stderr,"--subroot needs --frontier deeper than %d\n",SUBD); return 2; }
-    int D1=FRONTIER_D; FRONTIER_D=SUBD; { State s; collecting=true; s.dfs(0); collecting=false; }
+    int D1=FRONTIER_D; FRONTIER_D=SUBD; { State s; collecting=true; s.dfs(0); s.flushOut(); collecting=false; }
     if(SUBIX<0 || SUBIX>=(long long)frontier.size()){ fprintf(stderr,"bad subroot index %lld of %zu\n",SUBIX,frontier.size()); return 2; }
     std::vector<int> root=frontier[SUBIX]; size_t nsub=frontier.size(); frontier.clear(); FRONTIER_D=D1; long long l0=nleaf;
     { State s; for(size_t i=0;i<root.size();i++){ if(i>0) s.prep(root[i-1]); s.add(root[i]); }
       s.cert=(CERTP!=nullptr); s.cbegin('T',root.data(),(int)root.size(),FRONTIER_D); long long v0=s.visited;
-      collecting=true; s.dfs(root.back()); collecting=false; s.cend(TOPF,s.visited-v0); }
+      collecting=true; s.dfs(root.back()); s.flushOut(); collecting=false; s.cend(TOPF,s.visited-v0); }
     fprintf(stderr,"subroot %lld of %zu at depth %d (labels",SUBIX,nsub,SUBD); for(int l:root) fprintf(stderr," %d",vecs[l]);
     fprintf(stderr,"): frontier depth %d: %zu nodes, leaves above %lld\n",FRONTIER_D,frontier.size(),(long long)nleaf-l0); }
-  else { State s; s.cert=(CERTP!=nullptr); s.cbegin('T',nullptr,0,FRONTIER_D); collecting=true; s.dfs(0); collecting=false; s.cend(TOPF,s.visited); fprintf(stderr,"frontier depth %d: %zu nodes, leaves above %lld\n",FRONTIER_D,frontier.size(),(long long)nleaf); }
+  else { State s; s.cert=(CERTP!=nullptr); s.cbegin('T',nullptr,0,FRONTIER_D); collecting=true; s.dfs(0); s.flushOut(); collecting=false; s.cend(TOPF,s.visited); fprintf(stderr,"frontier depth %d: %zu nodes, leaves above %lld\n",FRONTIER_D,frontier.size(),(long long)nleaf); }
   if(TOPF){ fclose(TOPF); TOPF=nullptr; }
   { unsigned long long h=1469598103934665603ULL; for(auto& j:frontier){ for(int l:j){ h^=(unsigned long long)(vecs[l]+1); h*=1099511628211ULL; } h^=0xFFFFULL; h*=1099511628211ULL; } fprintf(stderr,"frontier hash %016llx (%zu nodes)\n",h,frontier.size()); }
   if(getenv("DUMPFRONTIER")){ FILE* df=fopen(getenv("DUMPFRONTIER"),"w"); for(size_t i=0;i<frontier.size();i++){ fprintf(df,"%zu",i); for(size_t k=0;k<frontier[i].size();k++) fprintf(df,"%c%d",k?',':' ',vecs[frontier[i][k]]); fprintf(df,"\n"); } fclose(df);
@@ -966,7 +979,7 @@ int main(int argc,char** argv){
         for(size_t i=0;i<job.size();i++){ if(i>0) s.prep(job[i-1]); s.add(job[i]); }
         s.aborted=false; s.budgetEnd=BUDGET>0?s.visited+BUDGET:LLONG_MAX; memset(s.xval,0,sizeof s.xval); s.noParentLP();
         s.cbegin('J',job.data(),(int)job.size(),0);
-        s.dfs(job.back()); for(int i=(int)job.size()-1;i>=0;i--) s.undo(job[i]);
+        s.dfs(job.back()); s.flushOut(); for(int i=(int)job.size()-1;i>=0;i--) s.undo(job[i]);
         long long nn=s.visited-v0;
         if(s.aborted){ s.aborted=false; s.cb.clear(); { std::lock_guard<std::mutex> lk(rm); nheavy++; if(HF){ for(size_t i=0;i<job.size();i++) fprintf(HF,"%d%c",vecs[job[i]],i+1==job.size()?'\n':','); fflush(HF); } }
           { std::lock_guard<std::mutex> lq(qmu); activeR--; checkFin(); } continue; }
@@ -981,7 +994,7 @@ int main(int argc,char** argv){
       int ix=pc.ix; s.curJob=ix; long long v0=s.visited, l0=s.leaves; const auto& sq=pc.seq;
       for(size_t i=0;i<sq.size();i++){ if(i>0) s.prep(sq[i-1]); s.add(sq[i]); }
       s.allowed=pc.a; s.r2=pc.b; s.r3=pc.c;   // the donor's state includes LP fixes of its ancestors
-      s.aborted=false; s.budgetEnd=LLONG_MAX; memset(s.xval,0,sizeof s.xval); s.noParentLP(); s.dfs(sq.back()); for(int i=(int)sq.size()-1;i>=0;i--) s.undo(sq[i]);
+      s.aborted=false; s.budgetEnd=LLONG_MAX; memset(s.xval,0,sizeof s.xval); s.noParentLP(); s.dfs(sq.back()); s.flushOut(); for(int i=(int)sq.size()-1;i>=0;i--) s.undo(sq[i]);
       { std::lock_guard<std::mutex> lk(rm); jnodes[ix]+=s.visited-v0; jleaves[ix]+=s.leaves-l0; if(--outst[ix]==0 && rootDone[ix]) writeState(ix); }
       { std::lock_guard<std::mutex> lq(qmu); activeP--; checkFin(); } } };
   auto report=[&](bool f){ std::lock_guard<std::mutex> lk(rm); double el=std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();

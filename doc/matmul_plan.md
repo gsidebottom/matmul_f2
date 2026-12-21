@@ -15,6 +15,28 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> PLANE 658 IN FULL, FOUR PLANES THAT CANNOT BE RAISED, ABOUT 17 PLANES NEEDED (2026-12-21, beside the
+  running raise of plane 658; committed on Greg's "Yes commit the lock fix, the two new tools and a README section with
+  today's findings to the main branch and push them to GitHub" of 15:02).** The raise of plane 658 (L = 24) is far
+  larger than its estimates: at 15:10, 8,766 of 8,768 jobs done with 3.06e10 nodes and 1.52 billion leaves (about 320
+  million more from the two jobs left); the estimates were means over finished jobs, and 10 jobs hold 53% of the nodes
+  (the 20 jobs with three distinct labels among the six smallest hold 70% of the nodes and 83% of the leaves; random
+  dives all end by depth 9). The lock of the leaf file cost 23% of the thread time of the running search:
+  `lp/lineenum9vrf.cc` now has a leaf buffer per thread (`LEAFBUF`, written at the end of every job before its state
+  line; checks in `lp/bench/leafbuf_tests.txt`, with hard stops by `lp/bench/kill_test.sh`). Two ideas closed by
+  measurement: the root step of the completion search refutes no node of the profile search before depth 21
+  (`exp/prefix_root.rs`: 0.4% of 509,389 sample leaves two levels early), and raising smaller classes first cuts the
+  leaves 3 to 5 times at best. T mod U is the tensor of the matrix space U^perp tensor the 4x4 unit matrix (four copies
+  with a shared first factor), so rank <= 4m (`exp/ub_classes.py`, `runs/ub/ub_classes.tsv`: no bound of his table
+  exceeds 4m; equal for 174 classes); not tight (class 20: 18, 4m = 20). A walk in the flip graph (`exp/flipub.rs`,
+  every result multiplied out, checked again by `exp/check_ub.py`) finds decompositions with 24 terms for the planes
+  618, 663, 666 and 670 (bound 24: rank exactly 24, they cannot be raised) and for 632 and 636 (bound 23), 25 for 613,
+  619 and 665, 26 for plane 658 and 20 more, 27 for 10 (`runs/ub`). What-if point searches at L = 26
+  (`runs/est/whatif_planes.txt`): the planes that cannot be raised are not needed, and the 17 planes with most rows
+  give most of the effect of all 40 (nodes at depth 5: 4.1e5 and 2.8e5 against 1.2e5 and 1.1e5; none raised: 1.7e7
+  and 1.5e7). A plane like 658 costs 150 to 180 CPU-hours with the present tools (search 70 to 100, leaf checks 80):
+  17 planes 9 to 11 days on this machine. Open: the verdict on plane 658, sizes of the other planes, the leaf checks
+  at the time of the search and on the GPU.
 - **<3,3,4> THE PLANE SEARCH 13.7 TIMES AS FAST AS WITH HIS OPTIONS, SAME LEAVES (2026-12-21 morning, on Greg's "yes,
   keep working on the LP solver speed"; committed on his "yes, commit and push the new search modes" of 09:38).** Most nodes of the plane search are dead ends,
   and most LPs are for dead ends. Three switches of `lp/lineenum9vrf.cc`: `FREEX=1` (a child whose parent's LP point

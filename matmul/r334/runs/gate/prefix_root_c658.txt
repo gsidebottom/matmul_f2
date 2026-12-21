@@ -1,0 +1,24 @@
+# exp/prefix_root on a sample of the leaves of plane 658 (L = 24): 40 chunks of 1 MB spread over the leaf file of the
+# raise in runs/raise2/c658_L24 as it was on 2026-12-21 at 12:20 (509,389 leaves).
+# prefix_root SEEDED_TSV 658 qS_c658.t SAMPLE 4
+leaves 509389, R 24; 4.2s on 4 threads
+root step: hyperplane fail 0, refuted at the root 375004, passed on 134385
+smallest refuting depth d: leaves (of these: refuted at the root, passed on by the root step), cumulative share
+  d 21:       12 (      12,        0)    0.00%
+  d 22:     1931 (    1931,        0)    0.38%
+  d 23:    81708 (   81698,       10)   16.42%
+  d 24:   292992 (  291363,     1629)   73.94%
+  none:   132746 (       0,   132746)
+first depth with a functional of slack <= 1 through a placed term:
+  d 13:        2
+  d 14:       13
+  d 15:      483
+  d 16:     6131
+  d 17:    42489
+  d 18:   133848
+  d 19:   180384
+  d 20:   100021
+  d 21:    43481
+  d 22:     2392
+  d 23:      145
+# csolve --pairsym on the 134,385 leaves that the root step passes on: all UNSAT, 73.5 CPU-seconds, "check_after failed 0 times".

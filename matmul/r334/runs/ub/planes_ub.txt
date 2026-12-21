@@ -1,0 +1,45 @@
+# The 40 plane classes of the point IPs with bound 23 or 24: the bound of Tomar's table (tv2), the best upper bound
+# that exp/flipub found (a pass of 12 s on 2 threads and a pass of 40 s on 4 threads; class 658 also 10 minutes on
+# 4 threads), and the rows of the class in the IPs of the two point searches (rows707, rows708 of his table_v2.tsv).
+# A class with upper bound = bound has that rank exactly and cannot be raised.
+# class	bound	upper	rows707	rows708	note
+610	24	26	6	0	
+613	24	25	48	42	can rise by one at most
+615	24	26	48	42	
+618	24	24	144	0	exact
+619	24	25	192	168	can rise by one at most
+632	23	24	72	0	can rise by one at most
+636	23	24	72	0	can rise by one at most
+654	24	26	60	42	
+655	24	26	96	28	
+656	24	27	8	0	
+657	24	26	336	0	
+658	24	26	480	336	
+659	24	26	576	168	
+660	24	27	192	252	
+661	24	26	96	28	
+662	24	26	192	56	
+663	24	24	4	0	exact
+664	24	26	12	28	
+665	24	25	120	84	can rise by one at most
+666	24	24	28	0	exact
+667	24	26	36	84	
+668	24	26	240	168	
+669	24	26	128	168	
+670	24	24	192	56	exact
+671	24	27	8	0	
+672	24	26	480	336	
+673	24	27	192	252	
+674	24	26	96	28	
+675	24	26	192	56	
+677	24	27	288	672	
+678	24	26	96	224	
+679	24	26	480	336	
+680	24	26	192	252	
+681	24	26	128	168	
+682	24	27	96	420	
+683	24	26	384	504	
+684	24	27	128	168	
+685	24	27	128	168	
+686	24	27	96	224	
+687	24	27	96	224	
