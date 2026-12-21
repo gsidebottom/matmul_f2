@@ -1,7 +1,10 @@
 #!/bin/bash
 # run_plane3.sh C L ENUM THREADS : run_plane2.sh with the faster search of lp/ (lp/lineenum9vrf: packlp_fast.h, the
-# vectorized lookahead, children inherit only the rows of slack <= INHTAU) and a clean stop: touch STOP in the run's folder
-# and the search starts no new job, finishes the started ones and ends; running this script again resumes it.
+# vectorized lookahead, warm starts, free children and the skip test; the switches WARMX, WXI, FREEX, SKIPX and INHTAU
+# are set below unless the environment has them), work sharing (--donate 12), and a clean stop: touch STOP in the run's
+# folder and the search starts no new job, finishes the started ones and ends; running this script again resumes it.
+# The jobs are the lines of frontier3.txt, written by the first run: a resume takes the same list whatever its binary
+# and options are, and keeps only the leaves of the jobs that state.txt records as done (exp/keep_done_leaves).
 # Below, the notes of run_plane2.sh:
 # run_plane2.sh C L ENUM THREADS : one class raise of <3,3,4> (QuotLB(S_C, L + 1) by a search of length L) with
 # Tomar's IP writer and search, and our leaf tools. Steps, in runs/raise2/c<C>_L<L>/:
@@ -21,7 +24,9 @@ B334=${B334:-$HOME/projects/rank444-f2-search}
 B=$B334/bin; I=$B334/src/search/inputs
 D=$HERE/runs/raise2/c${C}_L$L; mkdir -p "$D"; cd "$D" || exit 2
 rm -f STOP; export DRAINFILE=$D/STOP; export INHTAU=${INHTAU:-0.5}
-ENUMBIN=${ENUMBIN:-$HERE/lp/lineenum9vrf}; LPOPTS=${LPOPTS:---inherit 1 --lpadd 10}
+# the search modes of lp/lineenum9vrf.cc (see its header): warm starts with perturbation, free children, the lazy skip test
+export WARMX=${WARMX:-1} WXI=${WXI:-1e-8} FREEX=${FREEX:-1} SKIPX=${SKIPX:-2}
+ENUMBIN=${ENUMBIN:-$HERE/lp/lineenum9vrf}; LPOPTS=${LPOPTS:---inherit 1 --lpadd 10 --donate 12}
 RAISE=$(python3 -I - "$I/seeded334.tsv" <<'PY'
 import csv, sys
 RL = [702, 696, 693, 694, 691, 697, 695, 705, 692, 690]
@@ -38,14 +43,17 @@ if [ ! -s ip.txt ]; then $B/mkipS9 "$I/seeded334.tsv" "$C" "$L" ip.txt --raise "
 # the target T mod S (leafq.py with no leaves writes only it)
 [ -s qS_c$C.t ] || python3 -I "$HERE/leafq.py" "$I/seeded334.tsv" "$C" /dev/null . > /dev/null
 if [ ! -s search.done ]; then
-  # the jobs (nodes at depth 3) of this binary and these options; state.txt names jobs by their index in this list, so a
-  # resumed search must have the very list of the run that wrote state.txt (frontier3.txt): the options can change it
-  DUMPFRONTIER=frontier_now.txt DUMPONLY=1 $ENUMBIN ip.txt --lp 1 $((L-1)) --sepmode 1 $LPOPTS --sibk 4 \
-    --threads "$TH" --frontier 3 --seed 1 >> search.log 2>&1
-  if [ -s state.txt ]; then
-    cmp -s frontier_now.txt frontier3.txt || { echo "c$C L=$L the job list of this binary and these options (INHTAU=$INHTAU) differs from the one of state.txt: resume with the options of that run" | tee result.txt; exit 1; }
-  else mv frontier_now.txt frontier3.txt; fi
-  rm -f frontier_now.txt
+  # the jobs: the nodes at depth 3, kept in frontier3.txt by the first run.  state.txt names a job by its line in that
+  # file, and every run takes the jobs from the file (--frontierfile), so a resumed run has the same list whatever its
+  # binary and options are (the options can change the list that a search collects; any list from a sound search covers
+  # all leaves).
+  if [ ! -e frontier3.txt ]; then
+    [ -s state.txt ] && { echo "c$C L=$L state.txt without frontier3.txt" | tee result.txt; exit 1; }
+    DUMPFRONTIER=frontier3.txt DUMPONLY=1 $ENUMBIN ip.txt --lp 1 $((L-1)) --sepmode 1 $LPOPTS --sibk 4 \
+      --threads "$TH" --frontier 3 --seed 1 >> search.log 2>&1
+    [ -e frontier3.txt ] || { echo "c$C L=$L no job list" | tee result.txt; exit 1; }
+  fi
+  if [ -s frontier3.txt ]; then FR="--frontierfile frontier3.txt"; else FR="--frontier 3"; fi   # (an empty list: no node at depth 3)
   if [ -s state.txt ] && [ -s leaves.txt ]; then
     # a resumed search: keep only the leaves of the jobs that state.txt records as done (after a hard stop the jobs that
     # had started run again and would write their leaves twice; after a clean stop this keeps every leaf)
@@ -56,7 +64,7 @@ if [ ! -s search.done ]; then
   echo "$(date '+%F %T') search start" >> times.txt
   # the time limit SECS stops the search cleanly (DRAINAFTER: no new job after SECS); a hard limit of 3 SECS is the last resort
   DRAINAFTER=$SECS timeout $((3*SECS)) $ENUMBIN ip.txt --lp 1 $((L-1)) --sepmode 1 $LPOPTS --sibk 4 --threads "$TH" \
-    --frontier 3 --seed 1 --state state.txt --out leaves.txt >> search.log 2>&1
+    $FR --seed 1 --state state.txt --out leaves.txt >> search.log 2>&1
   rc=$?; grep -q '^DONE frontier run' search.log && grep 'FINAL' search.log | tail -1 > search.done
   echo "$(date '+%F %T') search end rc $rc" >> times.txt
   if [ ! -s search.done ] && tail -3 search.log | grep -q '^DRAINED'; then echo "c$C L=$L search stopped cleanly by STOP: run this script again to resume" | tee result.txt; exit 3; fi
@@ -71,7 +79,7 @@ fi
 if [ ! -s csolve.done ]; then
   echo "$(date '+%F %T') csolve start" >> times.txt
   "$HERE/csolve" qS_c$C.t surv.a --threads "$TH" --timelimit "$LEAFSECS" --pairsym > csolve.res 2> csolve.log
-  cut -d' ' -f1 csolve.res | sort | uniq -c > csolve.done; echo "$(date '+%F %T') csolve end" >> times.txt
+  awk '{c[$1]++} END{for(k in c) print c[k], k}' csolve.res > csolve.done; echo "$(date '+%F %T') csolve end" >> times.txt
 fi
 nl=$(sed -n 's/^leaves \([0-9]*\):.*/\1/p' leafroot.log); s=$(grep -c '^SAT' csolve.res); u=$(grep -c '^UNSAT' csolve.res); a=$(grep -c '^ABORT' csolve.res)
 if [ "$s" -gt 0 ]; then verdict="NOT RAISED: $s leaves have a completion"; elif [ "$a" -gt 0 ]; then verdict="OPEN: $a leaves over the limit of ${LEAFSECS} s"; else verdict="RAISED to $((L+1))"; fi

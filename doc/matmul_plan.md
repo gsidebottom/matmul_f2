@@ -15,6 +15,20 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> THE PLANE SEARCH 13.7 TIMES AS FAST AS WITH HIS OPTIONS, SAME LEAVES (2026-12-21 morning, on Greg's "yes,
+  keep working on the LP solver speed"; committed on his "yes, commit and push the new search modes" of 09:38).** Most nodes of the plane search are dead ends,
+  and most LPs are for dead ends. Three switches of `lp/lineenum9vrf.cc`: `FREEX=1` (a child whose parent's LP point
+  has a unit on its label and nothing below is kept without an LP: 72% of the LPs that kept a node), `SKIPX=2` (the dual
+  that ends a child is checked at the parent's state for all later children: half the nodes), `WARMX=1 WXI=1e-8`
+  (`lp/packlp_warm.h`: a child's LP starts from its parent's final dictionary and stops below the number of open slots;
+  a perturbation of the zero reduced costs brought 34 dual pivots a call down to 13.5). Then, from a profile by line:
+  the label part of a kept dual computed once, the leaving row with NEON, the lookahead without its sort, the scan
+  filter. On the 60 jobs of plane 658: 78 CPU-seconds (the commit of the morning) to 26, against 359 with the options
+  of his table searches; his 78,165 leaves in every run. Checks: 14 leaf-rich jobs of the raise have the recorded leaf
+  counts and the same leaf lines (4,515,614); a self-checking build; random chains against cold solves; the build
+  without flags is his search node for node. THE RAISE OF PLANE 658 was restarted at 08:35 with these modes and work
+  sharing (`--donate 12`): the search of 2026-12-20 ran every job on one thread, and its unfinished giant jobs held
+  614 million leaves; 7,740 finished jobs (407 million leaves) are kept.
 - **<3,3,4> THE PLANE SEARCH 4.6 TIMES AS FAST, SAME LEAVES (2026-12-21, on Greg's "Yes, commit and push the speed work
   (the lp folder's sources and tests, the two raise scripts, the leaf filter and a README section)").** The LP solver,
   not the lookahead, takes most of the time of his plane search (67%; lookahead 14%). In matmul/r334/lp:

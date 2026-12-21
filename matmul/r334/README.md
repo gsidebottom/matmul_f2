@@ -302,7 +302,8 @@ exact integer check, so a change of the LP path changes the node count but not t
   state file.
 - `run_plane3.sh C L ENUM THREADS`: `run_plane2.sh` with `lp/lineenum9vrf`, `INHTAU=0.5` and `--inherit 1 --lpadd 10`;
   `touch STOP` in the run's folder stops the search cleanly, and the time limit `SECS` does the same. A run again
-  resumes: it refuses a job list other than the recorded one (`frontier3.txt`), then filters the leaves.
+  resumes: it takes the jobs from the list of the first run (`frontier3.txt`), then filters the leaves. (Since
+  2026-12-21 it also sets the switches of the next section.)
 - `run_plane2.sh C L ENUM THREADS`: his search and our leaf tools (`leafroot --raw`, then `csolve --pairsym`);
   `ENUMBIN` and `LPOPTS` choose another search binary and other LP options.
 - `leafroot --raw SEEDED_TSV CLASS QS_FILE LEAVES THREADS OUT` reads the leaves as his search writes them, in batches
@@ -325,6 +326,80 @@ CPU-hours). Heavy tails could make these ten times larger.
 in `runs/raise/c658_L24` (not in the repository: `run_plane.sh 658 24 vr 12` writes the IP, and
 `DUMPFRONTIER=frontier3.txt DUMPONLY=1` with the options of `lp/bench/run.sh` writes the job list), and the leaves of
 his program on the same jobs (`lp/bench/run.sh his HIS_LINEENUM9VR 2` writes them to `lp/bench/lv_his.txt`).
+
+## Fewer and cheaper LPs in the plane search (lp/, 2026-12-21)
+
+**Where the nodes are.** On the 60 benchmark jobs (after the changes above: 5,977,797 nodes, 78,165 leaves) the tree is
+widest at depth 13 (678,000 nodes) and has about 78,000 nodes at each depth from 21 on: a path to a leaf has few
+branches near its end. The search calls the LP at 2.5 million nodes. 59% of the calls prune the node; kept duals of
+earlier prunes end 3.4 million more nodes without an LP. So most nodes are dead ends, and most LPs are for dead ends.
+
+**Three changes of the search**, switches of the environment in `lp/lineenum9vrf.cc` (its header describes them):
+1. `FREEX=1`, the free child. If the final LP point of a node has at least one unit on a child's label and nothing on
+   the labels below it, that point minus one unit is feasible for the child, so the child's LP cannot prune it. The
+   search then solves no LP for the child and uses the parent's dual for the fixing step. 72% of the LP calls that kept
+   a node were for free children (742,568 of 1,028,343), and no LP of a free child pruned it.
+2. `SKIPX=2`, the skip test. Of the children with a label above the first label of the node's LP point, 95% are dead
+   ends (4.44 million of 4.65 million). When a dual ends such a child, the search checks the same dual at the node's own
+   state for all labels above the child's label. If the exact check shows that those labels cannot fill the open slots,
+   the search visits none of the later children. A variant with an LP of its own for this test (`SKIPX=1`) was slower:
+   that LP needs 61 pivots.
+3. `WARMX=1 WXI=1e-8`, warm starts (`lp/packlp_warm.h`). The search keeps the final dictionary of each node's LP. A
+   child copies it, applies its own data and runs a dual simplex that stops when the objective is below the number of
+   open slots. Without more this gave little: 97.6% of the dual pivots left the objective as it was, and a call needed
+   34 pivots. A perturbation of the zero reduced costs (`WXI`) cured it: 13.5 pivots a call, and no call fell back to a
+   cold solve. Every prune still passes his exact check of the dual, which holds for any dual, so the perturbation
+   cannot cause a wrong prune.
+
+**Three changes of the code** (`-DNW=1`), found with a profile by source line:
+- A kept dual has its label part computed once, so a repeated check costs its rows and the few labels that it does not
+  cover (the checks were 13% of the time, then 1%).
+- The dual simplex chooses the leaving row with NEON (that loop cost more than the update of the dictionary).
+- The lookahead no longer sorts the active rows by slack (9% of the time): `post()` scans their slack bytes 16 at a
+  time. The separation scan filters 8 rows at a time.
+
+**Results** on the 60 jobs (2 threads, while the raise of plane 658 ran on 12 threads). Every run has his 78,165 leaves:
+
+| Search | Nodes | CPU seconds | Speed-up |
+|---|---|---|---|
+| his `lineenum9vr`, the options of his table searches | 5.96 million | 359 | 1.0 |
+| the changes of 2026-12-20 (`INHTAU=0.5`) | 5,977,797 | 78 | 4.6 |
+| and the free child | 6,223,987 | 76 | 4.7 |
+| and the skip test | 2,983,884 | 62 | 5.8 |
+| and warm starts without the perturbation | 2,976,542 | 57 | 6.3 |
+| and the perturbation | 2,879,312 | 37 | 9.7 |
+| and the label parts of the kept duals | 2,879,311 | 31 | 11.4 |
+| and the leaving row with NEON | 2,879,311 | 28 | 12.8 |
+| and the lookahead without the sort, the scan filter | 2,879,311 | 26 | 13.7 |
+
+The node counts of one build differ by one or two between runs on threads, because a thread keeps the duals of its
+earlier jobs.
+
+**Checks of the final build:**
+- The 60 jobs on 2 threads, and on 6 threads with work sharing (`--donate 12`): his 78,165 leaves.
+- 14 jobs of the raise of plane 658 with many leaves (`lp/bench/jobsB.txt`, `lp/bench/runB.sh`): each job has the number
+  of leaves that the raise recorded with the search of 2026-12-20 (4,515,614 in all), and the leaf lines of both runs
+  are equal as sorted lists.
+- A build with `-DCHECKNEED` on the 60 jobs: every fast check of a dual equals his `certB`, and every need from
+  popcounts equals the count that `add()` keeps.
+- `lp/lpb/test_warm2`: on random chains of child changes and added rows, 25,620 comparisons with cold solves: the same
+  optimum in each, and every early stop was a valid bound.
+- `lp/bench/drain_test.sh` with a stop after 4 s: his leaves, none twice.
+- The build without flags and switches is his search node for node (5,969,457 nodes with `--inherit 1 --lpadd 10`); the
+  build with masks of four words and the new switches has his leaves too.
+
+**Tried and dropped:** the options `--sibk 8`, `--lpadd 4` and `--lp 1 21`, `WTAU` 0.05 and 2, and `WXI=1e-9` (each
+within 3%, or slower).
+**Not built:** 45% of the duals of LP prunes are covers (every weight 1) of 2 to 5 rows, so a search for a cover among
+the rows of the dictionary could replace many LPs.
+
+**The raise of plane 658 again.** The search of 2026-12-20 ran without `--donate`, so a job ran on one thread from its
+start to its end. On 2026-12-21 at 08:32, 7,740 of the 8,768 jobs were done, with 407 million leaves; the jobs that
+were still running had written 614 million leaves more and held most of the work in flight (about 51 thread-hours).
+The search was stopped and resumed at 08:35 with the build of the perturbation row above (`WARMX`, `FREEX`,
+`SKIPX=2`) and `--donate 12`: the finished jobs are kept, and the others start again. It then wrote 62,000 leaves a
+second, against 27,000 before. `run_plane3.sh` now takes the jobs from the list of the first run (`--frontierfile
+frontier3.txt`), so a resume has the same jobs whatever the options are.
 
 ## References
 

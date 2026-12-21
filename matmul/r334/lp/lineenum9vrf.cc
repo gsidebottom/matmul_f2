@@ -1,20 +1,43 @@
 // lineenum9vrf.cc (matmul_f2, 2026-12-20 and 21): a modified copy of enum/lineenum9vr.cc of the B334 search programs of
 // T. S. Tomar (https://github.com/tejasvi/rank444-f2, release v1.1, B334-search.zip; Zenodo version 1.1,
-// doi:10.5281/zenodo.23761132), under the Apache License 2.0.  Changes (marked
-// "lineenum9vrf:" below; each keeps the leaves, and every LP prune is still certified by his exact integer check):
-//  - -DFASTLP: a node's LP is solved by packlp_fast.h (the pivots of packlp.h, with the dictionary kept by columns).
+// doi:10.5281/zenodo.23761132), under the Apache License 2.0.  Without build flags and environment switches it is his
+// search node for node.  Changes (marked "lineenum9vrf:" below).  Each keeps the leaves: a node is pruned only by his
+// exact integer check of a dual (certB), and the new switches only change which duals are found and which nodes are
+// visited.
+//  LP of a node
+//  - -DFASTLP: the LP is solved by packlp_fast.h (the pivots of packlp.h, with the dictionary kept by columns).
 //  - INHTAU=t (environment): with --inherit 1 a child takes from its parent's final LP only the rows whose slack is at
-//    most t at the parent's optimum (default: all rows, as before).  The LP path changes, so the node counts and the list
-//    of depth-3 jobs can change: a resumed run must use the INHTAU of the run that wrote its state file.
-//  - -DNW=1 (IPs of at most 64 labels, such as the planes): masks of one 64-bit word, and a lookahead (prep) without loads
-//    by row id: the need of every active row from popcounts of the multiplicity masks MM[0..2], the weights of all rows in
-//    one pass, kept in arrays by depth (acap, aneed, amask).
+//    most t at the parent's optimum (default: all rows, as before).
+//  - WARMX=1, with WXI=x and WTAU=t (-DFASTLP): the final dictionary of a node's LP is kept (packlp_warm.h, one a depth).
+//    A child copies it, applies its own data (one label taken: the rows with it have one unit less room, bounds fall,
+//    the labels below it are fixed at 0; rows with a basic slack above t leave) and runs a dual simplex that stops as
+//    soon as the objective is below the number of open slots.  WXI is the size of a perturbation of the zero reduced
+//    costs (1e-8 in the runs): without it 97% of the dual pivots leave the objective as it is.  A node that the dual
+//    simplex leaves feasible goes through the same separation as before.  On any trouble the LP is solved cold.
+//  - FREEX=1: a free child.  If the final LP point of the parent has at least one unit on the child's label and nothing
+//    on the labels below it, that point minus one unit is feasible for the child, so its LP cannot prune it: no LP is
+//    solved, and the parent's dual serves for the fixing step (lpFix holds for any dual).
+//  - SKIPX=2: when a dual ends a child at its own node, the same dual is checked at the parent's state for all labels
+//    above the child's: if it shows that they cannot fill the open slots, the later children are not visited.  Before
+//    the first child the kept duals are tried in the same way for the labels above the first label of the node's LP
+//    point.  (SKIPX=1 and 3 add an LP over those labels: slower.  SKIPX=4: only the check after an ended child.)
+//  Masks and lookahead
+//  - -DNW=1 (IPs of at most 64 labels, such as the planes): masks of one 64-bit word; a lookahead (prep) without loads
+//    by row id: the need of every active row from popcounts of the multiplicity masks MM[0..2], the weights of all rows
+//    in one pass, kept in arrays by depth (acap, aneed, amask); without --cert no sort of the active rows by slack:
+//    post() scans their slack bytes 16 at a time; a kept dual has its label part computed once (DualW, certBw), so a
+//    repeated check costs its rows and the few labels that it does not cover.
+//  Runs
 //  - DRAINFILE=f, DRAINAFTER=s (environment): a clean stop; once f exists (or after s seconds) no new job starts, the
 //    started jobs and their donated pieces finish and are recorded, and the run ends with "DRAINED" (exit code 4).
-//  - --warmlp: after the first round of a node, the separated rows are added to the last dictionary and a dual simplex
-//    (with Bland's rule after a run of degenerate steps) restores feasibility.  Off by default: slower in the plane searches.
-//  - -DLPSTATS, -DLPDUMP=k with LPDUMPFILE, -DCHECKNEED: statistics, a dump of every k-th node LP, and a check of the
-//    popcount needs against the counts that add() keeps.  For measurements only.
+//  - The counters of the new parts are kept by thread and added up at the end.
+//  Kept for measurements
+//  - --warmlp: after the first round of a node's cold LP, the separated rows are added to the last dictionary and a dual
+//    simplex restores feasibility.  Off by default: slower in the plane searches.
+//  - -DLPSTATS, -DLPDUMP=k with LPDUMPFILE, -DCHECKNEED: statistics, a dump of every k-th node LP, and checks of the
+//    popcount needs against the counts that add() keeps and of certBw against certB.
+// The options change the list of depth-3 jobs that a search collects, and a state file names jobs by their place in
+// that list: a resumed run takes the list of the first run (--frontierfile, as run_plane3.sh does).
 // The header of lineenum9vr.cc follows.
 // Derived from lineenum9x, a version of the profile search of the <3,3,3> project (released as cpp/enum/lineenum9qe.cc in
 // rank333-f2, Apache-2.0, doi:10.5281/zenodo.23236154). Changed here: row ids in 'O' and 'P' records are varints (magic 'LEB9').
@@ -52,8 +75,12 @@
 #include <atomic>
 #include <mutex>
 #include <unistd.h>
+#ifdef __ARM_NEON
+#include <arm_neon.h>
+#endif
 #include "packlp_w.h"
 #include "packlp_fast.h"
+#include "packlp_warm.h"
 typedef unsigned long long u64;
 // lineenum9vrf: NW 64-bit words a mask (his 4: 256 labels; NW=1 for the IPs of planes and smaller, at most 64 labels)
 #ifndef NW
@@ -89,6 +116,12 @@ int Highs_setBoolOptionValue(void*,const char*,int); int Highs_setStringOptionVa
 int Highs_addRows(void*,int,const double*,const double*,int,const int*,const int*,const double*);
 double Highs_getInfinity(const void*);
 }
+static bool FREEX=getenv("FREEX")&&atoi(getenv("FREEX"))>0; static std::atomic<long long> lpFreeT{0};
+static bool SIDID=false;
+static double WXI=getenv("WXI")?atof(getenv("WXI")):0; static std::atomic<long long> wCertRetry{0};
+static bool WARMX=getenv("WARMX")&&atoi(getenv("WARMX"))>0; static double WTAU=getenv("WTAU")?atof(getenv("WTAU")):0.5;
+static std::atomic<long long> wCalls{0}, wKills{0}, wKept{0}, wFallback{0}, wPivots{0}, wFreeBad{0};
+static int SKIPX=getenv("SKIPX")?atoi(getenv("SKIPX")):0; static std::atomic<long long> skLazy{0}, skLazyOk{0}, skTests{0}, skW{0}, skOwn{0}, skRing{0}, skSib{0}, skLP{0}, skLPok{0};
 static const char* DRAINF=getenv("DRAINFILE"); static std::atomic<long long> drainedAt{-1}; static double DRAINSECS=getenv("DRAINAFTER")?atof(getenv("DRAINAFTER")):0;
 static bool WARMLP=false; static double INHTAU=getenv("INHTAU")?atof(getenv("INHTAU")):-1;
 #ifdef LPDUMP
@@ -96,7 +129,7 @@ static bool WARMLP=false; static double INHTAU=getenv("INHTAU")?atof(getenv("INH
 static FILE* LPDUMPF=fopen(getenv("LPDUMPFILE")?getenv("LPDUMPFILE"):"lpdump.txt","w"); static std::mutex LPDUMPM;
 #endif
 #ifdef LPSTATS
-static std::atomic<long long> ST_solves[2], ST_piv[2], ST_m[2], ST_n[2], ST_calls{0}, ST_flips{0}, ST_gapC[17], ST_gapK[17]; static std::atomic<long long> ST_work[2];
+static std::atomic<long long> ST_solves[2], ST_piv[2], ST_m[2], ST_n[2], ST_calls{0}, ST_flips{0}, ST_gapC[17], ST_gapK[17], ST_free[2][2], ST_freeD[2][64], ST_cls[4][4]; static std::atomic<long long> ST_work[2];
 #endif
 static std::atomic<long long> plWarm{0}, plWarmFails{0}, plDualPivots{0};   // lineenum9vrf
 static int SEPMODE=1, INHERIT=1; static const char* DONEPF=nullptr; static std::atomic<long long> plSolves{0}, plFails{0}, plPivots{0}, plFallback{0}; static bool USEPL=true;
@@ -130,6 +163,7 @@ struct State {
   // lineenum9vrf: the caps of act[d] (contiguous) and MM[k] = labels taken at least k+1 times, so that the count of a row is
   // PC(m & MM[0]) + PC(m & MM[1]) + PC(m & MM[2]) (= cnt[r], kept by add() for the other parts of the search)
   std::vector<uint8_t> acap[64]; std::vector<int16_t> aneed[64]; std::vector<int16_t> nbuf; u64 MM[3]={0,0,0};
+  std::vector<uint8_t> aslack[64];   // the slack bound of each active row (SMAX+1 = more than SMAX), for post()
 #endif
   long long visited=0, leaves=0; long long depthCnt[64]={0}; long long budgetEnd=LLONG_MAX; bool aborted=false;
   State(){ cnt.assign(rows.size(),0); memset(mult,0,sizeof mult); allowed=M128{}; r2=M128{}; r3=M128{}; ng=G.size(); imgv.assign((size_t)(R+2)*ng*64,0);
@@ -150,7 +184,51 @@ struct State {
   //   sum x <= sum_U y_U b_U + sum_l u_l max(0, 1 - sum_{U ni l} y_U),
   // evaluated with y = floor(2^30 * dual)/2^30 in 64-bit integers.
   std::vector<uint16_t> pcb; void* hl=nullptr; std::vector<double> lact; std::vector<char> inW; std::vector<uint32_t> dsup[64]; std::vector<long long> dY[64]; bool dvalid[64]={0}; std::vector<uint32_t> kS[64][8]; std::vector<long long> kY[64][8]; int kN[64]={0}, kH[64]={0};
-  void sibRec(){ if(SIBK<=0) return; int j=kH[d]; kS[d][j]=dsup[d]; kY[d][j]=dY[d]; kH[d]=(j+1)%SIBK; if(kN[d]<SIBK) kN[d]++; } std::vector<int> Wr; std::vector<int> WrD[64];
+#if NW==1
+#define DWBAD(dd) dWok[dd]=false
+#define LKW(dd,p) lkW[dd]=(p)
+#define COPYW(dd) { dWok[dd]=dWok[dd-1]; if(dWok[dd]) dWt[dd]=dWt[dd-1]; }
+#define SKW(dd,h,src) skWt[dd][h]=(src)
+#else
+#define SKW(dd,h,src) (void)0
+#define COPYW(dd) (void)0
+#define DWBAD(dd) (void)0
+#define LKW(dd,p) (void)0
+#endif
+#if NW==1
+  // lineenum9vrf: the label part of a kept dual, computed once.  T_l = the sum of the weights of its rows with the label l
+  // (over all labels: the rows are fixed sets), W[l] = max(0, SC - T_l), Z = the labels with W > 0.  At a node,
+  //   certB = sum_r Y_r (cap_r - count_r) + the sum of W over the labels of S1, of S2 and of S3 that are in Z
+  // (S2 and S3 are subsets of S1, so a label of S1 counts once for each unit of its upper bound, as in certB).
+  struct DualW { long long W[64]; u64 Z; };
+  // (on the heap: a State lives on the stack of its thread, and these are 430 KB)
+  struct DualWs { std::vector<DualW> v; int k; DualWs(int k_):v((size_t)64*k_),k(k_){} DualW* operator[](int dd){ return &v[(size_t)dd*k]; } };
+  std::vector<DualW> dWt=std::vector<DualW>(64); DualWs kWt=DualWs(8), skWt=DualWs(4); bool dWok[64]={false}; const DualW* lkW[64]={nullptr};
+  void dualW(const std::vector<uint32_t>& rs,const std::vector<long long>& Y,DualW& w){ long long T[64]; for(int l=0;l<N;l++) T[l]=0;
+    for(size_t i=0;i<rs.size();i++){ u64 m=rows[rs[i]].mask.w[0]; const long long y=Y[i]; while(m){ int l=__builtin_ctzll(m); m&=m-1; T[l]+=y; } }
+    w.Z=0; for(int l=0;l<N;l++){ long long x=SC-T[l]; if(x>0){ w.W[l]=x; w.Z|=1ULL<<l; } else w.W[l]=0; } }
+  inline long long certBw(const std::vector<uint32_t>& rs,const std::vector<long long>& Y,const DualW& w,M128 S1,M128 S2,M128 S3){
+    long long B=0; const uint32_t* r=rs.data(); const long long* y=Y.data(); const size_t n=rs.size();
+    for(size_t i=0;i<n;i++) B+=y[i]*(long long)((int)capv[r[i]]-(int)cnt[r[i]]);
+    u64 m=S1.w[0]&w.Z; while(m){ int l=__builtin_ctzll(m); m&=m-1; B+=w.W[l]; }
+    m=S2.w[0]&w.Z; while(m){ int l=__builtin_ctzll(m); m&=m-1; B+=w.W[l]; }
+    m=S3.w[0]&w.Z; while(m){ int l=__builtin_ctzll(m); m&=m-1; B+=w.W[l]; }
+#ifdef CHECKNEED
+    { long long B0=certB(rs,Y,S1,S2,S3,0); if(B0!=B){ fprintf(stderr,"certBw %lld, certB %lld\n",B,B0); abort(); } }
+#endif
+    return B; }
+  const DualW& ownW(int dd){ if(!dWok[dd]){ dualW(dsup[dd],dY[dd],dWt[dd]); dWok[dd]=true; } return dWt[dd]; }
+#define CERT_OWN(dd,S1,S2,S3,pos) certBw(dsup[dd],dY[dd],ownW(dd),S1,S2,S3)
+#define CERT_SIB(dd,j,S1,S2,S3,pos) certBw(kS[dd][j],kY[dd][j],kWt[dd][j],S1,S2,S3)
+#define CERT_SK(dd,j,S1,S2,S3,pos) certBw(skS[dd][j],skY[dd][j],skWt[dd][j],S1,S2,S3)
+  void sibRec(){ if(SIBK<=0) return; int j=kH[d]; kS[d][j]=dsup[d]; kY[d][j]=dY[d]; dualW(kS[d][j],kY[d][j],kWt[d][j]); kH[d]=(j+1)%SIBK; if(kN[d]<SIBK) kN[d]++; }
+#else
+#define CERT_OWN(dd,S1,S2,S3,pos) certB(dsup[dd],dY[dd],S1,S2,S3,pos)
+#define CERT_SIB(dd,j,S1,S2,S3,pos) certB(kS[dd][j],kY[dd][j],S1,S2,S3,pos)
+#define CERT_SK(dd,j,S1,S2,S3,pos) certB(skS[dd][j],skY[dd][j],S1,S2,S3,pos)
+  void sibRec(){ if(SIBK<=0) return; int j=kH[d]; kS[d][j]=dsup[d]; kY[d][j]=dY[d]; kH[d]=(j+1)%SIBK; if(kN[d]<SIBK) kN[d]++; }
+#endif
+  std::vector<int> Wr; std::vector<int> WrD[64];
   static constexpr long long SC=1LL<<30;
   // exact weak-duality value (times SC) of the integer dual Y on rows rs at the current node
   long long certB(const std::vector<uint32_t>& rs,const std::vector<long long>& Y,M128 S1,M128 S2,M128 S3,int pos){
@@ -186,6 +264,9 @@ struct State {
 #endif
   std::vector<std::vector<int>> plRows; std::vector<double> plB, plX, plY, plS;
   double lastObj[64]; int curGap=-1; std::vector<int16_t> sepB; std::vector<int32_t> sepI;
+  std::vector<double> xsave=std::vector<double>(64*256,0.0); bool xval[64]={false}; bool curFree=false;
+  // lineenum9vrf: counters of this thread, added to the totals when the thread ends
+  struct Tally { long long wCalls=0, wKills=0, wKept=0, wFallback=0, wPivots=0, wFreeBad=0, wCertRetry=0, skLazy=0, skLazyOk=0, skTests=0, skW=0, skOwn=0, skRing=0, skSib=0, skLP=0, skLPok=0, lpFreeN=0; } tl;
   int lpCustom(int pos,int rem,M128 S1,M128 S2,M128 S3,int nc,const int* colOf,const int* labOf,const double* cu,int& lreq,bool& fixed){
     lastObj[d]=-1e301;
 #ifdef LPSTATS
@@ -231,7 +312,7 @@ struct State {
 #endif
       }
       plPivots+=pl.iters; double obj=pl.z; pl.primal(plX); pl.duals(plY);
-      dsup[d].clear(); dY[d].clear(); bool big=false;
+      dsup[d].clear(); dY[d].clear(); DWBAD(d); bool big=false;
       for(size_t i=0;i<nw;i++){ if(!(plY[i]>0)) continue; double yd=plY[i]*(double)SC; if(!(yd<1e12)){ big=true; continue; }
         long long Y=(long long)floor(yd); if(Y>0){ dsup[d].push_back(Wr[i]); dY[d].push_back(Y); } }
       if(!big) dvalid[d]=true;
@@ -240,6 +321,7 @@ struct State {
 #ifdef LPSTATS
           ST_gapK[curGap+1]++;
 #endif
+          if(inSkip){ skRec(); return 1; }
           c8('K'); cdual(dsup[d],dY[d]); sibRec(); return 1; }
         dvalid[d]=false; return -1; }
       viol.clear();
@@ -259,6 +341,7 @@ struct State {
         if(SEPMODE==1){ okv=false; double xl[256]; for(int l=0;l<N;l++) xl[l]=0; supp=M128{}; sx=0;
           M128 sup2=M128{}, sup3=M128{};
           for(int j=0;j<nc;j++) if(plX[j]>1e-9){ int l=labOf[j]; xl[l]=plX[j]; SET(supp,l); sx+=plX[j]; if(plX[j]>1+1e-9) SET(sup2,l); if(plX[j]>2+1e-9) SET(sup3,l); }
+          memcpy(&xsave[(size_t)d*256],xl,sizeof(double)*N);   // lineenum9vrf: the LP point by label (valid at a kept node: xval)
           const int NRW=(int)rows.size(); const double thr=sx-1e-7;
           if(VSEP){ const int NS=(int)SID.size(); uint16_t* pc=pcb.data();
             { for(int i=0;i<NS;i++) pc[i]=0;
@@ -286,23 +369,173 @@ struct State {
             for(int p=incO[l];p<incO[l+1];p++){ int r=incF[p]; double a=lact[r]; if(a==0) continue; lact[r]=0;
               if(!inW[r] && !SEPSKIP[r] && a>bres(r)+1e-7) viol.push_back({a-bres(r),r}); } } } }
       sepdone:
-      if(viol.empty()){ lastObj[d]=obj; if(dvalid[d] && LPFIX){ int q=lpFix(pos,rem,fixed); if(q==-2) return 0; lreq=q; } return 0; }
+      if(viol.empty()){ lastObj[d]=obj; xval[d]=(SEPMODE==1); if(dvalid[d] && LPFIX && !inSkip){ int q=lpFix(pos,rem,fixed); if(q==-2) return 0; lreq=q; } return 0; }
       if((int)viol.size()>LPADD){ std::nth_element(viol.begin(),viol.begin()+LPADD,viol.end(),[](const std::pair<double,int>& x,const std::pair<double,int>& y){ return x.first>y.first; }); viol.resize(LPADD); }
       for(auto& v:viol){ inW[v.second]=1; Wr.push_back(v.second); } }
     return -1; }
+#ifdef FASTLP
+  // lineenum9vrf: WARMX=1.  The final dictionary of the LP of the node of each depth on the current path (packlp_warm.h).
+  // A child copies its parent's dictionary, applies its own data (warmChild) and runs a dual simplex that stops as soon
+  // as the objective is below rem (lpWarm).  Every prune still passes the exact check certB; a kept node is a node whose
+  // point no row violates (the same separation as in lpCustom).  On any trouble the caller solves the LP cold.
+  WarmLP wslot[64]; int wPosB[256], wPosN[256];
+  void noParentLP(){ for(int q=0;q<64;q++) wslot[q].valid=false; }   // at the start of a job or of a donated piece
+  void warmChild(int pos,M128 S1,M128 S2,M128 S3){
+    WarmLP& W=wslot[d]; W.copyFrom(wslot[d-1]);
+    auto uOf=[&](int l)->double{ return (l>=pos && TST(S1,l)) ? (double)(1+TST(S2,l)+TST(S3,l)) : 0.0; };
+    auto nonred=[&](int r)->bool{ if(capv[r]==255) return false; const M128& m=rows[r].mask; return (int)capv[r]-(int)cnt[r] < PC(AND(m,S1))+PC(AND(m,S2))+PC(AND(m,S3)); };
+    for(int j=0;j<W.n;j++){ int v=W.Nv[j]; if(v<WarmLP::SLK) W.colSetUb(j,uOf(v)); else if(TST(rows[v-WarmLP::SLK].mask,pos)) W.colRhs(j,-1.0); }
+    for(int i=0;i<W.m;i++){ int v=W.B[i]; if(v<WarmLP::SLK) W.ubB[i]=uOf(v); else if(TST(rows[v-WarmLP::SLK].mask,pos)) W.cur[i]-=1.0; }
+    for(int j=W.n-1;j>=0;j--) if(W.Nv[j]<WarmLP::SLK && W.ubN[j]==0) W.delCol(j);
+    // rows with a basic slack: the loose ones and the ones that the bounds imply leave
+    for(int i=W.m-1;i>=0;i--){ int v=W.B[i]; if(v>=WarmLP::SLK){ int r=v-WarmLP::SLK; if(W.cur[i]>WTAU || !nonred(r)) W.delRow(i); } } }
+  bool warmDuals(const WarmLP& W){ dsup[d].clear(); dY[d].clear(); DWBAD(d); bool big=false;
+    for(int j=0;j<W.n;j++){ int v=W.Nv[j]; if(v<WarmLP::SLK) continue; double y=-W.d[j]; if(!(y>0)) continue; double yd=y*(double)SC; if(!(yd<1e12)){ big=true; continue; }
+      long long Y=(long long)floor(yd); if(Y>0){ dsup[d].push_back((uint32_t)(v-WarmLP::SLK)); dY[d].push_back(Y); } }
+    return !big; }
+  // 1 = pruned, 0 = kept, -1 = trouble
+  int lpWarm(int pos,int rem,M128 S1,M128 S2,M128 S3,int& lreq,bool& fixed){
+    WarmLP& W=wslot[d]; warmChild(pos,S1,S2,S3); W.valid=false; tl.wCalls++;
+    auto bres=[&](int r)->int{ return (int)capv[r]-(int)cnt[r]; };
+    for(int r:Wr) inW[r]=0; Wr.clear();
+    for(int j=0;j<W.n;j++) if(W.Nv[j]>=WarmLP::SLK){ int r=W.Nv[j]-WarmLP::SLK; inW[r]=1; Wr.push_back(r); }
+    for(int i=0;i<W.m;i++) if(W.B[i]>=WarmLP::SLK){ int r=W.B[i]-WarmLP::SLK; inW[r]=1; Wr.push_back(r); }
+    if(WXI>0) W.perturb((unsigned)(d*131+pos),WXI);
+    const double stop=rem-(WXI>0?1000*WXI:1e-7);   // the perturbation moves the objective by less than 400 xi
+    std::vector<std::pair<double,int>>& viol=wViol;
+    for(int round=0; round<200; round++){
+      lpRounds++; long long p0=W.pivots;
+      bool ok=W.dualSimplex(4*(W.n+W.m)+50,stop); tl.wPivots+=W.pivots-p0;
+      if(!ok) return -1;
+      if(W.stoppedEarly){
+        if(warmDuals(W) && certB(dsup[d],dY[d],S1,S2,S3,pos)<(long long)rem*SC){ lpKills[d]++; tl.wKills++; sibRec(); return 1; }
+        tl.wCertRetry++;
+        p0=W.pivots; ok=W.dualSimplex(4*(W.n+W.m)+50,-WarmLP::INF); tl.wPivots+=W.pivots-p0; if(!ok) return -1; }   // on to the optimum; the point decides below
+      // a primal feasible optimum with z >= rem - 1e-7: the point by label
+      double xl[256]; for(int l=0;l<N;l++) xl[l]=0; double sx=0; M128 supp=M128{}, sup2=M128{}, sup3=M128{};
+      for(int j=0;j<W.n;j++){ int v=W.Nv[j]; if(v<WarmLP::SLK && W.atU[j]) xl[v]=W.ubN[j]; }
+      for(int i=0;i<W.m;i++){ int v=W.B[i]; if(v<WarmLP::SLK) xl[v]=W.cur[i]; }
+      for(int l=0;l<N;l++){ double x=xl[l]; if(x>1e-9){ SET(supp,l); sx+=x; if(x>1+1e-9) SET(sup2,l); if(x>2+1e-9) SET(sup3,l); } else xl[l]=0; }
+      if(std::fabs(sx-W.z)>(WXI>0?1e-4:1e-6)) return -1;
+      if(sx<rem-1e-7){   // feasible for the rows of the dictionary, but below rem: pruned if the dual passes the exact check
+        if(warmDuals(W) && certB(dsup[d],dY[d],S1,S2,S3,pos)<(long long)rem*SC){ lpKills[d]++; tl.wKills++; sibRec(); return 1; } return -1; }
+      memcpy(&xsave[(size_t)d*256],xl,sizeof(double)*N);
+      // separation over the separable rows (the pass of lpCustom, --sepmode 1)
+      viol.clear();
+      { const double thr=sx-1e-7; const int NS=(int)SID.size(); uint16_t* pc=pcb.data();
+        for(int i=0;i<NS;i++) pc[i]=0;
+        for(int q=0;q<NW;q++){ const u64* aq=SW[q].data(); const u64 sq=supp.w[q]; if(!sq) continue; for(int i=0;i<NS;i++) pc[i]+=(uint16_t)__builtin_popcountll(aq[i]&sq); }
+        for(const M128* sp:{&sup2,&sup3}) if(NZ(*sp)){
+          for(int q=0;q<NW;q++){ const u64* aq=SW[q].data(); const u64 sq=sp->w[q]; if(!sq) continue; for(int i=0;i<NS;i++) pc[i]+=(uint16_t)__builtin_popcountll(aq[i]&sq); } }
+        const uint32_t* sid=SID.data(); const uint8_t* sc=SCAP.data(); const uint8_t* cn=cnt.data();
+        int i=0;
+#ifdef __ARM_NEON
+        // when every row is separable in its own place (sid[i] = i): 8 rows at a time, the rows with pc > cap - count
+        if(SIDID) for(;i+8<=NS;i+=8){
+          int16x8_t pv=vreinterpretq_s16_u16(vld1q_u16(pc+i));
+          int16x8_t bv=vsubq_s16(vreinterpretq_s16_u16(vmovl_u8(vld1_u8(sc+i))),vreinterpretq_s16_u16(vmovl_u8(vld1_u8(cn+i))));
+          if(vmaxvq_u16(vcgtq_s16(pv,bv))==0) continue;
+          for(int q=i;q<i+8;q++){ int r=q; int b=(int)sc[q]-(int)cn[r]; if((int)pc[q]<=b) continue;
+            if(inW[r] || b>=thr) continue; M128 ms=AND(rows[r].mask,supp);
+            double a=0; FORBITS(ms,l_,a+=xl[l_])
+            if(a>b+1e-7) viol.push_back({a-b,r}); } }
+#endif
+        for(;i<NS;i++){ int r=sid[i]; int b=(int)sc[i]-(int)cn[r]; if((int)pc[i]<=b) continue;
+          if(inW[r] || b>=thr) continue; M128 ms=AND(rows[r].mask,supp);
+          double a=0; FORBITS(ms,l_,a+=xl[l_])
+          if(a>b+1e-7) viol.push_back({a-b,r}); } }
+      if(viol.empty()){ dvalid[d]=warmDuals(W); lastObj[d]=W.z; xval[d]=true; WrD[d]=Wr; W.valid=true; tl.wKept++;
+        if(dvalid[d] && LPFIX){ int q=lpFix(pos,rem,fixed); if(q!=-2) lreq=q; } return 0; }
+      if((int)viol.size()>LPADD){ std::nth_element(viol.begin(),viol.begin()+LPADD,viol.end(),[](const std::pair<double,int>& x,const std::pair<double,int>& y){ return x.first>y.first; }); viol.resize(LPADD); }
+      for(int l=0;l<N;l++){ wPosB[l]=-1; wPosN[l]=-1; }
+      for(int j=0;j<W.n;j++) if(W.Nv[j]<WarmLP::SLK) wPosN[W.Nv[j]]=j;
+      for(int i=0;i<W.m;i++) if(W.B[i]<WarmLP::SLK) wPosB[W.B[i]]=i;
+      for(auto& v:viol){ int r=v.second; inW[r]=1; Wr.push_back(r); int labs[256]; int nl=0; M128 mk=AND(rows[r].mask,S1); FORBITS(mk,l_,labs[nl++]=l_)
+        W.addRow(WarmLP::SLK+r,labs,nl,bres(r),wPosB,wPosN); } }
+    return -1; }
+  std::vector<std::pair<double,int>> wViol;
+#endif
+#ifndef FASTLP
+  void noParentLP(){}
+#endif
+  // lineenum9vrf: SKIPX=1.  At a kept node whose LP point starts at the label l1: can the rem open slots be filled from
+  // the allowed labels above l1 alone?  If a dual proves that they cannot (the exact check certB at the node's state, with
+  // the labels restricted to those above l1), every leaf below the node takes a label <= l1 next, so no child above l1 is
+  // visited.  Duals tried: the node's own, the last duals of earlier skip tests and of LP prunes at this depth, then an
+  // LP over the labels above l1 (rows: the node's dual support and inherited rows, then separation as in a node's LP).
+  // The node's own LP data (duals, point, rows for its children) are put back afterward.
+  const std::vector<uint32_t>* lkS[64]={nullptr}; const std::vector<long long>* lkY[64]={nullptr};   // the dual that ended the last node of a depth
+  bool inSkip=false; std::vector<uint32_t> skS[64][4], tmpDS; std::vector<long long> skY[64][4], tmpDY; int skH[64]={0}, skN[64]={0}; double xtmp[256];
+  void skRec(){ int j=skH[d]; skS[d][j]=dsup[d]; skY[d][j]=dY[d];
+#if NW==1
+    dualW(skS[d][j],skY[d][j],skWt[d][j]);
+#endif
+    skH[d]=(j+1)%4; if(skN[d]<4) skN[d]++; }
+  bool skipAbove(int l1){
+    int rem=R-d; int p1=l1+1; if(p1>=N) return true;
+    M128 S1=AND(allowed,suf[p1]), S2=AND(r2,suf[p1]), S3=AND(r3,suf[p1]);
+    tl.skTests++;
+    if(PC(S1)+PC(S2)+PC(S3)<rem){ tl.skW++; return true; }
+    const long long need=(long long)rem*SC;
+    if(dvalid[d] && CERT_OWN(d,S1,S2,S3,p1)<need){ tl.skOwn++; return true; }
+    for(int i=0;i<skN[d];i++){ int j=(skH[d]-1-i+4)%4; if(CERT_SK(d,j,S1,S2,S3,p1)<need){ tl.skRing++; return true; } }
+    for(int i=0;i<kN[d];i++){ int j=(kH[d]-1-i+SIBK)%SIBK; if(CERT_SIB(d,j,S1,S2,S3,p1)<need){ tl.skSib++; return true; } }
+    for(int i=0;i<kN[d+1];i++){ int j=(kH[d+1]-1-i+SIBK)%SIBK; if(CERT_SIB(d+1,j,S1,S2,S3,p1)<need){ tl.skSib++; skS[d][skH[d]]=kS[d+1][j]; skY[d][skH[d]]=kY[d+1][j]; SKW(d,skH[d],kWt[d+1][j]); skH[d]=(skH[d]+1)%4; if(skN[d]<4) skN[d]++; return true; } }
+    if(!USEPL || SKIPX==2) return false;
+    int colOf[256], labOf[256]; double cu[256]; int nc=0;
+    for(int l=0;l<N;l++){ colOf[l]=-1; if(l>=p1 && TST(S1,l)){ colOf[l]=nc; labOf[nc]=l; cu[nc]=1+TST(S2,l)+TST(S3,l); nc++; } }
+    auto bres=[&](int r)->int{ return (int)capv[r]-(int)cnt[r]; };
+    auto nonred=[&](int r)->bool{ if(capv[r]==255) return false; const M128& m=rows[r].mask; return bres(r) < PC(AND(m,S1))+PC(AND(m,S2))+PC(AND(m,S3)); };
+    // keep the node's own LP data
+    tmpDS.swap(dsup[d]); tmpDY.swap(dY[d]); bool dv=dvalid[d], xv=xval[d]; double lo=lastObj[d]; memcpy(xtmp,&xsave[(size_t)d*256],sizeof(double)*N);
+    M128 sa=allowed, s2=r2, s3=r3;
+    for(int r:Wr) inW[r]=0; Wr.clear();
+    for(uint32_t r:tmpDS) if(!inW[r] && nonred(r)){ inW[r]=1; Wr.push_back(r); }
+    for(int r:WrD[d]) if(!inW[r] && nonred(r)){ inW[r]=1; Wr.push_back(r); }
+    if(skN[d]>0){ int j=(skH[d]-1+4)%4; for(uint32_t r:skS[d][j]) if(!inW[r] && nonred(r)){ inW[r]=1; Wr.push_back(r); } }
+    int lreq=N; bool fixed=false; inSkip=true; tl.skLP++;
+    int st=lpCustom(p1,rem,S1,S2,S3,nc,colOf,labOf,cu,lreq,fixed);
+    inSkip=false; if(st==1) tl.skLPok++;
+    dsup[d].swap(tmpDS); dY[d].swap(tmpDY); dvalid[d]=dv; xval[d]=xv; lastObj[d]=lo; memcpy(&xsave[(size_t)d*256],xtmp,sizeof(double)*N);
+    allowed=sa; r2=s2; r3=s3;
+    return st==1; }
   bool lpPrune(int pos){ int lreq; bool fixed; return lpPrune(pos,lreq,fixed); }
   bool lpPrune(int pos,int& lreq,bool& fixed){
     lreq=N; fixed=false;
     int rem=R-d; dvalid[d]=false; if(rem<=0) return false;
+    // lineenum9vrf: FREEX=1.  A free child: its parent's final LP point x (feasible for every row, sum = rem + 1) has
+    // x[pos] >= 1 and nothing on the labels below pos.  Then x minus one unit of pos is feasible for this node (the rows
+    // with pos have one unit less room and one unit less load; the labels below pos carry nothing), so its LP cannot prune
+    // it: no LP is solved.  The node keeps the parent's duals (a valid certificate for any Y >= 0, and optimal here too)
+    // for the fixing step and for its children's first test, and the parent's rows for its children's LPs.
+    if(FREEX && d>0 && xval[d-1]){ const double* xp=&xsave[(size_t)(d-1)*256];
+      if(xp[pos]>=1-1e-9){ double below=0; for(int l=0;l<pos;l++) below+=xp[l];
+        if(below<=1e-9){ double* xc=&xsave[(size_t)d*256]; memcpy(xc,xp,sizeof(double)*N); xc[pos]-=1; if(xc[pos]<1e-9) xc[pos]=0; xval[d]=true;
+          WrD[d]=WrD[d-1]; lastObj[d]=rem; tl.lpFreeN++;
+#ifdef FASTLP
+          if(WARMX && wslot[d-1].valid){ WarmLP& W=wslot[d]; warmChild(pos,AND(allowed,suf[pos]),AND(r2,suf[pos]),AND(r3,suf[pos]));
+            bool okw=true; for(int i=0;i<W.m && okw;i++) okw=W.cur[i]>=-1e-7 && (W.ubB[i]>=WarmLP::INF || W.cur[i]<=W.ubB[i]+1e-7);   // (its objective is rem: the point is the parent's minus one unit)
+            W.valid=okw; if(!okw) tl.wFreeBad++; }
+#endif
+          if(dvalid[d-1]){ dsup[d]=dsup[d-1]; dY[d]=dY[d-1]; dvalid[d]=true; COPYW(d); if(LPFIX){ int q=lpFix(pos,rem,fixed); if(q!=-2) lreq=q; } }
+          return false; } } }
     M128 S1=AND(allowed,suf[pos]), S2=AND(r2,suf[pos]), S3=AND(r3,suf[pos]);
-    if(d>0 && dvalid[d-1] && certB(dsup[d-1],dY[d-1],S1,S2,S3,pos)<(long long)rem*SC){ lpReuse[d]++; c8('K'); cdual(dsup[d-1],dY[d-1]); return true; }
-    for(int i=0;i<kN[d];i++){ int j=(kH[d]-1-i+SIBK)%SIBK; if(certB(kS[d][j],kY[d][j],S1,S2,S3,pos)<(long long)rem*SC){ lpSib[d]++; c8('K'); cdual(kS[d][j],kY[d][j]); return true; } }
+    if(d>0 && dvalid[d-1] && CERT_OWN(d-1,S1,S2,S3,pos)<(long long)rem*SC){ lpReuse[d]++; c8('K'); cdual(dsup[d-1],dY[d-1]); lkS[d]=&dsup[d-1]; lkY[d]=&dY[d-1]; LKW(d,&dWt[d-1]); return true; }
+    for(int i=0;i<kN[d];i++){ int j=(kH[d]-1-i+SIBK)%SIBK; if(CERT_SIB(d,j,S1,S2,S3,pos)<(long long)rem*SC){ lpSib[d]++; c8('K'); cdual(kS[d][j],kY[d][j]); lkS[d]=&kS[d][j]; lkY[d]=&kY[d][j]; LKW(d,&kWt[d][j]); return true; } }
     int colOf[256], labOf[256], cuI[256]; double cu[256], cost[256], lo[256]; int nc=0;
     for(int l=0;l<N;l++){ colOf[l]=-1; if(l>=pos && TST(S1,l)){ colOf[l]=nc; labOf[nc]=l; cuI[nc]=1+TST(S2,l)+TST(S3,l); cu[nc]=cuI[nc]; cost[nc]=1; lo[nc]=0; nc++; } }
     int tot=0; for(int j=0;j<nc;j++) tot+=cuI[j]; if(tot<rem){ c8('K'); cv(0); return true; }
     lpCalls[d]++;
 #ifdef LPSTATS
+    { bool fr=false; if(d>0 && xval[d-1]){ const double* xp=&xsave[(size_t)(d-1)*256]; if(xp[pos]>=1-1e-9){ double below=0; for(int l=0;l<pos;l++) below+=xp[l]; fr=(below<=1e-9); } } curFree=fr; }
+#endif
+#ifdef LPSTATS
     { int g=-1; if(d>0 && lastObj[d-1]>-1e300){ double gp=lastObj[d-1]-(rem+1); g=gp<0?0:(gp>=1.5?15:(int)(gp*10)); } curGap=g; }
+#endif
+#ifdef FASTLP
+    if(WARMX && USEPL && d>0 && wslot[d-1].valid){ int st=lpWarm(pos,rem,S1,S2,S3,lreq,fixed);
+      if(st>=0){ if(st==1){ if(SIBK>0){ int jl=(kH[d]-1+SIBK)%SIBK; lkS[d]=&kS[d][jl]; lkY[d]=&kY[d][jl]; LKW(d,&kWt[d][jl]); } else lkS[d]=nullptr; } return st==1; }
+      tl.wFallback++; dvalid[d]=false; lreq=N; fixed=false; xval[d]=false; }
 #endif
     auto bres=[&](int r)->int{ return (int)capv[r]-(int)cnt[r]; };
     auto nonred=[&](int r)->bool{ if(capv[r]==255) return false; const M128& m=rows[r].mask; return bres(r) < PC(AND(m,S1))+PC(AND(m,S2))+PC(AND(m,S3)); };
@@ -313,7 +546,12 @@ struct State {
 #ifdef FASTLP
     // lineenum9vrf: INHTAU=t keeps for the children only the rows of the final LP whose slack is at most t
     if(USEPL){ int st=lpCustom(pos,rem,S1,S2,S3,nc,colOf,labOf,cu,lreq,fixed);
-      if(st==0){ if(INHTAU<0) WrD[d]=Wr; else { pl.slacks(plS); WrD[d].clear(); for(size_t i=0;i<Wr.size() && i<plS.size();i++) if(plS[i]<=INHTAU) WrD[d].push_back(Wr[i]); } }
+      if(st==1){ if(SIBK>0){ int jl=(kH[d]-1+SIBK)%SIBK; lkS[d]=&kS[d][jl]; lkY[d]=&kY[d][jl]; LKW(d,&kWt[d][jl]); } else lkS[d]=nullptr; }
+#ifdef LPSTATS
+      if(st>=0){ ST_free[curFree][st==1]++; ST_freeD[curFree][d<64?d:63]++; }
+#endif
+      if(st==0){ if(INHTAU<0) WrD[d]=Wr; else { pl.slacks(plS); WrD[d].clear(); for(size_t i=0;i<Wr.size() && i<plS.size();i++) if(plS[i]<=INHTAU) WrD[d].push_back(Wr[i]); }
+        if(WARMX && SEPMODE==1 && VSEP && (int)Wr.size()==pl.m) wslot[d].fromPack(pl,labOf,Wr.data()); }
       if(st>=0) return st==1; plFallback++;
 #else
     if(USEPL){ int st=lpCustom(pos,rem,S1,S2,S3,nc,colOf,labOf,cu,lreq,fixed); if(st==0) WrD[d]=Wr; if(st>=0) return st==1; plFallback++;
@@ -333,7 +571,7 @@ struct State {
       double obj=Highs_getObjectiveValue(hl); size_t nw=Wr.size(); rv.resize(nw); rd.resize(nw);
       Highs_getSolution(hl,xv.data(),cd.data(),rv.data(),rd.data());
       // integer dual Y = floor(SC*dual) on the rows with positive dual (any Y >= 0 gives a valid bound)
-      dsup[d].clear(); dY[d].clear(); bool big=false;
+      dsup[d].clear(); dY[d].clear(); DWBAD(d); bool big=false;
       for(size_t i=0;i<nw;i++){ if(!(rd[i]>0)) continue; double yd=rd[i]*(double)SC; if(!(yd<1e12)){ big=true; continue; }
         long long Y=(long long)floor(yd); if(Y>0){ dsup[d].push_back(Wr[i]); dY[d].push_back(Y); } }
       if(!big) dvalid[d]=true;
@@ -386,7 +624,22 @@ struct State {
     M128 A=AND(allowed,suf[l]), A2=AND(r2,suf[l]), A3=AND(r3,suf[l]);
     int wa=PC(A)+PC(A2)+PC(A3); int sigma=wb-wa-1; if(sigma<=0) return true;
     if(wa<rem){ postRow=-1; return false; }
-    int pd=d-1; int e=sigma>SMAX+1?(int)srow[pd].size():sstart[pd][sigma];
+    int pd=d-1;
+#if NW==1
+    // lineenum9vrf: without --cert the rows are not sorted by slack; the rows with a slack bound below sigma are found
+    // by a pass over the slack bytes of the parent's active rows (16 at a time), in the order of the active rows
+    if(!cert){ const uint8_t* sl=aslack[pd].data(); const int na=(int)act[pd].size(); const u64* am=amask[pd].data(); const uint32_t* ar=act[pd].data();
+      const int sg=sigma>255?255:sigma; const u64 a1=A.w[0], a2=A2.w[0], a3=A3.w[0];
+      for(int i0=0;i0<na;i0+=16){
+#ifdef __ARM_NEON
+        if(vmaxvq_u8(vcltq_u8(vld1q_u8(sl+i0),vdupq_n_u8((uint8_t)sg)))==0) continue;
+#endif
+        const int i1=i0+16<na?i0+16:na;
+        for(int i=i0;i<i1;i++){ if(sl[i]>=sg) continue; int r=ar[i]; int need=rem-capv[r]+cnt[r]; if(need<=0) continue; const u64 m=am[i];
+          if(__builtin_popcountll(a1&~m)+__builtin_popcountll(a2&~m)+__builtin_popcountll(a3&~m)<need){ postRow=r; return false; } } }
+      return true; }
+#endif
+    int e=sigma>SMAX+1?(int)srow[pd].size():sstart[pd][sigma];
     const uint32_t* rr=srow[pd].data();
     for(int i=0;i<e;i++){ int r=rr[i]; int need=rem-capv[r]+cnt[r]; if(need<=0) continue; const M128& m=rows[r].mask;
       if(PC(ANDN(A,m))+PC(ANDN(A2,m))+PC(ANDN(A3,m))<need){ postRow=r; return false; } }
@@ -421,6 +674,7 @@ struct State {
       for(size_t i=from;i<na;i++){ u64 m=am[i]; wb[i]=(uint8_t)(__builtin_popcountll(l1&~m)+__builtin_popcountll(l2&~m)+__builtin_popcountll(l3&~m)); } };
     weights(0);
     const int16_t* ndp=aneed[d].data();
+    aslack[d].resize(na+16); uint8_t* slp=aslack[d].data(); memset(slp+na,255,16);   // (16 bytes of padding for the pass of post)
     for(size_t i=0;i<na;i++){ int r=act[d][i]; int need=ndp[i]; int w=wbuf[i];
 #ifdef CHECKNEED
       if(need!=rem-capv[r]+cnt[r]){ fprintf(stderr,"need mismatch row %d: %d vs %d\n",r,need,rem-capv[r]+cnt[r]); abort(); }
@@ -428,7 +682,8 @@ struct State {
       if(w<need){ const M128& m=rows[r].mask; lmax=topk(ANDN(A,m),ANDN(A2,m),ANDN(A3,m),need); prepRow=r; if(lmax<pos) return -1;
         L1=AND(A,suf[lmax]); L2=AND(A2,suf[lmax]); L3=AND(A3,suf[lmax]); w=PC(ANDN(L1,m))+PC(ANDN(L2,m))+PC(ANDN(L3,m));
         hint[d][nh[d]<4?nh[d]++:(int)(visited&3)]=r; weights(i+1); }
-      int s=w-need; if(s>SMAX) s=SMAX+1; tmpR[i]=r; tmpS[i]=s; hc[s]++; }
+      int s=w-need; if(s>SMAX) s=SMAX+1; slp[i]=(uint8_t)s; if(cert){ tmpR[i]=r; tmpS[i]=s; hc[s]++; } }
+    if(!cert) return lmax;
 #else
     for(size_t i=0;i<na;i++){ int r=act[d][i]; int need=rem-capv[r]+cnt[r]; const M128& m=rows[r].mask;
       int w=PC(ANDN(L1,m))+PC(ANDN(L2,m))+PC(ANDN(L3,m));
@@ -450,24 +705,56 @@ struct State {
     std::lock_guard<std::mutex> lk(outmu); if(OUT){ for(int i=0;i<d;i++) fprintf(OUT,"%d%c",vecs[seq[i]],i+1==d?'\n':' '); fflush(OUT); } }
   void dfs(int pos){
     if(aborted) return; if(visited>=budgetEnd){ aborted=true; return; }
-    visited++; depthCnt[d]++;
+    visited++; depthCnt[d]++; xval[d]=false;
+#ifdef FASTLP
+    wslot[d].valid=false;
+#endif
     if(d==R){ c8('L'); emit(); return; }
     if(collecting && d==FRONTIER_D){ c8('F'); frontier.push_back(std::vector<int>(seq,seq+d)); return; }
     int lmax=prep(pos); int kind=prepRow<0?2:1, krow=prepRow; bool hasDual=false;
-    if(lmax>=pos && d>=LPMIN && d<=LPMAX){ int lreq; bool fixed; if(lpPrune(pos,lreq,fixed)) return; // the 'K' record is written by lpPrune
+#ifdef LPSTATS
+    // the place of this node's label among the labels of its parent's LP point: below the first one (0), the first (1),
+    // above (2), no point (3); and what happens to the node: the lookahead ends it (0), a kept dual ends it (1), its LP
+    // ends it (2), it is kept (3)
+    int cls=3; if(d>0 && xval[d-1]){ const double* xp=&xsave[(size_t)(d-1)*256]; int l1=0; while(l1<N && xp[l1]<=1e-9) l1++; cls=pos<l1?0:(pos==l1?1:2); }
+    if(lmax<pos) ST_cls[cls][0]++;
+    long long c0=lpCalls[d];
+#endif
+    if(lmax>=pos && d>=LPMIN && d<=LPMAX){ int lreq; bool fixed;
+#ifdef LPSTATS
+      if(lpPrune(pos,lreq,fixed)){ ST_cls[cls][(long long)lpCalls[d]>c0?2:1]++; return; } ST_cls[cls][3]++;
+#else
+      if(lpPrune(pos,lreq,fixed)) return; // the 'K' record is written by lpPrune
+#endif
       hasDual=(fixed||lreq<N);
-      if(fixed){ lmax=prep(pos); kind=prepRow<0?2:1; krow=prepRow; } if(lreq<lmax){ lmax=lreq; kind=3; } }
+      if(fixed){ lmax=prep(pos); kind=prepRow<0?2:1; krow=prepRow; } if(lreq<lmax){ lmax=lreq; kind=3; }
+      if(SKIPX && SKIPX!=4 && !cert && xval[d] && lmax>pos){ const double* xn=&xsave[(size_t)d*256]; int l1=pos; while(l1<lmax && xn[l1]<=1e-9) l1++;
+        if(l1<lmax){ bool any=false; for(int l=l1+1;l<=lmax && !any;l++) any=TST(allowed,l); if(any && skipAbove(l1)) lmax=l1; } } }
     if(cert){ int cut=lmax<pos?pos:lmax+1; if(cut>=N){ cut=N; kind=0; }
       c8('O'); c8(cut); c8(kind); if(kind==1) cv((unsigned long long)krow); c8(hasDual?1:0); if(hasDual) cdual(dsup[d],dY[d]); }   // lineenum9t: varint row (16 bits truncated rows >= 65536)
     for(int l=pos;l<=lmax;l++){ if(!TST(allowed,l)) continue; if(!canonAdd(l)) continue;
       c8('C'); c8(l);
-      int wb=wsuf(l); add(l);
+      int wb=wsuf(l); add(l); lkS[d]=nullptr;
       if(post(l,wb)){
         if(DONATE_D>0 && !cert && !collecting && BUDGET_G<=0 && d<DONATE_D && d<R && curJob>=0 && gOut && idleN.load(std::memory_order_relaxed)>0){   
           gOut[curJob]++; { std::lock_guard<std::mutex> lk(qmu); PQ.push_back({curJob,std::vector<int>(seq,seq+d),allowed,r2,r3}); } donatedN++; qcv.notify_one(); }
         else dfs(l); }
       else if(cert){ c8('P'); c8(postRow<0?2:1); if(postRow>=0) cv((unsigned long long)postRow); }   // lineenum9t: varint row
-      undo(l); if(aborted) return; }
+      undo(l); if(aborted) return;
+      // lineenum9vrf: SKIPX >= 2.  A dual ended the child l at its own node: if the same dual shows, at this node's state,
+      // that the labels above l cannot fill the rem open slots (the exact check), no later child is visited.
+      if(SKIPX>=2 && !cert && lkS[d+1] && l<lmax){ int rem=R-d; M128 S1=AND(allowed,suf[l+1]), S2=AND(r2,suf[l+1]), S3=AND(r3,suf[l+1]);
+        tl.skLazy++;
+#if NW==1
+        const DualW& lw=(lkS[d+1]==&dsup[d])?ownW(d):*lkW[d+1];
+        const long long bl=certBw(*lkS[d+1],*lkY[d+1],lw,S1,S2,S3);
+#else
+        const long long bl=certB(*lkS[d+1],*lkY[d+1],S1,S2,S3,l+1);
+#endif
+        if(bl<(long long)rem*SC){ tl.skLazyOk++;
+          { skS[d][skH[d]]=*lkS[d+1]; skY[d][skH[d]]=*lkY[d+1]; SKW(d,skH[d],lw); skH[d]=(skH[d]+1)%4; if(skN[d]<4) skN[d]++; }
+          lkS[d+1]=nullptr; break; } }
+      lkS[d+1]=nullptr; }
     c8('E'); }
   double perDepth[64]={0};
   void dive(std::mt19937_64& rng,double& estN,double& estL,int& dr){
@@ -495,12 +782,25 @@ static void lpReport(){
     (long long)ST_solves[k],(long long)ST_piv[k],(double)ST_piv[k]/std::max(1LL,(long long)ST_solves[k]),(double)ST_m[k]/std::max(1LL,(long long)ST_solves[k]),
     (double)ST_n[k]/std::max(1LL,(long long)ST_solves[k]),(double)(long long)ST_work[k]);
   fprintf(stderr,"LPSTATS calls %lld, bound flips %lld\n",(long long)ST_calls,(long long)ST_flips);
+  fprintf(stderr,"LPSTATS free children (the parent's point has a unit on the new label and nothing below it): kept %lld, killed %lld; other LP calls: kept %lld, killed %lld\n",
+    (long long)ST_free[1][0],(long long)ST_free[1][1],(long long)ST_free[0][0],(long long)ST_free[0][1]);
+  fprintf(stderr,"LPSTATS free/other LP calls by depth:"); for(int dd=0;dd<64;dd++) if(ST_freeD[0][dd]+ST_freeD[1][dd]) fprintf(stderr," d%d %lld/%lld",dd,(long long)ST_freeD[1][dd],(long long)ST_freeD[0][dd]); fprintf(stderr,"\n");
+  { const char* cn[4]={"below the first label of the parent's point","the first label","above the first label","no parent point"};
+    for(int c=0;c<4;c++) fprintf(stderr,"LPSTATS children %s: ended by the lookahead %lld, by a kept dual %lld, by their LP %lld, kept %lld\n",cn[c],
+      (long long)ST_cls[c][0],(long long)ST_cls[c][1],(long long)ST_cls[c][2],(long long)ST_cls[c][3]); }
   fprintf(stderr,"LPSTATS by the parent's gap (z - rem of the parent, in tenths; 15 = 1.5 or more; -1 = no parent LP): calls/kills");
   for(int g=0;g<17;g++) if(ST_gapC[g]) fprintf(stderr," [%d] %lld/%lld",g-1,(long long)ST_gapC[g],(long long)ST_gapK[g]); fprintf(stderr,"\n");
 #endif
   if(LPMAX<0) return; fprintf(stderr,"PACKLP solves %lld pivots %lld fails %lld fallbacks %lld; warm rounds %lld (dual pivots %lld, fails %lld)\n",(long long)plSolves,(long long)plPivots,(long long)plFails,(long long)plFallback,(long long)plWarm,(long long)plDualPivots,(long long)plWarmFails); fprintf(stderr,"LP calls/kills by depth:");
   for(int d=0;d<64;d++) if(lpCalls[d]||lpReuse[d]||lpSib[d]) fprintf(stderr," d%d %lld/%lld+%lld+s%lld",d,(long long)lpCalls[d],(long long)lpKills[d],(long long)lpReuse[d],(long long)lpSib[d]);
-  fprintf(stderr,"  rounds %lld fails %lld fixed %lld\n",(long long)lpRounds,(long long)lpFails,(long long)lpFixed); }
+  fprintf(stderr,"  rounds %lld fails %lld fixed %lld\n",(long long)lpRounds,(long long)lpFails,(long long)lpFixed);
+  if(lpFreeT) fprintf(stderr,"free children (kept without an LP): %lld\n",(long long)lpFreeT);
+  if(wCalls) fprintf(stderr,"warm LPs %lld: pruned %lld, kept %lld, back to a cold solve %lld; dual pivots %lld (%.1f a call); free children whose dictionary was not feasible %lld\n",
+    (long long)wCalls,(long long)wKills,(long long)wKept,(long long)wFallback,(long long)wPivots,(double)wPivots/std::max(1LL,(long long)wCalls),(long long)wFreeBad);
+  if(wCertRetry) fprintf(stderr,"early stops whose dual failed the exact check %lld\n",(long long)wCertRetry);
+  if(skLazy) fprintf(stderr,"tests after an ended child %lld: the same dual ends the later children %lld\n",(long long)skLazy,(long long)skLazyOk);
+  if(skTests) fprintf(stderr,"skip tests %lld: proved by the weights %lld, the node's dual %lld, a dual of an earlier skip test %lld, a dual of an LP prune %lld, an LP %lld (of %lld LPs)\n",
+    (long long)skTests,(long long)skW,(long long)skOwn,(long long)skRing,(long long)skSib,(long long)skLPok,(long long)skLP); }
 int main(int argc,char** argv){
   const char* ipf=argv[1]; long long EST=0; int TH=1; const char* statep=nullptr; const char* outp="/dev/null"; unsigned long long seed=1; const char* CHECK=nullptr; const char* ORDERF=nullptr; long long MAXJOBS=-1; const char* JOBSF=nullptr; const char* PREFF=nullptr; int PREFD=0; int SUBD=-1; long long SUBIX=-1; const char* ROOTS=nullptr; const char* ROOTSF=nullptr; int REL=3; long long BUDGET=0; const char* HEAVYF=nullptr;
   for(int i=2;i<argc;i++){ std::string a=argv[i];
@@ -533,6 +833,7 @@ int main(int argc,char** argv){
     for(int l=0;l<N;l++) if(TST(rows[r].mask,l)){ allInc[l].push_back(r); if(tr) inc[l].push_back(r); } }
   incO.assign(N+1,0); for(int l=0;l<N;l++){ incO[l]=incF.size(); for(int r:inc[l]) incF.push_back(r); } incO[N]=incF.size();
   for(size_t r=0;r<rows.size();r++) if(!SEPSKIP[r] && capv[r]!=255){ SID.push_back((uint32_t)r); for(int q=0;q<NW;q++) SW[q].push_back(rows[r].mask.w[q]); SCAP.push_back(capv[r]); }
+  SIDID=true; for(size_t i=0;i<SID.size();i++) if(SID[i]!=i) SIDID=false;   // lineenum9vrf: every row is separable, in its own place
   if(VSEP) fprintf(stderr,"vsep: %zu separable rows\n",SID.size());
   for(size_t r=0;r<rows.size();r++) if(rows[r].k>=LOOKK && capv[r]<255) look.push_back(r);
   if(R>60){ fprintf(stderr,"R too large\n"); return 2; }
@@ -649,7 +950,7 @@ int main(int argc,char** argv){
   auto writeState=[&](int ix){ double sec=std::chrono::duration<double>(std::chrono::steady_clock::now()-jt0[ix]).count();   // caller holds rm
     ndone++; sumN+=jnodes[ix]; sizes.push_back(jnodes[ix]); if(SF){ fprintf(SF,"%d %lld %lld %.3f\n",ix,jnodes[ix],jleaves[ix],sec); fflush(SF); } };
   auto checkFin=[&](){ if(nextI.load()>=order.size() && PQ.empty() && activeR==0 && activeP==0 && !fdone){ fdone=true; qcv.notify_all(); } };   // caller holds qmu
-  auto worker=[&](int tid){ State s; s.cert=(CERTP!=nullptr); struct Fin{ State& s; std::vector<long long>& dh; std::mutex& m; ~Fin(){ std::lock_guard<std::mutex> lk(m); for(int i=0;i<64;i++) dh[i]+=s.depthCnt[i]; } } fin{s,dh,rm};
+  auto worker=[&](int tid){ State s; s.cert=(CERTP!=nullptr); struct Fin{ State& s; std::vector<long long>& dh; std::mutex& m; ~Fin(){ std::lock_guard<std::mutex> lk(m); for(int i=0;i<64;i++) dh[i]+=s.depthCnt[i]; wCalls+=s.tl.wCalls; wKills+=s.tl.wKills; wKept+=s.tl.wKept; wFallback+=s.tl.wFallback; wPivots+=s.tl.wPivots; wFreeBad+=s.tl.wFreeBad; wCertRetry+=s.tl.wCertRetry; skLazy+=s.tl.skLazy; skLazyOk+=s.tl.skLazyOk; skTests+=s.tl.skTests; skW+=s.tl.skW; skOwn+=s.tl.skOwn; skRing+=s.tl.skRing; skSib+=s.tl.skSib; skLP+=s.tl.skLP; skLPok+=s.tl.skLPok; lpFreeT+=s.tl.lpFreeN; } } fin{s,dh,rm};
     while(true){
       // lineenum9vrf: a clean stop.  When the file DRAINFILE exists, no worker starts a new job; the jobs started (and their
       // donated pieces) run to the end and are recorded, so a resumed run loses nothing.  The run then ends with DRAINED.
@@ -663,7 +964,7 @@ int main(int argc,char** argv){
         { std::lock_guard<std::mutex> lk(rm); jt0[ix]=std::chrono::steady_clock::now(); }
         long long v0=s.visited, l0=s.leaves; const auto& job=frontier[ix]; s.curJob=ix;
         for(size_t i=0;i<job.size();i++){ if(i>0) s.prep(job[i-1]); s.add(job[i]); }
-        s.aborted=false; s.budgetEnd=BUDGET>0?s.visited+BUDGET:LLONG_MAX;
+        s.aborted=false; s.budgetEnd=BUDGET>0?s.visited+BUDGET:LLONG_MAX; memset(s.xval,0,sizeof s.xval); s.noParentLP();
         s.cbegin('J',job.data(),(int)job.size(),0);
         s.dfs(job.back()); for(int i=(int)job.size()-1;i>=0;i--) s.undo(job[i]);
         long long nn=s.visited-v0;
@@ -680,7 +981,7 @@ int main(int argc,char** argv){
       int ix=pc.ix; s.curJob=ix; long long v0=s.visited, l0=s.leaves; const auto& sq=pc.seq;
       for(size_t i=0;i<sq.size();i++){ if(i>0) s.prep(sq[i-1]); s.add(sq[i]); }
       s.allowed=pc.a; s.r2=pc.b; s.r3=pc.c;   // the donor's state includes LP fixes of its ancestors
-      s.aborted=false; s.budgetEnd=LLONG_MAX; s.dfs(sq.back()); for(int i=(int)sq.size()-1;i>=0;i--) s.undo(sq[i]);
+      s.aborted=false; s.budgetEnd=LLONG_MAX; memset(s.xval,0,sizeof s.xval); s.noParentLP(); s.dfs(sq.back()); for(int i=(int)sq.size()-1;i>=0;i--) s.undo(sq[i]);
       { std::lock_guard<std::mutex> lk(rm); jnodes[ix]+=s.visited-v0; jleaves[ix]+=s.leaves-l0; if(--outst[ix]==0 && rootDone[ix]) writeState(ix); }
       { std::lock_guard<std::mutex> lq(qmu); activeP--; checkFin(); } } };
   auto report=[&](bool f){ std::lock_guard<std::mutex> lk(rm); double el=std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();

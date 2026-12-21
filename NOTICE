@@ -72,6 +72,11 @@ Derived material under matmul/r334/ (from the third work, B334-search.zip):
       his packlp.h rewritten for speed: the same pivots and the same
       floating-point operations on every entry, the dictionary by columns.
 
+  lp/packlp_warm.h
+      a dual simplex on the dictionary of packlp_fast.h (the conventions of
+      his packlp.h), for an LP that starts from the final dictionary of
+      another; written for this repository.
+
   ip334.rs, leafq.py, leafroot.rs, csolve.rs, exp/gen_sat.py
       programs written after his IP writers (ip/mkip334.py, ip/mkcand.py),
       his leaf question writer (leaves/mkcompS9.cc) and his completion search
