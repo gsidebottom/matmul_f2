@@ -1,0 +1,15 @@
+# class 658, length 23, each order of the first experiment (exp/order/mkorders.py): nodes, leaves
+default     nodes 135157 leaves 175
+reverse     nodes 680040 leaves 175
+tight_desc  nodes 150255 leaves 175
+tight_asc   nodes 324307 leaves 175
+flag0       nodes 118904 leaves 175
+flag1       nodes 85463 leaves 175
+flag2       nodes 109471 leaves 175
+flag3       nodes 88277 leaves 175
+flag4       nodes 115108 leaves 175
+flag5       nodes 195844 leaves 175
+flag6       nodes 89425 leaves 175
+flag7       nodes 100706 leaves 175
+rand0       nodes 329263 leaves 175
+rand1       nodes 212481 leaves 175

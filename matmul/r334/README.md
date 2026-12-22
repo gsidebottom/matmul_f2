@@ -37,12 +37,21 @@ or another argument.
   `runs/planes`: the logs and job states of the plane searches; `runs/sample/summary.tsv`: the 40-plane sample;
   `runs/gate/leafroot_vs_tsolve334.txt`: the check of the leaf filter.
 - `exp/flipub.rs`, `exp/check_ub.py`, `exp/ub_classes.py`, `exp/prefix_root.rs`, `lp/bench/kill_test.sh`: the tools of
-  2026-12-21 (upper bounds, their check, the experiment with the root step, hard stops; see the last section).
+  2026-12-21 (upper bounds, their check, the experiment with the root step, hard stops; see "Plane 658 in full").
   `runs/ub`: the upper bounds of the 40 planes with their decompositions, and of all classes;
   `runs/est/whatif_planes.txt`: the point searches with sets of planes raised.
 - `ccore.rs`, `leafcheck.rs`, `lcgpu.rs`, `run_plane4.sh`, `test_plane4.sh`: the leaf checks during the search, with
   the dead-node test on the GPU (see "The leaf checks during the search, with the GPU" below); `csolve.rs` is now a
   main program over `ccore.rs`.
+- `lp/mk_m4f.py`, `lp/bench/m4f_tests.sh`, `lp/bench/m4f_sub.txt`: the search for IPs with a label cap of 4
+  (`lineenum9m4f`, derived at build time); `exp/order`, `runs/order`: the experiment with the order of the labels;
+  `exp/dead_subtrees.patch`, `exp/resstat.rs`, `runs/est/plane_sizes.txt`: see "After the first full check" below.
+- `iptr.py`: the transposition added to the group of an IP; `exp/tr_test.py`, `exp/tr_planes23.sh`, `exp/trcheck.py`:
+  its tests; `runs/gate/transposition_tests.txt`, `leafcheck_full_c658.txt`, `point707_L25.txt`, `sepscan_tests.txt`:
+  the records of 2026-12-22 (see "Plane 658 is raised, and the transposition halves the rest"); `exp/est_strat.py`:
+  the size of a search by sampled sub-jobs (`runs/est/est_strat_c658.txt` is its test);
+  `runs/est/whatif_points_2026-12-22.txt`, `runs/est/low_planes_2026-12-22.txt`: the what-if runs of the point search
+  and the survey of the planes with low bounds; `raise_queue.sh`: class raises one after another.
 - Not in the repository (they can be made again): the IP files (30 MB each for the points), the leaves (9.2 million
   of class 658 alone in the pilot, more than 1.8 billion in its full raise) and the binaries.
 
@@ -63,8 +72,9 @@ contain the point, each in one class; the rows of every class and the bound of e
 have 96 and 168 elements, as in his paper. 1.2 s per IP.
 
 Build: `rustc --edition 2021 -O -C target-cpu=native ip334.rs -o ip334`. Usage:
-`ip334 SEEDED_TSV TABLE_V2_TSV POINT_CLASS L OUT [--assume DIMS]`; `--assume` writes a what-if IP in which the
-bounds of all classes of the listed dimensions are one higher (not proved, for sizing only).
+`ip334 SEEDED_TSV TABLE_V2_TSV POINT_CLASS L OUT [--assume DIMS] [--assume-classes C1,C2,..]`; `--assume` writes a
+what-if IP in which the bounds of all classes of the listed dimensions are one higher (not proved, for sizing only),
+and `--assume-classes` does the same for the listed classes (`run_plane4.sh` with `ASSUME`).
 
 ## Sizing (runs/est)
 
@@ -613,6 +623,278 @@ three passes take 16 to 17.
 Build: `bash lp/build.sh`; `rustc --edition 2021 -O -C target-cpu=native leafcheck.rs -o leafcheck` (and the same
 line for `csolve.rs`); `ccore.rs` and `lcgpu.rs` are modules of both. The kernel is for classes with 64 functionals
 (the planes); for other classes `leafcheck` runs on the CPU.
+
+## After the first full check: wide leaves, labels that occur four times, the sizes of the planes (2026-12-21, night)
+
+**The leaves with the most nodes are wide, and the GPU now takes them (`leafcheck --alivemax`).** In the completion
+pass of the first raise of plane 658 (`csolve --pairsym` on the leaf file, `exp/resstat.rs` for the sums), the first
+293,902,833 hard leaves have 6,705,555,158 nodes and 52.0 CPU-hours of leaf time:
+
+| Time of a leaf | Leaves | Nodes | Share of the time |
+|---|---|---|---|
+| under 1 ms | 265,455,834 | 3,140,403,883 | 52.6% |
+| 1 to 10 ms | 27,333,328 | 1,817,128,786 | 31.1% |
+| 10 to 100 ms | 1,084,224 | 1,042,413,684 | 11.7% |
+| 0.1 to 1 s | 28,657 | 469,759,765 | 3.2% |
+| 1 to 100 s | 787 | 178,216,689 | 1.0% |
+| 100 s or more | 3 | 57,632,351 | 0.3% |
+
+The three slowest leaves take 106, 237 and 299 s (13.9, 25.3 and 18.4 million nodes). These leaves are wide, not
+deep: a leaf with 809,440 nodes has 1,320 children of the root, of which 1,314 are not dead, 793,085 nodes at the
+second level (99.6% dead) and 15,034 at the third (all dead). The first version of `leafcheck` sent every child of
+the root after the 256th that is not dead to the CPU (a rule against the memory use of leaves with a completion).
+The pieces of the second level already bound the memory, so the rule is now an option (`--alivemax N`, default: no
+limit), and a node on the GPU counts one microsecond against the time limit of its leaf. With the same node counts:
+
+- four slow leaves (4,041,765 nodes), one thread and the GPU: 30.5 CPU-seconds with the old rule, 12.6 without;
+- the two slowest leaves (43,763,145 nodes): 536 CPU-seconds in the completion pass, 154 CPU-seconds and 19 s of GPU
+  time now;
+- five pieces of 40 MB late in the leaf file (2,442,230 leaves): the hardest piece (490,445 leaves, 11,281,098 nodes)
+  40.4 CPU-seconds before and 32.7 now, the others unchanged;
+- 200 leaves of class 610 with a completion (limit 5 s): 80 found (79 with the old rule), none refuted;
+- the sample of 509,389 leaves and `test_plane4.sh`: the counts of the commit before (record:
+  `runs/gate/leafcheck_wide.txt`).
+
+The late part of the leaf file is harder than the sample that sized the leaf checks: 24, 24, 67, 19 and 30
+microseconds of CPU a leaf on the five pieces (GPU: 10 to 17), against 21 on the sample. So the estimate of the
+section before is low: the leaf checks of a plane like 658 take about 16 CPU-hours, not 12, and the one pass about 8
+to 9 hours, not 7 to 8.
+
+**A search for the planes where a label may occur four times (`lp/mk_m4f.py`, `lp/lineenum9m4f`).** In the IP of a
+plane raise at L = 24 a label may occur up to four times for 13 of the 34 planes that can still be raised (610, 619,
+657, 661, 662, 665, 668, 674, 675, 678, 679, 681, 683; six of them are among the 17 planes with most rows). Tomar's
+`lineenum9vr`, and `lineenum9vrf` made from it, handle up to three; his archive has `lineenum9m4` for four, which his
+script `enum/mk_m4.py` derives from `lineenum9vr.cc` by counted text replacements (a fourth mask `r4`).
+`lp/mk_m4f.py` does the same for `lineenum9vrf.cc`: 39 of his replacements and 47 for the parts that
+`lineenum9vrf.cc` adds (the multiplicity masks of the vectorized passes, the weighted dual check, the warm LP, the
+skip tests). `lp/build.sh` derives `lineenum9m4f.cc` and builds it; `run_plane4.sh` takes the search program by the
+largest label cap of the IP. Tests (`lp/bench/m4f_tests.sh`, record `runs/gate/m4f_tests.txt`):
+
+- on the 60 benchmark jobs of plane 658 (no cap of 4, one thread) every count equals `lineenum9vrf`: nodes by depth,
+  LP calls, pivots, the leaves;
+- on 12 sub-problems of plane 683 at L = 24 (30 labels forbidden, `lp/bench/m4f_sub.txt`; each keeps the labels of
+  three leaves that take the label of cap 4 four times) the leaves are those of his `lineenum9m4` with his options:
+  315,793 leaves, each once, 1,259 of them with a label four times (on a sub-problem of 54,323 leaves his program
+  takes 182 s and `lineenum9m4f` 16 s);
+- the build with `-DCHECKNEED` (his code beside the vectorized passes at every node) and the work sharing on 6
+  threads give the same leaves.
+
+The leaf checks on class 683: on 2,812 leaves of these sub-problems (171 with a coset four times, 432 with one three
+times) `csolve` without `--pairsym` has the verdict and the node count of Tomar's `tsolve334` for every leaf (118,517
+nodes), and `leafcheck`, with the GPU and without it, has the counts of `csolve --pairsym` (2,291 refuted at the
+root, 521 passed on, 7,820 nodes). The 171 leaves with a coset four times all end at the root.
+
+**Size indicators of the planes (`runs/est/plane_sizes.txt`).** For each plane: the search of Tomar's raise (L = 23,
+complete in seconds) and the numbers of nodes at depths 3 and 5 of the raise at L = 24. Plane 658 has 135,157 nodes
+and 175 leaves at L = 23, and 8,860 and 380,885 nodes at depths 3 and 5 of L = 24. Of the 17 planes with most rows
+only 677 is larger by the nodes at depth 5 (1.66 times); the others are between 0.24 and 0.96 of plane 658, and the
+sum over the 17 is 11.1 times plane 658. This is a rough indicator only: the jobs of plane 658 differ in size by
+seven orders of magnitude, and one-minute samples and random dives missed its size before.
+
+**Closed by measurement: the order of the labels.** The search places the labels in the order of the IP, and
+`--order` takes another. At L = 23 (plane 658: 135,157 nodes, 175 leaves in every order) the order changes the
+search up to 9 times: the reversed order has 680,040 nodes, two random orders 212,481 and 329,263, and 120 orders by
+the coordinates in a random basis of the quotient space between 75,899 and 243,079 (`runs/order/sweep23_c658.txt`).
+At L = 24 this does not carry over. On three sub-problems of plane 658 (16 random labels forbidden; 57,589, 2,028 and
+85,735 leaves in every order) the five best orders of L = 23 are between 24% better and 27% worse than the IP's
+order, and the best of 24 new random basis orders on one sub-problem (21% better) is 30% worse on the second and 4%
+better on the third (`runs/order/ab24_*.txt`, `sweep24_c658_z16_s1.txt`; scripts in `exp/order`). No order found is
+better than the IP's order on all three.
+
+**Closed by measurement: the dead ends of the search.** A profile of the search on the leaf-rich jobs: the LP and
+its dual checks 58% (the dual simplex 26%, the set-up of a child's LP and the separation 20%, the dual checks, fixes
+and copies 12%), the lookahead 27% (`prep` 19%, `post` 8%), `add` 5%, the check and output of a leaf 4%. On the 60 benchmark jobs 68% of the
+2,879,313 nodes lie in subtrees without a leaf (`runs/gate/dead_subtrees_c658_60jobs.txt`, counters in
+`exp/dead_subtrees.patch`). But these subtrees are small: 56% of their nodes are subtrees of one node (a child that
+its own LP ends), 37% are in subtrees of 2 to 127 nodes, and 7% in larger ones (the largest has under 4,096 nodes);
+their roots are spread over depths 5 to 20. So a stronger bound at a node, such as cuts or an exact test, would
+remove little: the search is near what the LP bound gives.
+
+## Plane 658 is raised, and the transposition halves the rest (2026-12-22)
+
+**Plane 658 is raised to 25: no leaf of its search has a completion.** The first full raise (`run_plane3.sh`, the
+three passes with files) ended on 2026-12-22 at 04:13. Its search has 8,768 jobs, 3.68e10 nodes and 2,068,983,806
+leaves. The root step refutes 1,477,667,064 leaves. The completion search refutes the other 591,316,742; none has a
+completion, and none reached the time limit of an hour (the slowest leaf took 299 s).
+
+Two programs gave every leaf its verdict, and all their counts are equal (`runs/gate/leafcheck_full_c658.txt`):
+
+| | Files, CPU only (`leafroot`, `csolve --pairsym`) | `leafcheck` with the GPU |
+|---|---|---|
+| Leaves | 2,068,983,806 | 2,068,983,806 |
+| Refuted at the root | 1,477,667,064 | 1,477,667,064 |
+| Passed on, all refuted | 591,316,742 | 591,316,742 |
+| Nodes of the completion search below the roots | 15,642,022,588 | 15,642,022,588 |
+| Wall time | 12.1 h on 12 threads | 6.23 h on 4 threads |
+| CPU and GPU time | about 145 thread-hours | about 17 CPU-hours (estimate) and 3.31 GPU-hours |
+
+`leafcheck` counts the root of every leaf as a node: its 17,119,689,652 nodes less the 1,477,667,064 leaves refuted
+at the root are the 15,642,022,588 nodes of `csolve`. Both runs shared the machine with other jobs, so the times are
+upper bounds. The CPU time of `leafcheck` was not recorded at the end of that run (three readings of the process
+gave 2.66 to 2.70 cores); `leafcheck` now prints its CPU time and peak memory at its end, and `run_plane4.sh` writes
+the CPU time of the search and `leafcheck` together into `times.txt`.
+
+So T mod S_658 has no decomposition with 24 terms, and with the bound 24 of Tomar's table: QuotLB(S_658) >= 25. This
+uses no other raise of ours. The rows of the IP of a plane come from the bounds of the subspaces above it, which have
+dimension 4 and more; there his final table is `seeded334.tsv`. The list of his raised lines and planes that the run
+scripts pass to `mkipS9` does not change the IP of a plane: built without the list it is the same file, byte for
+byte.
+
+The times of the completion pass by leaf (`exp/resstat.rs` on its result file of 64.6 GB):
+
+| Time of a leaf | Leaves | Nodes | Share of the time |
+|---|---|---|---|
+| under 1 ms | 525,557,173 | 6,430,636,657 | 46.0% |
+| 1 to 10 ms | 62,479,549 | 4,169,968,576 | 32.0% |
+| 10 to 100 ms | 3,176,368 | 2,747,916,360 | 15.0% |
+| 0.1 to 1 s | 100,336 | 1,599,323,372 | 5.0% |
+| 1 to 10 s | 3,253 | 547,098,582 | 1.5% |
+| 10 s or more | 63 | 147,079,041 | 0.4% |
+
+The sum over the leaves is 120.2 CPU-hours (0.73 ms a leaf; the sample of 509,389 leaves gave 0.34 ms: the late
+jobs of the search have harder leaves).
+
+**The transposition is a symmetry that the route can use.** Tomar's paper [1, Section 2] names the map
+(a, b, c) -> (a^T, c^T, b^T) as a symmetry of T, and says that his route does not use it. His table lists the classes
+of subspaces under G0 = {a -> P a Q}: 710 classes. Under G0 with the transposition they are 496: 282 classes are
+equal to their transposes, and 214 pairs of classes are transposes of each other (two classes of his table are in
+one pair when they have the same class of <3,3,3>, the column `cls333` of `seeded334.tsv`). This gives two things.
+
+1. *A raise of a class is a raise of the class of its transposes.* QuotLB(S, k) and QuotLB(S^T, k) are equivalent.
+   Plane 672 is the transpose class of plane 658, so **plane 672 is raised to 25 too**. Among the 17 planes with
+   most rows in the point searches there are three pairs (658 and 672, 660 and 673, 686 and 687), and plane 685 is
+   in a pair with plane 684. So 14 raises give 18 planes, and one of the 14 is done.
+2. *The search of a class that is equal to its transpose runs under a group of twice the order.* `iptr.py` finds
+   P, Q with P S^T Q = S, writes t(a) = P a^T Q as a permutation of the labels of the IP, and adds the coset tG to
+   the group G of the IP. It does not trust the argument: it checks that t maps every row of the file onto a row with
+   the same cap, that t is not in G, that t t is, and that t g t^-1 is for every g. `run_plane4.sh` applies it to
+   every IP (`TR=1`, the default; the first IP is kept as `ip_g0.txt`), and its result line names the transpose
+   class of a raised class. Ten of the 14 raises are of planes equal to their transposes (677, 683, 679, 659, 682,
+   680, 668, 619, 657, 678), and both points are (the stabilizers grow from 96 to 192 and from 168 to 336).
+
+Tests (`runs/gate/transposition_tests.txt`):
+
+- *On the tensor* (`exp/tr_test.py`): 60 decompositions of T (the schoolbook moved by random elements of G0, then
+  random flips), each transposed term by term and multiplied out: all equal T. For 14 classes, the terms outside S
+  of each decomposition, mapped by (a, b, c) -> (P a^T Q, Q^-1 c^T, b^T P^-1), are a decomposition of T mod S' of
+  the same length, where S' = P S^T Q is the representative of the transpose class (658 to 672, 660 to 673, 686 to
+  687, 685 to 684, 690 to 689; ten classes to themselves). A control without the swap of b and c fails on all 20
+  of its decompositions.
+- *On our earlier records*: the complete searches at L = 23 of the two classes of a pair, each under its own
+  stabilizer, have the same number of leaves (175 for 658 and 672, 367 for 660 and 673, and so on for 8 pairs).
+- *On complete searches* (`exp/tr_planes23.sh`, `exp/trcheck.py`): for the ten planes above at L = 23, the leaves
+  under the larger group, with their transposes, are exactly the leaves under the stabilizer in G0, orbit by orbit:
+
+| Plane | Group | Nodes, G0 | Nodes, with t | Leaves, G0 | Leaves, with t | Of them equal to their transpose |
+|---|---|---|---|---|---|---|
+| 659 | 1 to 2 | 77,008 | 43,041 | 102 | 64 | 26 |
+| 668 | 2 to 4 | 41,884 | 34,911 | 76 | 52 | 28 |
+| 657 | 2 to 4 | 52,217 | 34,055 | 136 | 84 | 32 |
+| 677 | 1 to 2 | 243,999 | 126,621 | 306 | 180 | 54 |
+| 682 | 2 to 4 | 345,659 | 183,969 | 261 | 151 | 41 |
+| 680 | 2 to 4 | 179,575 | 105,325 | 259 | 155 | 51 |
+| 678 | 3 to 6 | 433,950 | 232,362 | 207 | 120 | 33 |
+| 683 | 1 to 2 | 273,987 | 153,412 | 172 | 98 | 24 |
+| 679 | 1 to 2 | 152,832 | 86,830 | 121 | 75 | 29 |
+| 619 | 2 to 4 | 1,176,503 | 617,440 | 5,440 | 2,773 | 106 |
+
+- *On Tomar's own point search*: point 707 at L = 25 with his table and the group of order 192 has 574 jobs
+  (942 under G0), 528,379 nodes (1,133,706) and takes 1,027 CPU-seconds (2,139). It finds one leaf, the leaf of his
+  run, which `leafcheck` refutes (`runs/gate/point707_L25.txt` for the run under G0).
+
+**What it changes for the route.** By the number of nodes at depth 5 (`runs/est/plane_sizes.txt`, plane 658 = 1,
+a rough indicator), the 16 planes of the 17 that were left came to 10.1. With the pairs and the larger groups the
+13 raises that are left come to about 5 (the searches at L = 23 above are 1.2 to 1.9 times smaller with t), and
+they give 18 planes. All 34 planes of his list that can be raised come to about 6.
+
+**The point searches run through the same script.** The last step of the route is the two point searches at L = 26
+(the quotients by the rank-2 point v2, class 707, and by the rank-3 point v3, class 708). A point IP has 255 labels
+and 417,198 rows. `lp/build.sh` builds the search for it from the same source (`lp/lineenum9vrf4`, masks of four
+words), `run_plane4.sh` takes the IP from `ip334` and picks the program by the number of labels, and `ASSUME` lists
+classes whose bounds the IP takes one higher (plane raises that are not yet proved; the result line says so).
+The gate is Tomar's own point search: point 707 at L = 25 with his table has one leaf, the leaf of his run
+(`runs/gate/point707_L25.txt`). `leafcheck` checks point leaves on the CPU; its GPU kernel is for the 64 functionals
+of a plane quotient.
+
+**A faster separation pass in the point search (`State::sepScan` in `lp/lineenum9vrf.cc`).** A node of a point
+search costs about 1.2 ms, more than 100 times a node of a plane search, and a profile with timers shows why
+(`runs/gate/sepscan_tests.txt`): every round of row generation scans the 416,943 rows, and of 39 s on a benchmark
+(33 jobs at L = 26) the scans take 21 s in the warm LPs and most of the 7 s of the cold LPs. The scan first bounds
+the sum of x over a row by a popcount (every label of the support counts as ceil(x)); 3% of the rows pass, and each
+got an exact sum: 455 million sums for 9 million violated rows, of which 320,000 enter an LP. Three changes:
+
+- *A second bound in halves* for the rows that pass the first: x <= ceil(2x)/2, so twice the sum is at most the
+  popcount bound plus the number of the row's labels with x above 1/2, 3/2, 5/2. 86% of the exact sums go away. The
+  rows found are the same, so this is on for every search (`SEPHALF=1`), and the plane search has the counts of the
+  build before on the 60 benchmark jobs (2,879,308 nodes, the same LP counts and pivots, 3% less time).
+- *Only the rows that pass the first bound are visited* (a mask of the eight rows of a step, not a loop over them).
+- *An early stop* (`SEPSTOP=20`, with `--lpadd 20`; `run_plane4.sh` sets both for a point IP): the pass of a warm
+  LP scans the rows in blocks of 4,096 from a moving start and ends after the block in which it has 20 violated
+  rows. A pass that finds none has scanned every row, so a kept node is still a node that no row cuts off, and every
+  prune still passes the exact check of its dual. Other rows enter the LPs, so the node counts move by about 1%;
+  the leaves are the same.
+
+On the benchmark the instructions fall by 1.55 times at L = 26 and by 1.31 at L = 25. The whole search of point 707
+at L = 25:
+
+| Group | Build | Jobs | Nodes | Leaves | CPU-seconds |
+|---|---|---|---|---|---|
+| 96, the stabilizer in G0 | commit 2a8ae6b | 942 | 1,133,706 | 1 | 2,139 |
+| 192, with the transposition | commit 2a8ae6b | 574 | 528,379 | 1 | 1,027 |
+| 192, with the transposition | this build, `SEPSTOP=20 --lpadd 20` | 574 | 524,544 | 1 | 628 |
+
+For scale: his run of this search, with his options, has 1,529,941 nodes and took 31 minutes on 176 threads [1].
+
+**Point leaves are easy on average and have a heavy tail.** A sample of 20,000 leaves of point 707 at L = 26 (from
+the what-if search below): the root step refutes 6,739, and `csolve --pairsym` refutes 13,260 of the other 13,261 in
+116 CPU-seconds in all. The last one needs 52,249,798 nodes and 817 s, and it is refuted too. So a point search
+needs the time limit of a leaf at an hour (the default of `run_plane4.sh`) and several threads for `leafcheck`: one
+such leaf holds a thread, and with one thread the full pipe stops the search (the first try of the run below stood
+still for that reason).
+
+**The size of the last step: what-if runs (`runs/est/whatif_points_2026-12-22.txt`).** Nothing in this part is a
+result: each IP takes the bounds of a set of planes one higher than Tomar's table, and of those raises only 658 and
+672 are proved. "all34" is the set of the 34 planes of his list of raised planes that can still be raised.
+
+- *The jobs have a heavy tail, as for the planes.* Point 707 with the 17 planes and the group of order 96: after
+  2 h 14 min on 2 threads 441 of 4,036 jobs were done with 5.3 million nodes, 97% of them in 12 jobs, and two
+  running jobs had taken 2.7 thread-hours more without an end. With all34 and the group of order 192 there are
+  1,040 jobs; in 34 minutes on 3 threads 238 finished with 2.5 million nodes, and three did not finish.
+- *An estimate by sampled sub-jobs* (`exp/est_strat.py`: every job runs with a node budget, the jobs over the budget
+  are split two levels down, a sample of the sub-jobs runs with the budget, and so on). It errs low: for plane 658
+  it gives 1.35e10 nodes where the search has 3.68e10 (`runs/est/est_strat_c658.txt`). With all34 it gives about
+  4e8 nodes for point 707 and about 2e8 for point 708. At 0.75 ms a node that is 80 and 40 CPU-hours; with the
+  error of the test on plane 658, a few hundred CPU-hours for the two searches. This is an order of magnitude, not a
+  count. With only the 18 planes it gives 4.5e8 nodes for point 707, the same within its error, but the exact first
+  level has 65 jobs over the budget where all34 has 28.
+- *The leaves of point 707 are many and come from one corner.* The run with all34 met 300,713 leaves in its 34
+  minutes; all but 8 were refuted within the limit of 60 s set for that run, at 9.3 ms a hard leaf, and the leaf
+  checks took 44% of the CPU time of the search. One leaf in about 26,500 needs minutes (the one measured: 817 s).
+  The sampled sub-jobs of point 708 have no leaf at all (5,000 sub-jobs).
+- *Where they come from.* 134,158 of the first 135,094 leaves are in one job: the profiles with the labels 2, 2, 3, 3,
+  four terms in a plane of class 595 (basis E00, E01, E10, five rank-one matrices). His table has the bound 21 for
+  that class, so 5 terms may lie in such a plane at L = 26. 57 plane classes have bounds from 19 to 23 in his
+  table; they are not among the 34, and the route so far did not look at them.
+- *The planes with low bounds rise fast, and so far this changes little.* `run_plane4.sh 595 21` raises class 595
+  to 22 in 4 seconds (34 jobs, 30 leaves, all refuted); at L = 22 it has many hard leaves and no verdict yet. A
+  survey of short raises of the 38 classes (up to transposition) is in progress at this commit
+  (`runs/est/low_planes_2026-12-22.txt`, 16 classes): 15 classes go from 22 to 23 in 4 seconds each (for 5 of them
+  the search has no job at all: the rows alone exclude 22 terms), and 10 of these go on to 24 in 5 to 165 seconds
+  (616, 631 with 634, 635 with 643, 637 with 644, 638 with 645, 639, 640 with 646, 647, 650 with 651, 653).
+  Four raises at L = 23 did not end within the survey's limit of two minutes, and class 632 has 5 leaves over its
+  limit of 30 s. These are bounds from Tomar's table for the subspaces above a plane, as every plane raise here. For
+  point 707 with all34 the bounds of the first nine of these classes take 4% of the nodes off the exact first level
+  of the estimate and 10% off the sample of the second. With these bounds but without the 34 planes at 25 the search is far
+  larger (7,546 jobs, most of the first ones over the budget), so the raises of the 34 planes stay necessary.
+
+**Where the route stands.** Done: plane 658, and with it plane 672. Left: 13 plane raises for the 18 planes (about 5
+times the work of plane 658 by the rough indicator, each about 80 CPU-hours of search and 17 CPU-hours and 3.3
+GPU-hours of leaf checks for a plane of that size), or 25 raises and about 6 times that work for all 34; then the
+two point searches, a few hundred CPU-hours by the estimate above. Raises of the low planes can only lower the last
+number: a raise removes profiles. `raise_queue.sh NAME THREADS CLASS...` runs the raises one after another from a
+frozen copy of the tools (`runs/raise4/NAME/tools`, with their checksums), each in `runs/raise4/c<C>_L24`, with a
+line per raise in `runs/raise4/NAME/queue.log`. The order, largest first, one class of each transpose pair:
+677 683 679 659 682 680 673 668 619 657 687 678 685, then 681 654 613 669 665 667 662 655 661 664 671 610.
 
 ## References
 

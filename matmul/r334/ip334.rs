@@ -76,10 +76,14 @@ fn main() {
     // --assume DIMS (comma-separated): a what-if IP, with the bound of every class of these dimensions one higher
     let mut a = a; let mut assume: Vec<usize> = vec![];
     if let Some(i) = a.iter().position(|x| x == "--assume") { assume = a[i + 1].split(',').map(|x| x.parse().unwrap()).collect(); a.drain(i..i + 2); }
-    // --assume-classes c1,c2,...: a what-if IP with the bounds of these classes one higher
-    let mut assume_cls: std::collections::HashSet<usize> = Default::default();
-    if let Some(i) = a.iter().position(|x| x == "--assume-classes") { assume_cls = a[i + 1].split(',').map(|x| x.parse().unwrap()).collect(); a.drain(i..i + 2); }
-    if a.len() != 6 { eprintln!("usage: ip334 SEEDED_TSV TABLE_V2_TSV POINT_CLASS L OUT [--assume DIMS]"); std::process::exit(2); }
+    // --assume-classes c1,c2=B,...: a what-if IP with the bound of a listed class one higher (c) or equal to B (c=B, not
+    // below the table's)
+    let mut assume_cls: std::collections::HashMap<usize, i64> = Default::default();   // class -> bound, or 0 for one higher
+    if let Some(i) = a.iter().position(|x| x == "--assume-classes") {
+        assume_cls = a[i + 1].split(',').map(|x| { let mut it = x.split('='); let c: usize = it.next().unwrap().parse().unwrap();
+            let b: i64 = it.next().map(|y| y.parse().unwrap()).unwrap_or(0); (c, b) }).collect();
+        a.drain(i..i + 2); }
+    if a.len() != 6 { eprintln!("usage: ip334 SEEDED_TSV TABLE_V2_TSV POINT_CLASS L OUT [--assume DIMS] [--assume-classes C1,C2=B,..]"); std::process::exit(2); }
     let (seeded_p, table_p, pc, l_len, out_p) = (&a[1], &a[2], a[3].parse::<usize>().unwrap(), a[4].parse::<i64>().unwrap(), &a[5]);
     let pvec: u32 = match pc { 706 => 1, 707 => 10, 708 => 84, _ => panic!("point class 706, 707 or 708") };
     let t0 = std::time::Instant::now();
@@ -182,7 +186,9 @@ fn main() {
         let cap0 = l_len - seeded[c];
         assert!(cap0 >= 0, "class {c}: seeded bound above L");
         let mut cap = if raised.contains(&c) { nlow += 1; if cap0 - 1 < 0 { nneg += 1; } (cap0 - 1).max(0) } else { cap0 };
-        if assume.contains(&d) || assume_cls.contains(&c) { cap = (cap - 1).max(0); }
+        if assume.contains(&d) || assume_cls.get(&c) == Some(&0) { cap = (cap - 1).max(0); }
+        if let Some(&b) = assume_cls.get(&c) { if b != 0 { let nc = ((l_len - b) as i64).max(0);
+            assert!(nc as i64 <= cap as i64, "class {c}: the bound {b} is below the bound of the table"); cap = nc as _; } }
         got_rows[c] += 1; got_lb.entry(c).or_default().insert(l_len - cap);
         if d == 2 { capdist[(cap as usize).min(7)] += 1; }
         for &m in &mem { inc_count[m as usize] += 1; }
@@ -213,6 +219,6 @@ fn main() {
               differ{}; wrote {out_p} ({:.1}s)",
              keys.len(), subs.len(), stab.len(), &capdist[..4], inc_count[1], bad_rows, bad_lb,
              if l_len == 25 { "" } else { " (lb gate only at L = 25)" }, t0.elapsed().as_secs_f64());
-    if !assume.is_empty() || !assume_cls.is_empty() { println!("WHAT-IF: the bounds of the classes of dimensions {:?} and of {} listed classes taken one higher (not proved)", assume, assume_cls.len()); return; }
+    if !assume.is_empty() || !assume_cls.is_empty() { println!("WHAT-IF: the bounds of the classes of dimensions {:?} one higher and of {} listed classes one higher or as given (not proved by this program)", assume, assume_cls.len()); return; }
     if bad_rows > 0 || bad_lb > 0 { std::process::exit(1); }
 }

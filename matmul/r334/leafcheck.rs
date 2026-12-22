@@ -12,14 +12,19 @@
 // recorded as done only with all its leaves checked, and a stopped run resumes without a leaf file.
 //
 // usage: leafcheck TARGET [--raw SEEDED_TSV CLASS] [--in FILE] [--threads W] [--gpu] [--state FILE] [--sat FILE]
-//                  [--stopfile FILE] [--timelimit S] [--maxnodes N] [--batch N] [--blockbytes N] [--nopairsym]
+//                  [--stopfile FILE] [--timelimit S] [--maxnodes N] [--batch N] [--blockbytes N] [--alivemax N]
+//                  [--nopairsym]
 //        leafcheck TARGET --gputest INSTANCES     (every child of every root: the GPU's answer against the CPU's)
-//   TARGET: lines "x y z" (T mod S).  Leaves: lines "tag: v1 .. vR" (coset coordinates), or with --raw lines of 9-bit
-//   labels as the search writes them (sorted and converted as leafq.py does).  --in: a file (default: standard input).
-//   --sat FILE: the leaves with a completion, each with its checked B and C; --stopfile FILE: created when a leaf has
-//   a completion (the DRAINFILE of the search).  --timelimit, --maxnodes: the limits of one leaf on the CPU.  --batch:
-//   the nodes a worker collects for one request to the GPU (default 65536).  --blockbytes: the size of the blocks of
-//   the stream that the workers take (default 1 MB; a block is judged by one worker).  Prints the counts at the end.
+//   TARGET: lines "x y z" (T mod S).  Leaves: lines "tag: v1 .. vR" (coset coordinates), or with --raw lines of
+//   9-bit labels as the search writes them (sorted and converted as leafq.py does).  --in: a file (default: standard
+//   input).  --sat FILE: the leaves with a completion, each with its checked B and C; --stopfile FILE: created when a
+//   leaf has a completion (the DRAINFILE of the search).  --timelimit, --maxnodes: the limits of one leaf on the CPU.
+//   --batch: the nodes a worker collects for one request to the GPU (default 65536).  --blockbytes: the size of the
+//   blocks of the stream that the workers take (default 1 MB, or what has come when the block is 2 s old; a block is
+//   judged by one worker).  --alivemax N: a leaf with more than N children of the root that are not dead has the rest
+//   of them searched on the CPU alone (default: no such limit; 256 was the rule of the first version).  Prints the
+//   counts at the end, and on the error output a line every 30 s and at the end the CPU time and the peak memory of
+//   the process.
 // build: rustc --edition 2021 -O -C target-cpu=native leafcheck.rs -o leafcheck   (ccore.rs and lcgpu.rs in the same folder)
 mod ccore;
 mod lcgpu;
@@ -28,6 +33,18 @@ use lcgpu::{LSTRIDE, NSTRIDE};
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::sync::{mpsc, Arc, Mutex};
+
+// the CPU time (user, system; seconds) and the peak memory (bytes) of this process, for the record of a run
+#[repr(C)]
+struct TimeVal { sec: i64, usec: i32 }
+#[repr(C)]
+struct RUsage { utime: TimeVal, stime: TimeVal, maxrss: i64, rest: [i64; 13] }
+extern "C" { fn getrusage(who: i32, r: *mut RUsage) -> i32; }
+fn cpu_usage() -> (f64, f64, i64) {
+    let mut r: RUsage = unsafe { std::mem::zeroed() };
+    unsafe { getrusage(0, &mut r); }
+    (r.utime.sec as f64 + r.utime.usec as f64 * 1e-6, r.stime.sec as f64 + r.stime.usec as f64 * 1e-6, r.maxrss)
+}
 
 // the quotient map of leafq.py for a class of seeded334.tsv: reduce by the class's reduced echelon basis, then keep
 // the non-pivot bits in order
@@ -110,6 +127,9 @@ fn leaf_record(cs: &[usize], u: &[u32], out: &mut Vec<u8>) {
     for x in 1..64 { out[n + 32 + x] = u[x] as u8; }
 }
 
+// what a node on the GPU counts against the time limit of its leaf (the GPU tests about a million nodes a second)
+const GPU_NODE_SECS: f64 = 1e-6;
+
 #[inline] fn pack(l: usize, b: u16, c: u16) -> u32 { ((l as u32) << 24) | ((b as u32) << 12) | c as u32 }
 
 struct Pend { cs: Vec<usize>, raw: String, l: usize, kids: Vec<(u16, u16)>, found: bool, aborted: bool, secs: f64, nodes: u64 }
@@ -117,6 +137,7 @@ struct Pend2 { leaf: usize, b: u16, c: u16, l2: usize, kids: Vec<(u16, u16)> }
 
 struct Worker<'a> {
     s: Solver<'a>, gpu: Option<mpsc::Sender<GpuReq>>, batch: usize, tlim: f64, maxnodes: u64,   // the limits of a leaf
+    alive_max: usize,
     pend: Vec<Pend>, gl: Vec<u8>, gn: Vec<u32>, kids: Vec<(u16, u16)>,
     c: Counts, sat: Vec<String>, open: Vec<String>,
 }
@@ -159,7 +180,7 @@ impl<'a> Worker<'a> {
                     let li = (self.gl.len() / LSTRIDE) as u32;
                     leaf_record(cs, &self.s.u, &mut self.gl);
                     for &(b, c) in kids.iter() { self.gn.extend_from_slice(&[li, pack(l, b, c), 0, 0]); }
-                    p.kids = kids.clone();
+                    p.kids = kids.clone(); p.secs += kids.len() as f64 * GPU_NODE_SECS;
                     self.pend.push(p);
                 }
             }
@@ -179,13 +200,16 @@ impl<'a> Worker<'a> {
     }
 
     // the children that wait: the GPU's answers; the children that are not dead are expanded on the CPU and their
-    // children go to the GPU in turn (flush2); what is not dead there is searched on the CPU.  A leaf with more than
-    // ALIVE_MAX children that are not dead is not typical of a leaf without a completion (0.4 such children a leaf on
-    // plane 658): its other children are searched on the CPU alone, depth first, as csolve does, and so is a child
-    // with more children than a batch holds.  So the lists stay small, and a completion is found without the
-    // expansion of every child.
+    // children go to the GPU in turn (flush2, in pieces of four batches); what is not dead there is searched on the
+    // CPU.  The children of a leaf are taken in the order of the depth-first search and a piece is finished before
+    // the next child is expanded, so the lists stay small and a completion ends its leaf early.  A child with more
+    // children than a batch holds is searched on the CPU alone, depth first, as csolve does.  The first version sent
+    // every child after the 256th that is not dead to the CPU as well (--alivemax 256); the leaves with the most
+    // nodes are wide at the second level (1,300 children of the root that are not dead, 600 children each, 99.6% of
+    // them dead), so they are the GPU's best case: 41 s to 15 s on four such leaves of plane 658.  A node on the GPU
+    // counts GPU_NODE_SECS against the time limit of its leaf.
     fn flush(&mut self) {
-        const ALIVE_MAX: usize = 256;
+        let alive_max = self.alive_max;
         if self.pend.is_empty() { return; }
         let (gl, gn) = (std::mem::take(&mut self.gl), std::mem::take(&mut self.gn));
         let out = self.ask(gl, gn, 1);
@@ -202,10 +226,11 @@ impl<'a> Worker<'a> {
                 if a == 0 { self.c.gpu_dead += 1; self.c.nodes += 1; continue; }
                 if a == 2 { self.c.gpu_undecided += 1; }
                 if pend[pi].found || pend[pi].aborted { continue; }
+                if pend[pi].secs > self.tlim { pend[pi].aborted = true; let r = pend[pi].raw.clone(); self.open.push(r); continue; }
                 alive += 1;
                 let ok = self.s.begin(&pend[pi].cs); debug_assert!(ok);
                 let l = pend[pi].l;
-                if alive > ALIVE_MAX { self.c.cpu_children += 1; self.cpu_below(&mut pend[pi], &[(l, b, c)]); continue; }
+                if alive > alive_max { self.c.cpu_children += 1; self.cpu_below(&mut pend[pi], &[(l, b, c)]); continue; }
                 self.s.nodes = 0;
                 let t = std::time::Instant::now();
                 let e = self.s.expand_at(&[(l, b, c)], a == 1, &mut kids2);
@@ -221,7 +246,7 @@ impl<'a> Worker<'a> {
                     }
                     if li2 == u32::MAX { li2 = (gl2.len() / LSTRIDE) as u32; leaf_record(&pend[pi].cs, &self.s.u, &mut gl2); }
                     for &(b2, c2) in kids2.iter() { gn2.extend_from_slice(&[li2, pack(l, b, c), pack(l2, b2, c2), 0]); }
-                    pend2.push(Pend2 { leaf: pi, b, c, l2, kids: kids2.clone() });
+                    pend2.push(Pend2 { leaf: pi, b, c, l2, kids: kids2.clone() }); pend[pi].secs += kids2.len() as f64 * GPU_NODE_SECS;
                     if gn2.len() / NSTRIDE >= 4 * self.batch {
                         self.flush2(&mut pend, std::mem::take(&mut gl2), std::mem::take(&mut gn2), std::mem::take(&mut pend2));
                         li2 = u32::MAX;
@@ -268,6 +293,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mut pos: Vec<String> = vec![];
     let (mut th, mut tlim, mut maxnodes, mut pairsym, mut use_gpu, mut batch) = (1usize, 1e30f64, u64::MAX, true, false, 1usize << 16);
+    let mut alive_max = usize::MAX;
     let mut blockbytes = 1usize << 20;
     let (mut raw, mut input, mut state, mut satf, mut stopf, mut gputest): (Option<(String, usize)>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>) = (None, None, None, None, None, None);
     let mut i = 1;
@@ -277,6 +303,7 @@ fn main() {
             "--timelimit" => { i += 1; tlim = args[i].parse().unwrap(); }
             "--maxnodes" => { i += 1; maxnodes = args[i].parse().unwrap(); }
             "--batch" => { i += 1; batch = args[i].parse().unwrap(); }
+            "--alivemax" => { i += 1; alive_max = args[i].parse().unwrap(); }
             "--blockbytes" => { i += 1; blockbytes = args[i].parse().unwrap(); }
             "--nopairsym" => { pairsym = false; }
             "--gpu" => { use_gpu = true; }
@@ -383,15 +410,19 @@ fn main() {
         let mut rd: Box<dyn Read + Send> = match input { Some(f) if f != "-" => Box::new(std::fs::File::open(&f).expect("cannot open the input")), _ => Box::new(std::io::stdin()) };
         let mut carry: Vec<u8> = Vec::new(); let mut id = 0u64;
         let mut buf = vec![0u8; blockbytes.min(1 << 20).max(256)];
+        let mut since = std::time::Instant::now();      // when the block in the making got its first bytes
         loop {
             let n = rd.read(&mut buf).expect("read error");
             if n == 0 { break; }
+            if carry.is_empty() { since = std::time::Instant::now(); }
             carry.extend_from_slice(&buf[..n]);
-            if carry.len() < blockbytes { continue; }
+            // a block goes on when it is full, or when it is 2 s old (a slow stream: the point searches write a few
+            // lines a second, and their state lines must not wait for a megabyte)
+            if carry.len() < blockbytes && since.elapsed().as_secs_f64() < 2.0 { continue; }
             if let Some(p) = carry.iter().rposition(|&c| c == b'\n') {
                 let rest = carry.split_off(p + 1);
                 if btx.send((id, std::mem::replace(&mut carry, rest))).is_err() { return; }
-                id += 1;
+                id += 1; since = std::time::Instant::now();
             }
         }
         if !carry.is_empty() { let _ = btx.send((id, carry)); }
@@ -402,7 +433,7 @@ fn main() {
         for _ in 0..th.max(1) {
             let (brx, rtx, cl, lq, gtx) = (brx.clone(), rtx.clone(), &cl, &lq, gpu_tx.clone());
             sc.spawn(move || {
-                let mut w = Worker { s: Solver::new(cl, maxnodes, tlim, pairsym), gpu: gtx, batch, tlim, maxnodes, pend: vec![], gl: vec![], gn: vec![], kids: vec![], c: Counts::default(), sat: vec![], open: vec![] };
+                let mut w = Worker { s: Solver::new(cl, maxnodes, tlim, pairsym), gpu: gtx, batch, tlim, maxnodes, alive_max, pend: vec![], gl: vec![], gn: vec![], kids: vec![], c: Counts::default(), sat: vec![], open: vec![] };
                 let (mut v, mut cs): (Vec<usize>, Vec<usize>) = (vec![], vec![]);
                 loop {
                     let got = brx.lock().unwrap().recv();
@@ -459,5 +490,7 @@ fn main() {
              total.leaves, total.hyper, total.root_dead, total.hard, total.unsat, total.sat, total.abort, total.nodes, dt, th,
              if use_gpu { format!("; GPU: children {} (dead {}, undecided {}), searched on the CPU {}; {:.2} s on the GPU in {} dispatches ({:.2} s with the copies)", total.gpu_nodes, total.gpu_dead, total.gpu_undecided, total.cpu_children, g.0, g.2, g.1) } else { String::new() });
     let _ = (satn, openn);
+    let (cu, cs, rss) = cpu_usage();
+    eprintln!("end t={:.0}s: CPU time {:.2} s user and {:.2} s system on {} threads; peak memory {} MB", dt, cu, cs, th, rss >> 20);
     println!("FINAL {}", if total.sat > 0 { "SAT" } else if total.abort > 0 { "OPEN" } else { "UNSAT" });
 }

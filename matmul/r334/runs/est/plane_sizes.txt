@@ -1,0 +1,44 @@
+# Size indicators of the plane raises of <3,3,4> (2026-12-21).  For each plane class whose bound Tomar raised to 24:
+# the search of his raise (L = 23, complete: nodes and leaves with lp/lineenum9vrf and the options of run_plane4.sh),
+# and for the raise to 25 (L = 24): the order of the stabilizer of the class in the IP, the largest label cap (4: the
+# search needs lp/lineenum9m4f), and the numbers of nodes at depths 3 and 5.  Plane 658 in full at L = 24: 3.68e10 nodes,
+# 2,068,983,806 leaves.  The last column is the nodes at depth 5 relative to plane 658; it is a rough indicator only
+# (the jobs of plane 658 differ in size by seven orders of magnitude).  First the 17 planes with most rows in the
+# point searches (the order of runs/est/whatif_planes.txt), then the others.
+class  stab  cap  nodes(L=23)  leaves(L=23)  depth3(L=24)  depth5(L=24)  depth5/658
+  677     1    3       244001           306         11979        632042        1.66
+  683     1    4       273987           172          8196        307128        0.81
+  679     1    4       152831           121          7965        256199        0.67
+  672     1    3       133802           175          8845        364327        0.96
+  658     1    3       135157           175          8860        380885        1.00
+  659     1    3        77008           102          7524        250532        0.66
+  682     2    3       345658           261          6160        285130        0.75
+  680     2    3       179575           259          5607        197029        0.52
+  673     2    3       174160           367          5286        223093        0.59
+  660     2    3       193996           367          5690        227144        0.60
+  668     2    4        41889            76          4317        165492        0.43
+  619     2    4      1176503          5440          5245        182565        0.48
+  657     2    4        52217           136          3314         92573        0.24
+  687     3    3       165308            90          4425        153578        0.40
+  686     3    3       176621            90          4837        199063        0.52
+  678     3    4       433950           207          3649        152964        0.40
+  685     3    3        23536            15          4175        161982        0.43
+# the other planes
+  610    96    4          695             3           269          3263        0.01
+  613     8    3       142334           914          1823         92210        0.24
+  615     8    3       160390           914          2476        107979        0.28
+  654     8    3       112276           935          2502         95346        0.25
+  655     6    3        25693            38          2031         42443        0.11
+  656    84    3         6411           103           262          4721        0.01
+  661     6    4        31113            29          1623         34308        0.09
+  662     3    4        75413           192          2368         53170        0.14
+  664    24    3        64579           254           574         21387        0.06
+  665     4    4        24821           157          2314         71247        0.19
+  667     8    3       146450           592          1439         65682        0.17
+  669     3    3        71991           113          2789         85188        0.22
+  671    84    3         8037           103           248          4430        0.01
+  674     6    4        50315            29          1743         51475        0.14
+  675     3    4       129538           192          2415         69117        0.18
+  681     3    4       143404           133          3478        121727        0.32
+  684     3    3        23452            15          4189        162736        0.43
+# sum of the last column over the 17 planes: 11.1 (plane 658 = 1)

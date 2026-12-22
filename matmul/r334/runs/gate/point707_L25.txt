@@ -1,0 +1,41 @@
+# The fast search on a point search with a known result: point 707 (the span of v2, rank 2) at L = 25 (2026-12-22).
+#
+# Tomar's run of this search (his options, 176 threads, 31 minutes, about 90 vCPU-hours): 1,529,941 nodes and one
+# leaf, which his completion solver refutes (his Table 3).  Here: the IP from ip334 (his table, no bound changed;
+# its rows and bounds equal his table_v2.tsv class by class), the search lineenum9vrf built with -DNW=4 (255 labels)
+# and the modes of the plane raises (INHTAU=0.5 WARMX=1 WXI=1e-8 FREEX=1 SKIPX=2, --lp 1 24 --sepmode 1 --inherit 1
+# --lpadd 10 --donate 12 --sibk 4, the jobs at depth 3), through run_plane4.sh: the leaves go through the pipe to
+# leafcheck (all on the CPU: the GPU kernel is for quotients by planes).  2 search threads, while another job used
+# 12 threads of the machine.
+
+== the result line of run_plane4.sh
+c707 L=25 RAISED to 26; search: FINAL t=1106s done 942/942 (100.000%) nodes 1.134e+06 mean 1204 EST 1.134e+06 rate 1.02e+03 n/s ETA 0 h leaves 1 heavy 0; state: 942 jobs, 1133706 nodes, 1 leaves; leaves checked 1 (refuted at the root 0, passed on 1), nodes of the completion search 14; 1120 s
+
+== times.txt
+2026-12-22 01:56:02 search program lineenum9vrf_nw4 (largest label cap 2)
+2026-12-22 01:56:14 search and leaf checks start (search 2 threads, leafcheck 1 threads, GPU 0)
+2026-12-22 02:14:42 search end rc 0, leafcheck end rc 0: leaves 1: hyperplane fail 0, refuted at the root 0, passed on 1 (UNSAT 1, SAT 0, ABORT 0); nodes 14; 1108.21s on 1 threads
+2026-12-22 02:14:42 CPU time of the search and leafcheck together: 2139 s; leafcheck: end t=1108s: CPU time 0.16 s user and 0.02 s system on 1 threads; peak memory 10 MB
+
+== the end of search.log
+FINAL t=1106s done 942/942 (100.000%) nodes 1.134e+06 mean 1204 EST 1.134e+06 rate 1.02e+03 n/s ETA 0 h leaves 1 heavy 0
+depth hist: 0 0 0 942 3439 12854 38631 85082 148476 213984 250469 209565 123171 38973 7044 901 144 22 2 1 1 1 1 1 1 1
+PACKLP solves 24337 pivots 4442904 fails 0 fallbacks 1; warm rounds 0 (dual pivots 0, fails 0)
+free children (kept without an LP): 156
+warm LPs 966460: pruned 924940, kept 41428, back to a cold solve 92; dual pivots 245129794 (253.6 a call); free children whose dictionary was not feasible 0
+DONE frontier run leaves 1 heavy 0
+
+== the leaf (the job that holds it, run again with a leaf file) against his leaf (runs/ipenum/leaves_P707_L25.txt)
+found: 2 2 3 3 4 6 18 36 54 64 67 128 146 260 288 320 325 354 359 390 432 448 455 498 501
+his:   2 2 3 3 4 6 18 36 54 64 67 128 146 260 288 320 325 354 359 390 432 448 455 498 501
+equal
+
+== what the numbers say
+  The search finds his single leaf and no other, in 1,133,706 nodes (his options: 1,529,941) and 2,139 CPU-seconds
+  (36 CPU-minutes) for the search and the leaf check together.  leafcheck refutes the leaf in 14 nodes.
+  On the 60 benchmark jobs of plane 658 the build with -DNW=4 has the nodes by depth, the LP counts and the leaves of
+  the build with -DNW=1 (2,879,308 nodes, 78,165 leaves; 40.1 CPU-seconds against 28.0 on one thread: the vectorized
+  passes of the lookahead are for one word).
+  One of the 24,337 cold LP solves went to his fallback (HiGHS: "fallbacks 1"; the plane raises never used it), and
+  92 of the 966,460 warm LPs went back to a cold solve.  A warm LP takes 254 dual pivots here (13.5 on plane 658):
+  the LP of a point search has 255 labels and its rows come from 416,943 subspaces.

@@ -1,0 +1,32 @@
+# lp/bench/m4f_tests.sh (2026-12-21): lineenum9m4f, the search for IPs with a label cap of 4, derived from
+# lineenum9vrf.cc by lp/mk_m4f.py.  Two long checks of plane 658 used 16 threads and the GPU at the time, so the
+# node counts of part 2 on 3 threads can differ by a few from another run (see the header of the script).
+== 1. class 658, L = 24, the 60 benchmark jobs (no label cap of 4), 1 thread
+lineenum9vrf: nodes 2879308, warm LPs 1752898: pruned 1477882, kept 275016, back to a cold solve 0; dual pivots 23624799 (13, leaves 78165
+lineenum9m4f: nodes 2879308, warm LPs 1752898: pruned 1477882, kept 275016, back to a cold solve 0; dual pivots 23624799 (13, leaves 78165
+ok   the same leaves, the same nodes and leaves of every job, the same nodes by depth and LP counts
+== 2. plane 683, L = 24: the sub-problems of bench/m4f_sub.txt, his lineenum9m4 against lineenum9m4f (3 threads)
+class 683 (dim 3, lb 24) at L=24: 63 cosets, 2824 rows, |Stab|=1; label caps min 2 max 4
+ok   k_0: leaves 18487 (his 18487), with a label four times 116; nodes: his 659738, lineenum9m4f 370981
+ok   k_1: leaves 12454 (his 12454), with a label four times 137; nodes: his 467777, lineenum9m4f 263800
+ok   k_2: leaves 2673 (his 2673), with a label four times 32; nodes: his 182868, lineenum9m4f 87734
+ok   k_3: leaves 11237 (his 11237), with a label four times 65; nodes: his 437153, lineenum9m4f 236507
+ok   k_4: leaves 10590 (his 10590), with a label four times 95; nodes: his 476422, lineenum9m4f 258815
+ok   k_5: leaves 10897 (his 10897), with a label four times 69; nodes: his 529593, lineenum9m4f 269469
+ok   k_6: leaves 9634 (his 9634), with a label four times 137; nodes: his 496680, lineenum9m4f 262784
+ok   k_7: leaves 14664 (his 14664), with a label four times 137; nodes: his 601275, lineenum9m4f 334816
+ok   k_8: leaves 108290 (his 108290), with a label four times 64; nodes: his 2495447, lineenum9m4f 1575339
+ok   k_9: leaves 19110 (his 19110), with a label four times 171; nodes: his 747340, lineenum9m4f 401004
+ok   k_10: leaves 10692 (his 10692), with a label four times 137; nodes: his 466682, lineenum9m4f 258163
+ok   k_11: leaves 87065 (his 87065), with a label four times 99; nodes: his 2323826, lineenum9m4f 1446694
+all 12: 315793 leaves, 1259 with a label four times
+== 3. on k_8 and k_11: the build with -DCHECKNEED, and the work sharing on 6 threads
+ok   k_8 with -DCHECKNEED: no mismatch, the same leaves
+ok   k_8 with --donate 12 on 6 threads: the same leaves
+ok   k_11 with -DCHECKNEED: no mismatch, the same leaves
+ok   k_11 with --donate 12 on 6 threads: the same leaves
+all tests passed
+
+# Run again on 2026-12-22 05:20 after the change of the separation pass (State::sepScan, runs/gate/sepscan_tests.txt) and
+# of lp/mk_m4f.py for it: every line above is repeated (the node counts of part 2 on 3 threads differ by a few), and
+# test_plane4.sh passes all its cases with the new builds.

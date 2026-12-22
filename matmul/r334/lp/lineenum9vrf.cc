@@ -127,6 +127,13 @@ double Highs_getInfinity(const void*);
 }
 static bool FREEX=getenv("FREEX")&&atoi(getenv("FREEX"))>0; static std::atomic<long long> lpFreeT{0};
 static bool SIDID=false;
+// lineenum9vrf: the separation pass (State::sepScan).  SEPHALF=1 (environment; the default): the rows that pass the
+// popcount bound get a second bound in halves before their exact sum; the rows found are the same.  SEPSTOP=k (default
+// 0: off): the pass of a warm LP scans the rows in blocks of SEPBLK rows (default 4096) from a moving start and ends
+// after the block in which the number of violated rows reaches k; the next pass goes on from the next block.  A pass
+// that finds no violated row has scanned every row, so a kept node is still a node whose point no row violates.
+static bool SEPHALF=getenv("SEPHALF")?atoi(getenv("SEPHALF"))!=0:true;
+static int SEPSTOP=getenv("SEPSTOP")?atoi(getenv("SEPSTOP")):0, SEPBLK=getenv("SEPBLK")?atoi(getenv("SEPBLK")):4096;
 static double WXI=getenv("WXI")?atof(getenv("WXI")):0; static std::atomic<long long> wCertRetry{0};
 static bool WARMX=getenv("WARMX")&&atoi(getenv("WARMX"))>0; static double WTAU=getenv("WTAU")?atof(getenv("WTAU")):0.5;
 static std::atomic<long long> wCalls{0}, wKills{0}, wKept{0}, wFallback{0}, wPivots{0}, wFreeBad{0};
@@ -278,6 +285,50 @@ struct State {
   std::vector<double> xsave=std::vector<double>(64*256,0.0); bool xval[64]={false}; bool curFree=false;
   // lineenum9vrf: counters of this thread, added to the totals when the thread ends
   struct Tally { long long wCalls=0, wKills=0, wKept=0, wFallback=0, wPivots=0, wFreeBad=0, wCertRetry=0, skLazy=0, skLazyOk=0, skTests=0, skW=0, skOwn=0, skRing=0, skSib=0, skLP=0, skLPok=0, lpFreeN=0; } tl;
+  // lineenum9vrf: the separation pass of --sepmode 1 over the separable rows, for both LPs: the rows that the point xl
+  // violates, with their violation, appended to viol.  mp[0] is the support of x and mp[k] the labels with x > k
+  // (nm masks).  For every row first the popcount bound: the sum of x over a row is at most the number of its labels
+  // in mp[0], .., mp[nm-1] together (pc; a pass over the masks by word that the compiler vectorizes), and a row with
+  // pc <= room (cap - count) is not violated.  For the others the bound in halves: x <= ceil(2x)/2, and ceil(2x) is
+  // the number of the thresholds 0, 1/2, 1, 3/2, .. below x, so twice the sum is at most pc plus the number of the
+  // row's labels in h[k] = {x > k + 1/2}.  The exact sum only for the rows that pass both.  (Thresholds: x > 1e-9 for
+  // the support and k + 1e-9 for mp[k], as before; k + 1/2 + 1e-10 for h[k].  The sum of x is at most R <= 60, so a row
+  // that the bound in halves drops has a sum below room + 1e-7: the list is the list without that bound.)
+  // mayStop and SEPSTOP > 0: the scan by blocks from a moving start that ends early (see SEPSTOP).
+  int sepStart=0;
+  void sepScan(const double* xl,const M128* const* mp,int nm,double sx,std::vector<std::pair<double,int>>& viol,bool mayStop){
+    const double thr=sx-1e-7; const int NS=(int)SID.size(); uint16_t* pc=pcb.data();
+    const uint32_t* sid=SID.data(); const uint8_t* sc=SCAP.data(); const uint8_t* cn=cnt.data();
+    const M128& supp=*mp[0];
+    M128 h[4]; bool hz[4]; for(int k=0;k<nm;k++){ h[k]=M128{}; hz[k]=false; }
+    if(SEPHALF){ FORBITS(supp,l_,{ const double x=xl[l_]; for(int k=0;k<nm;k++) if(x>k+0.5+1e-10){ SET(h[k],l_); hz[k]=true; } }) }
+    // (the masks from the arrays by word, which the popcount pass has just read: SW[w][i] is word w of the row sid[i])
+    auto half=[&](int i)->int{ int a2=0; for(int k=0;k<nm;k++) if(hz[k]) for(int w=0;w<NW;w++) a2+=__builtin_popcountll(SW[w][i]&h[k].w[w]); return a2; };
+    auto exact=[&](int i)->double{ M128 ms; for(int w=0;w<NW;w++) ms.w[w]=SW[w][i]&supp.w[w]; double a=0; FORBITS(ms,l_,a+=xl[l_]) return a; };
+    const bool stp=mayStop && SEPSTOP>0 && SEPBLK<NS;
+    const int BS=stp?SEPBLK:NS; const int nb=NS?(NS+BS-1)/BS:0; const int b0=(stp && sepStart<nb)?sepStart:0;
+    for(int kb=0;kb<nb;kb++){ const int blk=(b0+kb)%nb; const int lo=blk*BS, hi=std::min(NS,lo+BS);
+      for(int i=lo;i<hi;i++) pc[i]=0;
+      for(int k=0;k<nm;k++) if(k==0 || NZ(*mp[k])){
+        for(int q=0;q<NW;q++){ const u64* aq=SW[q].data(); const u64 sq=mp[k]->w[q]; if(!sq) continue; for(int i=lo;i<hi;i++) pc[i]+=(uint16_t)__builtin_popcountll(aq[i]&sq); } }
+      int i=lo;
+#ifdef __ARM_NEON
+      // when every row is separable in its own place (sid[i] = i): 8 rows at a time, the rows with pc > cap - count
+      // (one bit of gm for each, in the lowest bit of its byte)
+      if(SIDID) for(;i+8<=hi;i+=8){
+        int16x8_t pv=vreinterpretq_s16_u16(vld1q_u16(pc+i));
+        int16x8_t bv=vsubq_s16(vreinterpretq_s16_u16(vmovl_u8(vld1_u8(sc+i))),vreinterpretq_s16_u16(vmovl_u8(vld1_u8(cn+i))));
+        u64 gm=vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vcgtq_s16(pv,bv),4)),0)&0x0101010101010101ull;
+        for(;gm;gm&=gm-1){ const int r=i+(__builtin_ctzll(gm)>>3); const int b=(int)sc[r]-(int)cn[r];
+          if(inW[r] || b>=thr) continue;
+          if(SEPHALF && (int)pc[r]+half(r)<=2*b) continue;
+          const double a=exact(r); if(a>b+1e-7) viol.push_back({a-b,r}); } }
+#endif
+      for(;i<hi;i++){ const int r=sid[i]; const int b=(int)sc[i]-(int)cn[r]; if((int)pc[i]<=b) continue;   // sum of x over the row is at most pc
+        if(inW[r] || b>=thr) continue;
+        if(SEPHALF && (int)pc[i]+half(i)<=2*b) continue;
+        const double a=exact(i); if(a>b+1e-7) viol.push_back({a-b,r}); }
+      if(stp && (int)viol.size()>=SEPSTOP){ sepStart=(blk+1)%nb; return; } } }
   int lpCustom(int pos,int rem,M128 S1,M128 S2,M128 S3,int nc,const int* colOf,const int* labOf,const double* cu,int& lreq,bool& fixed){
     lastObj[d]=-1e301;
 #ifdef LPSTATS
@@ -354,17 +405,7 @@ struct State {
           for(int j=0;j<nc;j++) if(plX[j]>1e-9){ int l=labOf[j]; xl[l]=plX[j]; SET(supp,l); sx+=plX[j]; if(plX[j]>1+1e-9) SET(sup2,l); if(plX[j]>2+1e-9) SET(sup3,l); }
           memcpy(&xsave[(size_t)d*256],xl,sizeof(double)*N);   // lineenum9vrf: the LP point by label (valid at a kept node: xval)
           const int NRW=(int)rows.size(); const double thr=sx-1e-7;
-          if(VSEP){ const int NS=(int)SID.size(); uint16_t* pc=pcb.data();
-            { for(int i=0;i<NS;i++) pc[i]=0;
-              for(int q=0;q<NW;q++){ const u64* aq=SW[q].data(); const u64 sq=supp.w[q]; if(!sq) continue; for(int i=0;i<NS;i++) pc[i]+=(uint16_t)__builtin_popcountll(aq[i]&sq); } }
-            for(const M128* sp:{&sup2,&sup3}) if(NZ(*sp)){
-              for(int q=0;q<NW;q++){ const u64* aq=SW[q].data(); const u64 sq=sp->w[q]; if(!sq) continue; for(int i=0;i<NS;i++) pc[i]+=(uint16_t)__builtin_popcountll(aq[i]&sq); } }
-            const uint32_t* sid=SID.data(); const uint8_t* sc=SCAP.data(); const uint8_t* cn=cnt.data();
-            for(int i=0;i<NS;i++){ int r=sid[i]; int b=(int)sc[i]-(int)cn[r]; if((int)pc[i]<=b) continue;   // sum of x over the row is at most pc
-              if(inW[r] || b>=thr) continue; M128 ms=AND(rows[r].mask,supp);
-              double a=0; FORBITS(ms,l_,a+=xl[l_])
-              if(a>b+1e-7) viol.push_back({a-b,r}); }
-            goto sepdone; }
+          if(VSEP){ const M128* mp_[]={&supp,&sup2,&sup3}; sepScan(xl,mp_,3,sx,viol,false); goto sepdone; }
           for(int r=0;r<NRW;r++){ if(inW[r] || SEPSKIP[r]) continue; int b=bres(r); if(capv[r]==255 || b>=thr) continue; M128 ms=AND(rows[r].mask,supp);
             if(PC(ms)+PC(AND(ms,sup2))+PC(AND(ms,sup3))<=b) continue;   // sum of x over the row is at most this count
             double a=0; FORBITS(ms,l_,a+=xl[l_])
@@ -433,28 +474,7 @@ struct State {
       memcpy(&xsave[(size_t)d*256],xl,sizeof(double)*N);
       // separation over the separable rows (the pass of lpCustom, --sepmode 1)
       viol.clear();
-      { const double thr=sx-1e-7; const int NS=(int)SID.size(); uint16_t* pc=pcb.data();
-        for(int i=0;i<NS;i++) pc[i]=0;
-        for(int q=0;q<NW;q++){ const u64* aq=SW[q].data(); const u64 sq=supp.w[q]; if(!sq) continue; for(int i=0;i<NS;i++) pc[i]+=(uint16_t)__builtin_popcountll(aq[i]&sq); }
-        for(const M128* sp:{&sup2,&sup3}) if(NZ(*sp)){
-          for(int q=0;q<NW;q++){ const u64* aq=SW[q].data(); const u64 sq=sp->w[q]; if(!sq) continue; for(int i=0;i<NS;i++) pc[i]+=(uint16_t)__builtin_popcountll(aq[i]&sq); } }
-        const uint32_t* sid=SID.data(); const uint8_t* sc=SCAP.data(); const uint8_t* cn=cnt.data();
-        int i=0;
-#ifdef __ARM_NEON
-        // when every row is separable in its own place (sid[i] = i): 8 rows at a time, the rows with pc > cap - count
-        if(SIDID) for(;i+8<=NS;i+=8){
-          int16x8_t pv=vreinterpretq_s16_u16(vld1q_u16(pc+i));
-          int16x8_t bv=vsubq_s16(vreinterpretq_s16_u16(vmovl_u8(vld1_u8(sc+i))),vreinterpretq_s16_u16(vmovl_u8(vld1_u8(cn+i))));
-          if(vmaxvq_u16(vcgtq_s16(pv,bv))==0) continue;
-          for(int q=i;q<i+8;q++){ int r=q; int b=(int)sc[q]-(int)cn[r]; if((int)pc[q]<=b) continue;
-            if(inW[r] || b>=thr) continue; M128 ms=AND(rows[r].mask,supp);
-            double a=0; FORBITS(ms,l_,a+=xl[l_])
-            if(a>b+1e-7) viol.push_back({a-b,r}); } }
-#endif
-        for(;i<NS;i++){ int r=sid[i]; int b=(int)sc[i]-(int)cn[r]; if((int)pc[i]<=b) continue;
-          if(inW[r] || b>=thr) continue; M128 ms=AND(rows[r].mask,supp);
-          double a=0; FORBITS(ms,l_,a+=xl[l_])
-          if(a>b+1e-7) viol.push_back({a-b,r}); } }
+      { const M128* mp_[]={&supp,&sup2,&sup3}; sepScan(xl,mp_,3,sx,viol,true); }
       if(viol.empty()){ dvalid[d]=warmDuals(W); lastObj[d]=W.z; xval[d]=true; WrD[d]=Wr; W.valid=true; tl.wKept++;
         if(dvalid[d] && LPFIX){ int q=lpFix(pos,rem,fixed); if(q!=-2) lreq=q; } return 0; }
       if((int)viol.size()>LPADD){ std::nth_element(viol.begin(),viol.begin()+LPADD,viol.end(),[](const std::pair<double,int>& x,const std::pair<double,int>& y){ return x.first>y.first; }); viol.resize(LPADD); }

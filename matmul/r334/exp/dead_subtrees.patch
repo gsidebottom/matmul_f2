@@ -1,0 +1,73 @@
+--- lp/lineenum9vrf.cc
++++ lineenum_dead.cc
+@@ -156,6 +156,7 @@
+   for(int q=NW-1;q>=0;q--){ int c=__builtin_popcountll(B1.w[q])+__builtin_popcountll(B2.w[q])+__builtin_popcountll(B3.w[q]);
+     if(c>=k) return 64*q+topk64(B1.w[q],B2.w[q],B3.w[q],k); k-=c; }
+   return -1; }
++static long long gDeadCnt[64][40], gDeadNodes[64][40];
+ struct State {
+   std::vector<uint8_t> cb; bool cert=false; int prepRow=-1, postRow=-1; int curJob=-1;
+   inline void c8(int x){ if(cert) cb.push_back((uint8_t)x); }
+@@ -177,6 +178,9 @@
+   std::vector<uint8_t> aslack[64];   // the slack bound of each active row (SMAX+1 = more than SMAX), for post()
+ #endif
+   long long visited=0, leaves=0; long long depthCnt[64]={0}; long long budgetEnd=LLONG_MAX; bool aborted=false;
++  // DEAD: the subtrees without a leaf whose parent has a leaf, by the depth of their root and log2 of their size
++  long long deadCnt[64][40]={{0}}, deadNodes[64][40]={{0}}; std::vector<long long> pendDead[64];
++  inline void deadRec(int depth,long long size){ int b=0; while((1LL<<(b+1))<=size && b<39) b++; deadCnt[depth][b]++; deadNodes[depth][b]+=size; }
+   State(){ cnt.assign(rows.size(),0); memset(mult,0,sizeof mult); allowed=M128{}; r2=M128{}; r3=M128{}; ng=G.size(); imgv.assign((size_t)(R+2)*ng*64,0);
+     for(int l=0;l<N;l++){ if(ub[l]>=1) SET(allowed,l); if(ub[l]>=2) SET(r2,l); if(ub[l]>=3) SET(r3,l); }
+     for(int r:look) if(R-capv[r]>=1) act[0].push_back(r);
+@@ -728,6 +732,7 @@
+     wslot[d].valid=false;
+ #endif
+     if(d==R){ c8('L'); emit(); return; }
++    const size_t pb_=pendDead[d].size(); const long long myL0_=leaves;
+     if(collecting && d==FRONTIER_D){ c8('F'); frontier.push_back(std::vector<int>(seq,seq+d)); return; }
+     int lmax=prep(pos); int kind=prepRow<0?2:1, krow=prepRow; bool hasDual=false;
+ #ifdef LPSTATS
+@@ -756,7 +761,7 @@
+       if(post(l,wb)){
+         if(DONATE_D>0 && !cert && !collecting && BUDGET_G<=0 && d<DONATE_D && d<R && curJob>=0 && gOut && idleN.load(std::memory_order_relaxed)>0){   
+           gOut[curJob]++; { std::lock_guard<std::mutex> lk(qmu); PQ.push_back({curJob,std::vector<int>(seq,seq+d),allowed,r2,r3}); } donatedN++; qcv.notify_one(); }
+-        else dfs(l); }
++        else { long long v0_=visited, e0_=leaves; dfs(l); if(leaves==e0_) pendDead[d-1].push_back(visited-v0_); } }
+       else if(cert){ c8('P'); c8(postRow<0?2:1); if(postRow>=0) cv((unsigned long long)postRow); }   // lineenum9t: varint row
+       undo(l); if(aborted) return;
+       // lineenum9vrf: SKIPX >= 2.  A dual ended the child l at its own node: if the same dual shows, at this node's state,
+@@ -773,6 +778,8 @@
+           { skS[d][skH[d]]=*lkS[d+1]; skY[d][skH[d]]=*lkY[d+1]; SKW(d,skH[d],lw); skH[d]=(skH[d]+1)%4; if(skN[d]<4) skN[d]++; }
+           lkS[d+1]=nullptr; break; } }
+       lkS[d+1]=nullptr; }
++    if(leaves>myL0_){ for(size_t i_=pb_;i_<pendDead[d].size();i_++) deadRec(d+1,pendDead[d][i_]); }
++    pendDead[d].resize(pb_);
+     c8('E'); }
+   double perDepth[64]={0};
+   void dive(std::mt19937_64& rng,double& estN,double& estL,int& dr){
+@@ -969,7 +976,7 @@
+     ndone++; sumN+=jnodes[ix]; sizes.push_back(jnodes[ix]); if(STATEMARK){ std::lock_guard<std::mutex> lo(outmu); if(OUT){ fprintf(OUT,"#S %d %lld %lld %.3f\n",ix,jnodes[ix],jleaves[ix],sec); fflush(OUT); } }
+     else if(SF){ fprintf(SF,"%d %lld %lld %.3f\n",ix,jnodes[ix],jleaves[ix],sec); fflush(SF); } };
+   auto checkFin=[&](){ if(nextI.load()>=order.size() && PQ.empty() && activeR==0 && activeP==0 && !fdone){ fdone=true; qcv.notify_all(); } };   // caller holds qmu
+-  auto worker=[&](int tid){ State s; s.cert=(CERTP!=nullptr); struct Fin{ State& s; std::vector<long long>& dh; std::mutex& m; ~Fin(){ std::lock_guard<std::mutex> lk(m); for(int i=0;i<64;i++) dh[i]+=s.depthCnt[i]; wCalls+=s.tl.wCalls; wKills+=s.tl.wKills; wKept+=s.tl.wKept; wFallback+=s.tl.wFallback; wPivots+=s.tl.wPivots; wFreeBad+=s.tl.wFreeBad; wCertRetry+=s.tl.wCertRetry; skLazy+=s.tl.skLazy; skLazyOk+=s.tl.skLazyOk; skTests+=s.tl.skTests; skW+=s.tl.skW; skOwn+=s.tl.skOwn; skRing+=s.tl.skRing; skSib+=s.tl.skSib; skLP+=s.tl.skLP; skLPok+=s.tl.skLPok; lpFreeT+=s.tl.lpFreeN; } } fin{s,dh,rm};
++  auto worker=[&](int tid){ State s; s.cert=(CERTP!=nullptr); struct Fin{ State& s; std::vector<long long>& dh; std::mutex& m; ~Fin(){ std::lock_guard<std::mutex> lk(m); for(int i=0;i<64;i++) dh[i]+=s.depthCnt[i]; for(int i=0;i<64;i++) for(int b=0;b<40;b++){ gDeadCnt[i][b]+=s.deadCnt[i][b]; gDeadNodes[i][b]+=s.deadNodes[i][b]; } wCalls+=s.tl.wCalls; wKills+=s.tl.wKills; wKept+=s.tl.wKept; wFallback+=s.tl.wFallback; wPivots+=s.tl.wPivots; wFreeBad+=s.tl.wFreeBad; wCertRetry+=s.tl.wCertRetry; skLazy+=s.tl.skLazy; skLazyOk+=s.tl.skLazyOk; skTests+=s.tl.skTests; skW+=s.tl.skW; skOwn+=s.tl.skOwn; skRing+=s.tl.skRing; skSib+=s.tl.skSib; skLP+=s.tl.skLP; skLPok+=s.tl.skLPok; lpFreeT+=s.tl.lpFreeN; } } fin{s,dh,rm};
+     while(true){
+       // lineenum9vrf: a clean stop.  When the file DRAINFILE exists, no worker starts a new job; the jobs started (and their
+       // donated pieces) run to the end and are recorded, so a resumed run loses nothing.  The run then ends with DRAINED.
+@@ -986,7 +993,7 @@
+         s.aborted=false; s.budgetEnd=BUDGET>0?s.visited+BUDGET:LLONG_MAX; memset(s.xval,0,sizeof s.xval); s.noParentLP();
+         s.cbegin('J',job.data(),(int)job.size(),0);
+         s.dfs(job.back()); s.flushOut(); for(int i=(int)job.size()-1;i>=0;i--) s.undo(job[i]);
+-        long long nn=s.visited-v0;
++        long long nn=s.visited-v0; if(s.leaves==l0) s.deadRec((int)job.size(),nn);
+         if(s.aborted){ s.aborted=false; s.cb.clear(); { std::lock_guard<std::mutex> lk(rm); nheavy++; if(HF){ for(size_t i=0;i<job.size();i++) fprintf(HF,"%d%c",vecs[job[i]],i+1==job.size()?'\n':','); fflush(HF); } }
+           { std::lock_guard<std::mutex> lq(qmu); activeR--; checkFin(); } continue; }
+         s.cend(CF[tid],nn);
+@@ -1010,6 +1017,8 @@
+   std::vector<std::thread> th; for(int i=0;i<TH;i++) th.emplace_back(worker,i); for(auto& t:th) t.join(); fin=true; mon.join(); report(true);
+   if(SF) fclose(SF); if(OUT) fclose(OUT); if(HF) fclose(HF); for(FILE* f:CF) if(f) fclose(f);
+   fprintf(stderr,"depth hist:"); for(int i=0;i<=R;i++) fprintf(stderr," %lld",dh[i]); fprintf(stderr,"\n");
++  for(int i=0;i<=R;i++){ long long c=0,n=0; for(int b=0;b<40;b++){ c+=gDeadCnt[i][b]; n+=gDeadNodes[i][b]; } if(!c) continue;
++    fprintf(stderr,"DEAD root depth %d: subtrees %lld nodes %lld | by log2 size (count:nodes):",i,c,n); for(int b=0;b<40;b++) if(gDeadCnt[i][b]) fprintf(stderr," %d=%lld:%lld",b,gDeadCnt[i][b],gDeadNodes[i][b]); fprintf(stderr,"\n"); }
+   if(drainedAt>=0){ long long left=0; for(size_t q=(size_t)drainedAt;q<order.size();q++) if(!doneIdx[order[q]]) left++;
+     lpReport(); fprintf(stderr,"DRAINED: stopped cleanly (%s) with %lld jobs not started (resume with the same --state and --out)\n",(DRAINF&&access(DRAINF,F_OK)==0)?DRAINF:"time limit",left); return 4; }
+   lpReport(); fprintf(stderr,"DONE frontier run leaves %lld heavy %lld\n",(long long)nleaf,nheavy);

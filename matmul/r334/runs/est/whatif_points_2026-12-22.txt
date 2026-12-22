@@ -1,0 +1,106 @@
+# What-if runs of the point search of class 707 (the rank-2 point v2) at L = 26, 2026-12-22.
+#
+# WHAT-IF: each IP takes the bounds of a set of plane classes one higher than Tomar's table (ip334 --assume-classes).
+# Nothing here is a result until those plane raises are proved (so far: 658, and 672 by the transposition).  The runs
+# measure the size of the last step of the route and the cost of its leaves.  None of them is complete.
+#   top17: 677 683 679 672 658 659 682 680 673 660 668 619 657 687 686 678 685
+#   all34: the 38 planes of his list of raised planes without 618, 663, 666, 670 (rank exactly 24)
+# All runs through run_plane4.sh (a frozen copy), leaf checks on the CPU, beside other jobs on the machine.
+
+== 1. top17, group 96 (the stabilizer in G0), the build of commit 2a8ae6b; 2 search threads, 1 checker thread, 2 h 14 min
+  4,036 jobs; 441 finished with 5,323,817 nodes and 3,219 leaves in 5,120 thread-seconds; by size: 324 jobs under 10
+  nodes, 68 under 100, 22 under 1,000, 11 under 10,000, 4 under 100,000, and 12 larger ones with 5,158,046 nodes (97%).
+  The two jobs that ran at the end (the clean stop came at 70 min) took about 9,600 thread-seconds more and did not
+  finish.  CPU time of the search 14,738 s.
+  leaves checked 3,268: refuted at the root 1,652, passed on 1,616, all refuted; 8,940,572 nodes; 206 CPU-seconds
+
+== 2. all34, group 192 (with the transposition), the build of commit 2a8ae6b; 3 search threads, 2 checker threads,
+==    time limit of a leaf 60 s; stopped after 34.5 min
+  1,040 jobs; 238 finished with 2,457,214 nodes and 1,665 leaves (226 of them without a leaf); the three jobs that
+  ran at the end did not finish.  CPU time of the search 5,536 s.
+  leaves checked 300,713: refuted at the root 88,745, passed on 211,968: refuted 211,960, over the limit of 60 s 8;
+  125,528,656 nodes; 2,441 CPU-seconds (9.3 ms a hard leaf without the 8).  With two checker threads the full pipe
+  held the search back at the end (a leaf at the limit holds a thread for a minute).
+  a first try with one checker thread and a limit of 600 s stood still after 3 minutes: the 58th leaf (see 3).
+
+== 3. a sample of the leaves of run 2 (the search alone with a leaf file, 3 threads, 9 minutes: 135,094 leaves)
+  134,158 of them come from one job, the profiles that start with the labels 2, 2, 3: the three labels of the lines
+  through v2 with two rank-one matrices (class 692, bound 23, so these labels may occur three times).
+  the first 20,000: refuted at the root 6,739; csolve --pairsym on the other 13,261 (2 threads, limit 120 s):
+  ABORT: 1 leaves, 8055808 nodes, 120.0 s
+  UNSAT: 13260 leaves, 5878968 nodes, 116.3 s
+  all: 13934776 nodes, 236.3 s summed over the leaves (0.07 CPU-hours); largest leaf: 120.0 s, 8055808 nodes
+            < 1 ms:       10591 leaves,         145505 nodes,        2.7 s (1.1% of the time)
+        1 to 10 ms:        2322 leaves,         245049 nodes,        6.5 s (2.7% of the time)
+      10 to 100 ms:         288 leaves,         269745 nodes,        8.5 s (3.6% of the time)
+        0.1 to 1 s:          51 leaves,         547693 nodes,       14.2 s (6.0% of the time)
+         1 to 10 s:           5 leaves,         752882 nodes,       14.6 s (6.2% of the time)
+       10 to 100 s:           3 leaves,        3918094 nodes,       69.8 s (29.6% of the time)
+     100 to 1000 s:           1 leaves,        8055808 nodes,      120.0 s (50.8% of the time)
+  the leaf over the limit, alone with a limit of two hours:
+  UNSAT leaf58: 1 11 16 18 20 23 24 26 29 30 128 132 144 148 160 165 178 183 192 198 216 222 224 231 250 253| nodes 52249798 time 816.8086s
+
+== 4. the size by sampled sub-jobs (exp/est_strat.py; all34, group with the transposition, lp/lineenum9vrf4 with
+==    SEPSTOP=20 --lpadd 20; 6 threads, about 6 and 12 minutes).  The estimator errs low: on plane 658 it gave 1.35e10
+==    nodes for the true 3.68e10 (runs/est/est_strat_c658.txt), and its leaf count for point 707 is below the 300,713
+==    leaves that run 2 met in 34 minutes (most leaves come from one job, which a sample of sub-jobs can miss).
+point 707 (group 192):
+  # est_strat.py: IP ip_707_all34.txt, L = 26, program vrf4
+  # budget 50000 nodes a job, at most 1000 jobs a level below level 0, at most 500 heavy roots a level, 2 levels below each, seed 1, 6 threads; options --inherit 1 --lpadd 20 SEPSTOP=20
+  level 0 (depth 3): 1040 jobs, 1040 run (weight 1 each): 1012 finished with 891761 nodes, 2301 leaves, 534 s (largest [49218, 48123, 44199]), 28 heavy
+     estimate so far: 8.918e+05 nodes, 2301 leaves; not covered: 28 heavy jobs of this level, at least 1.4e+06 nodes
+  level 1 (depth 5): 17211 jobs, 1000 run (weight 17.21 each): 987 finished with 580601 nodes, 1606 leaves, 275 s (largest [49204, 41139, 28197]), 13 heavy
+     estimate so far: 1.088e+07 nodes, 2.994e+04 leaves; not covered: 223.7 heavy jobs of this level, at least 1.119e+07 nodes
+  level 2 (depth 7): 10844 jobs, 1000 run (weight 186.6 each): 995 finished with 388579 nodes, 824 leaves, 160 s (largest [46308, 41800, 30825]), 5 heavy
+     estimate so far: 8.341e+07 nodes, 1.837e+05 leaves; not covered: 933.2 heavy jobs of this level, at least 4.666e+07 nodes
+  level 3 (depth 9): 4961 jobs, 1000 run (weight 925.9 each): 998 finished with 94899 nodes, 34 leaves, 40 s (largest [37259, 13413, 6042]), 2 heavy
+     estimate so far: 1.713e+08 nodes, 2.152e+05 leaves; not covered: 1852 heavy jobs of this level, at least 9.259e+07 nodes
+  level 4 (depth 11): 2054 jobs, 1000 run (weight 1902 each): 1000 finished with 116464 nodes, 118 leaves, 42 s (largest [15054, 12562, 10485]), 0 heavy
+     estimate so far: 3.928e+08 nodes, 4.396e+05 leaves; not covered: 0 heavy jobs of this level, at least 0 nodes
+  ESTIMATE: 3.928e+08 nodes, 4.396e+05 leaves in the part covered
+point 708 (group 336):
+  # est_strat.py: IP ip_708_all34.txt, L = 26, program vrf4
+  # budget 50000 nodes a job, at most 1000 jobs a level below level 0, at most 500 heavy roots a level, 2 levels below each, seed 1, 6 threads; options --inherit 1 --lpadd 20 SEPSTOP=20
+  level 0 (depth 3): 842 jobs, 842 run (weight 1 each): 826 finished with 246653 nodes, 0 leaves, 225 s (largest [46686, 39275, 22618]), 16 heavy
+     estimate so far: 2.467e+05 nodes, 0 leaves; not covered: 16 heavy jobs of this level, at least 8e+05 nodes
+  level 1 (depth 5): 22753 jobs, 1000 run (weight 22.75 each): 994 finished with 369254 nodes, 0 leaves, 249 s (largest [43843, 38861, 34571]), 6 heavy
+     estimate so far: 8.648e+06 nodes, 0 leaves; not covered: 136.5 heavy jobs of this level, at least 6.826e+06 nodes
+  level 2 (depth 7): 7150 jobs, 1000 run (weight 162.7 each): 997 finished with 190310 nodes, 0 leaves, 112 s (largest [37677, 25258, 15918]), 3 heavy
+     estimate so far: 3.961e+07 nodes, 0 leaves; not covered: 488.1 heavy jobs of this level, at least 2.44e+07 nodes
+  level 3 (depth 9): 4203 jobs, 1000 run (weight 683.8 each): 999 finished with 176705 nodes, 0 leaves, 91 s (largest [34938, 28879, 19249]), 1 heavy
+     estimate so far: 1.604e+08 nodes, 0 leaves; not covered: 683.8 heavy jobs of this level, at least 3.419e+07 nodes
+  level 4 (depth 11): 1320 jobs, 1000 run (weight 902.6 each): 1000 finished with 37533 nodes, 0 leaves, 23 s (largest [7113, 5744, 2484]), 0 heavy
+     estimate so far: 1.943e+08 nodes, 0 leaves; not covered: 0 heavy jobs of this level, at least 0 nodes
+  ESTIMATE: 1.943e+08 nodes, 0 leaves in the part covered
+
+== 5. where the leaves of point 707 come from, and a first raise of a plane with a low bound
+  The labels 2, 2, 3, 3 of the leaf-rich job lie in a plane of class 595 (basis E00, E01, E10: five rank-one
+  matrices; bound 21 in Tomar's table, so 5 terms may lie in it at L = 26; the schoolbook gives 24 terms for
+  T mod S).  57 plane classes have bounds below 24 in his table (19 to 23).  They are not among the 34.
+  run_plane4.sh 595 21: c595 L=21 RAISED to 22; search: FINAL t=1s done 34/34 (100.000%) nodes 1353 mean 39.79 EST 1353 rate 1.34e+03 n/s ETA 0 h leaves 30 heavy 0; state: 34 jobs, 1353 nodes, 30 leaves; leaves checked 30 (refuted at the root 3, passed on 27), nodes of the completion search 53497; 4 s
+
+== 6. more estimates of point 707 (exp/est_strat.py, the same settings, 4 threads)
+with only the 18 planes one higher (group 192):
+  level 0 (depth 3): 2213 jobs, 2213 run (weight 1 each): 2148 finished with 1013077 nodes, 1495 leaves, 736 s (largest [49218, 46379, 35717]), 65 heavy
+     estimate so far: 1.013e+06 nodes, 1495 leaves; not covered: 65 heavy jobs of this level, at least 3.25e+06 nodes
+  level 1 (depth 5): 66910 jobs, 1000 run (weight 66.91 each): 990 finished with 312542 nodes, 794 leaves, 195 s (largest [37052, 36532, 19801]), 10 heavy
+     estimate so far: 2.193e+07 nodes, 5.462e+04 leaves; not covered: 669.1 heavy jobs of this level, at least 3.345e+07 nodes
+  level 2 (depth 7): 12690 jobs, 1000 run (weight 849.1 each): 998 finished with 122678 nodes, 170 leaves, 69 s (largest [49307, 23508, 15144]), 2 heavy
+     estimate so far: 1.261e+08 nodes, 1.99e+05 leaves; not covered: 1698 heavy jobs of this level, at least 8.491e+07 nodes
+  level 3 (depth 9): 2344 jobs, 1000 run (weight 1990 each): 1000 finished with 162694 nodes, 0 leaves, 89 s (largest [41915, 29896, 17460]), 0 heavy
+     estimate so far: 4.499e+08 nodes, 1.99e+05 leaves; not covered: 0 heavy jobs of this level, at least 0 nodes
+  ESTIMATE: 4.499e+08 nodes, 1.99e+05 leaves in the part covered
+with all34 one higher and the low planes at the bounds proved by 06:30 (628 = 623 = 625 = 23; 631 634 635 637 638 639 640 643 644 645 646 647 = 24):
+  level 0 (depth 3): 1024 jobs, 1024 run (weight 1 each): 996 finished with 854580 nodes, 2299 leaves, 479 s (largest [48400, 43445, 43109]), 28 heavy
+     estimate so far: 8.546e+05 nodes, 2299 leaves; not covered: 28 heavy jobs of this level, at least 1.4e+06 nodes
+  level 1 (depth 5): 16501 jobs, 1000 run (weight 16.5 each): 986 finished with 525404 nodes, 1699 leaves, 260 s (largest [36810, 34938, 34666]), 14 heavy
+     estimate so far: 9.524e+06 nodes, 3.033e+04 leaves; not covered: 231 heavy jobs of this level, at least 1.155e+07 nodes
+  level 2 (depth 7): 9928 jobs, 1000 run (weight 163.8 each): 997 finished with 276911 nodes, 2458 leaves, 101 s (largest [43734, 42430, 34169]), 3 heavy
+     estimate so far: 5.489e+07 nodes, 4.33e+05 leaves; not covered: 491.5 heavy jobs of this level, at least 2.457e+07 nodes
+  level 3 (depth 9): 2703 jobs, 1000 run (weight 442.8 each): 1000 finished with 82844 nodes, 38 leaves, 36 s (largest [16793, 16516, 9197]), 0 heavy
+     estimate so far: 9.157e+07 nodes, 4.498e+05 leaves; not covered: 0 heavy jobs of this level, at least 0 nodes
+  ESTIMATE: 9.157e+07 nodes, 4.498e+05 leaves in the part covered
+  the exact part (level 0) has 4% fewer nodes than with all34 alone and level 1 has 10% fewer in its sample; the
+  difference of the totals (9.2e7 against 3.9e8) is inside the error of the estimator (0 against 2 heavy jobs at level 3).
+with only the proved bounds (the low planes as above, 658 = 672 = 25): 7,546 jobs at depth 3; of the first 33 that the
+  estimator ran, 23 were over the budget of 50,000 nodes: far larger than with the 34 planes, the run was stopped.

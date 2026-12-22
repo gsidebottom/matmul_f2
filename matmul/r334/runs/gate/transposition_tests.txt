@@ -1,0 +1,77 @@
+# The transposition as a symmetry of the searches of <3,3,4> (2026-12-22).
+#
+# Tomar's paper (Section 2) names the map (a, b, c) -> (a^T, c^T, b^T) as a symmetry of the tensor T of <3,3,4> and
+# says that his route does not use it.  His class table lists the orbits of G0 = {a -> P a Q}: 710 classes, which are
+# 282 classes equal to their transposes and 214 pairs (two classes are transposes of each other, up to G0, when they
+# have one class of <3,3,3>: the column cls333 of seeded334.tsv).  Used here in two ways:
+#   - QuotLB(S, k) and QuotLB(S^T, k) are equivalent, so a raise of a class is a raise of the class of its transposes:
+#     plane 658 (raised to 25, runs/gate/leafcheck_full_c658.txt) gives plane 672;
+#   - for a class equal to its transpose the profile search runs under a group of twice the order (iptr.py adds
+#     t(a) = P a^T Q with P S^T Q = S to the group of the IP, after it has checked every row of the file).
+# The tests below are the gate for both.
+
+== 1. the map on explicit decompositions (exp/tr_test.py SEEDED 60 1)
+1. 60 decompositions of T (36 to 36 terms), each transposed term by term: 0 are not decompositions of T
+2. class 658 (dim 3) -> class 672: 60 decompositions of T mod S (36 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+2. class 672 (dim 3) -> class 658: 60 decompositions of T mod S (35 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+2. class 660 (dim 3) -> class 673: 60 decompositions of T mod S (36 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+2. class 686 (dim 3) -> class 687: 60 decompositions of T mod S (35 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+2. class 685 (dim 3) -> class 684: 60 decompositions of T mod S (35 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+2. class 659 (dim 3) -> class 659 (itself): 60 decompositions of T mod S (35 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+2. class 677 (dim 3) -> class 677 (itself): 60 decompositions of T mod S (36 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+2. class 683 (dim 3) -> class 683 (itself): 60 decompositions of T mod S (35 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+2. class 619 (dim 3) -> class 619 (itself): 60 decompositions of T mod S (32 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+2. class 610 (dim 3) -> class 610 (itself): 60 decompositions of T mod S (32 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+2. class 707 (dim 1) -> class 707 (itself): 60 decompositions of T mod S (36 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+2. class 708 (dim 1) -> class 708 (itself): 60 decompositions of T mod S (36 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+2. class 706 (dim 1) -> class 706 (itself): 60 decompositions of T mod S (32 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+2. class 690 (dim 2) -> class 689: 60 decompositions of T mod S (29 to 36 terms) mapped: 0 fail; control without the swap of b and c: 0 of 20 pass
+all ok
+
+== 2. the transpose pairs in our own earlier records (runs/est/plane_sizes.txt, complete searches at L = 23 under G0)
+   the classes of a pair have the same number of leaves: 658 and 672: 175; 660 and 673: 367; 686 and 687: 90;
+   684 and 685: 15; 613 and 615: 914; 656 and 671: 103; 661 and 674: 29; 662 and 675: 192
+
+== 3. iptr.py on IPs: every row is mapped onto a row with the same cap; t is not in the group, t t is, t g t^-1 is
+plane 658 at L = 24: class 658: its transpose is in another class; no symmetry added
+(exit 3)
+plane 659 at L = 23: class 659: t(a) = P a^T Q with P = (2, 1, 4), Q = (2, 1, 4) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 1 -> 2;
+plane 668 at L = 23: class 668: t(a) = P a^T Q with P = (1, 2, 4), Q = (1, 2, 4) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 2 -> 4;
+plane 657 at L = 23: class 657: t(a) = P a^T Q with P = (1, 2, 4), Q = (1, 2, 4) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 2 -> 4;
+plane 677 at L = 23: class 677: t(a) = P a^T Q with P = (7, 6, 4), Q = (1, 3, 6) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 1 -> 2;
+plane 682 at L = 23: class 682: t(a) = P a^T Q with P = (5, 6, 4), Q = (1, 2, 7) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 2 -> 4;
+plane 680 at L = 23: class 680: t(a) = P a^T Q with P = (1, 6, 4), Q = (1, 2, 6) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 2 -> 4;
+plane 678 at L = 23: class 678: t(a) = P a^T Q with P = (1, 2, 4), Q = (1, 2, 4) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 3 -> 6;
+plane 683 at L = 23: class 683: t(a) = P a^T Q with P = (5, 6, 4), Q = (1, 2, 7) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 1 -> 2;
+plane 679 at L = 23: class 679: t(a) = P a^T Q with P = (1, 2, 4), Q = (1, 2, 4) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 1 -> 2;
+plane 619 at L = 23: class 619: t(a) = P a^T Q with P = (1, 2, 4), Q = (1, 2, 4) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 2 -> 4;
+point 707 at L = 25 (Tomar's table): class 707: t(a) = P a^T Q with P = (1, 2, 4), Q = (1, 2, 4) (rows as bit masks); 255 labels, 417198 rows (417198 distinct), every row kept with its cap; group 96 -> 192;
+
+== 4. complete searches at L = 23 of the ten planes of the 17 that are equal to their transposes, under the stabilizer
+==    in G0 (G) and under the group with the transposition (H): exp/trcheck.py compares the leaves orbit by orbit
+==    (exp/tr_planes23.sh; the node counts of two runs on two threads differ by a few)
+class 659 L=23: nodes 77008 under G, 43040 under H; ok: group 1 -> 2; leaves 102 under G, 64 under H (26 of them equal to their transpose up to G; 2 x 64 - 26 = 102)
+class 668 L=23: nodes 41884 under G, 34911 under H; ok: group 2 -> 4; leaves 76 under G, 52 under H (28 of them equal to their transpose up to G; 2 x 52 - 28 = 76)
+class 657 L=23: nodes 52217 under G, 34055 under H; ok: group 2 -> 4; leaves 136 under G, 84 under H (32 of them equal to their transpose up to G; 2 x 84 - 32 = 136)
+class 677 L=23: nodes 243999 under G, 126621 under H; ok: group 1 -> 2; leaves 306 under G, 180 under H (54 of them equal to their transpose up to G; 2 x 180 - 54 = 306)
+class 682 L=23: nodes 345659 under G, 183969 under H; ok: group 2 -> 4; leaves 261 under G, 151 under H (41 of them equal to their transpose up to G; 2 x 151 - 41 = 261)
+class 680 L=23: nodes 179575 under G, 105325 under H; ok: group 2 -> 4; leaves 259 under G, 155 under H (51 of them equal to their transpose up to G; 2 x 155 - 51 = 259)
+class 678 L=23: nodes 433950 under G, 232362 under H; ok: group 3 -> 6; leaves 207 under G, 120 under H (33 of them equal to their transpose up to G; 2 x 120 - 33 = 207)
+class 683 L=23: nodes 273987 under G, 153412 under H; ok: group 1 -> 2; leaves 172 under G, 98 under H (24 of them equal to their transpose up to G; 2 x 98 - 24 = 172)
+class 679 L=23: nodes 152832 under G, 86830 under H; ok: group 1 -> 2; leaves 121 under G, 75 under H (29 of them equal to their transpose up to G; 2 x 75 - 29 = 121)
+class 619 L=23: nodes 1176503 under G, 617440 under H; ok: group 2 -> 4; leaves 5440 under G, 2773 under H (106 of them equal to their transpose up to G; 2 x 2773 - 106 = 5440)
+
+== 5. point 707 at L = 25 (Tomar's table, no assumed raise) through run_plane4.sh with the group of order 192
+c707 L=25 RAISED to 26; search: FINAL t=349s done 574/574 (100.000%) nodes 5.284e+05 mean 920.5 EST 5.284e+05 rate 1.51e+03 n/s ETA 0 h leaves 1 heavy 0; state: 574 jobs, 528379 nodes, 1 leaves; leaves checked 1 (refuted at the root 0, passed on 1), nodes of the completion search 14; 359 s
+R 25 N 255 rows 416943 (avg incidences 29211) lookahead rows 11051 group 192
+depth hist: 0 0 0 574 2057 7514 21842 46562 77384 104994 115034 89077 47050 13377 2411 406 79 9 2 1 1 1 1 1 1 1
+frontier depth 3: 574 nodes, leaves above 0
+warm LPs 446489: pruned 425300, kept 21119, back to a cold solve 70; dual pivots 122634141 (274.7 a call); free children whose dictionary was not feasible 0
+  times.txt: 2026-12-22 04:36:00 search program lineenum9vrf_nw4 (largest label cap 2)
+  times.txt: 2026-12-22 04:36:08 search and leaf checks start (search 3 threads, leafcheck 1 threads, GPU 0)
+  times.txt: 2026-12-22 04:41:58 search end rc 0, leafcheck end rc 0: leaves 1: hyperplane fail 0, refuted at the root 0, passed on 1 (UNSAT 1, SAT 0, ABORT 0); nodes 14; 349.95s on 1 threads
+  times.txt: 2026-12-22 04:41:58 CPU time of the search and leafcheck together: 1027 s; leafcheck: end t=350s: CPU time 0.16 s user and 0.01 s system on 1 threads; peak memory 10 MB
+  under G0 (runs/gate/point707_L25.txt): 942 jobs, 1,133,706 nodes, 1 leaf, 2,139 CPU-seconds; here 574 jobs, 528,379 nodes, 1 leaf, 1,027 CPU-seconds
+  the leaf: job 92 run again with a leaf file gives
+    2 2 3 3 4 6 18 36 54 64 67 128 146 260 288 320 325 354 359 390 432 448 455 498 501
+  which is Tomar's leaf; it is the least sequence of its orbit under the group of order 192 too

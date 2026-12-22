@@ -1,0 +1,21 @@
+# The leaf checks on class 683 (2026-12-21), a plane where a label may occur four times at L = 24.
+# Leaves: the 171 leaves with a label four times of the 12 sub-problems of lp/bench/m4f_sub.txt, and all other
+# leaves of the sub-problem k_2 (2,812 leaves in all; leafq.py writes the target and the instances).
+== csolve (the same tree) against Tomar's tsolve334, every leaf by verdict and node count
+leaves: tsolve334 2812, csolve 2812; the same verdict and node count: 2812
+verdicts of tsolve334: {'UNSAT': 2812}; nodes: tsolve334 118517, csolve 118517
+leaves with a coset four times: 171, the same in both: 171, their node counts: {1: 171}
+leaves with a coset three times and none four times: 432, the same in both: 432, with more than one node: 27
+== leafroot, csolve --pairsym, and leafcheck without and with the GPU (2 threads)
+leaves 2812: hyperplane fail 0, refuted at the root 2291, passed on 521
+csolve --pairsym: leaves 2812, UNSAT 2812, nodes 7820
+leaves 2812: hyperplane fail 0, refuted at the root 2291, passed on 521 (UNSAT 521, SAT 0, ABORT 0); nodes 7820
+leaves 2812: hyperplane fail 0, refuted at the root 2291, passed on 521 (UNSAT 521, SAT 0, ABORT 0); nodes 7820; GPU: children 5008 (dead 4994, undecided 0), searched on the CPU 14
+== run_plane4.sh on two of the sub-problems (their IP put in the run's folder as ip.txt; 6 search threads, the GPU):
+== the script takes lineenum9m4f, and the counts are those of the file pipeline on the same leaves.  The result line
+== says RAISED because every leaf of the sub-problem is refuted; a sub-problem says nothing about plane 683 itself.
+k_9: search program lineenum9m4f (largest label cap 4)
+  c683 L=24 RAISED to 25; search done, 262 jobs; state: 262 jobs, 404340 nodes, 19110 leaves; leaves checked 19110 (refuted at the root 16687, passed on 2423), nodes of the completion search 44778
+k_8: search program lineenum9m4f (largest label cap 4)
+  c683 L=24 RAISED to 25; search done, 422 jobs; state: 422 jobs, 1570506 nodes, 108290 leaves; leaves checked 108290 (refuted at the root 54819, passed on 53471), nodes of the completion search 1162993
+k_8 by the file pipeline: leafroot 54819 refuted at the root, 53471 passed on; csolve --pairsym on those 1108174 nodes (1162993 with the roots of the others)

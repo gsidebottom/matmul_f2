@@ -1,0 +1,10 @@
+ip24_z16_s2.txt        default    rc 0 nodes       182815 leaves      2028 lps     136173     2 s
+ip24_z16_s2.txt        sw_11_7    rc 0 nodes       238343 leaves      2028 lps     184237     3 s
+ip24_z16_s2.txt        sw_11_8    rc 0 nodes       206894 leaves      2028 lps     160440     3 s
+ip24_z16_s2.txt        sw_11_21   rc 0 nodes       198546 leaves      2028 lps     152509     3 s
+ip24_z16_s2.txt        sw_11_3    rc 0 nodes       157481 leaves      2028 lps     111057     2 s
+ip24_z16_s3.txt        default    rc 0 nodes      3397619 leaves     85735 lps    2320730    30 s
+ip24_z16_s3.txt        sw_11_7    rc 0 nodes      3248150 leaves     85735 lps    2026238    26 s
+ip24_z16_s3.txt        sw_11_8    rc 0 nodes      3139102 leaves     85735 lps    2037119    24 s
+ip24_z16_s3.txt        sw_11_21   rc 0 nodes      3619831 leaves     85735 lps    2495227    34 s
+ip24_z16_s3.txt        sw_11_3    rc 0 nodes      3259643 leaves     85735 lps    2195147    26 s

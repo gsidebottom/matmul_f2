@@ -1,0 +1,33 @@
+# leafcheck after the change for wide leaves (2026-12-21): --alivemax 256 is the rule of the first version, the default
+# is no limit.  Class 658, L = 24; one thread and the GPU; two long checks used 16 threads and the GPU at the time.
+== the four leaves below (cosets), found among the slow leaves of the completion pass of the first raise
+leaf1022848453: 1 2 3 4 5 6 7 8 9 10 10 12 30 32 34 36 40 45 48 49 54 54 56 63
+leaf1035946863: 1 2 3 4 5 6 7 8 9 10 11 12 22 24 32 34 36 40 44 45 48 49 54 63
+leaf1037846828: 1 2 3 4 5 6 7 8 9 10 11 12 27 34 36 39 40 44 45 48 49 54 58 63
+leaf1037849591: 1 2 3 4 5 6 7 8 9 10 11 12 27 34 36 40 44 45 48 49 54 58 60 63
+-- --alivemax 256
+leaves 4: hyperplane fail 0, refuted at the root 0, passed on 4 (UNSAT 4, SAT 0, ABORT 0); nodes 4041765; 38.43s on 1 threads; GPU: children 883711 (dead 863778, undecided 189), searched on the CPU 6673; 0.42 s on the GPU in 5 dispatches (0.47 s with the copies)
+38.44 real        30.53 user         0.09 sys
+-- default (no limit)
+leaves 4: hyperplane fail 0, refuted at the root 0, passed on 4 (UNSAT 4, SAT 0, ABORT 0); nodes 4041765; 16.72s on 1 threads; GPU: children 3176361 (dead 3146271, undecided 584), searched on the CPU 6673; 1.12 s on the GPU in 14 dispatches (1.16 s with the copies)
+16.73 real        12.62 user         0.08 sys
+== the two slowest leaves of the first 294 million hard leaves (csolve --pairsym: 237.1 s and 298.7 s)
+leaf1023044268: 1 2 3 4 5 6 7 8 9 10 10 12 34 36 39 40 44 45 48 49 54 58 60 63
+leaf1038311558: 1 2 3 4 5 6 7 8 9 10 11 12 34 36 39 40 44 45 48 49 54 58 60 63
+leaves 2: hyperplane fail 0, refuted at the root 0, passed on 2 (UNSAT 2, SAT 0, ABORT 0); nodes 43763145; 207.68s on 1 threads; GPU: children 38279856 (dead 37918798, undecided 1470), searched on the CPU 5460; 19.03 s on the GPU in 144 dispatches (19.53 s with the copies)
+207.69 real       154.08 user         0.60 sys
+== five pieces of 40 MB of the leaf file of the first raise, at 100, 115, 130, 145 and 160 GB (2 threads and the GPU,
+== blocks of 256 KB): the first version (commit 2a8ae6b), then this one, for the pieces at 130, 100 and 160 GB
+first version, piece at 100 GB: leaves 486070: hyperplane fail 0, refuted at the root 340956, passed on 145114 (UNSAT 145114, SAT 0, ABORT 0); nodes 3372354; 10.36s on 2 threads; GPU: children 2871813 (dead 2817481, undecided 53), searched on the CPU 53081; 5.65 s on the GPU in 306 dispatches (6.02 s with the copies); CPU 11.79 s
+first version, piece at 115 GB: leaves 486716: hyperplane fail 0, refuted at the root 350077, passed on 136639 (UNSAT 136639, SAT 0, ABORT 0); nodes 3091744; 10.40s on 2 threads; GPU: children 2579824 (dead 2524495, undecided 74), searched on the CPU 52806; 5.74 s on the GPU in 305 dispatches (6.19 s with the copies); CPU 11.46 s
+first version, piece at 130 GB: leaves 490445: hyperplane fail 0, refuted at the root 333099, passed on 157346 (UNSAT 157346, SAT 0, ABORT 0); nodes 11281098; 29.05s on 2 threads; GPU: children 9236627 (dead 9009609, undecided 68), searched on the CPU 179533; 8.21 s on the GPU in 312 dispatches (8.63 s with the copies); CPU 40.39 s
+first version, piece at 145 GB: leaves 486888: hyperplane fail 0, refuted at the root 370377, passed on 116511 (UNSAT 116511, SAT 0, ABORT 0); nodes 2693561; 8.48s on 2 threads; GPU: children 2200030 (dead 2161218, undecided 70), searched on the CPU 36991; 4.75 s on the GPU in 306 dispatches (5.08 s with the copies); CPU 9.41 s
+first version, piece at 160 GB: leaves 492111: hyperplane fail 0, refuted at the root 311579, passed on 180532 (UNSAT 180532, SAT 0, ABORT 0); nodes 4430343; 12.18s on 2 threads; GPU: children 3897883 (dead 3818262, undecided 203), searched on the CPU 72955; 6.34 s on the GPU in 306 dispatches (6.71 s with the copies); CPU 14.61 s
+this version,  piece at 130 GB: leaves 490445: hyperplane fail 0, refuted at the root 333099, passed on 157346 (UNSAT 157346, SAT 0, ABORT 0); nodes 11281098; 27.85s on 2 threads; GPU: children 10354121 (dead 10126269, undecided 120), searched on the CPU 179533; 8.16 s on the GPU in 315 dispatches (8.35 s with the copies); CPU 32.66 s
+this version,  piece at 100 GB: leaves 486070: hyperplane fail 0, refuted at the root 340956, passed on 145114 (UNSAT 145114, SAT 0, ABORT 0); nodes 3372354; 10.32s on 2 threads; GPU: children 2880696 (dead 2826364, undecided 53), searched on the CPU 53081; 5.32 s on the GPU in 306 dispatches (5.55 s with the copies); CPU 11.69 s
+this version,  piece at 160 GB: leaves 492111: hyperplane fail 0, refuted at the root 311579, passed on 180532 (UNSAT 180532, SAT 0, ABORT 0); nodes 4430343; 13.19s on 2 threads; GPU: children 3914376 (dead 3834710, undecided 213), searched on the CPU 72955; 5.78 s on the GPU in 306 dispatches (5.95 s with the copies); CPU 14.71 s
+== 200 leaves of class 610 that have a completion (exp/gen_sat.py), --timelimit 5, 3 threads, --blockbytes 1000
+no limit: leaves 200: hyperplane fail 0, refuted at the root 0, passed on 200 (UNSAT 0, SAT 80, ABORT 120); nodes 58490046; 215.13s on 3 threads; GPU: children 3294220 (dead 204903, undecided 0), searched on the CPU 16187; 0.20 s on the GPU in 42 dispatches (0.46 s with the copies)
+  completions written 80, each checked against T mod S (verified 1): 80; largest memory 953 MB
+--alivemax 256: leaves 200: hyperplane fail 0, refuted at the root 0, passed on 200 (UNSAT 0, SAT 79, ABORT 121); nodes 58926463; 214.79s on 3 threads; GPU: children 2547748 (dead 204903, undecided 0), searched on the CPU 9535; 0.14 s on the GPU in 39 dispatches (0.44 s with the copies)
+  completions written 79, each checked against T mod S (verified 1): 79; largest memory 837 MB

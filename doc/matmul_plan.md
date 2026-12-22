@@ -15,6 +15,59 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> PLANE 658 IS RAISED, THE TRANSPOSITION, AND THE POINT SEARCH (2026-12-22, night; follow-up work after
+  the commit 2a8ae6b under Greg's direction of 2026-12-20 "Let's try making our tools faster first"; committed on
+  his "commit this work to the main branch and push it to GitHub, and then start the plane raises one
+  after another on 12 threads, largest first" of 2026-12-22 06:56).** **Plane 658 is raised to 25.** The first full raise ended at 04:13: 8,768 jobs,
+  3.68e10 nodes, 2,068,983,806 leaves, 1,477,667,064 refuted at the root, the other 591,316,742 refuted by the
+  completion search, no completion, none over the time limit. Two programs gave every leaf its verdict with equal
+  counts: `leafroot` and `csolve --pairsym` on the leaf file (12.1 h on 12 threads, about 145 thread-hours) and
+  `leafcheck` with the GPU on the same file (6.23 h on 4 threads, about 17 CPU-hours and 3.31 GPU-hours); the nodes of
+  the completion search below the roots are 15,642,022,588 in both (`runs/gate/leafcheck_full_c658.txt`). The raise
+  uses no other raise of ours: the IP of a plane has only rows of dimension 4 and more, where Tomar's table is
+  `seeded334.tsv`, and it is the same file with and without the list of his raised lines and planes.
+  **The transposition.** Tomar's paper names (a, b, c) -> (a^T, c^T, b^T) as a symmetry of T that his route does not
+  use. His 710 classes are orbits of G0; with the transposition they are 282 classes equal to their transposes and
+  214 pairs. So (1) a raise of a class raises the class of its transposes: plane 672 is raised with 658, and of the
+  17 planes with most rows in the point searches 14 raises give 18 planes (pairs 658/672, 660/673, 686/687, and 684
+  comes with 685); (2) a class equal to its transpose (10 of the 14, and both points) is searched under a group of
+  twice the order: `iptr.py` adds t(a) = P a^T Q to the group of an IP after it has checked that t keeps every row
+  with its cap, and `run_plane4.sh` applies it (`TR=1`). Gates (`runs/gate/transposition_tests.txt`): explicit
+  decompositions transposed term by term and multiplied out, with a control that fails (`exp/tr_test.py`); the two
+  classes of a pair have the same number of leaves in our earlier complete searches at L = 23; for the ten planes at
+  L = 23 the leaves under the larger group, with their transposes, are the leaves under the stabilizer in G0, orbit
+  by orbit (`exp/tr_planes23.sh`, `exp/trcheck.py`; 1.2 to 1.9 times fewer nodes); Tomar's point search (707 at
+  L = 25) under the group of order 192: 574 jobs for 942, 528,379 nodes for 1,133,706, and the same single leaf.
+  By the nodes at depth 5 the plane raises that are left fall from 10.1 units (plane 658 = 1) to about 5 for the 18
+  planes, about 6 for all 34 planes that can be raised.
+  **The point search.** `lp/lineenum9vrf4` (the same source with masks of four words) and `run_plane4.sh` with
+  `ASSUME` run a point search through the pipe; the gate is point 707 at L = 25 with Tomar's table (one leaf, his).
+  A profile with timers: the separation pass over the 416,943 rows takes most of a node's 1.2 ms. `State::sepScan`
+  is now one routine for both LPs with a second bound in halves (86% of the exact row sums go away, the rows found
+  are the same; on for every search, the plane benchmark has the counts of the build before) and, for point IPs, an
+  early stop of the pass in a warm LP after 20 violated rows (`SEPSTOP=20 --lpadd 20`; other rows enter the LPs, the
+  leaves are the same). Point 707 at L = 25: 2,139 CPU-seconds before, 1,027 with the transposition, 628 with both
+  (`runs/gate/sepscan_tests.txt`; `lp/bench/m4f_tests.sh` and `test_plane4.sh` pass with the new builds).
+  **Point leaves** are easy on average with a heavy tail: of 13,261 hard leaves of a sample 13,260 are refuted in 116
+  CPU-seconds, and one needs 52,249,798 nodes and 817 s (refuted).
+  **The size of the last step (what-if runs, nothing proved; `runs/est/whatif_points_2026-12-22.txt`).** With
+  the 34 planes that can be raised taken one higher and the groups with the transposition: an estimate by sampled
+  sub-jobs (`exp/est_strat.py`; it errs low, 2.7 times on plane 658) gives about 4e8 nodes for point 707 and 2e8 for
+  point 708, a few hundred CPU-hours for both. Point 707 has many leaves (300,713 met in 34 minutes, 9.3 ms a hard
+  leaf, one in 26,500 needs minutes), point 708 none in 5,000 sampled sub-jobs. Almost all leaves of point 707 lie in
+  one job: four terms in a plane of class 595, whose bound in Tomar's table is 21. 57 plane classes have bounds below
+  24 there; `run_plane4.sh 595 21` raises class 595 to 22 in 4 seconds, and a survey in progress
+  (`runs/est/low_planes_2026-12-22.txt`) has 15 of them from 22 to 23 and 10 on to 24 within seconds to minutes
+  each. For point 707 these bounds change little so far (4% of the exact first level of the estimate), and without
+  the 34 planes at 25 the point search is far larger: the raises of the 34 planes stay necessary.
+  **Next:** the plane raises one after another (`raise_queue.sh`: frozen tools, a log line per raise), largest
+  first: 677 683 679 659 682 680 673 668 619 657 687 678 685, then 681 654 613 669 665 667 662 655 661 664 671 610.
+  **Also in this commit** (from 2026-12-21 night, see the README section "After the first full check"): wide leaves
+  on the GPU (`leafcheck --alivemax`), `lp/mk_m4f.py` and `lp/lineenum9m4f` for the 13 planes with a label cap of 4,
+  the sizes of the planes (`runs/est/plane_sizes.txt`), two negative results (label orders, dead subtrees),
+  `leafcheck` prints its CPU time and passes on a block of leaves after two seconds, `run_plane4.sh` records the
+  CPU time of a run.
+
 - **<3,3,4> THE LEAF CHECKS DURING THE SEARCH, WITH THE GPU (2026-12-21 evening, on Greg's "Yes, build the leaf
   checks into the search with the GPU" of 18:06; committed on his "yes, commit and push" of 21:25).** The first full
   raise of a plane (658) kept 2.07 billion leaves in a file of 169 GB and checks them after the search in two passes

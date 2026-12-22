@@ -1,0 +1,84 @@
+# The full check of plane 658 (class 658, L = 24) by leafcheck with the GPU, 2026-12-21 19:31:14 to 2026-12-22 01:44:51.
+#
+# Input: the leaf file of the first full raise of plane 658 (run_plane3.sh; 2,068,983,806 leaves, 169 GB, not in the
+# repository).  Program: leafcheck built from the sources of commit 2a8ae6b (leafcheck.rs, ccore.rs, lcgpu.rs; the
+# first version, before the change for wide leaves), from a frozen copy of the binary:
+#   leafcheck qS_c658.t --raw seeded334.tsv 658 --in leaves.txt --threads 4 --gpu --timelimit 3600 --sat completions.txt
+# During the whole run another job (the completion pass of the first raise, csolve --pairsym on 12 threads) and for
+# about four hours test runs used the other cores, so the times are upper bounds.
+
+== the output of leafcheck
+leaves 2068983806: hyperplane fail 0, refuted at the root 1477667064, passed on 591316742 (UNSAT 591316742, SAT 0, ABORT 0); nodes 17119689652; 22417.44s on 4 threads; GPU: children 14307048679 (dead 13955589838, undecided 791772), searched on the CPU 312583544; 11908.36 s on the GPU in 394141 dispatches (12660.79 s with the copies)
+FINAL UNSAT
+
+completions.txt (leaves with a completion or over the time limit): empty
+
+== against the root step of the first raise (leafroot --raw on the same file, 12 threads)
+leaves 2068983806: hyperplane fail 0, refuted at the root 1477667064, passed on 591316742; 3573.54s on 12 threads (20.7 us a leaf per thread)
+  leaves, refuted at the root, passed on: equal
+
+== what the numbers say
+  Every leaf of the raise is refuted, so T mod S_658 has no decomposition with 24 terms.  With the bound 24 of
+  Tomar's table for S_658 itself (table_v2.tsv: seeded 23, raised to 24 by his search at L = 23) this gives
+  QuotLB(S_658) >= 25.  The rows of the IP come from his bounds for the subspaces that contain S_658 (dimension 4
+  and more, where his final table equals seeded334.tsv).  The IP does not depend on the list of raises that the
+  run scripts pass to mkipS9 (his 10 raised lines and 38 raised planes; none contains a plane): built without the
+  list it is the same file, byte for byte.  So this raise uses no other raise of ours.
+  nodes of the completion search of the 591,316,742 leaves that pass the root: 17,119,689,652 - 1,477,667,064
+  = 15,642,022,588 (26.5 a leaf; the sample of 509,389 leaves has 20.0).
+  The GPU tested 14,307,048,679 nodes below the roots: 97.54% dead, 791,772 not decided (to the CPU), and 312,583,544
+  nodes were searched on the CPU.  Wall time 6.23 h (92,300 leaves a second) with 4 threads and the GPU; the GPU was
+  busy 53% of that time (3.31 h; 3.52 h with the copies).
+  The CPU time of the process was not recorded at its end.  Three readings during the first 2.5 hours gave 2.66,
+  2.68 and 2.70 cores (306 min of CPU time after 115 min, 324 after 121, 401 after 149), which is about 17 CPU-hours
+  for the whole run if the rate held.  leafcheck now writes its CPU time and peak memory at its end, and
+  run_plane4.sh writes the CPU time of the search and leafcheck together into times.txt.
+
+== against the completion pass of the first raise (csolve --pairsym on the leaves that pass the root, 12 threads,
+== 2026-12-21 17:05:43 to 2026-12-22 04:13:50; it ended after the run above)
+result.txt of the raise:
+  c658 L=24 RAISED to 25; search: FINAL t=26967s done 8768/8768 (100.000%) nodes 3.681e+10 mean 4.198e+06 EST 3.681e+10 rate 8.58e+05 n/s ETA 0 h leaves 1661869039 heavy 0; leaves 2068983806, passed on to csolve 591316742 (UNSAT 591316742, SAT 0, ABORT 0); 44105 s
+csolve.done: 591316742 UNSAT;  csolve.log: check_after failed 0 times
+totals of its result file (csolve.res, 64.6 GB, not in the repository; exp/resstat.rs):
+  lines 591316742, of another form 0, a part line at the end of 0 bytes, last leaf index 2068983800
+  UNSAT: 591316742 leaves, 15642022588 nodes, 432793.7 s
+  all: 15642022588 nodes, 432793.7 s summed over the leaves (120.22 CPU-hours); largest leaf: 298.7 s, 25315352 nodes
+            < 1 ms:   525557173 leaves,     6430636657 nodes,   199244.7 s (46.0% of the time)
+        1 to 10 ms:    62479549 leaves,     4169968576 nodes,   138556.8 s (32.0% of the time)
+      10 to 100 ms:     3176368 leaves,     2747916360 nodes,    65034.1 s (15.0% of the time)
+        0.1 to 1 s:      100336 leaves,     1599323372 nodes,    21726.6 s (5.0% of the time)
+         1 to 10 s:        3253 leaves,      547098582 nodes,     6634.9 s (1.5% of the time)
+       10 to 100 s:          60 leaves,       89446690 nodes,      955.1 s (0.2% of the time)
+     100 to 1000 s:           3 leaves,       57632351 nodes,      641.6 s (0.1% of the time)
+  nodes: 15,642,022,588 = the nodes of leafcheck (17,119,689,652) less one root node for each of the 1,477,667,064
+  leaves refuted at the root: equal.  Verdicts: 591,316,742 UNSAT in both, no SAT, no ABORT.
+the 63 leaves of 10 s and more in that pass (all refuted; the six slowest):
+  UNSAT leaf1038311558: 1 2 3 4 5 6 7 8 9 10 11 12 34 36 39 40 44 45 48 49 54 58 60 63| nodes 18447793 time 298.6992s
+  UNSAT leaf1023044268: 1 2 3 4 5 6 7 8 9 10 10 12 34 36 39 40 44 45 48 49 54 58 60 63| nodes 25315352 time 237.1167s
+  UNSAT leaf896708969: 1 2 3 4 5 6 6 8 9 10 12 18 22 24 29 36 40 45 48 49 54 56 58 63| nodes 13869206 time 105.8262s
+  UNSAT leaf896707203: 1 2 3 4 5 6 6 8 9 10 12 18 22 24 29 36 40 44 48 49 54 56 58 63| nodes 9240142 time 76.0329s
+  UNSAT leaf1568012526: 2 3 4 5 6 6 8 9 10 10 11 12 15 16 18 20 22 24 40 45 48 54 56 58| nodes 3271765 time 46.7346s
+  UNSAT leaf1571520603: 2 3 4 5 6 6 8 9 10 10 11 12 16 18 20 22 29 30 34 40 44 45 54 58| nodes 4979440 time 40.7454s
+
+== the two ways to check the leaves of plane 658, side by side
+  files, CPU only (the first raise): leafroot 3,573.54 s on 12 threads (11.9 thread-hours), then csolve --pairsym
+    11.13 h on 12 threads (133.6 thread-hours; 120.22 CPU-hours summed over the leaves): about 145 thread-hours,
+    12.1 h of wall time, a leaf file of 169 GB and a file of passed leaves of 47.7 GB.
+  leafcheck with the GPU (this check): 6.23 h of wall time on 4 threads, about 17 CPU-hours (estimate, see above)
+    and 3.31 h of GPU time.  In a raise by run_plane4.sh it reads the leaves from the search through a pipe, so
+    no leaf file is written.
+  Both ran beside other jobs (each beside the other from 19:31 to 01:44, on 14 cores), so both times are upper
+  bounds, and the ratio of about 8 in CPU time is a rough number.
+
+== times.txt of the first raise (three builds of the search; see the README for the stops)
+  2026-12-20 20:47:42 search start
+  2026-12-20 22:24:05 search stopped at 22:22 (1,811 jobs done); leaves of the 1,811 finished jobs kept (exp/keep_done_leaves: 28,236,049, each job's count equal to state.txt), 53,478,988 of unfinished jobs dropped; resumed with lp/lineenum9w_fast_run1
+  2026-12-20 22:24:12 search start
+  2026-12-21 06:58:21 search end rc 137
+  2026-12-21 08:35:38 resume: kept 407114767 leaves of 7740 finished jobs, dropped 614113070 of unfinished jobs, bad lines 0, jobs with another count 0
+  2026-12-21 08:35:38 search start
+  2026-12-21 16:05:05 search end rc 0
+  2026-12-21 16:06:09 leafroot start
+  2026-12-21 17:05:43 leafroot end
+  2026-12-21 17:05:43 csolve start
+  2026-12-22 04:13:50 csolve end

@@ -1,0 +1,39 @@
+# The subtrees of the plane search that end without a leaf (class 658, L = 24, the 60 benchmark jobs, 2 threads,
+# the options of run_plane4.sh without --donate; the search with the counters of exp/dead_subtrees.patch).
+# A subtree is counted when it has no leaf and its parent has one.
+FINAL t=22s done 60/8768 (0.684%) nodes 2.879e+06 mean 4.799e+04 EST 4.208e+08 rate 1.3e+05 n/s ETA 0.89 h leaves 78165 heavy 0
+depth hist: 0 0 0 60 667 4277 13195 30904 59200 103157 150596 195274 229378 269399 276545 271285 248776 235731 203925 159325 112888 81349 77430 77787 78165
+nodes 2879313; in subtrees without a leaf 1967790 (68.3%), in 1154051 such subtrees
+by the depth of the root of the subtree: subtrees, nodes, share of these nodes
+  depth  4:     285 subtrees,     6296 nodes,  0.3%
+  depth  5:    2370 subtrees,    33018 nodes,  1.7%
+  depth  6:    6764 subtrees,    63293 nodes,  3.2%
+  depth  7:   14416 subtrees,    92843 nodes,  4.7%
+  depth  8:   25427 subtrees,   120534 nodes,  6.1%
+  depth  9:   44764 subtrees,   158943 nodes,  8.1%
+  depth 10:   62132 subtrees,   167103 nodes,  8.5%
+  depth 11:   80038 subtrees,   176735 nodes,  9.0%
+  depth 12:   93405 subtrees,   169558 nodes,  8.6%
+  depth 13:  117687 subtrees,   178460 nodes,  9.1%
+  depth 14:  121570 subtrees,   166382 nodes,  8.5%
+  depth 15:  127503 subtrees,   153605 nodes,  7.8%
+  depth 16:  121705 subtrees,   134979 nodes,  6.9%
+  depth 17:  122003 subtrees,   128424 nodes,  6.5%
+  depth 18:  104556 subtrees,   107114 nodes,  5.4%
+  depth 19:   71594 subtrees,    72461 nodes,  3.7%
+  depth 20:   33044 subtrees,    33242 nodes,  1.7%
+  depth 21:    4592 subtrees,     4604 nodes,  0.2%
+  depth 22:     196 subtrees,      196 nodes,  0.0%
+by the size of the subtree: subtrees, nodes, share of these nodes
+      1 to     1 nodes:  1110771 subtrees,  1110771 nodes, 56.4%
+      2 to     3 nodes:     1996 subtrees,     5749 nodes,  0.3%
+      4 to     7 nodes:    11053 subtrees,    60387 nodes,  3.1%
+      8 to    15 nodes:    14013 subtrees,   156030 nodes,  7.9%
+     16 to    31 nodes:    10574 subtrees,   228355 nodes, 11.6%
+     32 to    63 nodes:     3879 subtrees,   166662 nodes,  8.5%
+     64 to   127 nodes:     1261 subtrees,   107536 nodes,  5.5%
+    128 to   255 nodes:      350 subtrees,    59810 nodes,  3.0%
+    256 to   511 nodes:      117 subtrees,    41069 nodes,  2.1%
+    512 to  1023 nodes:       31 subtrees,    21428 nodes,  1.1%
+   1024 to  2047 nodes:        5 subtrees,     5995 nodes,  0.3%
+   2048 to  4095 nodes:        1 subtrees,     3998 nodes,  0.2%

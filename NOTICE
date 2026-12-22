@@ -68,6 +68,14 @@ Derived material under matmul/r334/ (from the third work, B334-search.zip):
       modified copies of his enum/lineenum9vr.cc and enum/packlp.h (the
       Apache License 2.0); the header of each says what changed.
 
+  lp/mk_m4f.py
+      a script after his enum/mk_m4.py (the Apache License 2.0): it derives
+      lineenum9m4f.cc, the search for label caps up to 4, from
+      lp/lineenum9vrf.cc by counted text replacements, 39 of them his; its
+      header says so.  lineenum9m4f.cc is made at build time and is not in
+      the repository.  exp/dead_subtrees.patch is a patch to
+      lp/lineenum9vrf.cc (counters of the subtrees without a leaf).
+
   lp/packlp_fast.h
       his packlp.h rewritten for speed: the same pivots and the same
       floating-point operations on every entry, the dictionary by columns.
@@ -98,7 +106,7 @@ Derived material under matmul/r334/ (from the third work, B334-search.zip):
       of M. Kauers and J. Moosbauer (arXiv:2212.01175).
 
   run_plane.sh, run_plane2.sh, run_plane3.sh, run_plane4.sh,
-  test_plane4.sh, sample_planes.sh
+  test_plane4.sh, sample_planes.sh, lp/bench/*.sh, exp/order/
       scripts that run his programs (from a separate copy of his archive)
       with the options of his table searches; the lists RL and PL in them
       are his raised line and plane classes.
