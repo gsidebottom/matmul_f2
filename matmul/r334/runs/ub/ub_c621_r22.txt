@@ -1,0 +1,24 @@
+# class 621 (bound 22 in Tomar's table): a completion of a leaf of length 22 that leafcheck found in the survey of the
+# low planes (run_plane4.sh 621 22, 2026-12-22; 7 leaves have one); the lines are a b c as in the other files here
+1 16 1
+1 32 8
+2 256 325
+2 512 2600
+8 257 6
+8 514 48
+8 1028 384
+8 2056 3072
+12 1 2
+12 2 16
+12 4 128
+12 8 1024
+16 1360 4
+16 2720 32
+42 1088 260
+42 2176 2080
+56 1280 320
+56 2560 2560
+58 1344 324
+58 2688 2592
+59 64 64
+59 128 512

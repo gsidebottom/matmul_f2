@@ -5,10 +5,17 @@
 #      refuted at the root, 1,609 passed on, 88,547 nodes of the completion search, no completion;
 #   2. the search killed (kill -9) after K1 seconds, then the script again;
 #   3. leafcheck killed (kill -9) after K2 seconds, then the script again;
-#   4. a clean stop (the file STOP) after K3 seconds, then the script again.
+#   4. a clean stop (the file STOP) after K3 seconds, then the script again;
+#   5. a leaf checker that starts 10 s late, on two raises whose search takes a second: class 620 at L = 21 (no job:
+#      the search has no node at depth 3) and class 596 at L = 22 (20 jobs, 1 leaf).  The search has ended and the
+#      script has closed its end of the pipe before the checker reads: the result line must come, every job must have
+#      its state line and the leaf its verdict.  (Until 2026-12-22 leafcheck opened the pipe by its name; in this
+#      case the leaves were gone and the run waited without end: two short raises of a survey beside a full load.)
 # After every resume: state.txt has each of the 60 jobs once, its leaf counts add up to 78,165, the result is RAISED.
 # R: the folder with ip.txt and frontier3.txt of class 658 (default runs/raise/c658_L24: run_plane.sh 658 24 writes
 # them; the benchmark's job numbers lp/bench/jobs60.txt are lines of that frontier3.txt).
+# TSECS (default 600): the time after which a search of the cases 1 to 4 stops cleanly; a whole run takes about 15 s
+# on a free machine, and minutes at background priority beside a full load (then give more, or the run is not whole).
 set -u
 W=${1:?work folder (made new)}; HERE=$(cd "$(dirname "$0")" && pwd); R=${R:-$HERE/runs/raise/c658_L24}
 K1=${K1:-4}; K2=${K2:-4}; K3=${K3:-3}; TH=${TH:-4}; fail=0
@@ -24,7 +31,7 @@ check() {   # NAME: the state and the result of a finished run
     echo "ok   $1: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: $(grep -c '^leaves' "$d/leafcheck.runs"), leaves checked in all $(awk '/^leaves /{gsub(/:/,""); l+=$2} END{print l}' "$d/leafcheck.runs")"
   else echo "FAIL $1: jobs $jobs, state lines $(grep -c . "$d/state.txt"), leaves $leaves, result: $(cat "$d/result.txt")"; fail=1; fi
 }
-run() { ( cd "$HERE" && RP4_DIR="$W/$1" SECS=600 CTH=2 GPU=${2:-1} bash run_plane4.sh 658 24 "$TH" ) > "$W/$1.out" 2>&1; }
+run() { ( cd "$HERE" && RP4_DIR="$W/$1" SECS=${TSECS:-600} CTH=2 GPU=${2:-1} bash run_plane4.sh 658 24 "$TH" ) > "$W/$1.out" 2>&1; }
 want="leaves 78165: hyperplane fail 0, refuted at the root 76556, passed on 1609 (UNSAT 1609, SAT 0, ABORT 0); nodes 88547;"
 for g in 1 0; do
   n=whole_gpu$g; setup $n; run $n $g; check $n
@@ -38,5 +45,16 @@ p=$(cat "$W/$n/leafcheck.pid" 2> /dev/null); [ -n "$p" ] && kill -9 "$p"; wait
 echo "     $n: leafcheck killed after $K2 s: $(cat "$W/$n/result.txt" | cut -c1-120)"; run $n; check $n
 n=clean_stop; setup $n; run $n & sleep "$K3"; touch "$W/$n/STOP"; wait
 echo "     $n: STOP after $K3 s: $(cat "$W/$n/result.txt" | cut -c1-120)"; run $n; check $n
+# 5. the late checker (its own classes; the IPs come from Tomar's table, not from R)
+late=$W/late_leafcheck.sh; printf '#!/bin/bash\nsleep 10\nexec %s/leafcheck "$@"\n' "$HERE" > "$late"; chmod +x "$late"
+for cl in "620 21" "596 22"; do
+  set -- $cl; n=late_c$1; d=$W/$n; rm -rf "$d"
+  ( cd "$HERE" && RP4_DIR="$d" SECS=600 LEAFSECS=${LATELEAF:-600} CTH=1 GPU=0 LEAFCHECK="$late" timeout ${LATELIMIT:-900} bash run_plane4.sh "$1" "$2" 1 ) > "$d.out" 2>&1; rc=$?
+  nj=$(grep -c . "$d/frontier3.txt"); ns=$(grep -c . "$d/state.txt"); sl=$(grep '^FINAL' "$d/search.log" | tail -1 | sed -E 's/.* leaves ([0-9]+) heavy.*/\1/')
+  cl2=$(awk '/^leaves /{gsub(/:/,""); l+=$2} END{print l+0}' "$d/leafcheck.runs" 2> /dev/null)
+  if [ $rc = 0 ] && [ "$ns" = "$nj" ] && [ "$sl" = "$cl2" ] && grep -q -E 'RAISED|OPEN' "$d/result.txt"; then
+    echo "ok   $n: $nj jobs, $sl leaves checked: $(sed 's/;.*//' "$d/result.txt")"
+  else echo "FAIL $n: rc $rc, jobs $ns of $nj, leaves of the search $sl, checked $cl2, result: $(cat "$d/result.txt" 2> /dev/null | cut -c1-100)"; fail=1; fi
+done
 [ $fail = 0 ] && echo "all tests passed" || echo "SOME TESTS FAILED"
 exit $fail

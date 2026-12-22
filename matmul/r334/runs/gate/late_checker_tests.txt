@@ -1,0 +1,73 @@
+# run_plane4.sh: a leaf checker that is ready after the search has ended (2026-12-22)
+#
+# The fault.  run_plane4.sh keeps the pipe between the search and leafcheck open (descriptor 9) while the search runs
+# and closes it when the search has ended.  leafcheck opened the pipe by its name.  When the search took a second or
+# two and leafcheck was not ready by then (its setup took 2.7 and 3.4 s at background priority beside a full load),
+# the script had closed the pipe before leafcheck opened it: the lines in the pipe were gone, and leafcheck waited for
+# a writer without end.  Seen twice in the survey of the low planes (runs/est/low_planes_2026-12-22.txt): class 620
+# at L = 21 (no job) and class 596 at L = 22 (20 jobs, 1 leaf).  Each run had no result line, so no verdict was wrong.
+# A search of hours (the plane raises of raise_queue.sh) cannot meet it.
+#
+# The correction.  The script opens the reading end itself (descriptor 8) before either program starts and passes it
+# to leafcheck as its standard input (--in -).  The pipe has a reader from the start, and what the search wrote stays.
+#
+# Test 1: a leaf checker that starts 10 s late (a wrapper: sleep 10, then leafcheck), 1 search thread, 1 checker
+# thread, no GPU, at background priority beside the plane raise of class 677.  "old": run_plane4.sh of commit 08db94f,
+# under a limit of 60 s; "new": the corrected script.
+old_620: no result line after 60 s (the limit); the search had ended after 1 s (0 jobs: no node at depth 3); state.txt has no line
+new_620: after 45 s: c620 L=21 RAISED to 22, and with it the class of its transposes (classes 620,624); 0 jobs, 0 leaves
+old_596: no result line after 60 s (the limit); the search had ended after 1 s (20 jobs, 545 nodes, 1 leaf); state.txt has no line
+new_596: after 61 s: c596 L=22 RAISED to 23, and with it the class of its transposes (classes 596,603); state.txt has the 20 jobs, 545 nodes, 1 leaf; leaves checked 1 (refuted at the root)
+#
+# Test 2: test_plane4.sh with the corrected script, all cases (the cases 1 to 4 as before, on the 60 benchmark jobs
+# of class 658; case 5 is the late checker of test 1), at background priority beside the same plane raise, with
+# K1=25 K2=25 K3=20 (the kills and the stop come later than by default because the run is slow at that priority).
+# Two runs at that priority, then a third at normal priority.  The first (13:26 to 13:57), all cases passed:
+ok   whole_gpu1: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 78165
+ok   whole_gpu1: the counts of the file pipeline
+ok   whole_gpu0: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 78165
+ok   whole_gpu0: the counts of the file pipeline
+     kill_search: search killed after 25 s: c658 L=24 search not finished (rc 137, 3 of 60 jobs done): 
+ok   kill_search: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 2, leaves checked in all 79594
+     kill_leafcheck: leafcheck killed after 25 s: c658 L=24 leafcheck failed (rc 137)
+ok   kill_leafcheck: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 76575
+     clean_stop: STOP after 20 s: c658 L=24 search stopped cleanly (6 of 60 jobs done): run this script again to resume
+ok   clean_stop: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 2, leaves checked in all 78165
+ok   late_c620: 0 jobs, 0 leaves checked: c620 L=21 RAISED to 22, and with it the class of its transposes (classes 620,624)
+ok   late_c596: 20 jobs, 1 leaves checked: c596 L=22 RAISED to 23, and with it the class of its transposes (classes 596,603)
+all tests passed
+# (the two lines of case 5 are completed here: the test then cut them after 70 characters of the result line; it now
+# prints the result up to the first semicolon).
+# The second (13:57 to 14:37), after that change of the test's output: the whole run with the GPU had 56 CPU-seconds
+# in 620 s, while 12 threads of the plane raise shared its last two jobs, and the test's limit of 600 s (now TSECS)
+# stopped its search cleanly at 52 of the 60 jobs, so its two lines fail; the other cases passed:
+FAIL whole_gpu1: jobs 52, state lines 52, leaves 74400, result: c658 L=24 search stopped cleanly (52 of 60 jobs done): run this script again to resume
+FAIL whole_gpu1: leaves 74400: hyperplane fail 0, refuted at the root 72861, passed on 1539 (UNSAT 1539, SAT 0, ABORT 0); nodes 84459; 619.76s on 2 threads; GPU: children 10059 
+ok   whole_gpu0: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 78165
+ok   whole_gpu0: the counts of the file pipeline
+     kill_search: search killed after 25 s: c658 L=24 search not finished (rc 137, 0 of 60 jobs done): 
+ok   kill_search: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 2, leaves checked in all 78252
+     kill_leafcheck: leafcheck killed after 25 s: c658 L=24 leafcheck failed (rc 137)
+ok   kill_leafcheck: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 77292
+     clean_stop: STOP after 20 s: c658 L=24 search stopped cleanly (4 of 60 jobs done): run this script again to resume
+ok   clean_stop: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 2, leaves checked in all 78165
+ok   late_c620: 0 jobs, 0 leaves checked: c620 L=21 RAISED to 22, and with it the class of its transposes (classes 620,624)
+ok   late_c596: 20 jobs, 1 leaves checked: c596 L=22 RAISED to 23, and with it the class of its transposes (classes 596,603)
+SOME TESTS FAILED
+#
+# The third run (18:35:58 to 18:37:35), from a clean copy of the files of this commit (this record without the lines
+# of this run; the programs built from the commit), at normal priority beside the plane raise of class 683, with
+# TSECS=1800 K1=10 K2=10 K3=8; all cases passed:
+ok   whole_gpu1: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 78165
+ok   whole_gpu1: the counts of the file pipeline
+ok   whole_gpu0: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 78165
+ok   whole_gpu0: the counts of the file pipeline
+     kill_search: search killed after 10 s: c658 L=24 search not finished (rc 137, 43 of 60 jobs done): 
+ok   kill_search: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 2, leaves checked in all 81690
+     kill_leafcheck: leafcheck killed after 10 s: c658 L=24 leafcheck failed (rc 137)
+ok   kill_leafcheck: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 13688
+     clean_stop: STOP after 8 s: c658 L=24 search stopped cleanly (40 of 60 jobs done): run this script again to resume
+ok   clean_stop: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 2, leaves checked in all 78165
+ok   late_c620: 0 jobs, 0 leaves checked: c620 L=21 RAISED to 22, and with it the class of its transposes (classes 620,624)
+ok   late_c596: 20 jobs, 1 leaves checked: c596 L=22 RAISED to 23, and with it the class of its transposes (classes 596,603)
+all tests passed

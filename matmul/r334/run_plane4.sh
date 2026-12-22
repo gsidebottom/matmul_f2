@@ -115,18 +115,24 @@ if [ ! -s search.done ]; then
   fi
   if [ -s frontier3.txt ]; then FR="--frontierfile frontier3.txt"; else FR="--frontier 3"; fi   # (an empty list: no node at depth 3)
   # the pipe; this shell keeps it open for reading and writing, so that neither program waits for the other to open
-  # it, and leafcheck sees its end when the search and this shell have closed it
+  # it, and leafcheck sees its end when the search and this shell have closed it.  leafcheck gets its reading end
+  # from this shell (descriptor 8, opened here before either program starts, passed on as its standard input): with
+  # a reading end from the start, a search that ends before leafcheck is ready loses nothing.  (Before 2026-12-22
+  # leafcheck opened the pipe by its name: when a search of a second or two had ended and this shell had closed the
+  # pipe before that, the leaves in the pipe were gone and leafcheck waited for a writer without end.)
   rm -f leaves.fifo; mkfifo leaves.fifo || exit 2
   exec 9<> leaves.fifo
+  exec 8< leaves.fifo
   GOPT=""; [ "$GPU" = 1 ] && GOPT="--gpu"
   # KC: the CPU time (user and system, seconds) of the finished child processes of this shell: bash's "times", second
   # line.  Called in this shell, not in $( ): a subshell has its own count
   kids_cpu() { times > times.tmp; KC=$(awk 'NR==2{s=0; for(i=1;i<=2;i++){split($i,a,/[ms]/); s+=a[1]*60+a[2]} printf "%.0f", s}' times.tmp); rm -f times.tmp; }
   kids_cpu; c0=$KC
   echo "$(date '+%F %T') search and leaf checks start (search $TH threads, leafcheck $CTH threads, GPU $GPU)" >> times.txt
-  "$LEAFCHECK" qS_c$C.t --raw "$I/seeded334.tsv" "$C" --in leaves.fifo --threads "$CTH" $GOPT --state state.txt \
-    --sat completions.txt --stopfile STOP --timelimit "$LEAFSECS" > leafcheck.out 2>> leafcheck.log 9>&- &
+  "$LEAFCHECK" qS_c$C.t --raw "$I/seeded334.tsv" "$C" --in - --threads "$CTH" $GOPT --state state.txt \
+    --sat completions.txt --stopfile STOP --timelimit "$LEAFSECS" <&8 > leafcheck.out 2>> leafcheck.log 8<&- 9>&- &
   LP=$!; echo $LP > leafcheck.pid
+  exec 8<&-
   STATEMARK=1 DRAINAFTER=$SECS timeout $((3*SECS)) "$ENUMBIN" ip.txt --lp 1 $((L-1)) --sepmode 1 $LPOPTS --sibk 4 --threads "$TH" \
     $FR --seed 1 --state state.txt --out leaves.fifo >> search.log 2>&1 9>&- &
   SP=$!; echo $SP > search.pid     # (the time limit's process; the search is its child)

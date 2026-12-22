@@ -52,6 +52,10 @@ or another argument.
   the size of a search by sampled sub-jobs (`runs/est/est_strat_c658.txt` is its test);
   `runs/est/whatif_points_2026-12-22.txt`, `runs/est/low_planes_2026-12-22.txt`: the what-if runs of the point search
   and the survey of the planes with low bounds; `raise_queue.sh`: class raises one after another.
+- `exp/raise_record.sh`, `runs/gate/plane_raises_q1.txt`: the record of the finished raises of a queue;
+  `runs/gate/late_checker_tests.txt`: the correction of `run_plane4.sh` of 2026-12-22 and its tests;
+  `runs/ub/ub_c621_r22.txt`: a decomposition of T mod S with 22 terms for class 621 (see "The plane raises in a
+  queue" below).
 - Not in the repository (they can be made again): the IP files (30 MB each for the points), the leaves (9.2 million
   of class 658 alone in the pilot, more than 1.8 billion in its full raise) and the binaries.
 
@@ -895,6 +899,77 @@ number: a raise removes profiles. `raise_queue.sh NAME THREADS CLASS...` runs th
 frozen copy of the tools (`runs/raise4/NAME/tools`, with their checksums), each in `runs/raise4/c<C>_L24`, with a
 line per raise in `runs/raise4/NAME/queue.log`. The order, largest first, one class of each transpose pair:
 677 683 679 659 682 680 673 668 619 657 687 678 685, then 681 654 613 669 665 667 662 655 661 664 671 610.
+
+## The plane raises in a queue, the low planes as surveyed, and a correction of run_plane4.sh (2026-12-22, day)
+
+Greg (2026-12-22, 06:56): "commit this work to the main branch and push it to GitHub, and then start the plane raises
+one after another on 12 threads, largest first (677, 683, 679, 659, 682, 680, 673, 668, 619, 657, 687, 678, 685, then
+the smaller ones)".
+
+**The queue.** `raise_queue.sh q1 12 677 683 ... 610` (the order of the section before) started at 07:14. Each raise is
+`run_plane4.sh C 24`: the search on 12 threads, `leafcheck` on up to 6 threads and the GPU, from the frozen copy of
+the tools. `exp/raise_record.sh runs/raise4/q1` writes the record of the finished raises
+(`runs/gate/plane_raises_q1.txt`): the lines of `times.txt`, the counts line of `leafcheck`, the result line, and a
+check that `state.txt` has every job once.
+
+| class | group | jobs | nodes | leaves | refuted at the root | refuted by the completion search | hours | CPU-hours | GPU-hours | result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 677 | 1 -> 2 | 6,358 | 37,243,696,582 | 2,181,875,885 | 1,270,222,372 | 911,653,513 | 7.36 | 99.1 | 4.0 | raised to 25 |
+
+- *Class 677 is raised to 25.* No leaf has a completion, and none ran over the time limit of 3,600 s. The class is
+  equal to its transpose, so the search ran under the group of order 2 (6,358 jobs for 11,979). `leafcheck` used
+  17.3 of the 99.1 CPU-hours; the GPU tested 16,758,728,474 nodes below the roots (16,449,137,664 dead, 186,488 not
+  decided) in 3.99 hours.
+- *The cost is that of plane 658 for a plane 1.66 times its size.* The indicator of `runs/est/plane_sizes.txt` is
+  1.66 for class 677. Plane 658 had 3.68e10 nodes and 2,068,983,806 leaves without the transposition; class 677 has
+  3.72e10 nodes with it. Two of the 6,358 jobs hold 41% of the nodes and 49% of the leaves.
+- *The rest of the queue.* The indicators of the other 24 raises add up to 8.2 (class 677: 1.66). At the cost of class
+  677 for a class equal to its transpose (18 of the 25) and 1.64 times that for the 7 others, the 24 raises take about
+  42 hours more. This is rough: the indicator counts nodes at depth 5, and the jobs differ by orders of magnitude.
+
+**The low planes, as the survey ended** (`runs/est/low_planes_2026-12-22.txt`). 31 of the 38 classes (up to
+transposition) with bounds below 24 had a try, with short time limits: part 1 on 6 threads with the GPU, part 2 on 2
+threads at background priority beside the queue. A class and its transpose class are written together.
+
+| bound now | classes |
+|---|---|
+| 24 (from 22) | 608 611; 616; 630 641; 631 634; 633 642; 635 643; 637 644; 638 645; 639; 640 646; 647; 648; 650 651; 652; 653 |
+| 23 (from 22), the raise to 24 not finished | 609 614; 617; 622; 623 625; 626; 628; 629; 649 |
+| 23 (from 22), no try at L = 23 | 596 603 |
+| 22 (from 21) | 595; 620 624; 627 |
+| 22 (his bound), the raise to 23 not finished | 600 606 |
+| 22 exactly | 621 |
+| 21 and 23 (his bounds), leaves over the time limit | 597 605 (L = 21); 632 636 (L = 23) |
+| no try | 594 602; 598 601; 599 604; 607; 612; 676; 688 |
+
+- *Class 621 has rank exactly 22.* Seven leaves of length 22 have a completion. `exp/check_ub.py` multiplies each of
+  the seven out and finds T mod S (a file with one term changed fails); `runs/ub/ub_c621_r22.txt` is the first of
+  them. His bound for the class is 22.
+- *No unfinished raise has a completion.* The raises that did not end within their limits have leaves that take
+  minutes each at these settings (class 628 at L = 23, in its second run: 2,313 of 2,854 jobs done, 8.0 million
+  leaves checked, none with a completion).
+  They are open, not failed.
+- *What it gives the point searches* is not measured again. With the bounds of the first nine classes the estimate
+  for point 707 changed by less than its error (the section before).
+
+**A correction of run_plane4.sh** (`runs/gate/late_checker_tests.txt`). Two short raises of part 2 gave no result
+line: class 620 at L = 21 and class 596 at L = 22.
+
+- *The fault.* The script keeps the pipe between the search and `leafcheck` open while the search runs and closes
+  it when the search has ended. `leafcheck` opened the pipe by its name. Both searches took a second, and
+  `leafcheck`, slow at background priority beside a full load, was not ready when the script closed the pipe. The
+  lines in the pipe were gone, and `leafcheck` waited for a writer without end. A run in that state has no result
+  line, so no verdict was wrong. A search of hours cannot meet it.
+- *The correction.* The script opens the reading end before either program starts and passes it to `leafcheck` as
+  its standard input. The pipe has a reader from the start.
+- *The tests.* With a checker that starts 10 s late, the script of the commit before gives no result on either
+  raise within 60 s; the corrected script gives both: class 620 is raised to 22 with its transpose class 624 (the
+  search has no job), and class 596 to 23 with class 603 (20 jobs, 1 leaf, refuted at the root). `test_plane4.sh` has
+  this as its case 5, and its cases 1 to 4 pass with the corrected script. The queue runs with its frozen copy of the
+  script of the commit before; a queue that is stopped and started again under a new name copies the corrected one.
+
+**Where the route stands.** Done: the planes 658 and 672, and 677. Running: the other 24 raises of the queue, for 31
+planes. Then the two point searches at L = 26, with the bounds that are proved by then.
 
 ## References
 

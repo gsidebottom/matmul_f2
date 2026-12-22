@@ -1,5 +1,6 @@
 class 20 (dim 7): 18 terms, their sum equals T mod S: True
 class 618 (dim 3): 24 terms, their sum equals T mod S: True
+class 621 (dim 3): 22 terms, their sum equals T mod S: True
 class 632 (dim 3): 24 terms, their sum equals T mod S: True
 class 636 (dim 3): 24 terms, their sum equals T mod S: True
 class 658 (dim 3): 26 terms, their sum equals T mod S: True

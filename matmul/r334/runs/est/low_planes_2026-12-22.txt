@@ -1,16 +1,26 @@
-# Short raises of the plane classes with bounds below 24 in Tomar's table (2026-12-22, a survey in progress).
+# Short raises of the plane classes with bounds below 24 in Tomar's table (2026-12-22, the survey as it ended).
 #
 # 57 plane classes of table_v2.tsv have bounds from 19 to 23 (38 up to transposition).  They are about 40% of the 10,795
 # plane rows of a point IP, and almost all leaves of the point search of class 707 lie in planes of such a class
 # (runs/est/whatif_points_2026-12-22.txt).  For each class, in the order of its rows in the IP of point 707:
-# run_plane4.sh C L from L = its bound upward while the result is RAISED and L <= 23, with 3 search threads, 3 checker
-# threads, the GPU, a clean stop after 120 s (a hard limit at 360 s) and a time limit of 30 s a leaf.  A raise to L + 1
-# rests on Tomar's bounds for the subspaces above the plane (dimension 4 and more), as every plane raise here.
+# run_plane4.sh C L from L = its bound upward while the result is RAISED and L <= 23.  A raise to L + 1 rests on
+# Tomar's bounds for the subspaces above the plane (dimension 4 and more), as every plane raise here.
 # A search with 0 jobs: no profile of that length satisfies the rows, the IP alone gives the bound.
-# This file has the tries that had ended when the commit was made (16 of the 38 classes); the raises at L = 23 that
-# did not end within the limit are run again with a long limit, and the rest of the survey follows.
 #
-# class L | result line of run_plane4.sh (the class of the transposes is in the line when it is another class)
+# Part 1 (06:13 to 07:13, 18 classes): 3 search threads, 3 checker threads, the GPU, a clean stop after 120 s (a hard
+# limit at 360 s) and a time limit of 30 s a leaf.  Part 2 (07:16 to 13:15, beside the plane raises of
+# raise_queue.sh): 1 search thread, 1 checker thread, no GPU, all at background priority (taskpolicy -b), a clean
+# stop after 1,200 s (the run ends after 4,000 s at the latest) and 120 s a leaf.  30 of the 38 classes had a try here
+# and class 595 before (runs/est/whatif_points_2026-12-22.txt); the classes 594, 598, 599, 607, 612, 676 and 688
+# had none.  The raises that did not end within their limits are open, not failed: no leaf of them has a completion.
+#
+# Two runs of part 2 gave no result line (class 620 at L = 21 and class 596 at L = 22): the search took a second, and
+# run_plane4.sh had closed its end of the pipe before leafcheck, slow at background priority beside a full load, had
+# opened the pipe; leafcheck then waited for a writer without end.  No verdict was wrong.  run_plane4.sh now gives
+# leafcheck its end of the pipe before the search starts (test_plane4.sh, case 5); both raises were run again.
+#
+# class L | seconds | rows of the class in the IPs of 707 and 708 | result (the class of the transposes is in the line
+# when it is another class)
 640 22 | 4 s | rows in the IPs of 707 and 708: 576, 1008 | c640 L=22 RAISED to 23, and with it the class of its transposes (classes 640,646); 0 jobs, 0 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
 640 23 | 74 s | rows in the IPs of 707 and 708: 576, 1008 | c640 L=23 RAISED to 24, and with it the class of its transposes (classes 640,646); 3862 jobs, 1.589e+07 nodes, 247623 leaves (refuted at the root 123752, passed on and refuted 123871; 2704176 nodes of the completion search, the roots counted)
 639 22 | 4 s | rows in the IPs of 707 and 708: 480, 168 | c639 L=22 RAISED to 23; 0 jobs, 0 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
@@ -22,26 +32,60 @@
 635 22 | 4 s | rows in the IPs of 707 and 708: 384, 336 | c635 L=22 RAISED to 23, and with it the class of its transposes (classes 635,643); 11 jobs, 36 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
 635 23 | 60 s | rows in the IPs of 707 and 708: 384, 336 | c635 L=23 RAISED to 24, and with it the class of its transposes (classes 635,643); 2172 jobs, 1.569e+07 nodes, 347913 leaves (refuted at the root 174426, passed on and refuted 173487; 5657815 nodes of the completion search, the roots counted)
 628 22 | 4 s | rows in the IPs of 707 and 708: 384, 168 | c628 L=22 RAISED to 23; 287 jobs, 4.015e+04 nodes, 101 leaves (refuted at the root 61, passed on and refuted 40; 405 nodes of the completion search, the roots counted)
-628 23 | 372 s | rows in the IPs of 707 and 708: 384, 168 | c628 L=23 search not finished within the limit
+628 23 | 372 s | rows in the IPs of 707 and 708: 384, 168 | c628 L=23 search not finished within the limit (1688 of 2854 jobs done)
+628 23 | 1187 s | rows in the IPs of 707 and 708: 384, 168 | c628 L=23 again with 6 search threads, 4 checker threads and the GPU: stopped for the plane raises (2313 of 2854 jobs done; 7965685 leaves checked: refuted at the root 2525364, passed on and refuted 5440321, none over the limit)
 647 22 | 4 s | rows in the IPs of 707 and 708: 192, 672 | c647 L=22 RAISED to 23; 64 jobs, 124 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
 647 23 | 124 s | rows in the IPs of 707 and 708: 192, 672 | c647 L=23 RAISED to 24; 2690 jobs, 3.373e+07 nodes, 654700 leaves (refuted at the root 290908, passed on and refuted 363792; 8349423 nodes of the completion search, the roots counted)
 631 22 | 4 s | rows in the IPs of 707 and 708: 192, 168 | c631 L=22 RAISED to 23, and with it the class of its transposes (classes 631,634); 0 jobs, 0 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
 631 23 | 11 s | rows in the IPs of 707 and 708: 192, 168 | c631 L=23 RAISED to 24, and with it the class of its transposes (classes 631,634); 1010 jobs, 9.458e+05 nodes, 18164 leaves (refuted at the root 8905, passed on and refuted 9259; 804518 nodes of the completion search, the roots counted)
-632 23 | 136 s | rows in the IPs of 707 and 708: 144, 0 | c632 L=23 OPEN: 5 leaves over the limit of 30 s; 744 jobs, 3.266e+06 nodes, 89070 leaves (refuted at the root 41738, passed on and refuted 47332; 42633836 nodes of the completion search, the roots counted)
+632 23 | 136 s | rows in the IPs of 707 and 708: 144, 0 | c632 L=23 OPEN: 5 leaves over the limit of 30 s; 744 jobs, 3.266e+06 nodes, 89070 leaves (refuted at the root 41738, passed on 47332; 42633836 nodes of the completion search, the roots counted)
 623 22 | 4 s | rows in the IPs of 707 and 708: 144, 168 | c623 L=22 RAISED to 23, and with it the class of its transposes (classes 623,625); 302 jobs, 6628 nodes, 35 leaves (refuted at the root 14, passed on and refuted 21; 289 nodes of the completion search, the roots counted)
-623 23 | 436 s | rows in the IPs of 707 and 708: 144, 168 | c623 L=23 search not finished within the limit
+623 23 | 436 s | rows in the IPs of 707 and 708: 144, 168 | c623 L=23 search not finished within the limit (50 of 1553 jobs done)
 609 22 | 4 s | rows in the IPs of 707 and 708: 120, 0 | c609 L=22 RAISED to 23, and with it the class of its transposes (classes 609,614); 40 jobs, 156 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
-609 23 | 485 s | rows in the IPs of 707 and 708: 120, 0 | c609 L=23 search not finished within the limit
+609 23 | 485 s | rows in the IPs of 707 and 708: 120, 0 | c609 L=23 search not finished within the limit (451 of 863 jobs done)
 653 22 | 4 s | rows in the IPs of 707 and 708: 96, 168 | c653 L=22 RAISED to 23; 35 jobs, 150 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
 653 23 | 91 s | rows in the IPs of 707 and 708: 96, 168 | c653 L=23 RAISED to 24; 1278 jobs, 1.806e+07 nodes, 260721 leaves (refuted at the root 106158, passed on and refuted 154563; 5220444 nodes of the completion search, the roots counted)
 650 22 | 3 s | rows in the IPs of 707 and 708: 96, 168 | c650 L=22 RAISED to 23, and with it the class of its transposes (classes 650,651); 42 jobs, 397 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
 650 23 | 165 s | rows in the IPs of 707 and 708: 96, 168 | c650 L=23 RAISED to 24, and with it the class of its transposes (classes 650,651); 1323 jobs, 3.833e+07 nodes, 848826 leaves (refuted at the root 365930, passed on and refuted 482896; 15744657 nodes of the completion search, the roots counted)
 629 22 | 4 s | rows in the IPs of 707 and 708: 96, 252 | c629 L=22 RAISED to 23; 262 jobs, 3512 nodes, 1 leaves (refuted at the root 1, passed on and refuted 0; 1 nodes of the completion search, the roots counted)
-629 23 | 398 s | rows in the IPs of 707 and 708: 96, 252 | c629 L=23 search not finished within the limit
+629 23 | 398 s | rows in the IPs of 707 and 708: 96, 252 | c629 L=23 search not finished within the limit (575 of 2691 jobs done)
 616 22 | 4 s | rows in the IPs of 707 and 708: 96, 84 | c616 L=22 RAISED to 23; 0 jobs, 0 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
 616 23 | 5 s | rows in the IPs of 707 and 708: 96, 84 | c616 L=23 RAISED to 24; 915 jobs, 2.35e+05 nodes, 1545 leaves (refuted at the root 1217, passed on and refuted 328; 6425 nodes of the completion search, the roots counted)
 617 22 | 4 s | rows in the IPs of 707 and 708: 72, 84 | c617 L=22 RAISED to 23; 110 jobs, 2262 nodes, 12 leaves (refuted at the root 2, passed on and refuted 10; 93 nodes of the completion search, the roots counted)
+617 23 | 694 s | rows in the IPs of 707 and 708: 72, 84 | c617 L=23 search not finished within the limit (374 of 1519 jobs done)
+621 22 | 140 s | rows in the IPs of 707 and 708: 60, 0 | c621 L=22 NOT RAISED: 7 leaves have a completion; 156 jobs, 9269 nodes, 270 leaves (refuted at the root 74, passed on 196; 33535035 nodes of the completion search, the roots counted)
+652 22 | 3 s | rows in the IPs of 707 and 708: 48, 84 | c652 L=22 RAISED to 23; 18 jobs, 93 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
+652 23 | 100 s | rows in the IPs of 707 and 708: 48, 84 | c652 L=23 RAISED to 24; 1231 jobs, 2.064e+07 nodes, 356209 leaves (refuted at the root 129849, passed on and refuted 226360; 10881339 nodes of the completion search, the roots counted)
+# part 2
+648 22 | 6 s | rows in the IPs of 707 and 708: 48, 420 | c648 L=22 RAISED to 23; 0 jobs, 0 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
+648 23 | 248 s | rows in the IPs of 707 and 708: 48, 420 | c648 L=23 RAISED to 24; 1914 jobs, 4.396e+06 nodes, 26337 leaves (refuted at the root 12868, passed on and refuted 13469; 232679 nodes of the completion search, the roots counted)
+633 22 | 10 s | rows in the IPs of 707 and 708: 48, 168 | c633 L=22 RAISED to 23, and with it the class of its transposes (classes 633,642); 9 jobs, 28 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
+633 23 | 302 s | rows in the IPs of 707 and 708: 48, 168 | c633 L=23 RAISED to 24, and with it the class of its transposes (classes 633,642); 977 jobs, 3.977e+06 nodes, 85121 leaves (refuted at the root 32546, passed on and refuted 52575; 3818890 nodes of the completion search, the roots counted)
+630 22 | 10 s | rows in the IPs of 707 and 708: 48, 0 | c630 L=22 RAISED to 23, and with it the class of its transposes (classes 630,641); 14 jobs, 164 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
+630 23 | 70 s | rows in the IPs of 707 and 708: 48, 0 | c630 L=23 RAISED to 24, and with it the class of its transposes (classes 630,641); 248 jobs, 1.02e+06 nodes, 22563 leaves (refuted at the root 15386, passed on and refuted 7177; 323337 nodes of the completion search, the roots counted)
+627 21 | 9 s | rows in the IPs of 707 and 708: 48, 28 | c627 L=21 RAISED to 22; 39 jobs, 2089 nodes, 18 leaves (refuted at the root 1, passed on and refuted 17; 88 nodes of the completion search, the roots counted)
+627 22 | 1772 s | rows in the IPs of 707 and 708: 48, 28 | c627 L=22 search not finished within the limit (133 of 360 jobs done)
+600 22 | 4000 s | rows in the IPs of 707 and 708: 48, 84 | c600 L=22 search not finished within the limit (99 of 325 jobs done; 4 leaves over the limit of 120 s, no completion)
+626 22 | 12 s | rows in the IPs of 707 and 708: 36, 42 | c626 L=22 RAISED to 23; 161 jobs, 1.426e+04 nodes, 140 leaves (refuted at the root 47, passed on and refuted 93; 7009 nodes of the completion search, the roots counted)
+626 23 | 3703 s | rows in the IPs of 707 and 708: 36, 42 | c626 L=23 search not finished within the limit (377 of 906 jobs done)
+608 22 | 26 s | rows in the IPs of 707 and 708: 36, 0 | c608 L=22 RAISED to 23, and with it the class of its transposes (classes 608,611); 0 jobs, 0 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
+608 23 | 46 s | rows in the IPs of 707 and 708: 36, 0 | c608 L=23 RAISED to 24, and with it the class of its transposes (classes 608,611); 201 jobs, 2.582e+04 nodes, 150 leaves (refuted at the root 80, passed on and refuted 70; 5931 nodes of the completion search, the roots counted)
+620 21 | 4000 s | rows in the IPs of 707 and 708: 32, 0 | c620 L=21 no result: the run waited without end (run_plane4.sh closed the pipe before leafcheck had opened it; see the note above)
+620 21 | 44 s | rows in the IPs of 707 and 708: 32, 0 | c620 L=21 RAISED to 22, and with it the class of its transposes (classes 620,624); 0 jobs, 0 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)  [again, with run_plane4.sh as corrected]
+597 21 | 859 s | rows in the IPs of 707 and 708: 24, 0 | c597 L=21 OPEN: 5 leaves over the limit of 120 s; 15 jobs, 2764 nodes, 111 leaves (refuted at the root 11, passed on 100; 11626449 nodes of the completion search, the roots counted)
+649 22 | 12 s | rows in the IPs of 707 and 708: 16, 28 | c649 L=22 RAISED to 23; 24 jobs, 360 nodes, 0 leaves (refuted at the root 0, passed on and refuted 0; 0 nodes of the completion search, the roots counted)
+649 23 | 2249 s | rows in the IPs of 707 and 708: 16, 28 | c649 L=23 search not finished within the limit (285 of 401 jobs done)
+622 22 | 22 s | rows in the IPs of 707 and 708: 12, 84 | c622 L=22 RAISED to 23; 112 jobs, 2972 nodes, 31 leaves (refuted at the root 9, passed on and refuted 22; 1651 nodes of the completion search, the roots counted)
+622 23 | 4000 s | rows in the IPs of 707 and 708: 12, 84 | c622 L=23 search not finished within the limit (97 of 843 jobs done; 4 leaves over the limit of 120 s, no completion)
+596 22 | 60 s | rows in the IPs of 707 and 708: 12, 0 | c596 L=22 RAISED to 23, and with it the class of its transposes (classes 596,603); 20 jobs, 545 nodes, 1 leaves (refuted at the root 1, passed on and refuted 0; 1 nodes of the completion search, the roots counted)  [run_plane4.sh as corrected; the survey's own run waited without end]
 
-# the bounds reached so far (classes of a transpose pair together):
-#   24: 616; 631,634; 635,643; 637,644; 638,645; 639; 640,646; 647; 650,651; 653
-#   23: 609,614; 617; 623,625; 628; 629
+# the bounds reached (classes of a transpose pair together; Tomar's table has 22 where no other bound is given):
+#   24: 608,611; 616; 630,641; 631,634; 633,642; 635,643; 637,644; 638,645; 639; 640,646; 647; 648; 650,651; 652; 653
+#   23, the raise to 24 not finished within the limits: 609,614; 617; 622; 623,625; 626; 628; 629; 649
+#   23, no try at L = 23: 596,603
+#   22, from 21 in his table: 595 (L = 22 has many hard leaves, no result); 620,624 (no try at L = 22);
+#       627 (L = 22 not finished: 133 of 360 jobs)
+#   22, his bound, the raise to 23 not finished: 600,606
+#   22, exact: 621 (7 leaves of length 22 have a completion: the rank of T mod S is 22)
+#   21, his bound: 597,605 (L = 21: 5 leaves over the limit of 120 s, no completion)
+#   23, his bound: 632,636 (L = 23: 5 leaves over the limit of 30 s, no completion)
