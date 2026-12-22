@@ -1,0 +1,88 @@
+# The leaf checks during the search, with the GPU: the tests of 2026-12-21 (README, the section of that name), with
+# the programs as committed.  Another job used 12 threads of the machine during all of them, so the times are upper
+# bounds.  "The sample": 509,389 leaves of the leaf file of the first full raise of plane 658 (L = 24), of which
+# leafroot passes 134,385 on ("hard").
+
+== 1. csolve (the search of ccore.rs): verdict and node count of every leaf against the recorded runs
+hard leaves of the 100,000-leaf sample of class 658, without --pairsym (the record equals Tomar's tsolve334,
+runs/gate/csolve_vs_tsolve334.txt):
+  lines 22499 22499
+  different lines (verdict, cosets or nodes): 0
+  nodes before 30005948 now 30005948 ; summed leaf times before 265.3 s now 264.6 s ; verdicts now {'UNSAT': 22499}
+the same leaves, --pairsym (the record: csolve of the commit before):
+  lines 22499 22499
+  different lines (verdict, cosets or nodes): 0
+  nodes before 478624 now 478624 ; summed leaf times before 13.2 s now 6.3 s ; verdicts now {'UNSAT': 22499}
+the hard leaves of the sample, --pairsym (the record: csolve of the commit before):
+  lines 134385 134385
+  different lines (verdict, cosets or nodes): 0
+  nodes before 2683258 now 2683258 ; summed leaf times before 74.0 s now 37.8 s ; verdicts now {'UNSAT': 134385}
+
+== 2. leafcheck TARGET --gputest INSTANCES on the hard leaves of the sample: every node at depths 1 and 2
+  leaves 134385, with children 134385
+  depth 1: nodes 1909476: dead on the CPU 1857989, dead on the GPU 1857988, undecided on the GPU 104; GPU dead but CPU n
+  ot 0 (must be 0), CPU dead but GPU not 0; CPU 24.80 s (12.99 us a node), GPU 2.18 s (1.143 us a node, 875122 nodes a s
+  econd)
+  depth 2: nodes 632780: dead on the CPU 631816, dead on the GPU 631816, undecided on the GPU 1; GPU dead but CPU not 0 
+  (must be 0), CPU dead but GPU not 0; CPU 6.21 s (9.82 us a node), GPU 0.31 s (0.496 us a node, 2016399 nodes a second)
+
+== 3. leafcheck on the sample, 2 threads: with --gpu, then on the CPU alone
+  leaves 509389: hyperplane fail 0, refuted at the root 375004, passed on 134385 (UNSAT 134385, SAT 0, ABORT 0); nodes 3
+  058262; 7.64s on 2 threads; GPU: children 2541727 (dead 2489275, undecided 105), searched on the CPU 51488; 3.03 s on 
+  the GPU in 98 dispatches (3.10 s with the copies)
+  leaves 509389: hyperplane fail 0, refuted at the root 375004, passed on 134385 (UNSAT 134385, SAT 0, ABORT 0); nodes 3
+  058262; 17.47s on 2 threads
+  (leafroot and csolve --pairsym of the commit before: 375,004 refuted at the root, 134,385 passed on with
+  2,683,258 nodes; 375,004 + 2,683,258 = 3,058,262)
+
+== 4. test_plane4.sh: the 60 benchmark jobs through run_plane4.sh (4 search threads, 2 threads of leafcheck)
+  ok   whole_gpu1: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 78165
+  ok   whole_gpu1: the counts of the file pipeline
+  ok   whole_gpu0: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 78165
+  ok   whole_gpu0: the counts of the file pipeline
+       kill_search: search killed after 4 s: c658 L=24 search not finished (rc 137, 22 of 60 jobs done): 
+  ok   kill_search: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 2, leaves checked in all 83755
+       kill_leafcheck: leafcheck killed after 4 s: c658 L=24 leafcheck failed (rc 137)
+  ok   kill_leafcheck: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 47387
+       clean_stop: STOP after 3 s: c658 L=24 search stopped cleanly (19 of 60 jobs done): run this script again to resum
+  e
+  ok   clean_stop: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 2, leaves checked in all 78165
+  all tests passed
+
+== 5. 14 jobs with many leaves (the numbers of lp/bench/jobsB.txt as lines of runs/raise/c658_L24/frontier3.txt)
+run_plane4.sh, 6 search threads, 3 threads of leafcheck, the GPU:
+  c658 L=24 RAISED to 25; search: FINAL t=211s done 14/14 (100.000%) nodes 8.783e+07 mean 6.273e+06 EST 8.783e+07 rate 4
+  .17e+05 n/s ETA 0 h leaves 3306676 heavy 0; state: 14 jobs, 87826110 nodes, 3306676 leaves; leaves checked 3306676 (re
+  futed at the root 2986676, passed on 320000), nodes of the completion search 6565095; 213 s
+  leaves 3306676: hyperplane fail 0, refuted at the root 2986676, passed on 320000 (UNSAT 320000, SAT 0, ABORT 0); nodes
+   6565095; 212.87s on 3 threads; GPU: children 3256045 (dead 3236437, undecided 84), searched on the CPU 18820; 10.72 s
+   on the GPU in 535 dispatches (11.12 s with the copies)
+the search alone with the same options, into a leaf file (6 threads):
+  FINAL t=200s done 14/14 (100.000%) nodes 8.777e+07 mean 6.269e+06 EST 8.777e+07 rate 4.39e+05 n/s ETA 0 h leaves 33066
+  76 heavy 0
+  real	3m20.313s
+that file through leafroot --raw and csolve --pairsym of the commit before, then through leafcheck on the CPU alone
+and with --gpu; back to back, 4 threads each:
+  leaves 3306676: hyperplane fail 0, refuted at the root 2986676, passed on 320000; 11.14s on 4 threads (13.5 us a leaf 
+  per thread)
+  csolve --pairsym on the leaves passed on: leaves 320000, nodes 3578419; UNSAT 320000
+  CPU seconds: leafroot 28.67, csolve 134.55; seconds of wall time: 11.18 and 39.81
+  leaves 3306676: hyperplane fail 0, refuted at the root 2986676, passed on 320000 (UNSAT 320000, SAT 0, ABORT 0); nodes
+   6565095; 13.64s on 4 threads
+  CPU seconds: 44.96; seconds of wall time: 13.64
+  leaves 3306676: hyperplane fail 0, refuted at the root 2986676, passed on 320000 (UNSAT 320000, SAT 0, ABORT 0); nodes
+   6565095; 8.51s on 4 threads; GPU: children 3256045 (dead 3236437, undecided 84), searched on the CPU 18820; 5.64 s on
+   the GPU in 410 dispatches (6.62 s with the copies)
+  CPU seconds: 16.47; seconds of wall time: 8.52
+
+== 6. 200 leaves of class 610 that have a completion (exp/gen_sat.py; 32 terms each): --timelimit 5, 3 threads,
+--blockbytes 1000.  A run may stop a leaf at the limit (ABORT); it must never refute one (UNSAT).
+with --gpu:
+  leaves 200: hyperplane fail 0, refuted at the root 0, passed on 200 (UNSAT 0, SAT 80, ABORT 120); nodes 82203376; 213.
+  77s on 3 threads; GPU: children 2547748 (dead 204903, undecided 0), searched on the CPU 9535; 0.27 s on the GPU in 39 
+  dispatches (0.56 s with the copies)
+  completions written: 80, each checked against T mod S (verified 1): 80
+on the CPU alone:
+  leaves 200: hyperplane fail 0, refuted at the root 0, passed on 200 (UNSAT 0, SAT 85, ABORT 115); nodes 78750016; 204.
+  87s on 3 threads
+  completions written: 85, each checked (verified 1): 85

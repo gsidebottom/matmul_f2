@@ -1,0 +1,42 @@
+#!/bin/bash
+# test_plane4.sh WORKDIR : run_plane4.sh (the search, the pipe, leafcheck) on the 60 benchmark jobs of class 658, L = 24.
+#   1. a whole run with the GPU, and one on the CPU alone (GPU=0): 60 jobs, the benchmark's 78,165 leaves, and the leaf
+#      counts of the file pipeline (leafroot --raw, then csolve --pairsym of the commit before this one): 76,556 leaves
+#      refuted at the root, 1,609 passed on, 88,547 nodes of the completion search, no completion;
+#   2. the search killed (kill -9) after K1 seconds, then the script again;
+#   3. leafcheck killed (kill -9) after K2 seconds, then the script again;
+#   4. a clean stop (the file STOP) after K3 seconds, then the script again.
+# After every resume: state.txt has each of the 60 jobs once, its leaf counts add up to 78,165, the result is RAISED.
+# R: the folder with ip.txt and frontier3.txt of class 658 (default runs/raise/c658_L24: run_plane.sh 658 24 writes
+# them; the benchmark's job numbers lp/bench/jobs60.txt are lines of that frontier3.txt).
+set -u
+W=${1:?work folder (made new)}; HERE=$(cd "$(dirname "$0")" && pwd); R=${R:-$HERE/runs/raise/c658_L24}
+K1=${K1:-4}; K2=${K2:-4}; K3=${K3:-3}; TH=${TH:-4}; fail=0
+mkdir -p "$W" || exit 2
+setup() {   # a fresh run folder with the 60 jobs
+  rm -rf "$W/$1"; mkdir -p "$W/$1" && cp "$R/ip.txt" "$W/$1/" || exit 2
+  awk 'NR==FNR{j[n++]=$1; next} {l[FNR-1]=$2} END{for(k=0;k<n;k++) print k, l[j[k]]}' "$HERE/lp/bench/jobs60.txt" "$R/frontier3.txt" > "$W/$1/frontier3.txt"
+}
+check() {   # NAME: the state and the result of a finished run
+  local d=$W/$1 jobs leaves
+  jobs=$(awk '{print $1}' "$d/state.txt" | sort -n | uniq | grep -c .); leaves=$(awk '{l+=$3} END{print l+0}' "$d/state.txt")
+  if [ "$jobs" = 60 ] && [ "$(grep -c . "$d/state.txt")" = 60 ] && [ "$leaves" = 78165 ] && grep -q 'RAISED to 25' "$d/result.txt" && [ ! -s "$d/completions.txt" ]; then
+    echo "ok   $1: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: $(grep -c '^leaves' "$d/leafcheck.runs"), leaves checked in all $(awk '/^leaves /{gsub(/:/,""); l+=$2} END{print l}' "$d/leafcheck.runs")"
+  else echo "FAIL $1: jobs $jobs, state lines $(grep -c . "$d/state.txt"), leaves $leaves, result: $(cat "$d/result.txt")"; fail=1; fi
+}
+run() { ( cd "$HERE" && RP4_DIR="$W/$1" SECS=600 CTH=2 GPU=${2:-1} bash run_plane4.sh 658 24 "$TH" ) > "$W/$1.out" 2>&1; }
+want="leaves 78165: hyperplane fail 0, refuted at the root 76556, passed on 1609 (UNSAT 1609, SAT 0, ABORT 0); nodes 88547;"
+for g in 1 0; do
+  n=whole_gpu$g; setup $n; run $n $g; check $n
+  case "$(head -1 "$W/$n/leafcheck.out")" in "$want"*) echo "ok   $n: the counts of the file pipeline";; *) echo "FAIL $n: $(head -1 "$W/$n/leafcheck.out" | cut -c1-160)"; fail=1;; esac
+done
+n=kill_search; setup $n; run $n & sleep "$K1"
+p=$(pgrep -P "$(cat "$W/$n/search.pid" 2> /dev/null)" 2> /dev/null | head -1); [ -n "$p" ] && kill -9 "$p"; wait
+echo "     $n: search killed after $K1 s: $(cat "$W/$n/result.txt" | cut -c1-120)"; run $n; check $n
+n=kill_leafcheck; setup $n; run $n & sleep "$K2"
+p=$(cat "$W/$n/leafcheck.pid" 2> /dev/null); [ -n "$p" ] && kill -9 "$p"; wait
+echo "     $n: leafcheck killed after $K2 s: $(cat "$W/$n/result.txt" | cut -c1-120)"; run $n; check $n
+n=clean_stop; setup $n; run $n & sleep "$K3"; touch "$W/$n/STOP"; wait
+echo "     $n: STOP after $K3 s: $(cat "$W/$n/result.txt" | cut -c1-120)"; run $n; check $n
+[ $fail = 0 ] && echo "all tests passed" || echo "SOME TESTS FAILED"
+exit $fail

@@ -15,6 +15,43 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> THE LEAF CHECKS DURING THE SEARCH, WITH THE GPU (2026-12-21 evening, on Greg's "Yes, build the leaf
+  checks into the search with the GPU" of 18:06; committed on his "yes, commit and push" of 21:25).** The first full
+  raise of a plane (658) kept 2.07 billion leaves in a file of 169 GB and checks them after the search in two passes
+  (leafroot 12 CPU-hours; csolve about 100, 47% done at this commit). Now the search writes its leaves into a pipe and
+  `leafcheck` (`matmul/r334/leafcheck.rs`) checks them while the search runs: the root node on the CPU, the children
+  of the root in batches on the GPU, the children that are not dead expanded on the CPU, their children on the GPU,
+  the rest by the depth-first search on the CPU. `lcgpu.rs` is the Metal kernel: one node per GPU thread, the test
+  "some unassigned term has no candidate pair" (98% of the nodes below a root end there), answers dead, not dead or
+  not decided; only "dead" ends a node, so only a wrong "dead" could lose a completion. `ccore.rs` is the completion
+  search of `csolve.rs`, shared by both programs, with the same tree in less than half the CPU time: a profile showed
+  that about half of the time went to one loop of the root (4,095 second factors by a Gray code where only the 15
+  orbit-minimal ones can pass); the root now goes over the 15 with tables of the class, a node tests every term for
+  one candidate before it counts, and one solver per thread serves every leaf. With `STATEMARK=1` the search
+  (`lp/lineenum9vrf.cc`) writes a finished job's state line into the leaf output, and `leafcheck` puts it in
+  `state.txt` only when every leaf before it has its verdict, so a stopped run resumes from the state file alone and
+  no leaf file is kept. `run_plane4.sh` runs both from copies in the run's folder; `test_plane4.sh` is its test.
+  **Gates, all on the final build** (`runs/gate/leafcheck_tests.txt`): node counts of every leaf equal on the 22,499
+  hard leaves of the 100,000-leaf sample (30,005,948 without `--pairsym`, equal to tsolve334; 478,624 with it) and
+  on the 134,385 hard leaves of the sample of the full raise (2,683,258); GPU against CPU on 1,909,476 children and
+  632,780 grandchildren: no "dead" where the CPU has none, 105 not decided; the sample of 509,389 leaves with and
+  without the GPU: 375,004 refuted at the root, 134,385 passed on, 3,058,262 nodes, as leafroot and csolve before;
+  the 60 benchmark jobs through the pipe: 78,165 leaves, 76,556 / 1,609 / 88,547 nodes, as the file pipeline, and
+  after a killed search, a killed checker and a clean stop every job is recorded once; 14 leaf-rich jobs (3,306,676
+  leaves): 6,565,095 nodes, as the file pipeline; 200 leaves of class 610 with a completion: none refuted. **Times**
+  (the machine also ran the csolve pass of plane 658 on 12 threads): on the 3.3 million leaves, back to back on 4
+  threads, 163.2 CPU-seconds before, 45.0 on the CPU alone, 16.5 with the GPU (plus 5.6 s of GPU time); the GPU
+  tests 0.9 million nodes a second at the first level and 2.0 to 2.4 million at the second, one CPU thread 60,000 to
+  100,000. **Found on the way:** on leaves with a completion the first GPU path expanded every live child and the
+  system killed it for memory (231 million queued nodes on 200 leaves); now a leaf with more than 256 live children,
+  and a node with more children than a batch, go to the depth-first CPU search. **A correction:** two status notes
+  said the root took 70% of a hard leaf's time; by the measured times (74.0 to about 35 CPU-seconds) it was about
+  half. **Estimate, not measured on a full plane:** a plane like 658 in one pass of 7 to 8 hours (search 80
+  CPU-hours, checks 12 CPU-hours and 4 GPU-hours) where the three passes take 16 to 17. **Running at this commit:**
+  `leafcheck --gpu` on the whole leaf file of plane 658 as a full-scale check (4 threads and the GPU, started 19:31,
+  870 million leaves at 21:26, no completion, 21 microseconds of CPU a leaf) and the csolve pass of the first raise.
+  Open: the verdict on plane 658 from both, a full raise of another plane with `run_plane4.sh`.
+
 - **<3,3,4> PLANE 658 IN FULL, FOUR PLANES THAT CANNOT BE RAISED, ABOUT 17 PLANES NEEDED (2026-12-21, beside the
   running raise of plane 658; committed on Greg's "Yes commit the lock fix, the two new tools and a README section with
   today's findings to the main branch and push them to GitHub" of 15:02).** The raise of plane 658 (L = 24) is far

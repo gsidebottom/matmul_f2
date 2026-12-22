@@ -35,6 +35,10 @@
 //    run can so lack leaves only of jobs that have no state line.  LEAFBUF=0 writes each leaf at once, as his search
 //    does (the safest way; with 12 threads on the leaf-rich jobs of plane 658 the threads waited 23% of their time for
 //    the lock of the leaf file).  The lines of the leaf file come in another order; the set of lines is the same.
+//  - STATEMARK=1 (environment): the state line of a finished job is not appended to the state file; it goes into the
+//    leaf output as a line "#S <state line>", after the leaves of the job.  For a leaf output that is a pipe to
+//    ../leafcheck, which checks the leaves while the search runs and appends the state line when every leaf before
+//    it has its verdict; the state file is still read at the start, so a resume works as before.
 //  - The counters of the new parts are kept by thread and added up at the end.
 //  Kept for measurements
 //  - --warmlp: after the first round of a node's cold LP, the separated rows are added to the last dictionary and a dual
@@ -128,6 +132,7 @@ static bool WARMX=getenv("WARMX")&&atoi(getenv("WARMX"))>0; static double WTAU=g
 static std::atomic<long long> wCalls{0}, wKills{0}, wKept{0}, wFallback{0}, wPivots{0}, wFreeBad{0};
 static int SKIPX=getenv("SKIPX")?atoi(getenv("SKIPX")):0; static std::atomic<long long> skLazy{0}, skLazyOk{0}, skTests{0}, skW{0}, skOwn{0}, skRing{0}, skSib{0}, skLP{0}, skLPok{0};
 static long long LEAFBUF=getenv("LEAFBUF")?atoll(getenv("LEAFBUF")):65536;   // lineenum9vrf: bytes of leaves a thread keeps before it writes them (0: each leaf at once)
+static const bool STATEMARK=getenv("STATEMARK")&&atoi(getenv("STATEMARK"))!=0;
 static const char* DRAINF=getenv("DRAINFILE"); static std::atomic<long long> drainedAt{-1}; static double DRAINSECS=getenv("DRAINAFTER")?atof(getenv("DRAINAFTER")):0;
 static bool WARMLP=false; static double INHTAU=getenv("INHTAU")?atof(getenv("INHTAU")):-1;
 #ifdef LPDUMP
@@ -953,7 +958,7 @@ int main(int argc,char** argv){
       auto it=idx.find(pv); if(it!=idx.end() && !doneIdx[it->second]){ doneIdx[it->second]=3; nsk++; } }
     fprintf(stderr,"skipping %lld jobs done elsewhere (%lld prefixes in %s)\n",nsk,nl,DONEPF); }
   FILE* HF=HEAVYF?fopen(HEAVYF,"a"):nullptr; long long nheavy=0; // jobs over the node budget: not done, prefix written to HF
-  FILE* SF=statep?fopen(statep,"a"):nullptr; std::mutex rm; std::atomic<size_t> nextI{0}; long long ndone=prevDone; double sumN=prevNodes; std::vector<double> sizes; std::atomic<bool> fin{false};
+  FILE* SF=(statep&&!STATEMARK)?fopen(statep,"a"):nullptr; std::mutex rm; std::atomic<size_t> nextI{0}; long long ndone=prevDone; double sumN=prevNodes; std::vector<double> sizes; std::atomic<bool> fin{false};
   std::vector<long long> dh(64,0);
   std::vector<FILE*> CF(TH,nullptr); for(int t=0;t<TH;t++) CF[t]=certOpen("t"+std::to_string(t));
   // lineenum9s: per-job bookkeeping for donated pieces
@@ -961,7 +966,8 @@ int main(int argc,char** argv){
   std::vector<char> rootDone(NF,0); std::vector<long long> jnodes(NF,0), jleaves(NF,0); std::vector<std::chrono::steady_clock::time_point> jt0(NF);
   int activeR=0, activeP=0; bool fdone=false;
   auto writeState=[&](int ix){ double sec=std::chrono::duration<double>(std::chrono::steady_clock::now()-jt0[ix]).count();   // caller holds rm
-    ndone++; sumN+=jnodes[ix]; sizes.push_back(jnodes[ix]); if(SF){ fprintf(SF,"%d %lld %lld %.3f\n",ix,jnodes[ix],jleaves[ix],sec); fflush(SF); } };
+    ndone++; sumN+=jnodes[ix]; sizes.push_back(jnodes[ix]); if(STATEMARK){ std::lock_guard<std::mutex> lo(outmu); if(OUT){ fprintf(OUT,"#S %d %lld %lld %.3f\n",ix,jnodes[ix],jleaves[ix],sec); fflush(OUT); } }
+    else if(SF){ fprintf(SF,"%d %lld %lld %.3f\n",ix,jnodes[ix],jleaves[ix],sec); fflush(SF); } };
   auto checkFin=[&](){ if(nextI.load()>=order.size() && PQ.empty() && activeR==0 && activeP==0 && !fdone){ fdone=true; qcv.notify_all(); } };   // caller holds qmu
   auto worker=[&](int tid){ State s; s.cert=(CERTP!=nullptr); struct Fin{ State& s; std::vector<long long>& dh; std::mutex& m; ~Fin(){ std::lock_guard<std::mutex> lk(m); for(int i=0;i<64;i++) dh[i]+=s.depthCnt[i]; wCalls+=s.tl.wCalls; wKills+=s.tl.wKills; wKept+=s.tl.wKept; wFallback+=s.tl.wFallback; wPivots+=s.tl.wPivots; wFreeBad+=s.tl.wFreeBad; wCertRetry+=s.tl.wCertRetry; skLazy+=s.tl.skLazy; skLazyOk+=s.tl.skLazyOk; skTests+=s.tl.skTests; skW+=s.tl.skW; skOwn+=s.tl.skOwn; skRing+=s.tl.skRing; skSib+=s.tl.skSib; skLP+=s.tl.skLP; skLPok+=s.tl.skLPok; lpFreeT+=s.tl.lpFreeN; } } fin{s,dh,rm};
     while(true){

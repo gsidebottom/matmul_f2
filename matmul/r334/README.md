@@ -40,6 +40,9 @@ or another argument.
   2026-12-21 (upper bounds, their check, the experiment with the root step, hard stops; see the last section).
   `runs/ub`: the upper bounds of the 40 planes with their decompositions, and of all classes;
   `runs/est/whatif_planes.txt`: the point searches with sets of planes raised.
+- `ccore.rs`, `leafcheck.rs`, `lcgpu.rs`, `run_plane4.sh`, `test_plane4.sh`: the leaf checks during the search, with
+  the dead-node test on the GPU (see "The leaf checks during the search, with the GPU" below); `csolve.rs` is now a
+  main program over `ccore.rs`.
 - Not in the repository (they can be made again): the IP files (30 MB each for the points), the leaves (9.2 million
   of class 658 alone in the pilot, more than 1.8 billion in its full raise) and the binaries.
 
@@ -517,6 +520,99 @@ other planes may be smaller or larger than 658: their one-minute samples differ 
 large jobs (a sample from deeper levels of each job, checked on plane 658). The leaf checks at the time of the search,
 so that only the leaves that pass the root step are kept (the leaf file of plane 658 has more than 150 GB). The leaf
 checks on the GPU. A choice of the planes by their effect on the point searches, not by their rows.
+
+## The leaf checks during the search, with the GPU (leafcheck.rs, ccore.rs, lcgpu.rs, run_plane4.sh; 2026-12-21)
+
+The first full raise of a plane (658) kept its leaves in a file of 169 GB and checked them after the search, in two
+passes. Here the leaves go through a pipe to `leafcheck`, which checks them while the search runs. No leaf file is
+kept, and a job is recorded as done only when all its leaves have a verdict.
+
+**The completion search on the CPU, with the same tree, in less than half the time.** A profile of `csolve --pairsym`
+on the hard leaves of plane 658 showed that about half of the time went to one loop of the root node. There a term
+takes only the second factors b that are the smallest of their orbit under GL4 (15 of the 4,095), but the code went
+over all 4,095 by a Gray code and dropped the others. `ccore.rs` is the search of `csolve.rs`, now shared with
+`leafcheck.rs`, with these changes:
+
+- at the root, the information of every T(X) (rank, bases, kernels) comes from the class, and the counts and the list
+  go over the 15 orbit-minimal b, with the combinations of each in every T(X) from a table;
+- the pair symmetry at the root is a table (per orbit-minimal b, the c that its stabilizer does not lower);
+- a node first tests every term for one candidate, and counts only when all have one (98% of the nodes below the
+  root end in that test);
+- the exact counts take the terms with the fewest b first, and the lists below the root use the Gray code of the
+  counts (then his order of the b);
+- one solver per thread serves every leaf.
+
+The branching term (the least count, ties to the lowest term) and the candidates are the same, so the tree is the
+same. Gates, each by verdict and node count of every leaf:
+
+| Leaves | Mode | Leaves | Nodes | Equal to |
+|---|---|---|---|---|
+| hard leaves of the 100,000-leaf sample of class 658 | without `--pairsym` | 22,499 | 30,005,948 | Tomar's tsolve334 |
+| the same | `--pairsym` | 22,499 | 478,624 | csolve of the commit before |
+| hard leaves of the sample of the full raise (509,389 leaves) | `--pairsym` | 134,385 | 2,683,258 | csolve of the commit before |
+
+CPU time on the 134,385 leaves: 74.0 s before, 31 to 38 s now (per-leaf times summed; other jobs loaded the machine
+in all runs). On the 3,306,676 leaves of 14 leaf-rich jobs, measured back to back on 4 threads: leafroot and csolve of
+the commit before 163.2 CPU-seconds, `leafcheck` on the CPU alone 45.0, and with the GPU 16.5 (plus 5.6 s of GPU
+time).
+
+**The dead-node test on the GPU (`lcgpu.rs`, Metal).** Below the root, 98% of the nodes are dead: some unassigned
+term has no candidate pair. The kernel makes this test for one node per GPU thread: the residuals of the functionals
+that hold an assigned term, their ranks by elimination, then for each term with a tight functional the Gray code over
+its b until one has a c. It answers "dead", "not dead" or "not decided" (a term with more than 16 tight or 16
+slack-1 functionals). `leafcheck` searches the nodes with the last two answers on the CPU, so only a wrong "dead"
+could lose a completion. `leafcheck TARGET --gputest INSTANCES` compares every answer with the CPU's; on the 134,385
+hard leaves of the sample:
+
+| Nodes | Count | Dead on the CPU | Dead on the GPU | Not decided | Dead on the GPU but not on the CPU |
+|---|---|---|---|---|---|
+| children of the roots | 1,909,476 | 1,857,989 | 1,857,988 | 104 | 0 |
+| children of the children that are not dead | 632,780 | 631,816 | 631,816 | 1 | 0 |
+
+The GPU of the M4 Pro tests about 0.9 million nodes a second at the first level and 2.0 to 2.4 million at the
+second; one CPU thread tested 60,000 to 100,000 in the same runs.
+
+**`leafcheck`** reads the leaves as the search writes them. For each leaf: the root node on the CPU (71% of the
+leaves of plane 658 end there); with `--gpu` the children of the root go to the GPU in batches; the children that are
+not dead are expanded on the CPU, and their children go to the GPU; what is not dead there is searched on the CPU.
+On the sample of 509,389 leaves the totals are the same with and without the GPU, and equal to leafroot and csolve of
+the commit before: 375,004 leaves refuted at the root, 134,385 passed on, 3,058,262 nodes (the root nodes of all
+leaves included), no completion. With the GPU, 83% of the nodes are tested there (2,541,727 in 2.5 to 3.5 s of GPU
+time), and the CPU time on one thread falls from 31.9 s to 10.5 s (20.6 microseconds a leaf; another job used 12
+threads).
+
+**The pipe and the state file.** With `STATEMARK=1` the search (`lp/lineenum9vrf`) writes the state line of a finished
+job into the leaf output, as a line `#S ...` after the job's leaves. `leafcheck` appends it to `state.txt` when every
+leaf before it has its verdict. A stopped run resumes from `state.txt` alone: the jobs without a line run again. A leaf
+with a completion goes to `completions.txt` with its B and C, checked against T mod S, and `leafcheck` asks the
+search for a clean stop. `run_plane4.sh C L THREADS` runs both from copies of the script and of the two programs in
+the run's folder (`runs/raise4/c<C>_L<L>/bin`), so a later edit or build does not touch a run.
+
+**Tests** (`runs/gate/leafcheck_tests.txt`):
+
+- `test_plane4.sh` on the 60 benchmark jobs: a whole run with the GPU and one without give the benchmark's 78,165
+  leaves and the counts of the file pipeline (76,556 refuted at the root, 1,609 passed on, 88,547 nodes). After a
+  killed search, a killed `leafcheck` and a clean stop, the resumed runs end with each of the 60 jobs recorded once
+  and 78,165 leaves.
+- 14 leaf-rich jobs (3,306,676 leaves) through the pipe with the GPU: 2,986,676 refuted at the root, 320,000 passed
+  on, 6,565,095 nodes, equal to leafroot and csolve of the commit before on a leaf file of the same jobs. The search
+  with the checks in the pipe took 185 s on 6 threads; the search alone, writing the file, took 200 s.
+- 200 leaves of class 610 that have a completion (`exp/gen_sat.py`), with a limit of 5 s a leaf: no leaf is refuted,
+  with the GPU or without it. With the GPU 80 completions are found and 120 leaves stop at the limit; on the CPU alone
+  85 and 115 (the leaves near the limit differ from run to run). Every completion is checked against T mod S. A first
+  version of the GPU path expanded every child of such a leaf that is not dead and ran out of memory; now a leaf with
+  more than 256 such children, and a node with more children than a batch holds, go to the depth-first search on the
+  CPU.
+
+**What a plane like 658 costs now** (from the sample; a full raise with the new script is not yet run): the search
+about 80 CPU-hours as before; the leaf checks about 12 CPU-hours and 4 GPU-hours, during the search. The two passes
+after the search of the first raise take about 110 CPU-hours: leafroot 12, and csolve, still running at the time of
+this commit, 47 for the first 47% of its leaves. On 12 search threads that is one pass of 7 to 8 hours where the
+three passes take 16 to 17.
+
+Build: `bash lp/build.sh`; `rustc --edition 2021 -O -C target-cpu=native leafcheck.rs -o leafcheck` (and the same
+line for `csolve.rs`); `ccore.rs` and `lcgpu.rs` are modules of both. The kernel is for classes with 64 functionals
+(the planes); for other classes `leafcheck` runs on the CPU.
 
 ## References
 
