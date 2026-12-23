@@ -1,0 +1,175 @@
+# The plane search of 2026-12-23: less CPU time for the same nodes and leaves (lp/lineenum9vrf.cc, lp/packlp_warm.h,
+# lp/mk_m4f.py, run_plane4.sh; README, the section on the night of 2026-12-22).  Written in the night of 2026-12-22
+# beside the queue of plane raises, on Greg's "Do anything you can to speed up the run overnight".
+#
+# Benchmarks (class 683 at L = 24: the IP of its raise, 63 labels, 2,824 rows in the file, group 2, a label up to
+# four times, so the build is lineenum9m4f).  The sub-jobs come from the sampled size estimate of the class
+# (exp/est_strat.py, seed 1; runs/est/est_strat_planes_2026-12-22.txt): by that estimate 94% of the nodes of the
+# raise are below nodes of the depths 9 to 13 that are reached through jobs over the budget.
+#   "depth 13": the 1,636 nodes at depth 13 of the estimate's level 5 (4,588,476 nodes, 592,101 leaves below them)
+#   "depth 11": 2,000 sampled nodes at depth 11 of level 4, each to at most 300,000 nodes (1,993 end: 9,119,067 nodes)
+#   "whole":    189 jobs from depth 3, every 25th by size of the jobs under 300,000 nodes (1,035,430 nodes, 22,428 leaves)
+# One thread, the modes of run_plane4.sh (INHTAU=0.5 WARMX=1 WXI=1e-8 FREEX=1 SKIPX=2 --inherit 1 --lpadd 10 --sibk 4).
+# The measure is the CPU cycles of the process (/usr/bin/time -l): two runs of one program differ by 0.5% in it
+# beside the queue, where times differ more.  "frozen": the build of the queues q1 and q2 (commit a052dc0).
+#
+== 1. The changes one after another, "depth 13", the LP bound to depth 23 as before: nodes 4,588,476 and leaves
+==    592,101 in every run, and the nodes and leaves of every job equal to the frozen build
+  cycles      what was added
+  1.005e11 to 1.026e11   frozen (five runs)
+  9.29e10    the recount of a leaf from the row masks; the last open slot without lookahead, LP and add()
+  8.93e10    the needs of the rows in prep() from the needs at the parent (no popcounts)
+  8.62e10    the leaf recount with the masks that the leaf needs; the needs in post() the same way; buffers that only grow
+  7.77e10    one pass for needs and compaction; the slack bytes 16 rows at a time; add() and undo() with byte vectors
+  7.02e10 to 7.06e10   post() on whole blocks of 16 rows (before: a branch per row that the processor cannot predict)
+  6.64e10 to 6.71e10   the ratio test of the dual simplex without a branch on the data
+  LP calls 2,387,547 in the frozen build and 2,293,839 after the first step (the calls at depth 23 are gone), 1,459,512
+  of them prune in every build, and the dual pivots are 19,638,995 from the first step on (19,853,650 before).
+  Tried and taken out again: the separation pass with the rows of small room first (22% more cycles: most rows
+  have small room) and with popcounts as bytes (6% more).
+
+== 2. The final build against the frozen one, and the depth to which the LP bound runs (--lp 1 D; run_plane4.sh
+==    now takes D = L - 4 = 20 for a plane IP: LPBACK)
+  benchmark   build    LP to   nodes        LP calls    cycles      against frozen
+  depth 13    frozen   23       4,588,476   2,387,547  1.025e+11   
+  depth 13    final    23       4,588,476   2,293,839  6.707e+10   34.6% less
+  depth 13    final    20       4,686,381   1,568,316  5.836e+10   43.1% less
+  depth 13    final    21       4,589,356   2,092,149  6.368e+10   37.9% less
+  depth 13    final    19       5,446,831     931,936  5.691e+10   44.5% less   (1 jobs over the budget: not comparable)
+  depth 11    frozen   23       9,119,067   6,336,077  2.713e+11   
+  depth 11    final    23       9,119,067   6,242,434  1.865e+11   31.3% less
+  depth 11    final    20       9,231,767   5,092,667  1.722e+11   36.5% less
+  depth 11    final    21       9,119,714   6,005,240  1.813e+11   33.2% less
+  depth 11    final    19      10,628,248   3,522,519  1.640e+11   39.6% less   (8 jobs over the budget: not comparable)
+  whole       frozen   23       1,035,430     678,938  3.938e+10   
+  whole       final    23       1,035,430     678,872  3.066e+10   22.1% less
+  whole       final    20       1,035,974     675,341  3.047e+10   22.6% less
+  ("depth 11" has 7 jobs over the budget in each of its comparable runs.)  The leaf lines are the same with every D
+  (part 3).  With a budget of 450,000 nodes a job, so that the same jobs end:
+  depth 13    final    20       4,686,381   1,568,316  5.834e+10   jobs over the budget 0
+  depth 13    final    19       5,782,168     938,093  5.751e+10   jobs over the budget 0
+  depth 13    final    18       8,421,498     437,801  6.919e+10   jobs over the budget 1
+  depth 11    final    20       9,957,031   5,402,705  1.829e+11   jobs over the budget 5
+  depth 11    final    19      11,395,453   3,724,185  1.752e+11   jobs over the budget 6
+  depth 11    final    18      16,934,793   2,116,880  1.932e+11   jobs over the budget 8
+  D = 19 has 23% more nodes for 1.4% fewer cycles on "depth 13"; D = 18 is slower.  D = 20 is taken.
+  The same options on the frozen build, "depth 13" (cycles; frozen 1.026e11): --sibk 0: 1.375e11, 2: 1.033e11,
+  8: 1.009e11; --lpadd 5: 1.014e11, 20: 1.017e11, 40: 1.022e11; WXI=1e-7: 1.014e11; INHTAU has no effect with WARMX.
+  None is changed.
+
+== 3. The gates of the final build (the queue q3 runs it: runs/raise4/q3/tools.sha256), 2026-12-23 00:50 to 01:15
+  == 1. one thread, the LP bound to depth 23 as in the frozen build: the leaf lines, and the nodes and leaves of every job  00:50:16
+  ok   class 658, the 60 benchmark jobs (lineenum9vrf): 78,165 leaf lines, 2879308 nodes; warm LPs 1752898: pruned 1477882, kept 275016, back to a c | warm LPs 1752124: pruned 1477882, kept 274242, back to a c
+  ok   class 683, 1,636 sub-jobs at depth 13 (lineenum9m4f): 592,101 leaf lines, 4588476 nodes; warm LPs 2387547: pruned 1459512, kept 928035, back to a c | warm LPs 2293839: pruned 1459512, kept 834327, back to a c
+  ok   class 683, 189 whole jobs from depth 3 (lineenum9m4f): 22428 leaf lines, 1035430 nodes
+  == 2. the LP bound to depth 20 (LPBACK=4): the leaf lines  00:52:54
+  ok   class 683, the sub-jobs: the leaf lines of the frozen build, the same leaves of every job; nodes 4588476 and 4686381
+  ok   class 683, the whole jobs: the leaf lines of the frozen build, the same leaves of every job; nodes 1035430 and 1035974
+  class 658, 60 jobs, 2 threads:
+  f2L20        jobs 60, nodes   2881070, leaves  78165 (the same as his: True), thread-seconds    32.1, user	0m22.836s
+  class 658, 60 jobs, 6 threads, work sharing:
+  f2L20d       jobs 60, nodes   2881192, leaves  78165 (the same as his: True), thread-seconds    35.1, user	0m23.144s
+  class 658, the 14 jobs with many leaves, 4 threads, work sharing:
+  f2B20      jobs 14 of 14, leaves 4515614 (recorded by the raise 4515614; jobs with another count 0; lines in the file 4515614, twice 0), nodes 127588174 (raise 228657826), thread-seconds 1270.4 (raise 4695.7), real	5m34.912s
+  leaf lines of the 14 jobs: 4515614, equal to the lines of the build of 2026-12-21 as sorted lists: True
+  == 3. the builds with cross-checks at every node, one thread  01:00:00
+  m4f_chk_post, LP to depth 23, class 683 sub-jobs: rc 0, leaves 592101; CHECKPOST: 49744470 blocks of post agree with the step by rows;CHECKLEAF: the fast recount accepted 592101 leaves, the check alone decided 0;
+  m4f_chk_post, LP to depth 20, class 683 sub-jobs: rc 0, leaves 592101; CHECKPOST: 52693892 blocks of post agree with the step by rows;CHECKLEAF: the fast recount accepted 592101 leaves, the check alone decided 0;
+  m4f_chk_need, LP to depth 20, class 683 sub-jobs: rc 0, leaves 592101; CHECKLEAF: the fast recount accepted 592101 leaves, the check alone decided 0;
+  vrf_chk_post, LP to depth 23, class 658 60 jobs: rc 0, leaves 78165; CHECKPOST: 31420103 blocks of post agree with the step by rows;CHECKLEAF: the fast recount accepted 78165 leaves, the check alone decided 0;
+  vrf_chk_need, LP to depth 20, class 658 60 jobs: rc 0, leaves 78165; CHECKLEAF: the fast recount accepted 78165 leaves, the check alone decided 0;
+  == 4. the pipeline test with the new tools and the new script (test_plane4.sh)  01:02:36
+  ok   whole_gpu1: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 78165
+  ok   whole_gpu1: the counts of the file pipeline
+  ok   whole_gpu0: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 78165
+  ok   whole_gpu0: the counts of the file pipeline
+       kill_search: search killed after 4 s: c658 L=24 search not finished (rc 137, 23 of 60 jobs done): 
+  ok   kill_search: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 2, leaves checked in all 85143
+       kill_leafcheck: leafcheck killed after 4 s: c658 L=24 leafcheck failed (rc 137)
+  ok   kill_leafcheck: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 47321
+       clean_stop: STOP after 3 s: c658 L=24 search stopped cleanly (18 of 60 jobs done): run this script again to resume
+  ok   clean_stop: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 2, leaves checked in all 78165
+  ok   late_c620: 0 jobs, 0 leaves checked: c620 L=21 RAISED to 22, and with it the class of its transposes (classes 620,624)
+  ok   late_c596: 20 jobs, 1 leaves checked: c596 L=22 RAISED to 23, and with it the class of its transposes (classes 596,603)
+  all tests passed
+  == 5. lineenum9m4f against lineenum9vrf and against his lineenum9m4 (bench/m4f_tests.sh)  01:04:01
+  == 1. class 658, L = 24, the 60 benchmark jobs (no label cap of 4), 1 thread
+  lineenum9vrf: nodes 2879308, warm LPs 1752124: pruned 1477882, kept 274242, back to a cold solve 0; dual pivots 23622132 (13, leaves 78165
+  lineenum9m4f: nodes 2879308, warm LPs 1752124: pruned 1477882, kept 274242, back to a cold solve 0; dual pivots 23622132 (13, leaves 78165
+  ok   the same leaves, the same nodes and leaves of every job, the same nodes by depth and LP counts
+  == 2. plane 683, L = 24: the sub-problems of bench/m4f_sub.txt, his lineenum9m4 against lineenum9m4f (3 threads)
+  class 683 (dim 3, lb 24) at L=24: 63 cosets, 2824 rows, |Stab|=1; label caps min 2 max 4
+  ok   k_0: leaves 18487 (his 18487), with a label four times 116; nodes: his 659738, lineenum9m4f 370981
+  ok   k_1: leaves 12454 (his 12454), with a label four times 137; nodes: his 467777, lineenum9m4f 263796
+  ok   k_2: leaves 2673 (his 2673), with a label four times 32; nodes: his 182868, lineenum9m4f 87734
+  ok   k_3: leaves 11237 (his 11237), with a label four times 65; nodes: his 437153, lineenum9m4f 236507
+  ok   k_4: leaves 10590 (his 10590), with a label four times 95; nodes: his 476422, lineenum9m4f 258814
+  ok   k_5: leaves 10897 (his 10897), with a label four times 69; nodes: his 529593, lineenum9m4f 269469
+  ok   k_6: leaves 9634 (his 9634), with a label four times 137; nodes: his 496680, lineenum9m4f 262784
+  ok   k_7: leaves 14664 (his 14664), with a label four times 137; nodes: his 601275, lineenum9m4f 334816
+  ok   k_8: leaves 108290 (his 108290), with a label four times 64; nodes: his 2495447, lineenum9m4f 1575335
+  ok   k_9: leaves 19110 (his 19110), with a label four times 171; nodes: his 747340, lineenum9m4f 400999
+  ok   k_10: leaves 10692 (his 10692), with a label four times 137; nodes: his 466682, lineenum9m4f 258163
+  ok   k_11: leaves 87065 (his 87065), with a label four times 99; nodes: his 2323826, lineenum9m4f 1446692
+  all 12: 315793 leaves, 1259 with a label four times
+  == 3. on k_8 and k_11: the build with -DCHECKNEED, and the work sharing on 6 threads
+  ok   k_8 with -DCHECKNEED: no mismatch, the same leaves
+  ok   k_8 with --donate 12 on 6 threads: the same leaves
+  ok   k_11 with -DCHECKNEED: no mismatch, the same leaves
+  ok   k_11 with --donate 12 on 6 threads: the same leaves
+  all tests passed
+  == 6. hard stops and a clean stop of the search (bench/kill_test.sh, bench/drain_test.sh)  01:11:31
+  kept 34980 leaves of 18 finished jobs, dropped 2134 of unfinished jobs, bad lines 0, jobs with another count 0
+     finished jobs 18, their leaves by the state file 34980, lines kept 34980, equal: True; counts equal to the complete run: True
+  60 jobs, 2 threads: killed after 9 s: state lines 38, leaf lines 59890, last byte \n
+  kept 54976 leaves of 38 finished jobs, dropped 4914 of unfinished jobs, bad lines 0, jobs with another count 0
+     finished jobs 38, their leaves by the state file 54976, lines kept 54976, equal: True; counts equal to the complete run: True
+  60 jobs, 6 threads: killed after 3 s: state lines 34, leaf lines 50398, last byte \n
+  kept 49700 leaves of 34 finished jobs, dropped 698 of unfinished jobs, bad lines 0, jobs with another count 0
+     finished jobs 34, their leaves by the state file 49700, lines kept 49700, equal: True; counts equal to the complete run: True
+  14 leaf-rich jobs, 4 threads: killed after 150 s: state lines 5, leaf lines 2433033, last byte \n
+  kept 1951901 leaves of 5 finished jobs, dropped 481132 of unfinished jobs, bad lines 0, jobs with another count 0
+     finished jobs 5, their leaves by the state file 1951901, lines kept 1951901, equal: True; counts equal to the complete run: True
+  == done
+  first run: exit 4, DRAINED: stopped cleanly (bench/drain.stop) with 43 jobs not started (resume with the same --state and --out), jobs recorded       17, leaves so far    34582
+  second run: exit 0, resumed 17 done DONE frontier run leaves 43583 heavy 0 
+  leaves 78165 (his 78165), distinct 78165, equal to his: True; jobs recorded 60, distinct 60
+  == gate 4 ends  01:14:36; failures in the parts 1 and 2 above: 0
+
+== 4. The build of four words (lineenum9vrf4, for the point searches; of the changes it has the last open slot, the
+==    ratio test and the buffers), point 707, one thread, SEPSTOP=20 --lpadd 20 as run_plane4.sh sets them:
+==    33 jobs at L = 26 with 17 planes one higher, 56 jobs at L = 25 with Tomar's table (runs/gate/sepscan_tests.txt)
+  g4ref26 [26] nodes 36342 leaves 116 user 27.08s ins 326.77e9 cyc 90.74e9 | warm LPs 29242: pruned 26627, kept 2615, back to a cold solve 0; dual pivots 4081083 (139.6 a call); free children whose dictionary was not feasible 0
+  g4fin26 [26] nodes 36342 leaves 116 user 26.36s ins 329.51e9 cyc 88.45e9 | warm LPs 29242: pruned 26627, kept 2615, back to a cold solve 0; dual pivots 4081083 (139.6 a call); free children whose dictionary was not feasible 0
+  ok   point 707, the jobs of L = 26: the same leaf lines (116), the same nodes and leaves of every job
+  g4ref25 [25] nodes 39102 leaves 0 user 95.15s ins 930.04e9 cyc 319.52e9 | warm LPs 34721: pruned 32337, kept 2377, back to a cold solve 7; dual pivots 11356588 (327.1 a call); free children whose dictionary was not feasible 
+  g4fin25 [25] nodes 39102 leaves 0 user 91.71s ins 942.26e9 cyc 307.38e9 | warm LPs 34721: pruned 32337, kept 2377, back to a cold solve 7; dual pivots 11356588 (327.1 a call); free children whose dictionary was not feasible 
+  ok   point 707, the jobs of L = 25: the same leaf lines (0), the same nodes and leaves of every job
+
+== 5. Tries on the point search (the 33 jobs of point 707 at L = 26 above; the build of four words; cycles): nothing taken
+  the LP bound to depth L - LPBACK (the trees of these jobs end at about depth 15, so the last levels have no LP anyway):
+    LPBACK 1: nodes 36,342, leaves 116, warm LPs 29,242, cycles 87.53e9
+    LPBACK 2: nodes 36,342, leaves 116, warm LPs 29,242, cycles 87.89e9
+    LPBACK 3: nodes 36,342, leaves 116, warm LPs 29,242, cycles 88.47e9
+    LPBACK 4: nodes 36,359, leaves 116, warm LPs 29,239, cycles 88.31e9
+    LPBACK 5: nodes 36,476, leaves 116, warm LPs 29,224, cycles 87.93e9
+  the block of the early stop of the separation pass (SEPBLK rows, then a stop when 20 rows are violated; default 4096):
+    SEPBLK 4096: nodes 36,342, leaves 116, warm LPs 29,242, cycles 87.37e9
+    SEPBLK 1024: nodes 36,240, leaves 116, warm LPs 29,115, cycles 86.63e9
+    SEPBLK 512: nodes 36,712, leaves 116, warm LPs 29,561, cycles 86.22e9
+    SEPBLK 256: nodes 36,717, leaves 116, warm LPs 29,377, cycles 86.34e9
+  a scan of the separation pass there: 9,052 rows with a popcount above their room, 7,945 of them end at the bound in
+  halves, 1,037 exact sums, 324 violated rows (20 are added a round).  The bound in halves for a whole block by
+  popcounts (as the pass for the room) made the search 4% slower (9.16e10 cycles): not kept.
+
+== 6. After the installation (01:17) and the start of the queue q3 (01:37)
+  the tools folder of q3 on four small raises (run_plane4.sh with the new search and LPBACK): class 640 at L = 22 and
+  class 620 at L = 21 (no job; raised with their transposes), class 596 at L = 22 (20 jobs, 557 nodes, 1 leaf, raised),
+  class 633 at L = 23: raised to 24 with class 642, 977 jobs, 85,121 leaves, 32,546 of them refuted at the root, as in
+  the survey of the low planes (runs/est/low_planes_2026-12-22.txt), 4,058,399 nodes for 3.977e6 there (LP to depth 19)
+  six whole jobs of class 683 of 5 to 40 million nodes (every ninth by size), the installed lineenum9m4f, 3 threads,
+  work sharing, the LP bound to depth 20, against the record of the raise (runs/raise4/c683_L24/state.txt, old tools):
+    jobs 6 of 6; leaves 3319325 (the raise: 3319325); jobs with another leaf count: 0; nodes 89089461 (the raise, LP
+    to depth 23: 87639880); thread-seconds 621 (the raise: 875, on 12 threads)
+  bench/sub683.sh with the build of commit a052dc0 (LP to depth 23): 4,588,906 nodes, 1.019e11 cycles; with the
+  installed build (LP to depth 20): 4,686,790 nodes, 5.829e10 cycles, the same leaves of every job

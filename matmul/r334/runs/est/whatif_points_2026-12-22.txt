@@ -104,3 +104,62 @@ with all34 one higher and the low planes at the bounds proved by 06:30 (628 = 62
   difference of the totals (9.2e7 against 3.9e8) is inside the error of the estimator (0 against 2 heavy jobs at level 3).
 with only the proved bounds (the low planes as above, 658 = 672 = 25): 7,546 jobs at depth 3; of the first 33 that the
   estimator ran, 23 were over the budget of 50,000 nodes: far larger than with the 34 planes, the run was stopped.
+
+== Evening (21:15 to 23:27): is the raise of class 619 needed, and are the twelve small raises?  (README, the section on
+== the queue of plane raises.)  The same estimator and options (budget 50,000 nodes a job, 1,000 jobs a level, seed 1,
+== --inherit 1 --lpadd 20 SEPSTOP=20, lp/lineenum9vrf4), on 3 threads beside the queue.  "The 18 planes": the classes of
+== plane 658 and of the first 13 raises of the queue with their transposes (658 672 677 683 679 659 682 680 673 660 668
+== 619 657 687 686 678 685 684), taken at 25.  A check before the runs: ip334 with this list gives the IP files of the
+== morning's runs with the 18 planes, byte for byte, for both points.
+
+Summary (nodes in the part covered; jobs at depth 3 and jobs over the budget there, both exact):
+  point 707   all 34 planes       1,040 jobs, 28 over   3.9e8 nodes   (morning)
+  point 707   the 18 planes       2,213 jobs, 65 over   4.5e8 nodes   (morning)
+  point 707   the 18 without 619  2,705 jobs, 86 over   2.3e10 nodes
+  point 708   all 34 planes         842 jobs, 16 over   1.9e8 nodes   (morning)
+  point 708   the 18 planes       1,348 jobs, 29 over   3.5e8 nodes
+  point 708   the 18 without 619  1,593 jobs, 41 over   5.0e8 nodes
+Reading.  Class 619: without it point 707 comes out 50 times as large.  The first two levels, which are exact or well
+sampled, are 1.4 to 1.5 times as large; the rest of the factor rests on the 14 jobs over the budget among 1,000 at
+level 2 (2 in the run with class 619) and on 2 and 1 such jobs at the levels 3 and 4, so the true factor may be 5 or
+50.  The raise of class 619 costs 6 to 28 hours (runs/est/est_strat_planes_2026-12-22.txt); a point search 5 times as
+large costs more than that, so class 619 stays in the queue.  The twelve small raises (the classes after 685 in the
+queue): with the 18 planes alone the exact first level has 2.3 times (point 707) and 1.8 times (point 708) the jobs
+over the budget, and the estimates are 1.2 and 1.8 times as large; the point searches are sized at 10 to 30 hours of
+the machine and the twelve raises at 10 to 13, so leaving them out saves nothing that the estimates can show.  The queue
+stays as it is.
+
+point 707 at L = 26 with the 18 planes without class 619 one higher (22:00 to 22:45):
+  level 0 (depth 3): 2705 jobs, 2705 run (weight 1 each): 2619 finished with 1379861 nodes, 1741 leaves, 1699 s (largest [48321, 46850, 46584]), 86 heavy
+     estimate so far: 1.38e+06 nodes, 1741 leaves; not covered: 86 heavy jobs of this level, at least 4.3e+06 nodes
+  level 1 (depth 5): 102665 jobs, 1000 run (weight 102.7 each): 990 finished with 261472 nodes, 295 leaves, 278 s (largest [33167, 20576, 20255]), 10 heavy
+     estimate so far: 2.822e+07 nodes, 3.203e+04 leaves; not covered: 1027 heavy jobs of this level, at least 5.133e+07 nodes
+  level 2 (depth 7): 9991 jobs, 1000 run (weight 1026 each): 986 finished with 357517 nodes, 242 leaves, 267 s (largest [48183, 26990, 22667]), 14 heavy
+     estimate so far: 3.949e+08 nodes, 2.803e+05 leaves; not covered: 1.436e+04 heavy jobs of this level, at least 7.18e+08 nodes
+  level 3 (depth 9): 22041 jobs, 1000 run (weight 2.261e+04 each): 998 finished with 151851 nodes, 573 leaves, 103 s (largest [23534, 22640, 6792]), 2 heavy
+     estimate so far: 3.828e+09 nodes, 1.323e+07 leaves; not covered: 4.522e+04 heavy jobs of this level, at least 2.261e+09 nodes
+  level 4 (depth 11): 4076 jobs, 1000 run (weight 9.215e+04 each): 999 finished with 88707 nodes, 10 leaves, 56 s (largest [28823, 10225, 9548]), 1 heavy
+     estimate so far: 1.2e+10 nodes, 1.416e+07 leaves; not covered: 9.215e+04 heavy jobs of this level, at least 4.608e+09 nodes
+  level 5 (depth 13): 2565 jobs, 1000 run (weight 2.364e+05 each): 1000 finished with 45616 nodes, 27 leaves, 24 s (largest [27100, 3215, 3120]), 0 heavy
+     estimate so far: 2.278e+10 nodes, 2.054e+07 leaves; not covered: 0 heavy jobs of this level, at least 0 nodes
+  ESTIMATE: 2.278e+10 nodes, 2.054e+07 leaves in the part covered
+point 708 at L = 26 with the 18 planes without class 619 one higher (22:45 to 23:07):
+  level 0 (depth 3): 1593 jobs, 1593 run (weight 1 each): 1552 finished with 581193 nodes, 3 leaves, 810 s (largest [48968, 44805, 44187]), 41 heavy
+     estimate so far: 5.812e+05 nodes, 3 leaves; not covered: 41 heavy jobs of this level, at least 2.05e+06 nodes
+  level 1 (depth 5): 77936 jobs, 1000 run (weight 77.94 each): 993 finished with 295341 nodes, 0 leaves, 320 s (largest [47036, 28480, 27678]), 7 heavy
+     estimate so far: 2.36e+07 nodes, 3 leaves; not covered: 545.6 heavy jobs of this level, at least 2.728e+07 nodes
+  level 2 (depth 7): 17909 jobs, 1000 run (weight 1396 each): 998 finished with 166534 nodes, 0 leaves, 162 s (largest [43826, 21883, 17379]), 2 heavy
+     estimate so far: 2.56e+08 nodes, 3 leaves; not covered: 2792 heavy jobs of this level, at least 1.396e+08 nodes
+  level 3 (depth 9): 4901 jobs, 1000 run (weight 6841 each): 1000 finished with 35565 nodes, 0 leaves, 44 s (largest [5572, 5452, 4894]), 0 heavy
+     estimate so far: 4.993e+08 nodes, 3 leaves; not covered: 0 heavy jobs of this level, at least 0 nodes
+  ESTIMATE: 4.993e+08 nodes, 3 leaves in the part covered
+point 708 at L = 26 with the 18 planes one higher (23:07 to 23:27):
+  level 0 (depth 3): 1348 jobs, 1348 run (weight 1 each): 1319 finished with 475348 nodes, 3 leaves, 562 s (largest [49715, 48245, 44341]), 29 heavy
+     estimate so far: 4.753e+05 nodes, 3 leaves; not covered: 29 heavy jobs of this level, at least 1.45e+06 nodes
+  level 1 (depth 5): 49169 jobs, 1000 run (weight 49.17 each): 984 finished with 413215 nodes, 1 leaves, 451 s (largest [40148, 38171, 37912]), 16 heavy
+     estimate so far: 2.079e+07 nodes, 52.17 leaves; not covered: 786.7 heavy jobs of this level, at least 3.934e+07 nodes
+  level 2 (depth 7): 24045 jobs, 1000 run (weight 1182 each): 999 finished with 226677 nodes, 13 leaves, 216 s (largest [25147, 19646, 18989]), 1 heavy
+     estimate so far: 2.888e+08 nodes, 1.542e+04 leaves; not covered: 1182 heavy jobs of this level, at least 5.911e+07 nodes
+  level 3 (depth 9): 822 jobs, 822 run (weight 1182 each): 822 finished with 55898 nodes, 0 leaves, 54 s (largest [8550, 8062, 5873]), 0 heavy
+     estimate so far: 3.549e+08 nodes, 1.542e+04 leaves; not covered: 0 heavy jobs of this level, at least 0 nodes
+  ESTIMATE: 3.549e+08 nodes, 1.542e+04 leaves in the part covered

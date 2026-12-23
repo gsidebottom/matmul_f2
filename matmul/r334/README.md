@@ -54,8 +54,9 @@ or another argument.
   and the survey of the planes with low bounds; `raise_queue.sh`: class raises one after another.
 - `exp/raise_record.sh`, `runs/gate/plane_raises_q1.txt`: the record of the finished raises of a queue;
   `runs/gate/late_checker_tests.txt`: the correction of `run_plane4.sh` of 2026-12-22 and its tests;
-  `runs/ub/ub_c621_r22.txt`: a decomposition of T mod S with 22 terms for class 621 (see "The plane raises in a
-  queue" below).
+  `runs/ub/ub_c621_r22.txt`: a decomposition of T mod S with 22 terms for class 621;
+  `runs/est/est_strat_planes_2026-12-22.txt`: sampled size estimates of class 619 and of the two finished raises
+  (see "The plane raises in a queue" below).
 - Not in the repository (they can be made again): the IP files (30 MB each for the points), the leaves (9.2 million
   of class 658 alone in the pilot, more than 1.8 billion in its full raise) and the binaries.
 
@@ -915,6 +916,11 @@ check that `state.txt` has every job once.
 | class | group | jobs | nodes | leaves | refuted at the root | refuted by the completion search | hours | CPU-hours | GPU-hours | result |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 677 | 1 -> 2 | 6,358 | 37,243,696,582 | 2,181,875,885 | 1,270,222,372 | 911,653,513 | 7.36 | 99.1 | 4.0 | raised to 25 |
+| 683 | 1 -> 2 | 4,987 | 27,694,399,447 | 2,103,419,734 | 1,313,375,483 | 790,044,251 | 6.15 | 79.4 | 3.7 | raised to 25 |
+| 679 | 1 -> 2 | 4,823 | 13,817,089,070 | 1,009,044,933 | 680,059,353 | 328,985,580 | 3.61 | 41.3 | 1.8 | raised to 25: one leaf over the time limit, decided apart (the section after this one) |
+| 659 | 1 -> 2 | 4,364 | 5,549,515,174 | 332,847,553 | 269,908,165 | 62,939,388 | 1.26 | 14.5 | 0.5 | raised to 25 (queue q2, the same tools) |
+| 682 | 2 -> 4 | 3,567 | 37,424,172,199 | 2,300,065,290 | 1,136,487,747 | 1,163,577,543 | 6.34 | 78.3 | 4.4 | raised to 25 (queue q3, the faster search of the night section) |
+| 680 | 2 -> 4 | 3,260 | 15,599,000,440 | 1,219,299,292 | 772,847,559 | 446,451,733 | 2.66 | 31.3 | 1.9 | raised to 25 (queue q3) |
 
 - *Class 677 is raised to 25.* No leaf has a completion, and none ran over the time limit of 3,600 s. The class is
   equal to its transpose, so the search ran under the group of order 2 (6,358 jobs for 11,979). `leafcheck` used
@@ -923,9 +929,43 @@ check that `state.txt` has every job once.
 - *The cost is that of plane 658 for a plane 1.66 times its size.* The indicator of `runs/est/plane_sizes.txt` is
   1.66 for class 677. Plane 658 had 3.68e10 nodes and 2,068,983,806 leaves without the transposition; class 677 has
   3.72e10 nodes with it. Two of the 6,358 jobs hold 41% of the nodes and 49% of the leaves.
-- *The rest of the queue.* The indicators of the other 24 raises add up to 8.2 (class 677: 1.66). At the cost of class
-  677 for a class equal to its transpose (18 of the 25) and 1.64 times that for the 7 others, the 24 raises take about
-  42 hours more. This is rough: the indicator counts nodes at depth 5, and the jobs differ by orders of magnitude.
+- *Class 683 is raised to 25* (14:35 to 20:44). No leaf has a completion, and none ran over the time limit. The class
+  is equal to its transpose (4,987 jobs for 8,196), and its largest label cap is 4, so the search is
+  `lp/lineenum9m4f`. `leafcheck` used 16.2 of the 79.4 CPU-hours; the GPU tested 16,418,303,668 nodes below the roots
+  (16,094,543,146 dead, 1,182,532 not decided) in 3.74 hours. 4,980 of the jobs were done after 1.85 hours; the other
+  seven took 4.3 hours more, shared among the 12 threads. Six jobs hold 79% of the nodes and 85% of the leaves.
+- *The indicator is off by a factor of 1.5 between the two raises.* The first estimate, from class 677 alone, was
+  about 42 hours for the other 24 raises, and 3.6 hours for class 683 (indicator 0.81); class 683 took 6.15. For a
+  unit of the indicator, class 677 has 2.24e10 nodes and class 683 has 3.42e10.
+- *The rest of the queue.* The indicators of the other 23 raises add up to 7.4: 5.5 for the 16 classes equal to
+  their transposes and 1.9 for the 7 others. With 2.24e10 to 3.42e10 nodes for a unit for the 16, the 3.68e10 nodes
+  of plane 658 (measured without the transposition) for the 7, and 1.33e6 nodes a second, the 23 raises take 40 to
+  54 hours more. This is rough: the indicator counts nodes at depth 5, and the jobs differ by orders of magnitude.
+- *Where the time of a raise goes* (the counters at the end of `search.log`). The search takes 81.8 of the 99.1
+  CPU-hours of class 677 and 63.2 of the 79.4 of class 683; `leafcheck` takes the rest. For one leaf that is 135 and
+  108 microseconds of search, 28 of `leafcheck` and 6.5 of the GPU. The search counts 17.1 and 13.2 nodes for a leaf
+  and solves 10.4 and 8.0 warm LPs for a leaf, with 9.7 dual pivots a call. 76% and 73% of the LPs prune their
+  child; 8.3e9 and 6.1e9 children are kept without an LP. By depth (d placed terms, 24 - d open slots): the tree is
+  widest at depth 19 (class 677, 5.9e9 nodes) and 20 (class 683, 4.7e9) and has 2.0e9 to 2.2e9 nodes at each depth
+  from 22 on. 76% and 85% of the LPs are at depth 17 and deeper, and 44% and 58% at depth 19 and deeper. The LPs at
+  depth 23 (2.0e8 and 2.8e8) prune nothing, and those at depth 22 (4.1e8 and 5.8e8) prune 20% and 23%. The GPU is
+  busy for 54% and 61% of the time of a raise. While only the last five to seven jobs of class 683 ran, shared
+  among the 12 threads, the leaves came as fast as on average (about 100,000 a second).
+- *A second indicator does not agree with the first.* `runs/est/plane_sizes.txt` also has the complete searches at
+  L = 23. Relative to plane 658 their leaf counts are 31 for class 619, 5.3 for class 654, 5.2 for class 613, 3.4
+  for class 667 and 2.1 for class 673, where the depth-5 indicators of these classes are 0.48, 0.25, 0.24, 0.17 and
+  0.59. On the three raises that are measured the two indicators agree within a factor of 2: the leaves at L = 24
+  for one leaf at L = 23 are 1.18e7 for plane 658, 7.1e6 for class 677 and 1.22e7 for class 683 (the last two with
+  the transposition). If the raise of class 619 follows its leaf count at L = 23, it has 4e10 to 7e10 leaves and
+  takes 100 to 200 hours alone; if it follows the depth-5 indicator, it takes 2 to 4 hours.
+- *Sampled estimates decide it: class 619 is of the size of the classes 683 and 677*
+  (`runs/est/est_strat_planes_2026-12-22.txt`; `exp/est_strat.py` with the options that gave 1.35e10 nodes for the
+  3.68e10 of plane 658, on 3 threads beside the queue, 10 to 21 minutes a class). Class 619: 5.0e10 nodes and 3.3e9
+  leaves. The same estimate gives 4.7e10 nodes for class 683, whose raise has 2.77e10, and 2.4e10 for class 677,
+  whose raise has 3.72e10. So on the three raises that are known the estimator is within a factor of 3 either way
+  (true count over estimate: 0.59, 1.56 and 2.73), and class 619 has 2.9e10 to 1.4e11 nodes: 6 to 28 hours. The leaf
+  count at L = 23 is no guide to the size at L = 24, and the depth-5 indicator is too low for this class by 2 to 12
+  times.
 
 **The low planes, as the survey ended** (`runs/est/low_planes_2026-12-22.txt`). 31 of the 38 classes (up to
 transposition) with bounds below 24 had a try, with short time limits: part 1 on 6 threads with the GPU, part 2 on 2
@@ -968,8 +1008,227 @@ line: class 620 at L = 21 and class 596 at L = 22.
   this as its case 5, and its cases 1 to 4 pass with the corrected script. The queue runs with its frozen copy of the
   script of the commit before; a queue that is stopped and started again under a new name copies the corrected one.
 
-**Where the route stands.** Done: the planes 658 and 672, and 677. Running: the other 24 raises of the queue, for 31
-planes. Then the two point searches at L = 26, with the bounds that are proved by then.
+**Where the route stands.** Done: the planes 658 and 672, 677 and 683. Running: the other 23 raises of the queue,
+for 30 planes. Then the two point searches at L = 26, with the bounds that are proved by then.
+
+## The night of 2026-12-22: class 679 and a leaf over the time limit, a plane search with a third less CPU time, new tools for the queue (2026-12-22 and 23)
+
+Greg (2026-12-22, 23:15): "I'll be back in the morning. Do anything you can to speed up the run overnight."
+
+**Class 679 is raised to 25, with one leaf decided apart.** The raise ran from 20:44 to 00:21 (3.61 hours, 41.3
+CPU-hours, 1.8 GPU-hours): 4,823 jobs, 13,817,089,070 nodes, 1,009,044,933 leaves. Of the leaves, 680,059,353 were
+refuted at the root and 328,985,579 by the completion search, and none has a completion. One leaf ran over the limit
+of 3,600 s of leaf time, so the result line of the raise says OPEN, not RAISED. It is the first such leaf in 7.3
+billion.
+
+- *The leaf.* Its first factors are `1 2 2 3 3 4 5 7 18 18 20 21 23 32 39 48 53 54 128 133 134 144 151 162`. The root
+  of its completion search has 2,730 children. Of these, 91 have about 1.6 million children each, and almost all of
+  those are dead at once. So the tree is wide and flat: 2.0e8 nodes at depth 2, nothing to expand below.
+- *The program.* `exp/oneleaf.rs` runs the completion search of `csolve --pairsym` on one leaf with many threads. A
+  piece is the search below one node. A piece that passes a budget of nodes is given up; its node is expanded and its
+  children become pieces. A record of the finished subtrees lets a run stop and go on. The node count of a leaf is
+  that of `csolve`. For this, `ccore.rs` takes paths of any length (three lines).
+- *Its tests.* On the 22,499 hard sample leaves of class 658, every verdict and every node count equals the record of
+  `csolve --pairsym` (478,624 nodes), with budgets of 1, 3, 50 and 200,000 nodes a piece. It finds the completions
+  of 12 leaves that have one. A run from half of its record, with the last line cut off, gives the same count.
+- *The verdict.* The leaf has no completion: 295,821,272 nodes, 24.6 minutes on 4 threads beside the queue.
+  The leaf checker of the queue (its frozen binary), on the CPU alone with a long limit, gives the same verdict
+  with the same node count in 84 minutes on one thread.
+- The record is `runs/gate/open_leaf_c679.txt`. The queue is not held up by such a leaf: the raise ends as OPEN and
+  the next one starts.
+
+**The estimates of the evening: class 619 and the twelve small raises stay in the queue.** The sampled estimates
+(`runs/est/whatif_points_2026-12-22.txt`, the evening part) are for the point searches at L = 26.
+
+| planes taken at 25 | point 707 | point 708 |
+|---|---|---|
+| all 34 | 3.9e8 nodes | 1.9e8 nodes |
+| the 18 of the first 14 raises | 4.5e8 | 3.5e8 |
+| those 18 without class 619 | 2.3e10 | 5.0e8 |
+
+- Without class 619, point 707 comes out 50 times as large. The exact part of the estimate is 1.4 to 1.5 times as
+  large; the rest rests on a few sampled jobs, so the true factor may be 5 or 50. The raise of class 619 costs 6 to
+  28 hours (the section before), and a point search 5 times as large costs more.
+- With only the 18 planes, the exact first level has 2.3 times (point 707) and 1.8 times (point 708) the jobs over
+  the budget. The twelve small raises cost 10 to 13 hours, and the estimates show no gain from leaving them out.
+
+**The plane search takes 31 to 43% less CPU time on the deep part of a raise** (`lp/lineenum9vrf.cc`,
+`lp/packlp_warm.h`, `run_plane4.sh`; record `runs/gate/search_speed_2026-12-23.txt`). By the sampled estimate of
+class 683, 94% of the nodes of a raise are below nodes at the depths 9 to 13. The benchmark is those sub-jobs: 1,636
+at depth 13 (4,588,476 nodes, 592,101 leaves) and 2,000 at depth 11. The measure is the CPU cycles of one thread.
+
+- *The profile is flat.* After the work of 2026-12-21 no routine has more than a quarter of the time. The gains came
+  from loops with a branch that the processor cannot predict, and from work that was done twice.
+- *The changes.* Each keeps the nodes and the leaves of every job.
+  1. The check of every leaf, a recount of all rows, runs from the row masks. Tomar's check still decides every leaf
+     that the fast recount does not accept (none so far).
+  2. At the last open slot every allowed label that keeps the sequence canonical is a leaf. The node needs no
+     lookahead and no LP, and a leaf needs no update of the row counts.
+  3. The need of a row comes from its need at the parent, in both lookahead routines, and one pass computes the needs
+     and keeps the active rows.
+  4. The slack bytes are written 16 rows at a time when no row of the block binds.
+  5. The second lookahead routine (`post`) takes whole blocks of 16 rows: 9% of the cycles.
+  6. The row counts are bytes, and a label's rows are a 0/1 vector: an update is 173 vector steps for 2,761 rows.
+  7. The ratio test of the dual simplex has no branch on the data, with the same arithmetic and the same choice: 5%.
+- *The LP bound stops four levels above the leaves* (`LPBACK`, default 4 for a plane IP). With one to three open
+  slots the lookahead ends most dead nodes, and an LP there costs more than it saves. The nodes grow by 1 to 2%.
+
+| benchmark | build | LP to depth | nodes | CPU cycles | against the build of the queue q1 |
+|---|---|---|---|---|---|
+| depth 13 | q1 | 23 | 4,588,476 | 1.025e11 | |
+| depth 13 | new | 23 | 4,588,476 | 6.71e10 | 34.6% less |
+| depth 13 | new | 20 | 4,686,381 | 5.84e10 | 43.1% less |
+| depth 11 | q1 | 23 | 9,119,067 | 2.713e11 | |
+| depth 11 | new | 23 | 9,119,067 | 1.865e11 | 31.3% less |
+| depth 11 | new | 20 | 9,231,767 | 1.722e11 | 36.5% less |
+| 189 small jobs from depth 3 | new | 20 | 1,035,974 | 3.05e10 | 22.6% less (q1: 3.94e10) |
+
+- *Two tries were slower and are taken out:* the separation pass with the rows of small room first (most rows have
+  small room), and the same pass with popcounts as bytes.
+- *The gates* (part 3 of the record). On one thread, with the LP bound to depth 23, the new build has the leaf lines
+  and the nodes and leaves of every job of the build of q1, on three sets of jobs of the classes 658 and 683. With
+  the LP bound to depth 20 the leaf lines are the same, also on 6 threads with work sharing and on the 14 jobs with
+  4.5 million leaves. Builds with cross-checks compared the new steps with the old ones at every node: 134 million
+  blocks of `post`, every need, every leaf. `test_plane4.sh` passes with the new tools (kills, a clean stop, a late
+  checker). `lineenum9m4f` has the leaves of Tomar's `lineenum9m4` on the 12 sub-problems. After hard stops every
+  recorded job has all its leaves. The four-word build for the point searches has the nodes and leaves of every job
+  on the point benchmark (only the changes 2 and 7 apply to it).
+- *What a raise should gain.* The leaf checks are as before (28 µs of CPU and 6.4 µs of GPU a leaf), so a raise
+  should take about 30% less time. Class 682 will be the first measure. The GPU may then be the limit in the phases
+  with most leaves.
+- *What class 682 gained (measured, 2026-12-23 07:58).* The search used 5.60 µs of CPU a node, where the four raises
+  with the tools of q1 used 7.91 to 8.37 (31% less than their mean). The wall time is 610 s for 1e9 nodes, where
+  theirs is 711 to 942 (class 677, the raise most like it in size and in nodes a leaf: 711, so 14% less; their mean:
+  818, so 25% less). The gain in wall time is smaller than the gain in CPU time because the GPU is now the limit in
+  the jobs with most leaves: it was busy 70% of the elapsed time of class 682 (41% to 61% of the four raises before),
+  and half of the leaves of this class go on to the completion search (19% to 42% before). In the last job, alone
+  for 1.22 hours, the search ran on about 6 of its 12 threads: a sample at 07:07 has a third of the time of its
+  threads in the wait for the lock of the leaf output, whose holder waits for the pipe, and the GPU at 93%. So the
+  next gain must come from the leaf checks.
+
+  | class | tools | search CPU a node | wall time for 1e9 nodes | nodes a leaf | leaves that go on | GPU busy | leafcheck CPU a leaf | GPU a leaf |
+  |---|---|---|---|---|---|---|---|---|
+  | 677 | q1 | 7.91 µs | 711 s | 17.1 | 41.8% | 54% | 28.5 µs | 6.58 µs |
+  | 683 | q1 | 8.22 µs | 800 s | 13.2 | 37.6% | 61% | 27.7 µs | 6.40 µs |
+  | 679 | q1 | 8.37 µs | 942 s | 13.7 | 32.6% | 49% | 32.9 µs | 6.37 µs |
+  | 659 | q1 | 7.99 µs | 819 s | 16.7 | 18.9% | 41% | 24.1 µs | 5.54 µs |
+  | 682 | new | 5.60 µs | 610 s | 16.3 | 50.6% | 70% | 31.5 µs | 6.91 µs |
+  | 680 | new | 5.26 µs | 614 s | 12.8 | 36.6% | 72% | 25.1 µs | 5.62 µs |
+
+**The queue.** `switch_queue.sh` starts a new queue when the running one ends at a stop mark.
+- q1 ended after class 679 (00:21). q2 started 5 s later with the same tools.
+- **Class 659 is raised to 25** in q2 (00:21 to 01:37, 1.26 hours, 14.5 CPU-hours; `runs/gate/plane_raises_q2.txt`):
+  4,364 jobs, 5,549,515,174 nodes, 332,847,553 leaves, none with a completion and none over the time limit. The size
+  indicator gave 0.66 of the nodes of plane 658 for it; it has 0.15.
+- q3 has the new search and the new `run_plane4.sh` (`runs/raise4/q3/tools.sha256`). It started 5 s after the end of
+  class 659 (01:37), with the other 21 classes in the same order: 682 680 673 668 619 657 687 678 685 681 654 613 669
+  665 667 662 655 661 664 671 610.
+- **Class 682 is raised to 25** in q3 (01:37 to 07:58, 6.34 hours, 78.3 CPU-hours, 4.4 GPU-hours;
+  `runs/gate/plane_raises_q3.txt`): 3,567 jobs under the group of order 4, 37,424,172,199 nodes, 2,300,065,290
+  leaves, 1,136,487,747 refuted at the root and the other 1,163,577,543 by the completion search, none with a
+  completion and none over the time limit. The job with the first labels 1, 2, 3 is the largest of every raise so
+  far; here it has 11,849,257,915 nodes (32%) and 938,930,744 leaves (41%).
+- **Class 680 is raised to 25** in q3 (07:58 to 10:37, 2.66 hours, 31.3 CPU-hours, 1.9 GPU-hours): 3,260 jobs
+  under the group of order 4, 15,599,000,440 nodes, 1,219,299,292 leaves, 772,847,559 refuted at the root and the
+  other 446,451,733 by the completion search, none with a completion and none over the time limit. The size
+  indicator below gave 1.88e10 nodes and 3.2 hours for it.
+
+**A better size indicator.** The nodes of the complete search at L = 23 (`runs/est/plane_sizes.txt`, without the
+transposition) predict the nodes of the raise at L = 24 (with it) within a factor of 1.5 on the five raises of classes
+equal to their transposes: the ratio is 152,600 (677), 101,100 (683), 90,400 (679), 72,100 (659) and 108,300 (682);
+class 680, raised after this was written, has 86,900.
+The nodes at depth 5 are off by a factor of up to 5 on the same raises. Plane 658 is not equal to its transpose
+(class 672), so the transposition gives its search no larger group; its ratio is 272,000, the only one measured for
+such a class. With the mean ratio of the five (104,900; twice it for a class that is not equal to its transpose) the
+other 20 raises have about 3.9e11 nodes: class 619 about 1.2e11 (the sampled estimate of the evening gave 5.0e10),
+class 678 4.5e10, the classes 673, 687 and 613 about 3e10 to 3.6e10 each. At the wall time of class 682 (610 s for
+1e9 nodes) that is about 66 hours (45 to 96 with the spread of the ratio). No class with a group larger than 4 is
+measured yet. After class 680, with the mean ratio of the six (101,900): the other 19 raises have about 3.6e11 nodes,
+about 61 hours (43 to 92). The seven raises up to class 685 (673, 668, 619, 657, 687, 678, 685) have about 2.5e11 of
+them, about 42 hours; the twelve raises after class 685 about 1.1e11, about 19 hours.
+
+**Where the route stands.** Done: the planes 658 and 672, 677, 683, 679, 659, 682 and 680. Running: the other 19
+raises, for 26 planes. Then the two point searches at L = 26.
+
+**Files.** `exp/oneleaf.rs` (new), `ccore.rs` (paths of any length), `lp/lineenum9vrf.cc`, `lp/packlp_warm.h`,
+`lp/mk_m4f.py` (one more replacement), `run_plane4.sh` (`LPBACK`), `switch_queue.sh` (new),
+`lp/bench/sub683.sh` and `lp/bench/sub683_d13.txt` (the benchmark of the deep sub-jobs), `runs/gate/open_leaf_c679.txt`,
+`runs/gate/search_speed_2026-12-23.txt`, `runs/gate/plane_raises_q1.txt` (with class 679), `runs/gate/plane_raises_q2.txt`, `runs/gate/plane_raises_q3.txt`, `runs/est/whatif_points_2026-12-22.txt` (the evening part), `runs/est/est_strat_planes_2026-12-22.txt`.
+
+## The point search 1.9 times as fast (lp/lineenum9vrf.cc with -DNW=4, lp/packlp_warm.h, run_plane4.sh; 2026-12-23, morning)
+
+The two point searches at L = 26 come after the queue of plane raises. A node of a point search cost about 0.7 ms of
+CPU on the benchmark, against 5.6 µs in the plane search: the IP of a point has 255 labels and 416,943 rows, and the
+separation pass of every LP round, the lookahead and the counts of a label's rows all go over those rows. The plane
+search has had its speed work; this is the same work for the point search. Record:
+`runs/gate/point_speed_2026-12-23.txt`.
+
+**What changed.**
+1. *The separation pass by bit planes* (`SEPT=1`, `State::sepScanBits`). The pass by rows computes for every row the
+   number of its labels in the support of the LP point and compares it with the room of the row, then a second bound
+   in halves, then the exact sum. As the second bound alone decides, the test is: (the sum over the labels of the row
+   of ceil(2x), by the thresholds of the pass) + 2 count > 2 cap. Here the rows are the bits of one bitmap a label.
+   For 64 rows at a time the pass adds up the left side in binary, one word a digit: the bitmap of a label enters at
+   the digits of its weight, the counts enter one digit up (planes of the counts, kept by depth and built from the
+   parent's with the bitmap of the label that was added), and three words of a digit make one word of the digit and
+   one of the next. A comparison by digits with twice the caps gives the bits of the rows that go on to their exact
+   sum. These are the rows of the pass by rows, and they come in its order, so the search is the same search.
+2. *The lookahead in one pass* (`WIDEX`, default on in a build of more than one word). The active rows are kept by
+   depth with their masks and needs, the needs come from the parent's, and the slack bytes are written 16 rows at a
+   time: the code of the build of one word of the night before, for masks of four words. The same search.
+3. *Fewer rows from the parent* (`WTAU=0.1`, was 0.5). A child keeps the rows of its parent's LP with a slack of at
+   most 0.1. The LPs are smaller and need a few more rounds, which are now cheap.
+4. *The leaving row by Devex weights* (`WDEVEX=1`, `lp/packlp_warm.h`): the row with the largest violation squared
+   over its weight. About 30% fewer pivots (140 to 85 a call on the benchmark at L = 26, with 3 too).
+5. *More rows a round* (`SEPSTOP=40` and `--lpadd 40`, were 20 and 20).
+
+The changes 3 to 5 give the LPs other paths: other duals, so other fixings and a few percent other nodes; the leaves
+are the same, as every prune still passes the exact check of its dual. `run_plane4.sh` sets 1, 3, 4 and 5 for a point
+IP. A plane IP runs as before.
+
+**The gain** (one thread beside the queue; cycles of the process):
+
+| benchmark | before | the new build, new parts off | + bit planes | + lookahead | + 3, 4, 5 | gain |
+|---|---|---|---|---|---|---|
+| 33 jobs of point 707 at L = 26, 17 planes one higher | 87.9e9 | 83.3e9 | 66.6e9 | 61.6e9 | 45.4e9 | 1.94 |
+| 56 jobs of point 707 at L = 25, Tomar's table | 302.0e9 | 301.3e9 | 253.4e9 | 246.0e9 | 161.2e9 | 1.87 |
+
+The whole search of point 707 at L = 25 through `run_plane4.sh` (a known result: one leaf, raised to 26) takes 355
+CPU-seconds, where it took 628: 574 jobs, 497,424 nodes (524,544 before), the one leaf with its 14 nodes of the
+completion search.
+
+**The gates.**
+- The new build with the new parts off has the nodes and leaves of every job, the LP counts and the leaf lines of the
+  build installed in the night, on both benchmarks. So do `SEPT=1` against `SEPT=0` and `WIDEX=1` against `WIDEX=0`.
+- The final settings have the leaf lines of the old build on both benchmarks (116 and 0 leaves). A build with
+  `-DCHECKNEED` (every need of the lookahead against the counts) has no mismatch and the same search.
+- `lp/lpb/test_warm2` (random chains against cold solves) passes with `WDEVEX=1`: 25,620 comparisons, no other
+  optimum, no wrong early stop.
+- The builds of one word (`lineenum9vrf`, `lineenum9m4f`) have the nodes and leaves of every job and the LP counts
+  of the builds of the queue q3 on the three plane benchmarks, and the leaves of Tomar's search on 6 threads with
+  work sharing. `test_plane4.sh` passes. `lp/mk_m4f.py` leaves the code for more than one word out of its check of
+  the lines that keep three masks.
+
+**Tried and not kept.**
+- *A list of live rows a node.* A row is live at a node when the labels that the node allows can still put more
+  units on it than its room; only such a row can be violated below the node. With complete passes the search is the
+  same search, and it is no faster: a list has 209,000 of the 417,000 rows on average, because a node allows far
+  more labels than its children with high labels do, and a list for every kept node costs what it saves.
+- *The Devex rule and the smaller `WTAU` in the plane search:* no gain (5.62e10 to 5.70e10 cycles on
+  `lp/bench/sub683.sh` for every variant). The LPs of a plane are small (13.5 pivots a call).
+- A prefetch of the next chunk's bitmaps: 1%, inside the noise.
+
+**Where the time goes now** (samples of the benchmark at L = 26): the separation 28% (two thirds of it the sums by
+digit, one third the exact sums), the dual simplex 21%, the 33 cold root LPs of the benchmark 18% (about 5% in a whole
+search), the lookahead 15%, `add()` 7%.
+
+**What the point searches should cost.** With all 34 planes at 25 the sampled estimates of 2026-12-22 gave 3.9e8 nodes
+for point 707 and 1.9e8 for point 708 (within a factor of 3). At the cost of the benchmark (0.36 ms of CPU a node,
+where it was 0.74) that is about 58 CPU-hours, about 5 hours on 12 threads, where it was about 10.
+
+**Files.** `lp/lineenum9vrf.cc` (`sepScanBits`, `cntPlanes`, the lookahead for NW > 1), `lp/packlp_warm.h`
+(`WDEVEX`), `lp/mk_m4f.py` (its check), `run_plane4.sh` (the settings of a point IP),
+`runs/gate/point_speed_2026-12-23.txt`.
 
 ## References
 

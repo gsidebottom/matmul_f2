@@ -5,7 +5,7 @@ exact, counted text replacements.  Every replacement must match the expected num
 This script follows enum/mk_m4.py of Tejasvi Tomar's rank444-f2 archive (B334-search.zip, Apache License 2.0), which
 derives his lineenum9m4.cc from his lineenum9vr.cc in the same way.  The first 39 entries of R are his replacements
 (the counts are those of lineenum9vrf.cc, and two of his entries have no match there because lineenum9vrf.cc calls the
-dual check through the macros CERT_OWN and CERT_SIB); the other 47 are for the parts that lineenum9vrf.cc adds: the
+dual check through the macros CERT_OWN and CERT_SIB); the other 48 are for the parts that lineenum9vrf.cc adds: the
 multiplicity masks MM of the vectorized passes, the weighted dual check certBw, the warm LP and the skip tests.
 
 For an IP whose label caps are all <= 3, r4 stays empty, so the search, its node counts and its leaves must equal
@@ -112,6 +112,9 @@ R = [('struct Piece { int ix; std::vector<int> seq; M128 a,b,c; /* allowed,r2,r3
   'if(__builtin_popcountll(a1&~m)+__builtin_popcountll(a2&~m)+__builtin_popcountll(a3&~m)+__builtin_popcountll(a4&~m)<need){ postRow=r; return false; } } }',
   1),
  ('const u64 m1=MM[0], m2=MM[1], m3=MM[2];', 'const u64 m1=MM[0], m2=MM[1], m3=MM[2], m4=MM[3];', 1),
+ ('wq[k]=(uint8_t)(__builtin_popcountll(a1&~m)+__builtin_popcountll(a2&~m)+__builtin_popcountll(a3&~m));',
+  'wq[k]=(uint8_t)(__builtin_popcountll(a1&~m)+__builtin_popcountll(a2&~m)+__builtin_popcountll(a3&~m)+__builtin_popcountll(a4&~m));',
+  1),
  ('nb[i]=(int16_t)(rem-(int)cpp[i]+__builtin_popcountll(m&m1)+__builtin_popcountll(m&m2)+__builtin_popcountll(m&m3)); }',
   'nb[i]=(int16_t)(rem-(int)cpp[i]+__builtin_popcountll(m&m1)+__builtin_popcountll(m&m2)+__builtin_popcountll(m&m3)+__builtin_popcountll(m&m4)); }',
   1),
@@ -142,7 +145,13 @@ s = "// lineenum9m4f.cc: lineenum9vrf.cc with label caps up to 4 (a fourth resid
 open(dst, "w").write(s)
 T3 = ("S3", "r3", "A3", "L3", "sup3", "MM[2]", "m3", "l3", "a3", "st3", "s3")
 T4 = ("S4", "r4", "A4", "L4", "sup4", "MM[3]", "m4", "l4", "a4", "st4", "s4")
-left = [ln for ln in s.split("\n") if any(t in ln for t in T3) and not any(t in ln for t in T4)]
+# (the code between the marks "(NW > 1: begin)" and "(NW > 1: end)" is for IPs of more than one word, which this
+# program is never built for: its lines keep their three masks)
+left = []; wide = False
+for ln in s.split("\n"):
+    if "(NW > 1: begin)" in ln: wide = True
+    if not wide and any(t in ln for t in T3) and not any(t in ln for t in T4): left.append(ln)
+    if "(NW > 1: end)" in ln: wide = False
 print(f"wrote {dst}: {len(R)} replacement kinds; lines with a 3-mask and no 4-mask: {len(left)}")
 for ln in left:
     print("  CHECK:", ln.strip()[:160])

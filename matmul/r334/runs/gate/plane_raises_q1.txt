@@ -27,3 +27,31 @@
   job 567: 7196569518 nodes, 504190878 leaves, 24164 s
   job 26: 2043670255 nodes, 116875338 leaves, 12737 s
   completions.txt: 0 lines
+
+== class 683
+  2026-12-22 14:35:42 class 683: t(a) = P a^T Q with P = (5, 6, 4), Q = (1, 2, 7) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 1 -> 2; wrote ip_tr.txt
+  2026-12-22 14:35:42 search program lineenum9m4f (63 labels, largest label cap 4)
+  2026-12-22 14:35:43 search and leaf checks start (search 12 threads, leafcheck 6 threads, GPU 1)
+  2026-12-22 20:44:51 search end rc 0, leafcheck end rc 0: leaves 2103419734: hyperplane fail 0, refuted at the root 1313375483, passed on 790044251 (UNSAT 790044251, SAT 0, ABORT 0); nodes 18672229209; 22148.39s on 6 threads; GPU: children 16418303668 (dead 
+  2026-12-22 20:44:51 CPU time of the search and leafcheck together: 285993 s; leafcheck: end t=22148s: CPU time 58116.85 s user and 238.09 s system on 6 threads; peak memory 205 MB
+  leafcheck: leaves 2103419734: hyperplane fail 0, refuted at the root 1313375483, passed on 790044251 (UNSAT 790044251, SAT 0, ABORT 0); nodes 18672229209; 22148.39s on 6 threads; GPU: children 16418303668 (dead 16094543146, undecided 1182532), searched on the CPU 301899595; 13463.53 s on the GPU in 444781 dispatches (14072.70 s with the copies)
+  result: c683 L=24 RAISED to 25; search: FINAL t=22147s done 4987/4987 (100.000%) nodes 2.769e+10 mean 5.553e+06 EST 2.769e+10 rate 1.25e+06 n/s ETA 0 h leaves 2103419734 heavy 0; state: 4987 jobs, 27694399447 nodes, 2103419734 leaves; leaves checked 2103419734 (refuted at the root 1313375483, passed on 790044251), nodes of the completion search 18672229209; 22150 s
+  state.txt: 4987 lines for 4987 jobs, 4987 different jobs; 27694399447 nodes, 2103419734 leaves
+  job 28: 5229357586 nodes, 379395638 leaves, 22094 s
+  job 27: 5207737839 nodes, 495510665 leaves, 15929 s
+  job 305: 4268806647 nodes, 405265014 leaves, 15602 s
+  completions.txt: 0 lines
+
+== class 679
+  2026-12-22 20:44:52 class 679: t(a) = P a^T Q with P = (1, 2, 4), Q = (1, 2, 4) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 1 -> 2; wrote ip_tr.txt
+  2026-12-22 20:44:52 search program lineenum9m4f (63 labels, largest label cap 4)
+  2026-12-22 20:44:53 search and leaf checks start (search 12 threads, leafcheck 6 threads, GPU 1)
+  2026-12-23 00:21:41 search end rc 0, leafcheck end rc 0: leaves 1009044933: hyperplane fail 0, refuted at the root 680059353, passed on 328985580 (UNSAT 328985579, SAT 0, ABORT 1); nodes 9301498117; 13007.91s on 6 threads; GPU: children 7879495627 (dead 770
+  2026-12-23 00:21:41 CPU time of the search and leafcheck together: 148857 s; leafcheck: end t=13008s: CPU time 33065.33 s user and 137.24 s system on 6 threads; peak memory 233 MB
+  leafcheck: leaves 1009044933: hyperplane fail 0, refuted at the root 680059353, passed on 328985580 (UNSAT 328985579, SAT 0, ABORT 1); nodes 9301498117; 13007.91s on 6 threads; GPU: children 7879495627 (dead 7704003044, undecided 879184), searched on the CPU 146390773; 6427.08 s on the GPU in 201377 dispatches (6565.20 s with the copies)
+  result: c679 L=24 OPEN: 1 leaves over the limit of 3600 s; search: FINAL t=13007s done 4823/4823 (100.000%) nodes 1.382e+10 mean 2.865e+06 EST 1.382e+10 rate 1.06e+06 n/s ETA 0 h leaves 1009044933 heavy 0; state: 4823 jobs, 13817089070 nodes, 1009044933 leaves; leaves checked 1009044933 (refuted at the root 680059353, passed on 328985580), nodes of the completion search 9301498117; 13010 s
+  state.txt: 4823 lines for 4823 jobs, 4823 different jobs; 13817089070 nodes, 1009044933 leaves
+  job 28: 4593338643 nodes, 366591060 leaves, 11414 s
+  job 330: 1845555531 nodes, 161761918 leaves, 9995 s
+  job 331: 1464062647 nodes, 106855653 leaves, 9068 s
+  completions.txt: 1 lines

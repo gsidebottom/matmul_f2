@@ -1,0 +1,65 @@
+# exp/est_strat.py on three plane raises at L = 24 with the transposition in the group (2026-12-22, 21:15 to 22:00;
+# 3 threads beside the queue of plane raises; --budget 300000 --sample 2000 --roots 500 --levels 6 --k 2 --seed 1, the
+# options of run 2 of est_strat_c658.txt).
+#
+# Why: the two size indicators of runs/est/plane_sizes.txt disagree on class 619 (nodes at depth 5: 0.48 of plane
+# 658; leaves of the complete search at L = 23: 31 times plane 658).  The raises of the classes 683 and 677 are
+# complete (runs/gate/plane_raises_q1.txt), so the same estimate on them shows how far the estimator is off.
+#
+#   class   estimate (nodes, leaves)    true (nodes, leaves)                true / estimate (nodes)
+#   683     4.712e10, 3.728e9           27,694,399,447, 2,103,419,734       0.59
+#   677     2.381e10, 1.008e9           37,243,696,582, 2,181,875,885       1.56
+#   658     1.347e10, 5.560e8           3.68e10, 2,068,983,806              2.73   (est_strat_c658.txt, without the transposition)
+#   619     5.006e10, 3.347e9           not run yet
+#
+# So the estimator is within a factor of 3 either way on the three raises that are known, and class 619 is of the
+# size of the classes 683 and 677 (2.9e10 to 1.4e11 nodes with the three factors above), not 31 times plane 658.
+
+== class 619
+# est_strat.py: IP ip.txt, L = 24, program lineenum9m4f
+# budget 300000 nodes a job, at most 2000 jobs a level below level 0, at most 500 heavy roots a level, 2 levels below each, seed 1, 3 threads; options --inherit 1 --lpadd 10 
+level 0 (depth 3): 3362 jobs, 3362 run (weight 1 each): 3185 finished with 18034841 nodes, 409207 leaves, 240 s (largest [297175, 295804, 289898]), 177 heavy
+   estimate so far: 1.803e+07 nodes, 4.092e+05 leaves; not covered: 177 heavy jobs of this level, at least 5.31e+07 nodes
+level 1 (depth 5): 50334 jobs, 2000 run (weight 25.17 each): 1933 finished with 12987648 nodes, 353297 leaves, 151 s (largest [298865, 296452, 276482]), 67 heavy
+   estimate so far: 3.449e+08 nodes, 9.301e+06 leaves; not covered: 1686 heavy jobs of this level, at least 5.059e+08 nodes
+level 2 (depth 7): 18739 jobs, 2000 run (weight 235.8 each): 1970 finished with 11696270 nodes, 404180 leaves, 123 s (largest [281955, 255652, 225659]), 30 heavy
+   estimate so far: 3.103e+09 nodes, 1.046e+08 leaves; not covered: 7074 heavy jobs of this level, at least 2.122e+09 nodes
+level 3 (depth 9): 7323 jobs, 2000 run (weight 863.4 each): 1974 finished with 10526522 nodes, 488904 leaves, 114 s (largest [284477, 280669, 278628]), 26 heavy
+   estimate so far: 1.219e+10 nodes, 5.267e+08 leaves; not covered: 2.245e+04 heavy jobs of this level, at least 6.734e+09 nodes
+level 4 (depth 11): 5938 jobs, 2000 run (weight 2563 each): 1992 finished with 10812473 nodes, 756984 leaves, 99 s (largest [289304, 281902, 263781]), 8 heavy
+   estimate so far: 3.991e+10 nodes, 2.467e+09 leaves; not covered: 2.051e+04 heavy jobs of this level, at least 6.152e+09 nodes
+level 5 (depth 13): 1276 jobs, 1276 run (weight 2563 each): 1276 finished with 3959876 nodes, 343165 leaves, 36 s (largest [185874, 169367, 127849]), 0 heavy
+   estimate so far: 5.006e+10 nodes, 3.347e+09 leaves; not covered: 0 heavy jobs of this level, at least 0 nodes
+ESTIMATE: 5.006e+10 nodes, 3.347e+09 leaves in the part covered
+
+== class 683
+# est_strat.py: IP ip.txt, L = 24, program lineenum9m4f
+# budget 300000 nodes a job, at most 2000 jobs a level below level 0, at most 500 heavy roots a level, 2 levels below each, seed 1, 3 threads; options --inherit 1 --lpadd 10 
+level 0 (depth 3): 4987 jobs, 4987 run (weight 1 each): 4745 finished with 28159599 nodes, 699198 leaves, 416 s (largest [293194, 292945, 289106]), 242 heavy
+   estimate so far: 2.816e+07 nodes, 6.992e+05 leaves; not covered: 242 heavy jobs of this level, at least 7.26e+07 nodes
+level 1 (depth 5): 76741 jobs, 2000 run (weight 38.37 each): 1951 finished with 11309948 nodes, 317892 leaves, 169 s (largest [296131, 291022, 275688]), 49 heavy
+   estimate so far: 4.621e+08 nodes, 1.29e+07 leaves; not covered: 1880 heavy jobs of this level, at least 5.64e+08 nodes
+level 2 (depth 7): 14432 jobs, 2000 run (weight 276.9 each): 1965 finished with 8986195 nodes, 321014 leaves, 113 s (largest [297241, 287811, 254985]), 35 heavy
+   estimate so far: 2.95e+09 nodes, 1.018e+08 leaves; not covered: 9691 heavy jobs of this level, at least 2.907e+09 nodes
+level 3 (depth 9): 9195 jobs, 2000 run (weight 1273 each): 1986 finished with 8850071 nodes, 429493 leaves, 101 s (largest [284012, 261755, 214972]), 14 heavy
+   estimate so far: 1.422e+10 nodes, 6.485e+08 leaves; not covered: 1.782e+04 heavy jobs of this level, at least 5.346e+09 nodes
+level 4 (depth 11): 3771 jobs, 2000 run (weight 2400 each): 1993 finished with 9119145 nodes, 690877 leaves, 96 s (largest [281600, 234704, 232801]), 7 heavy
+   estimate so far: 3.61e+10 nodes, 2.307e+09 leaves; not covered: 1.68e+04 heavy jobs of this level, at least 5.04e+09 nodes
+level 5 (depth 13): 1636 jobs, 1636 run (weight 2400 each): 1636 finished with 4588578 nodes, 592101 leaves, 46 s (largest [268960, 159609, 124613]), 0 heavy
+   estimate so far: 4.712e+10 nodes, 3.728e+09 leaves; not covered: 0 heavy jobs of this level, at least 0 nodes
+ESTIMATE: 4.712e+10 nodes, 3.728e+09 leaves in the part covered
+
+== class 677
+# est_strat.py: IP ip.txt, L = 24, program lineenum9vrf
+# budget 300000 nodes a job, at most 2000 jobs a level below level 0, at most 500 heavy roots a level, 2 levels below each, seed 1, 3 threads; options --inherit 1 --lpadd 10 
+level 0 (depth 3): 6358 jobs, 6358 run (weight 1 each): 5794 finished with 66792887 nodes, 1570130 leaves, 891 s (largest [299698, 298397, 292403]), 564 heavy
+   estimate so far: 6.679e+07 nodes, 1.57e+06 leaves; not covered: 564 heavy jobs of this level, at least 1.692e+08 nodes
+level 1 (depth 5): 152588 jobs, 2000 run (weight 86.06 each): 1951 finished with 11740455 nodes, 314130 leaves, 146 s (largest [294253, 240883, 239062]), 49 heavy
+   estimate so far: 1.077e+09 nodes, 2.86e+07 leaves; not covered: 4217 heavy jobs of this level, at least 1.265e+09 nodes
+level 2 (depth 7): 13255 jobs, 2000 run (weight 570.4 each): 1976 finished with 8986092 nodes, 277666 leaves, 110 s (largest [238104, 229538, 223150]), 24 heavy
+   estimate so far: 6.202e+09 nodes, 1.87e+08 leaves; not covered: 1.369e+04 heavy jobs of this level, at least 4.107e+09 nodes
+level 3 (depth 9): 6029 jobs, 2000 run (weight 1719 each): 1995 finished with 7390355 nodes, 306933 leaves, 82 s (largest [242264, 233266, 226395]), 5 heavy
+   estimate so far: 1.891e+10 nodes, 7.147e+08 leaves; not covered: 8597 heavy jobs of this level, at least 2.579e+09 nodes
+level 4 (depth 11): 1132 jobs, 1132 run (weight 1719 each): 1132 finished with 2849659 nodes, 170777 leaves, 27 s (largest [140567, 128682, 117370]), 0 heavy
+   estimate so far: 2.381e+10 nodes, 1.008e+09 leaves; not covered: 0 heavy jobs of this level, at least 0 nodes
+ESTIMATE: 2.381e+10 nodes, 1.008e+09 leaves in the part covered

@@ -539,10 +539,11 @@ impl<'a> Solver<'a> {
         self.assigned &= !(1 << l);
     }
 
-    // The node below the root that a path gives (the pairs (l, b, c) assigned from the root down, at most 3):
+    // The node below the root that a path gives (the pairs (l, b, c) assigned from the root down; leafcheck gives
+    // one or two, exp/oneleaf.rs up to all but the last term):
     // dead_at: is it dead (some unassigned term without a candidate)?  The test of the GPU kernel of lcgpu.rs.
     pub fn dead_at(&mut self, path: &[(usize, u16, u16)]) -> bool {
-        let mut bases = [0usize; 4];
+        let mut bases = [0usize; MAXR];
         for (i, &(l, b, c)) in path.iter().enumerate() { bases[i] = self.push_pair(l, b, c, true); }
         let dead = (0..self.r).any(|t| (self.assigned >> t) & 1 == 0 && self.count(t, 0, false) == 0);
         for (i, &(l, _, _)) in path.iter().enumerate().rev() { self.pop_pair(l, bases[i]); }
@@ -552,7 +553,7 @@ impl<'a> Solver<'a> {
     // caller knows that the node is not dead.  (Not for a node with every term assigned: the callers keep r > 4.)
     pub fn expand_at(&mut self, path: &[(usize, u16, u16)], alive: bool, out: &mut Vec<(u16, u16)>) -> Option<usize> {
         self.nodes += 1;
-        let mut bases = [0usize; 4];
+        let mut bases = [0usize; MAXR];
         for (i, &(l, b, c)) in path.iter().enumerate() { bases[i] = self.push_pair(l, b, c, true); }
         let res = match self.choose(path.len(), alive) {
             None => None,
@@ -567,8 +568,8 @@ impl<'a> Solver<'a> {
     }
     // solve_at: the search below the node, the node included
     pub fn solve_at(&mut self, path: &[(usize, u16, u16)]) {
-        let n = path.len(); assert!(n >= 1 && n <= 4);
-        let mut bases = [0usize; 4];
+        let n = path.len(); assert!(n >= 1 && n <= MAXR);
+        let mut bases = [0usize; MAXR];
         for (i, &(l, b, c)) in path[..n - 1].iter().enumerate() { bases[i] = self.push_pair(l, b, c, true); }
         let (l, b, c) = path[n - 1];
         bases[n - 1] = self.push_pair(l, b, c, false);

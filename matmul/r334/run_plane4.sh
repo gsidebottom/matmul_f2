@@ -24,8 +24,9 @@
 # leaves come faster than they are checked the full pipe stops the search), GPU (default 1), SECS (after this many
 # seconds the search stops cleanly, default 172800; a hard limit at 3 SECS), LEAFSECS (time limit of a leaf on the
 # CPU, default 3600), ASSUME (point searches: classes taken one higher, or class=bound, comma-separated; the transpose
-# class of each is added), TR (default 1: the transposition in the group), ENUMBIN, LEAFCHECK, LPOPTS, and the search modes WARMX,
-# WXI, FREEX, SKIPX, INHTAU, SEPSTOP; B334 (Tomar's search archive unpacked in src/, its programs built in bin/; default
+# class of each is added), TR (default 1: the transposition in the group), ENUMBIN, LEAFCHECK, LPOPTS, LPBACK (the LP bound
+# runs to depth L - LPBACK: default 4 for a plane IP, 1 for a point IP), and the search modes WARMX,
+# WXI, FREEX, SKIPX, INHTAU, SEPSTOP, and for a point IP SEPT, WTAU, WDEVEX; B334 (Tomar's search archive unpacked in src/, its programs built in bin/; default
 # ~/projects/rank444-f2-search).
 # The transposition: (a, b, c) -> (a^T, c^T, b^T) fixes T (Tomar's paper, Section 2; his route does not use it), so
 # QuotLB(S, k) and QuotLB(S^T, k) are equivalent: the result line of a raise names the class of the transposes too.
@@ -91,11 +92,19 @@ fi
 # the search program, by the number of labels and the largest label cap of the IP: up to 64 labels (the planes)
 # lineenum9vrf for caps up to 3 and lineenum9m4f for 4 (lp/mk_m4f.py); more labels (the points: 255) lineenum9vrf4
 nlab=$(awk 'NR==1{print $4+0; exit}' ip.txt); mcap=$(awk '$1=="C" && $4==1 {if($3>m) m=$3} END{print m+0}' ip.txt)
-# the LP options.  A point IP has 416,943 rows that the separation pass of every LP round scans: there the pass of a
-# warm LP ends after 20 violated rows (SEPSTOP, see lp/lineenum9vrf.cc) and a round adds up to 20 rows; the leaves are
-# the same.  A plane IP has 2,761 rows: the full pass and 10 rows a round, as in the runs before.
-if [ "$nlab" -gt 64 ]; then export SEPSTOP=${SEPSTOP:-20}; LPOPTS=${LPOPTS:---inherit 1 --lpadd 20 --donate 12}
-else LPOPTS=${LPOPTS:---inherit 1 --lpadd 10 --donate 12}; fi
+# the LP options.  A point IP has 416,943 rows that the separation pass of every LP round scans: there the pass goes
+# by bit planes (SEPT=1, see lp/lineenum9vrf.cc), the pass of a warm LP ends after 40 violated rows (SEPSTOP), a
+# round adds up to 40 rows, a child keeps the rows of its parent's LP with a slack of at most 0.1 (WTAU), and the
+# dual simplex takes its leaving row by Devex weights (WDEVEX=1, lp/packlp_warm.h); the leaves are the same
+# (runs/gate/point_speed_2026-12-23.txt: 1.9 times as fast as SEPSTOP=20, 20 rows a round and the pass by rows).
+# A plane IP has 2,761 rows: the full pass by rows and 10 rows a round, as in the runs before.
+# LPBACK: the LP bound runs at the depths 1 to L - LPBACK.  With one to three open slots the lookahead ends most dead
+# nodes, and an LP there costs more than it saves: with LPBACK=4 the search of deep sub-jobs of class 683 took 6 to
+# 8% less CPU time than with 1, with 1 to 2% more nodes and the same leaves (runs/gate/search_speed_2026-12-23.txt).
+# Default: 4 for a plane IP; 1, as before, for a point IP (not measured there).
+if [ "$nlab" -gt 64 ]; then export SEPSTOP=${SEPSTOP:-40} SEPT=${SEPT:-1} WTAU=${WTAU:-0.1} WDEVEX=${WDEVEX:-1}; LPOPTS=${LPOPTS:---inherit 1 --lpadd 40 --donate 12}; LPB=${LPBACK:-1}
+else LPOPTS=${LPOPTS:---inherit 1 --lpadd 10 --donate 12}; LPB=${LPBACK:-4}; fi
+[ $((L-LPB)) -ge 3 ] || LPB=1
 if [ -n "${ENUMBIN:-}" ]; then esrc=$ENUMBIN
 elif [ "$nlab" -le 64 ] && [ "$mcap" -le 3 ]; then esrc=$HERE/lp/lineenum9vrf
 elif [ "$nlab" -le 64 ] && [ "$mcap" -eq 4 ]; then esrc=$HERE/lp/lineenum9m4f
@@ -109,7 +118,7 @@ if [ ! -s search.done ]; then
   # the jobs: the nodes at depth 3, kept in frontier3.txt by the first run; state.txt names a job by its line there
   if [ ! -e frontier3.txt ]; then
     [ -s state.txt ] && { echo "c$C L=$L state.txt without frontier3.txt" | tee result.txt; exit 1; }
-    DUMPFRONTIER=frontier3.txt DUMPONLY=1 $ENUMBIN ip.txt --lp 1 $((L-1)) --sepmode 1 $LPOPTS --sibk 4 \
+    DUMPFRONTIER=frontier3.txt DUMPONLY=1 $ENUMBIN ip.txt --lp 1 $((L-LPB)) --sepmode 1 $LPOPTS --sibk 4 \
       --threads "$TH" --frontier 3 --seed 1 >> search.log 2>&1
     [ -e frontier3.txt ] || { echo "c$C L=$L no job list" | tee result.txt; exit 1; }
   fi
@@ -133,7 +142,7 @@ if [ ! -s search.done ]; then
     --sat completions.txt --stopfile STOP --timelimit "$LEAFSECS" <&8 > leafcheck.out 2>> leafcheck.log 8<&- 9>&- &
   LP=$!; echo $LP > leafcheck.pid
   exec 8<&-
-  STATEMARK=1 DRAINAFTER=$SECS timeout $((3*SECS)) "$ENUMBIN" ip.txt --lp 1 $((L-1)) --sepmode 1 $LPOPTS --sibk 4 --threads "$TH" \
+  STATEMARK=1 DRAINAFTER=$SECS timeout $((3*SECS)) "$ENUMBIN" ip.txt --lp 1 $((L-LPB)) --sepmode 1 $LPOPTS --sibk 4 --threads "$TH" \
     $FR --seed 1 --state state.txt --out leaves.fifo >> search.log 2>&1 9>&- &
   SP=$!; echo $SP > search.pid     # (the time limit's process; the search is its child)
   # if leafcheck ends before the search, the search has no reader: stop it

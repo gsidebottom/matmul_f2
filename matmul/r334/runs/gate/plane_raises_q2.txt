@@ -1,0 +1,29 @@
+# The plane raises of <3,3,4> at L = 24 by raise_queue.sh (queue q2): one after another, each run_plane4.sh C 24
+# with the search on 12 threads, leafcheck on up to 6 threads and the GPU, from a frozen copy of the tools (their
+# SHA-256 below).  For each finished raise: the lines of its times.txt, the counts line of leafcheck, the result
+# line, and a check of state.txt (every job once; the sums; the three largest jobs with the seconds of the thread
+# that began the job).
+#
+# the tools:
+#   f471126eaf542a3defe4b91c5209249e7f0d9d3064fd604edaf5d7ba9778635d  run_plane4.sh
+#   fec4ccb29c6fa3d6a79ae6d7144b046e8290effef6d48f2f6e7460d7e61adfcd  iptr.py
+#   6dcdc9b5d03453cb081394af17462b949dc05c44312120ce43101e1710434300  leafq.py
+#   21693da1a692dfb59160dbb6a9586d939ba1bff86ce012327b08495272b78158  ip334
+#   1d4f9e87fefabb4222025f36b8a50b5e51f15857bf10d41efb31f719b4895a0c  leafcheck
+#   d298ff6c31184ab67dee97e2e0cffca138c8cbeb77c8c20dab03f8e50520bdd3  lp/lineenum9m4f
+#   bb69af087702aabe1851b2d2e41e591fd348ed58f877b769a63b5cbebd95efab  lp/lineenum9vrf
+#   73ebd274dd3e355fade2c1f8daf2ca889375f512ee3b286789aaba858f5fc855  lp/lineenum9vrf4
+
+== class 659
+  2026-12-23 00:21:47 class 659: t(a) = P a^T Q with P = (2, 1, 4), Q = (2, 1, 4) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 1 -> 2; wrote ip_tr.txt
+  2026-12-23 00:21:47 search program lineenum9vrf (63 labels, largest label cap 3)
+  2026-12-23 00:21:47 search and leaf checks start (search 12 threads, leafcheck 6 threads, GPU 1)
+  2026-12-23 01:37:29 search end rc 0, leafcheck end rc 0: leaves 332847553: hyperplane fail 0, refuted at the root 269908165, passed on 62939388 (UNSAT 62939388, SAT 0, ABORT 0); nodes 2160094529; 4541.14s on 6 threads; GPU: children 1782164305 (dead 1733504
+  2026-12-23 01:37:29 CPU time of the search and leafcheck together: 52338 s; leafcheck: end t=4541s: CPU time 7971.62 s user and 35.96 s system on 6 threads; peak memory 183 MB
+  leafcheck: leaves 332847553: hyperplane fail 0, refuted at the root 269908165, passed on 62939388 (UNSAT 62939388, SAT 0, ABORT 0); nodes 2160094529; 4541.14s on 6 threads; GPU: children 1782164305 (dead 1733504365, undecided 226659), searched on the CPU 42778604; 1843.45 s on the GPU in 53875 dispatches (1894.09 s with the copies)
+  result: c659 L=24 RAISED to 25; search: FINAL t=4539s done 4364/4364 (100.000%) nodes 5.55e+09 mean 1.272e+06 EST 5.55e+09 rate 1.22e+06 n/s ETA 0 h leaves 332847553 heavy 0; state: 4364 jobs, 5549515174 nodes, 332847553 leaves; leaves checked 332847553 (refuted at the root 269908165, passed on 62939388), nodes of the completion search 2160094529; 4543 s
+  state.txt: 4364 lines for 4364 jobs, 4364 different jobs; 5549515174 nodes, 332847553 leaves
+  job 47: 1360562656 nodes, 100153362 leaves, 4526 s
+  job 93: 1099441439 nodes, 59200823 leaves, 3610 s
+  job 92: 935056395 nodes, 59616839 leaves, 3127 s
+  completions.txt: 0 lines

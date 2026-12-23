@@ -8,15 +8,21 @@
 // feasible optimum.  Layout and pivot as in packlp_fast.h (by columns); written for this repository.
 // The leaving row is the first row with the largest violation of a bound (found with NEON); after 20 steps that leave
 // the objective as it is, Bland's rule.  perturb() moves the zero reduced costs (see there).
+// WDEVEX=1 (environment; default 0, 2026-12-23): the leaving row is the first row with the largest violation squared
+// over its weight; the weights start at 1 in every call and follow the pivots by the rule of Devex (the weight of a
+// row is at least the square of its entry in the pivot column over the pivot, times the weight of the pivot row).
+// For the LPs of the point searches (about 180 rows and 50 columns) this takes about 30% fewer pivots.
 // Variables have ids: a label l is the id l; the slack of the search row r is the id SLK + r.
 #pragma once
 #include <vector>
 #include <cmath>
 #include <cstring>
+#include <cstdlib>
 #include "packlp_fast.h"
 #ifdef __ARM_NEON
 #include <arm_neon.h>
 #endif
+static const int WDEVEX = getenv("WDEVEX") ? atoi(getenv("WDEVEX")) : 0;   // 1: the leaving row by Devex weights (see above)
 struct WarmLP {
   static constexpr double INF = 1e300, DPIV = 1e-7;
   static constexpr int SLK = 1 << 20;
@@ -27,6 +33,7 @@ struct WarmLP {
   std::vector<int> B, Nv;               // ids of the basic variable of a row, of the nonbasic variable of a column
   std::vector<char> atU;                // the nonbasic variable is at its upper bound
   std::vector<double> F, rbuf;          // scratch
+  std::vector<double> dw;               // WDEVEX: the weights of the rows
   double z = 0;
   bool valid = false, stoppedEarly = false;
   int why = 0;                          // the reason of the last false: 1 iterations, 2 no entering column (LP infeasible), 3 step, 4 pivot
@@ -108,6 +115,7 @@ struct WarmLP {
   // false: why = 2 means that the LP has no feasible point (a row cannot be repaired); otherwise trouble.
   bool dualSimplex(int maxIt, double stopBelow) {
     int it = 0, degen = 0; why = 0; stoppedEarly = false; lastIt = 0;
+    if (WDEVEX) { if ((int)dw.size() < ms) dw.resize(ms); for (int i = 0; i < m; i++) dw[i] = 1.0; }
     if (z < stopBelow) { stoppedEarly = true; return true; }
     while (true) {
       if (++it > maxIt) { why = 1; return false; }
@@ -120,6 +128,16 @@ struct WarmLP {
           bool lo = v < -1e-9, hi = ub < INF && v > ub + 1e-9;
           if ((lo || hi) && (r < 0 || B[i] < B[r])) { r = i; toUpper = hi; }
         }
+      } else if (WDEVEX) {   // the first row with the largest violation squared over its weight
+        const double* W = dw.data(); double* SCR = F.data(); double mx = 0; int i = 0;   // (F is free here: the pivot fills it later)
+#ifdef __ARM_NEON
+        float64x2_t vm = vdupq_n_f64(0); const float64x2_t eps = vdupq_n_f64(1e-9), zero = vdupq_n_f64(0);
+        for (; i + 2 <= m; i += 2) { const float64x2_t c = vld1q_f64(C + i); const float64x2_t v = vmaxq_f64(vnegq_f64(c), vsubq_f64(c, vld1q_f64(UB + i)));
+          const float64x2_t sc = vbslq_f64(vcgtq_f64(v, eps), vdivq_f64(vmulq_f64(v, v), vld1q_f64(W + i)), zero); vst1q_f64(SCR + i, sc); vm = vmaxq_f64(vm, sc); }
+        mx = vmaxvq_f64(vm);
+#endif
+        for (; i < m; i++) { const double a = -C[i], b = C[i] - UB[i]; const double v = a > b ? a : b; const double sc = v > 1e-9 ? v * v / W[i] : 0.0; SCR[i] = sc; if (sc > mx) mx = sc; }
+        if (mx > 0) for (i = 0; i < m; i++) if (SCR[i] == mx) { r = i; toUpper = (C[i] - UB[i]) > -C[i]; break; }
       } else {       // the first row with the largest violation of a bound: max(-cur, cur - ub) over the rows (ub = INF never wins)
         double mx = -INF; int i = 0;
 #ifdef __ARM_NEON
@@ -133,6 +151,7 @@ struct WarmLP {
       if (r < 0) return true;
       double* A = a.data();
       int s = -1; double best = INF; int sdir = 0;
+#ifdef RATIOBR
       for (int j = 0; j < n; j++) {
         int dir = atU[j] ? -1 : 1; double arj = A[(size_t)j * ms + r];
         double change = -arj * dir;
@@ -141,6 +160,24 @@ struct WarmLP {
           if (ratio < best - 1e-12 || (ratio <= best + 1e-12 && s >= 0 && Nv[j] < Nv[s])) { best = ratio; s = j; sdir = dir; }
         }
       }
+#else
+      // The ratio test in two passes with the same arithmetic and the same choice (-DRATIOBR: the loop with a branch
+      // per column, as before).  First the ratio of every column, INF for a column that cannot enter (no branch on
+      // the data: which columns can enter is hard to predict); then the choice in the order of the columns.  A column
+      // that can enter has |a| > DPIV and a finite ratio, and INF never passes either test once a column is chosen
+      // (nor before: then s < 0 and INF < INF - 1e-12 is false).
+      if ((int)rbuf.size() < ncap) rbuf.resize(ncap);
+      double* rt = rbuf.data(); const double sgn = toUpper ? -1.0 : 1.0;
+      for (int j = 0; j < n; j++) {
+        const double arj = A[(size_t)j * ms + r]; const double change = atU[j] ? arj : -arj;
+        const double q = std::fabs(d[j]) / std::fabs(arj);
+        rt[j] = (sgn * change > DPIV) ? q : INF;
+      }
+      for (int j = 0; j < n; j++) {
+        const double ratio = rt[j];
+        if (ratio < best - 1e-12 || (ratio <= best + 1e-12 && s >= 0 && Nv[j] < Nv[s])) { best = ratio; s = j; sdir = atU[j] ? -1 : 1; }
+      }
+#endif
       if (s < 0) { why = 2; return false; }
       degen = (best <= 1e-12) ? degen + 1 : 0; if (best <= 1e-12) degenPivots++; if (bland) blandPivots++;
       double* as = A + (size_t)s * ms;
@@ -166,6 +203,13 @@ struct WarmLP {
       }
       for (int i = 0; i < m; i++) as[i] = -Fp[i] * inv;
       as[r] = inv;
+      if (WDEVEX) { double* W = dw.data(); const double wr = W[r]; int i = 0;
+#ifdef __ARM_NEON
+        const float64x2_t vi = vdupq_n_f64(inv), vw = vdupq_n_f64(wr);
+        for (; i + 2 <= m; i += 2) { const float64x2_t al = vmulq_f64(vld1q_f64(Fp + i), vi); vst1q_f64(W + i, vmaxq_f64(vld1q_f64(W + i), vmulq_f64(vmulq_f64(al, al), vw))); }
+#endif
+        for (; i < m; i++) { const double al = Fp[i] * inv; const double x = al * al * wr; if (x > W[i]) W[i] = x; }
+        const double y = wr * inv * inv; W[r] = y > 1.0 ? y : 1.0; }
       double ds = d[s];
       for (int j = 0; j < n; j++) d[j] -= ds * A[(size_t)j * ms + r];
       d[s] = -ds * inv;
