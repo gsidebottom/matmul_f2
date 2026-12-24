@@ -217,3 +217,97 @@ IP of W (rows from the table for the classes above W), and every leaf refuted by
    completion search with 16,599,640,336 nodes), none with a completion, none over the time limit, 1,378 of the 2,598
    jobs done; 10,000 to 72,000 leaves a second with 32 to 270 nodes a leaf, and since 06:46 a stretch of costly leaves
    (1,000 to 5,000 leaves a second with 190 to 840 nodes a leaf, the search waiting for the leaf checks).
+
+10. CORRECTION of section 9 (07:05 to 07:20).  The leaf samples of section 7 are the first 12 seconds of each job in
+    the order of the search, where the smallest labels (4, 6, 16, 18) come first.  They do not stand for the raise,
+    and two statements of section 9 hold only for them: "no leaf breaks a new row" and "no raise of a class of
+    dimension 5 above class 369 shortens the raise".  A spread sample: the 12,161 nodes three levels below the 12 open
+    jobs with the label 2 two or three times in the prefix (job 0 = 2,2,2 and eleven jobs 2,2,x); 250 of them at
+    random, each searched with a budget of 8,000 nodes (210 ended, 40 gave their first leaves): 17,730 leaves, 7,390
+    with the label 2 three times and 10,340 with it twice.  On this sample:
+       the 19 rows of section 9 remove 701 of the 7,390 leaves with the label three times (9.5%) and none of the others;
+       the lines of the classes 120 and 125 hold at most 2 and 4 terms (four terms on the line of class 125 in 5.0% of
+       the leaves with the label twice): the pattern of section 9 is the pattern of the start of a job;
+       what-if, a bound of 20 (the most that a class above class 369 can have) on the seven classes 132, 146, 149, 154,
+       158, 159, 161: 86.9% of the leaves with the label three times and 21.4% of those with it twice are removed;
+       with the node counts of the completion search (csolve --pairsym --gauge on 6,000 of the leaves, 81,761 nodes):
+       48.8% of the leaves with 81.3% of the nodes, of which the classes 132 and 146 alone 73.8% of the nodes.
+    So a restart for the bounds of section 9 still does not pay (4% of the leaves of this sample), but the raises of
+    these seven classes from 19 to 20 would shorten the raise, if their ranks are 20 and if the steps can be done:
+    class 132 at L = 19 has 3,801 leaves and no block of them was checked in 1,800 s on 4 threads.
+    The classes with bound 16: class 138 at L = 16 is NOT RAISED, 9 leaves have a completion (sub_raise.sh; 57 nodes
+    of the search), so its rank is exactly 16, and with it the rank of class 155, the class of its transposes; class
+    139 is the class of the transposes of class 120.  So all five classes with bound 16 above class 369 (120, 125,
+    138, 139, 155) have rank exactly 16, and their rows stay.
+    Where the costly leaves are.  The sub-job 2,2,2,4,16,18 (the costliest of the spread sample): 1,168,211 leaves in
+    25 s of search on 2 threads; every 584th of them (2,000 leaves): 149 nodes a leaf, at most 40,856; 1% of the
+    leaves hold 76% of the nodes.
+    A test that gave nothing: a leaf with a completion gives, for a superspace W of S, a completion of T mod W with
+    the terms outside W, so a leaf whose terms outside W have none is refuted.  For the 40 costliest leaves of the
+    sub-job (700 to 40,856 nodes in the full check): modulo S + <2, 16> (class 125) 22 of them have 18 terms outside,
+    of which 3 have a completion and 19 ran over 15 s; modulo S + <2> (class 369, 21 terms) 20 are refuted with 5,000
+    to 2.4 million nodes and 20 ran over 10 s.  So a part of the terms does not refute a costly leaf more cheaply.
+    (At the start of job 0 it does: 380,206 leaves with 17 terms outside S + <2, 4> reduce to 1,583 profiles of class
+    120 at length 17, all of them among the 12,553 leaves of its own search, and 1,232 of the profiles, with 84% of
+    those leaves, are refuted within 5 s each; but those leaves are cheap in the full check.)
+    q6 at 07:20, after 2.5 hours: 193,495,036 leaves checked, none with a completion, none over the time limit.  Since
+    06:46 (33 minutes): 4.26 million leaves, 2,157 a second, 401 nodes a leaf; blocks of about 13,000 leaves with
+    7,000 to 22,800 nodes a leaf come between cheap ones, and the search waits for the leaf checks.
+
+11. The size of the raise and the cost of its leaves (07:20 to 07:45).
+    Three runs of the sampled estimate (exp/est_strat.py; budget 300,000 nodes, 2,000 jobs a level, 3 threads): 8.1e8
+    leaves for the IP of q5 (at night, section 5), and 5.4e9 and 1.9e9 leaves for the IP of q6 with the same options
+    (the samples differ with the timing of the threads).  So the size is known to a factor of about 3 around 2e9
+    leaves, and q6 has checked about a tenth of it.
+    The completion search on the leaves of the finished sub-jobs of the third run (20,000 leaves a level, csolve
+    --pairsym --gauge, weighted by level): 7 nodes a leaf, 1.3e10 nodes for the raise.  q6 itself has spent 1.9e10
+    nodes on its first 1.94e8 leaves (96 a leaf).  The costly leaves lie in few subtrees that this sampling does not
+    reach, so the number is a lower bound and no estimate.
+    Where the nodes of a costly leaf are (csolve with counters; the costliest leaf of the sub-job sample, 40,856
+    nodes): the root has 294 children; 4 of them branch on a term of the group of the three equal first factors (the
+    label 2) with 16,300 children together, and of the 19,987 nodes of the second level 18,668 are dead, 12,152
+    through a term of that group; 1,245 nodes of the second level branch on the group again, with 19,862 children,
+    all dead.  88% of the nodes are children of nodes that branch on the group.
+    A test of a group that gave little: in a completion the unassigned terms of a tight functional X have independent
+    b and independent c, so for x with R(X) x = b_k the members of a group have c_i . x = [i == k]; the test asks for
+    b_1..b_j in every tight column space (an echelon basis of their span) and c_1..c_j in every tight row space with
+    these products, the c by linear systems.  On the 40 costliest leaves: 252,261 nodes without it, 242,392 with it
+    (4% less).  The children die through the functionals with slack 1, which the test does not read.  Not kept.
+    q6 at 07:40, after 2.83 hours: 194,188,609 leaves checked, none with a completion, none over the time limit; in
+    the last 15 minutes 432 leaves a second with 2,400 nodes a leaf, and 17% of those nodes on the GPU.
+
+12. Class 619 paused, the point searches first (08:55 to 09:04; Greg's decision of 2026-12-24 08:53).
+    Why: by section 11 the raise needs 1 to 3 days in all with today's tools, and the two point searches (about 5
+    hours by the estimates of 2026-12-22 and 12-23, which have been off by factors of 3 to 7 elsewhere) decide
+    whether the route to 28 works at all.
+    q6 at the pause (08:59:16, t = 14,909 s): the search had written 198,088,274 leaves with 1,378 of its 2,598 jobs
+    done; the checker (t = 14,925 s) had checked 197,816,104 (99,730,858 refuted at the root and the other
+    98,085,246 by the completion search, none with a completion, none over the time limit; 28,749,037,382 nodes,
+    14,491,023,593 of them on the GPU).  From 07:39 to 08:59: 750 leaves a second with 2,700 nodes a leaf, 20% of
+    the nodes on the GPU.
+    The pause: SIGSTOP to the search process alone (the child of the time-limit process).  The loop of
+    run_plane4.sh tests only that both processes exist, and timeout (GNU coreutils 9.12) does not act on a stopped
+    child.  leafcheck stays: it finishes the leaves that it has and then waits at the pipe with no leaf in work, so
+    no leaf's time limit (3,600 s of clock time from the start of its search on the CPU) runs during the pause.
+    At 09:04 (t = 15,105 s) it had checked 197,842,285 leaves (99,743,474 at the root, 98,098,811 by the
+    completion search, all refuted; 29,272,233,417 nodes): the leaves since the pause are a pocket with
+    19,984 nodes a leaf, and 245,989 of the written leaves were still to check.
+    The search counts clock time for its clean stop (DRAINAFTER, 48 hours from 04:50:47): after 04:50 on 2026-12-26
+    it starts no new job.  To continue: SIGCONT to the search process (runs/raise4/c619_L24/PAUSED.txt names it).
+    The point searches: the waiting start script was stopped by its process id, and the queue pt was started by
+    hand at 09:00:07 with the command of start_points_after.sh: CTH=12 QL=26 GPU=0 GAUGE=0
+    ASSUME=658,677,683,679,659,682,680,673,668,619,657,687,678,685 raise_queue.sh pt 12 707 708, from the frozen
+    tools of 2026-12-23 (all eight files match runs/raise4/pt/tools.sha256).  Class 619 is in the list and is not
+    raised: the result line of each point search will say "IF the bounds of the classes 619,657,..,687 are one
+    higher than in Tomar's table", and for class 619 that IF is open until its raise ends
+    (runs/raise4/pt/CONDITIONAL.txt).
+    Class 707 at L = 26: 255 labels, 417,198 rows; 252 labels may occur twice and 3 three times; the transposition
+    doubles the group (96 to 192).  ip.txt equals the IP of the dry run of 2026-12-23 byte for byte.  The job list
+    has 2,216 nodes at depth 3, and the dry run had 2,213: the three more (4,161,353; 20,51,337; 84,85,288) are
+    nodes that the dry run pruned by its LP bound and that this run keeps.  A kept node is searched, and every
+    pruned node passed the exact check of its dual, so both lists are valid.  The cause was not examined (my
+    reading: with 12 threads the rows that a warm LP has at a node depend on timing).
+    Class 707 at 09:04 (search t = 241 s): 615 of 2,216 jobs done, 1.41e+06 nodes, 22,995 leaves written;
+    the checker (t = 255 s) had checked 12,217 (3,770 refuted at the root, the other 8,447 by the
+    completion search with 6,102,625 nodes), none with a completion, none over the time limit.  In these minutes
+    the checker of class 619 still took 5 to 8 cores.

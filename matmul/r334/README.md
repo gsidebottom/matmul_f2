@@ -1477,19 +1477,38 @@ are one of the 225 profiles. Only 17 leaves of class 619 reduce to one of them a
 refutes the 17, with and without `--gauge`. Control: the search itself lists 516,525 leaves with the label four
 times (13 classes raised, no symmetry group), and exactly these 17 reduce to one of the 225 profiles.
 
-The classes of dimension 5 above class 369 were tried too (record, sections 7 and 9), because nearly all of the cost
-is in the leaves with the label 2 of class 369 two times or more (135 and 74 nodes of the completion search a leaf in
-a sample, against 2 to 9 for the others). The 31 spaces S + <2, v> are 31 lines {v, v + 2} of labels. Seven of their
-classes have bound 18 in the table; raise steps gave 19 for 132, 146, 149, 154, 158 and 159 and 20 for 161, and the
-next steps did not end in 30 to 50 minutes. These bounds lower the caps of 19 rows of the IP of q6, and on a sample of
-841,257 of its leaves those rows remove 97% of the leaves with the label four times (few: 516,525 in all under the
-first 13 classes) and none of the others, so q6 was not restarted. The reason: every sampled leaf with the label
-three times has four terms on the line of class 120, and 87% of those with it twice have four terms on that line and
-four on the line of class 125. Classes 120 and 125 have rank exactly 16, so their rows cannot get a lower cap, and a
-lower cap on the other 24 lines removes almost none of these leaves (none at 5, 2 to 4% at 4). The costly leaves of
-class 619 are ended only by the completion search.
+The classes of dimension 5 above class 369 were tried too (record, sections 7, 9 and 10), because nearly all of the
+cost is in the leaves with the label 2 of class 369 two times or more. The 31 spaces S + <2, v> are 31 lines
+{v, v + 2} of labels: five classes with bound 16 in the table (120, 125, 138, 139, 155), seven with bound 18 (132, 146,
+149, 154, 158, 159, 161) and five with bound 20. Raise steps gave 19 for 132, 146, 149, 154, 158 and 159 and 20 for
+161; the next steps did not end in 30 to 50 minutes. The five classes with bound 16 have rank exactly 16 (a leaf of
+length 16 with a completion for 120, 125 and 138; 139 and 155 are the classes of the transposes of 120 and 138), so
+their rows stay. The bounds found lower the caps of 19 rows of the IP of q6. On a spread sample (250 random nodes
+three levels below the 12 open jobs with the label 2 two or three times: 17,730 leaves) these rows remove 9.5% of
+the leaves with the label three times and none of the others, so q6 was not restarted. A bound of 20 on all seven
+classes would remove 87% of the leaves of the sample with the label three times and 21% of those with it twice, with
+81% of the nodes of the completion search, so their raises from 19 to 20 would shorten the raise if they can be done.
+(A first version of this paragraph, in commit 97e1a97, said that no raise above class 369 can shorten the raise. It
+rested on samples of the first 12 seconds of each job, where the smallest labels come first, and was wrong.)
+A test that gave nothing: the terms of a leaf outside a superspace W must decompose T mod W, but for the costliest
+leaves that smaller problem (18 to 21 terms) is not refuted more cheaply than the leaf itself.
 
-**If the raise of class 619 fails.** The chain starts nothing after it. By the estimates of 2026-12-22 the point
+**Class 619 paused, the point searches first (2026-12-24, 09:00; record, sections 11 and 12).** The raise of class
+619 is far larger than estimated. Three runs of the sampled estimate give 8.1e8, 1.9e9 and 5.4e9 leaves, and since
+06:46 the search waits for the leaf checks in pockets of costly leaves: 750 leaves a second with 2,700 nodes of the
+completion search a leaf from 07:39 to 08:59, four fifths of the nodes on the CPU. With today's tools the raise needs
+1 to 3 days in all, and about a tenth of it is done: 197.8 million leaves checked, none with a completion and none
+over the time limit. Greg, 2026-12-24 08:53, on the question "Should I pause class 619, stop the waiting start
+script, and start the two point searches (classes 707 and 708 at L = 26) now?": "yes". So the search of class 619 is
+stopped with SIGSTOP since 08:59:16. No work is lost: its checker finishes the leaves that it has and then waits, and
+the search continues on SIGCONT. The queue `pt` runs the point searches since 09:00:07 from the frozen tools of
+2026-12-23: class 707, then class 708, with 12 search threads and 12 checker threads on the CPU and the 18 planes
+taken at 25. Class 619 is one of the 18 and is not raised, so the results of the point searches hold only if its
+raise ends with every leaf refuted (`runs/raise4/pt/CONDITIONAL.txt` on the machine of the run). Class 707 has 2,216
+jobs; the dry run of 2026-12-23 had 2,213 from the same IP, because three nodes that it pruned are kept here, and
+both lists are valid.
+
+**If the raise of class 619 fails.** Nothing starts by itself after it. By the estimates of 2026-12-22 the point
 search of class 708 hardly changes without class 619 (5.0e8 nodes for 3.5e8), and that of class 707 comes out 50
 times as large (2.3e10 for 4.5e8; the true factor may be 5 or 50). Greg, 2026-12-23 22:22, on the question "If the
 raise of class 619 finds a completion, should I start the point search of class 708 with the other 17 planes at once

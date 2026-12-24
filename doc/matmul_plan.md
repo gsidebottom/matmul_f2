@@ -15,6 +15,46 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> A CORRECTION OF COMMIT 97e1a97 (A RAISE ABOVE CLASS 369 CAN SHORTEN THE RAISE OF CLASS 619), THE SIZE OF
+  CLASS 619, AND THE POINT SEARCHES FIRST WITH CLASS 619 PAUSED (2026-12-24 06:55 to 09:10; committed on Greg's "yes to
+  both" of 2026-12-24 08:53 to the questions "Should I pause class 619, stop the waiting start script, and start the two
+  point searches (classes 707 and 708 at L = 26) now? And should I commit the corrected README and record to the main
+  branch and push them to GitHub?").** **The correction.** Commit 97e1a97 says in its message, in the plan entry below
+  this one, in its README paragraph and in section 9 of `runs/gate/class619_ladder_2026-12-24.txt` that no raise of a
+  class above class 369 can shorten the raise of class 619, because the costly leaves have four terms on the lines of
+  the classes 120 and 125. That was wrong. The leaf samples behind it were the first 12 seconds of each job, and a
+  depth-first search meets the smallest labels first. A spread sample (250 random nodes three levels below the 12 open
+  jobs with the label 2 two or three times; 17,730 leaves) shows this: the 19 rows with the bounds found so far remove
+  9.5% of the leaves with the label three times and none of the others, so q6 was rightly not restarted for them; but a
+  bound of 20 on all seven classes 132, 146, 149, 154, 158, 159 and 161 would remove 87% of the leaves with the label
+  three times and 21% of those with it twice, and 81% of the nodes of the completion search on 6,000 leaves of the
+  sample (12% in the costliest sub-job). Class 161 is at 20; the raises of the other six from 19 to 20 did not end in 30
+  to 50 minutes each. The five classes with bound 16 (120, 125, 138, 139, 155) have rank exactly 16 (new: class 138 has
+  9 leaves with a completion at length 16; 139 and 155 are the classes of the transposes of 120 and 138). The README
+  paragraph is rewritten and names its first version, and the record has the correction as section 10; the message of
+  97e1a97 and the plan entry below stay as they were written. **The size of class 619** (record, section 11): three runs
+  of the sampled estimate give 8.1e8, 1.9e9 and 5.4e9 leaves (the samples differ with the timing of the threads). The
+  costly leaves lie in few subtrees that the sampling does not reach: 7 nodes of the completion search a leaf on sampled
+  leaves, 96 measured over the first 1.94e8 leaves, 2,700 in the pockets from 07:39 to 08:59, and 20,000 in the pocket
+  at the pause. In the costliest sampled leaf (40,856 nodes) 88% of the nodes are children of nodes that branch on a
+  term of the group of the three equal first factors. Two tests gave little: a test of such a group (independent b and
+  independent c with the products c_i . x(b_k) = [i == k] in every tight functional) removes 4% of the nodes of the 40
+  costliest leaves and is not kept; a lookup of the terms outside a superspace W through the smaller problem T mod W
+  refutes 84% of the leaves at the start of the largest job, but for the costly leaves that problem is not cheaper than
+  the leaf. With today's tools class 619 needs 1 to 3 days in all, and about a tenth is done. **The point searches
+  first** (record, section 12). The search of class 619 is stopped with SIGSTOP since 08:59:16 (197.8 million leaves
+  checked, none with a completion, none over the time limit; no work is lost, its checker finishes the leaves that it
+  has, and SIGCONT continues the search). The queue pt runs class 707 and then class 708 at L = 26 since 09:00:07,
+  started by hand with the command of `start_points_after.sh`: 12 search threads, 12 checker threads on the CPU, the
+  frozen tools of 2026-12-23, the 18 planes taken at 25. Class 619 is one of the 18 and is not raised, so the results of
+  the point searches hold only if its raise ends with every leaf refuted. Class 707 has 2,216 jobs; the dry run of
+  2026-12-23 had 2,213 from the same IP (three nodes that it pruned are kept here; both lists are valid). **Asked by
+  Greg and answered, not started:** class 619 on more machines. Its 1,220 open jobs are independent and can be cut into
+  smaller pieces, so the gain is near the number of machines; it needs machines, a dispatcher (about a day with its
+  tests) and, for Linux servers, a build without the Metal part. **Lesson:** a sample of the first seconds of each job
+  of a depth-first search shows one corner of the tree; before a claim about the leaves, sample random nodes deep in the
+  open jobs.
+
 - **<3,3,4> THE PLANES 678, 685 AND 684 AT 25 (17 OF THE 18 OF THE POINT SEARCHES), AND CLASS 619 AGAIN WITH A STRONGER
   IP: THE CLASSES ABOVE IT ARE RAISED FIRST (2026-12-23 22:00 to 2026-12-24 06:55; committed on Greg's "commit these 10
   files to the main branch and push them to GitHub" of 2026-12-24 06:51).** **The raises** (queue q3, no leaf with a
