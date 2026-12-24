@@ -926,6 +926,8 @@ check that `state.txt` has every job once.
 | 619 | 2 -> 4 | 3,362 | | | | | | | | started 16:40 on 2026-12-23 and stopped by hand after 6 minutes: its leaf checks held the search (the section "Class 619 and the rule for equal first factors"); it runs again after class 685, with new tools |
 | 657 | 2 -> 4 | 2,201 | 3,700,402,373 | 247,055,483 | 199,145,792 | 47,909,691 | 0.71 | 7.7 | 0.4 | raised to 25 (queue q3) |
 | 687 | 3 | 4,425 | 26,393,275,179 | 1,702,149,209 | 1,089,360,422 | 612,788,787 | 4.51 | 53.5 | 2.8 | raised to 25, and class 686 with it (queue q3; the transpose of 687 is class 686, so no larger group) |
+| 678 | 3 -> 6 | 2,228 | 24,806,326,819 | 1,886,616,154 | 1,101,877,872 | 784,738,282 | 4.27 | 50.6 | 3.1 | raised to 25 (queue q3; the first raise under a group of order 6) |
+| 685 | 3 | 4,175 | 7,053,578,430 | 400,459,304 | 273,614,350 | 126,844,954 | 1.22 | 15.1 | 0.7 | raised to 25, and class 684 with it (queue q3; the transpose of 685 is class 684, so no larger group) |
 
 - *Class 677 is raised to 25.* No leaf has a completion, and none ran over the time limit of 3,600 s. The class is
   equal to its transpose, so the search ran under the group of order 2 (6,358 jobs for 11,979). `leafcheck` used
@@ -1161,14 +1163,19 @@ measured yet. After class 680, with the mean ratio of the six (101,900): the oth
 about 61 hours (43 to 92). The seven raises up to class 685 (673, 668, 619, 657, 687, 678, 685) have about 2.5e11 of
 them, about 42 hours; the twelve raises after class 685 about 1.1e11, about 19 hours.
 
-**Where the route stands** (2026-12-23, 22:05). Done: the planes 658 and 672, 677, 683, 679, 659, 682, 680, 673 and
-660, 668, 657, and 687 and 686 (14 of the 18 planes that the point searches will have; class 668: 15:52 to 16:40,
-2,942 jobs, 4,531,290,168 nodes, 266,866,862 leaves; class 657: 16:47 to 17:30, 2,201 jobs, 3,700,402,373 nodes,
-247,055,483 leaves; class 687: 17:30 to 22:00, 4,425 jobs, 26,393,275,179 nodes, 1,702,149,209 leaves, one job with
-half of the nodes, and the size indicator 28% high (3.37e10 nodes); none with a completion, none over the time
-limit). Running: class 678 since 22:00, then 685 (queue q3). Then class 619 with the new leaf checks (queue q4), and
-then the two point searches at L = 26 (queue pt); the two paragraphs after this one and the section "Class 619 and
-the rule for equal first factors".
+**Where the route stands** (2026-12-24, 03:40). Done: the planes 658 and 672, 677, 683, 679, 659, 682, 680, 673 and
+660, 668, 657, 687 and 686, 678, and 685 and 684 (17 of the 18 planes that the point searches will have; class 668:
+15:52 to 16:40, 2,942 jobs, 4,531,290,168 nodes, 266,866,862 leaves; class 657: 16:47 to 17:30, 2,201 jobs,
+3,700,402,373 nodes, 247,055,483 leaves; class 687: 17:30 to 22:00, 4,425 jobs, 26,393,275,179 nodes, 1,702,149,209
+leaves, one job with half of the nodes, and the size indicator 28% high (3.37e10 nodes); class 678: 22:00 to 02:17
+on 2026-12-24, 2,228 jobs under the group of order 6, 24,806,326,819 nodes, 1,886,616,154 leaves, two jobs with two
+thirds of the nodes, and the size indicator 78% high (4.42e10 nodes; the first raise measured under a group larger
+than 4); class 685: 02:17 to 03:30, 4,175 jobs, 7,053,578,430 nodes, 400,459,304 leaves, and the size indicator 32%
+low (4.80e9 nodes); none with a completion, none over the time limit). The queue q3 ended at 03:30:32 at the end of
+its list. Class 619 started by itself at 03:30:54 (queue q4, started by `runs/raise4/start_q4.sh`: the leaf checks with
+the rule for equal first factors and 12 threads) and was stopped by hand at 04:25; it runs again since 04:50:47
+with a stronger IP (queue q6; the paragraph "Class 619 again" below). Then the two point searches at L = 26 (queue
+pt); the two paragraphs after this one and the section "Class 619 and the rule for equal first factors".
 
 **The queue ends after class 685** (Greg, 2026-12-23 11:53, on the question "Should the queue stop after class 685 so
 that the point searches start with the 18 planes raised by then?": "yes"). The twelve raises after class 685 (681
@@ -1425,6 +1432,62 @@ limited by the CPU and not by the GPU. A rough estimate: 30 to 45 CPU-hours of l
 to 12 hours for the raise. Class 619 has a known decomposition with 25 terms (`runs/ub`), so its rank is 24 or 25:
 the raise can fail, with a leaf that has a completion. A walk of 30 minutes in the flip graph on 2 threads found no
 decomposition with 24 terms.
+
+**Class 619 again: the classes above it are raised first** (2026-12-24, 04:00 to 04:55; the record with every step
+and check: `runs/gate/class619_ladder_2026-12-24.txt`). With the new leaf checks the raise of class 619 did not stall
+as on 2026-12-23, but the leaf checks still held the search: in 54 minutes 57,899,578 leaves were checked (none with
+a completion), 10,000 to 20,000 a second with 138 nodes of the completion search a leaf (class 678: 9), on all cores
+and the GPU. With the 3.35e9 leaves of the sampled estimate that is 2 to 4 days, not the 8 to 12 hours that were
+estimated before. The raise was stopped by hand at 04:25.
+
+A row of the IP of a class S says that at most L - lb(W) terms have their first factor in a superspace W of S, where
+lb(W) is a proved lower bound of the rank of T mod W. The IPs so far took every lb(W) from Tomar's table. For class
+619 the 63 spaces S + <v> of dimension 4 (v a label) are in 38 classes with bounds 20 (class 369: one label, which
+may occur 4 times), 21 (17 classes: 24 labels, 3 times) and 22 (20 classes: 38 labels, twice)
+(`exp/supclasses.py`; `exp/above_classes.py` lists the classes of every dimension above a class). These classes can
+be raised by the method of the plane raises at a small size. `sub_raise.sh C L` (new) makes one step: Tomar's
+`mkipS9` for the class, his `lineenum9m8` (label caps up to 8) with a leaf file, and `leafcheck --gauge` on the file
+(CPU alone: the GPU kernel is for 64 functionals); `exp/ladder_steps.sh` repeats steps while they end "RAISED", and
+`exp/collect_raises.py` gives the bounds that the steps in a folder prove. Results: all 17 classes with bound 21 are
+at 22 after a first step of seconds (two of them with 61,130 and 75,041 leaves in some minutes; one leaf over the
+time limit was decided by `exp/oneleaf`), and 18 of the 20 classes with bound 22 and four of the first group are at
+23: 35 classes of dimension 4 are raised, and three of dimension 5 from a first try (132 with 146, and 221).
+Class 369 has rank exactly 20, class 413 exactly 22, and class 431 (with 456) exactly 22: a leaf of that length
+has a checked completion. Second and third steps cost minutes or more (hundreds of thousands of leaves), and some
+were not finished. Cross-checks: Tomar's own `tsolve334` on two steps, the pipeline of the plane raises
+(`run_plane4.sh`, with the transposition) on seven, and the two searches of class 369 give the same 225 profiles
+with a completion.
+
+`run_plane4.sh` has the new option `RAISEX="class=bound,.."`: `mkipS9` gets these bounds (the classes of the
+transposes too), the list is kept in `raisex.txt` and the result line names it. With the 38 classes the IP of class
+619 has 41 labels that may occur once, 21 twice and one 4 times (before: 38 twice, 24 three times, one 4 times) and
+2,598 jobs (3,362). The sampled estimate (`exp/est_strat.py`, the options of 2026-12-22) falls from 3.35e9 leaves to
+1.55e9 with 13 classes raised and to 8.1e8 with 35; the queue q6 runs class 619 with all 38 since 04:50:47. (A queue
+q5 with 35 classes ran from 04:38 to 04:41 and was stopped to take three more raises in.) At 06:54, after 2.06 hours,
+q6 had checked 190,307,247 leaves, none with a completion and none over the time limit, with 1,378 of its 2,598 jobs
+done: 10,000 to 72,000 leaves a second with 32 to 270 nodes of the completion search a leaf, and since 06:46 a
+stretch of costly leaves (1,000 to 5,000 a second with 190 to 840 nodes a leaf), in which the search waits for the
+leaf checks. The raise of class 619 then rests on these small raises of ours, each of which rests on Tomar's table
+for the classes above it.
+
+A second way for the leaves with the label of class 369 four times, as a cross-check (`exp/lift369.py`; the raise
+does not use it): S + <2> is the representative of class 369, so in a decomposition with 24 terms of which four have
+the label 2 the other 20 terms reduce to a decomposition of T mod (S + <2>) with 20 terms, and their labels modulo 2
+are one of the 225 profiles. Only 17 leaves of class 619 reduce to one of them and keep every row; `leafcheck`
+refutes the 17, with and without `--gauge`. Control: the search itself lists 516,525 leaves with the label four
+times (13 classes raised, no symmetry group), and exactly these 17 reduce to one of the 225 profiles.
+
+The classes of dimension 5 above class 369 were tried too (record, sections 7 and 9), because nearly all of the cost
+is in the leaves with the label 2 of class 369 two times or more (135 and 74 nodes of the completion search a leaf in
+a sample, against 2 to 9 for the others). The 31 spaces S + <2, v> are 31 lines {v, v + 2} of labels. Seven of their
+classes have bound 18 in the table; raise steps gave 19 for 132, 146, 149, 154, 158 and 159 and 20 for 161, and the
+next steps did not end in 30 to 50 minutes. These bounds lower the caps of 19 rows of the IP of q6, and on a sample of
+841,257 of its leaves those rows remove 97% of the leaves with the label four times (few: 516,525 in all under the
+first 13 classes) and none of the others, so q6 was not restarted. The reason: every sampled leaf with the label
+three times has four terms on the line of class 120, and 87% of those with it twice have four terms on that line and
+four on the line of class 125. Classes 120 and 125 have rank exactly 16, so their rows cannot get a lower cap, and a
+lower cap on the other 24 lines removes almost none of these leaves (none at 5, 2 to 4% at 4). The costly leaves of
+class 619 are ended only by the completion search.
 
 **If the raise of class 619 fails.** The chain starts nothing after it. By the estimates of 2026-12-22 the point
 search of class 708 hardly changes without class 619 (5.0e8 nodes for 3.5e8), and that of class 707 comes out 50

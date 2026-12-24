@@ -1,0 +1,219 @@
+Raises of the classes above plane class 619 of <3,3,4>, and what they do to its raise (2026-12-24, 04:00 to 04:55)
+==============================================================================================================
+
+Why.  The raise of class 619 from 24 to 25 (queue q4, the first IP, 03:30:54 to 04:25, stopped by hand) had
+57,899,578 leaves checked in 54 minutes, none with a completion.  Its leaf checks held the search: 10,000 to 20,000
+leaves a second with 138 nodes of the completion search a leaf (class 678: 9), on all cores and the GPU.  The sampled
+estimate of 2026-12-22 gave the raise 3.35e9 leaves (within a factor of 3): 2 to 4 days.
+
+The idea.  A row of the IP of a class S at length L is: the terms with first factor in a superspace W of S number
+at most L - lb(W), where lb(W) is a proved lower bound of the rank of T mod W.  The IP of class 619 took lb(W) from
+the table of Tomar (seeded334.tsv).  For the 63 spaces S + <v> of dimension 4 (v a label), that table gives 20 (one
+class, 369), 21 (17 classes, 24 labels) and 22 (20 classes, 38 labels), so the labels had caps 4, 3 and 2.  Each of
+these classes is raised here by the method of the plane raises at a small size: a search of length lb(W) over the
+IP of W (rows from the table for the classes above W), and every leaf refuted by the completion search.
+
+1. The classes of the spaces S + <v> (exp/supclasses.py seeded334.tsv 619 ip.txt; the class of a space: the least
+   reduced echelon basis of its images under G0):
+   # class 619 (dim 3, basis [1, 10, 272]): 239 classes of dimension 4; L = 24
+   # class of S + <v>, its bound in the table, the cap L - bound, the labels (places in the IP)
+    369  bound 20  cap 4  kind degenerate_proof         1 labels: 0
+    374  bound 21  cap 3  kind backtracking_proof       1 labels: 1
+    376  bound 21  cap 3  kind backtracking_proof       1 labels: 2
+    399  bound 21  cap 3  kind backtracking_proof       1 labels: 15
+    401  bound 21  cap 3  kind backtracking_proof       1 labels: 16
+    412  bound 21  cap 3  kind backtracking_proof       1 labels: 3
+    413  bound 21  cap 3  kind backtracking_proof       1 labels: 4
+    419  bound 21  cap 3  kind degenerate_proof         1 labels: 5
+    429  bound 21  cap 3  kind degenerate_proof         2 labels: 8 10
+    430  bound 21  cap 3  kind backtracking_proof       2 labels: 11 13
+    438  bound 21  cap 3  kind degenerate_proof         1 labels: 19
+    442  bound 21  cap 3  kind backtracking_proof       1 labels: 21
+    443  bound 21  cap 3  kind backtracking_proof       1 labels: 22
+    451  bound 21  cap 3  kind backtracking_proof       2 labels: 28 30
+    454  bound 21  cap 3  kind degenerate_proof         2 labels: 32 48
+    455  bound 21  cap 3  kind backtracking_proof       2 labels: 35 51
+    461  bound 21  cap 3  kind backtracking_proof       2 labels: 38 54
+    465  bound 21  cap 3  kind degenerate_proof         2 labels: 42 56
+    420  bound 22  cap 2  kind backtracking_proof       1 labels: 6
+    427  bound 22  cap 2  kind backtracking_proof       2 labels: 7 9
+    431  bound 22  cap 2  kind backtracking_proof       2 labels: 12 14
+    433  bound 22  cap 2  kind backtracking_proof       1 labels: 17
+    434  bound 22  cap 2  kind backtracking_proof       1 labels: 18
+    439  bound 22  cap 2  kind backtracking_proof       1 labels: 20
+    446  bound 22  cap 2  kind backtracking_proof       2 labels: 31 47
+    447  bound 22  cap 2  kind backtracking_proof       2 labels: 23 25
+    450  bound 22  cap 2  kind backtracking_proof       2 labels: 24 26
+    452  bound 22  cap 2  kind backtracking_proof       2 labels: 27 29
+    456  bound 22  cap 2  kind backtracking_proof       2 labels: 36 52
+    459  bound 22  cap 2  kind backtracking_proof       2 labels: 33 49
+    460  bound 22  cap 2  kind backtracking_proof       2 labels: 34 50
+    462  bound 22  cap 2  kind backtracking_proof       2 labels: 37 53
+    463  bound 22  cap 2  kind backtracking_proof       2 labels: 39 57
+    464  bound 22  cap 2  kind backtracking_proof       2 labels: 41 55
+    466  bound 22  cap 2  kind backtracking_proof       2 labels: 40 58
+    470  bound 22  cap 2  kind backtracking_proof       2 labels: 43 61
+    471  bound 22  cap 2  kind backtracking_proof       2 labels: 46 60
+    472  bound 22  cap 2  kind backtracking_proof       4 labels: 44 45 59 62
+
+2. The raise steps (sub_raise.sh C L: Tomar's mkipS9 with the bounds proved so far for the class itself, his
+   lineenum9m8 with a leaf file, leafcheck --gauge on the file, CPU alone).  One line a step:
+   c120 L=16 NOT RAISED: 9 leaves have a completion; search: FINAL t=1s done 1/1 (100.000%) nodes 57 mean 57 EST 57 rate 56.8 n/s ETA 0 h leaves 9 heavy 0; leaves 9: hyperplane fail 0, refuted at the root 0, passed on 9 (UNSAT 0, SAT 9, ABORT 0); nodes 205931; 0.51s on 2 threads; with --gauge; 2 s
+   c125 L=16 NOT RAISED: 16 leaves have a completion; search: FINAL t=1s done 2/2 (100.000%) nodes 122 mean 61 EST 122 rate 122 n/s ETA 0 h leaves 16 heavy 0; leaves 16: hyperplane fail 0, refuted at the root 0, passed on 16 (UNSAT 0, SAT 16, ABORT 0); nodes 15616; 0.20s on 2 threads; with --gauge; 2 s
+   c129 L=20 OPEN: 1 leaves over the limit of 60 s; search: FINAL t=1s done 4/4 (100.000%) nodes 773 mean 193.2 EST 773 rate 766 n/s ETA 0 h leaves 61 heavy 0; leaves 61: hyperplane fail 0, refuted at the root 5, passed on 56 (UNSAT 55, SAT 0, ABORT 1); nodes 24491183; 65.05s on 2 threads; with --gauge; 67 s
+   c132 L=18 RAISED to 19; search: FINAL t=1s done 2/2 (100.000%) nodes 23 mean 11.5 EST 23 rate 22.8 n/s ETA 0 h leaves 1 heavy 0; leaves 1: hyperplane fail 0, refuted at the root 0, passed on 1 (UNSAT 1, SAT 0, ABORT 0); nodes 11; 0.16s on 2 threads; with --gauge; 2 s
+   
+   c221 L=21 RAISED to 22; search: FINAL t=1s done 3/3 (100.000%) nodes 124 mean 41.33 EST 124 rate 123 n/s ETA 0 h leaves 6 heavy 0; leaves 6: hyperplane fail 0, refuted at the root 0, passed on 6 (UNSAT 6, SAT 0, ABORT 0); nodes 1709; 0.16s on 2 threads; with --gauge; 1 s
+   c369 L=20 NOT RAISED: 81 leaves have a completion; search: FINAL t=1s done 44/44 (100.000%) nodes 1.958e+04 mean 445 EST 1.958e+04 rate 1.94e+04 n/s ETA 0 h leaves 1261 heavy 0; leaves 1261: hyperplane fail 0, refuted at the root 85, passed on 1176 (UNSAT 1095, SAT 81, ABORT 0); nodes 9353312; 42.81s on 2 threads; with --gauge;  ..
+   c374 L=21 RAISED to 22; search: FINAL t=1s done 19/19 (100.000%) nodes 2618 mean 137.8 EST 2618 rate 2.6e+03 n/s ETA 0 h leaves 68 heavy 0; leaves 68: hyperplane fail 0, refuted at the root 28, passed on 40 (UNSAT 40, SAT 0, ABORT 0); nodes 1463; 0.17s on 4 threads; with --gauge; 3 s
+   c374 L=22 search not finished (rc 124, limit 60 s): 
+   c376 L=21 RAISED to 22; search: FINAL t=1s done 8/8 (100.000%) nodes 3647 mean 455.9 EST 3647 rate 3.64e+03 n/s ETA 0 h leaves 76 heavy 0; leaves 76: hyperplane fail 0, refuted at the root 35, passed on 41 (UNSAT 41, SAT 0, ABORT 0); nodes 4505; 0.18s on 2 threads; with --gauge; 2 s
+   c412 L=21 OPEN: 1 leaves over the limit of 120 s; search: FINAL t=3s done 69/69 (100.000%) nodes 4.728e+05 mean 6852 EST 4.728e+05 rate 1.56e+05 n/s ETA 0 h leaves 61130 heavy 0; leaves 61130: hyperplane fail 0, refuted at the root 3621, passed on 57509 (UNSAT 57508, SAT 0, ABORT 1); nodes 284492050; 857.01s on 4 threads; with - ..
+      the leaf over the limit: UNSAT (exp/oneleaf --gauge, 8 threads, 2026-12-24 04:25): 29,292,393 nodes, 12.4 s; the leaf: 2 2 2 4 4 6 32 32 34 36 38 64 66 68 102 128 130 160 166 192 194
+   c412 L=22 search not finished (rc 124, limit 60 s): 
+   c413 L=21 RAISED to 22; search: FINAL t=1s done 0/0 (nan%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 0 heavy 0; leaves 0: hyperplane fail 0, refuted at the root 0, passed on 0 (UNSAT 0, SAT 0, ABORT 0); nodes 0; 0.27s on 4 threads; with --gauge; 3 s
+   c413 L=22 leafcheck failed (rc 143)
+      (the check was stopped by hand after 2 leaves with a checked completion were found: the rank of the class is 22)
+   c419 L=21 RAISED to 22; search: FINAL t=1s done 16/16 (100.000%) nodes 675 mean 42.19 EST 675 rate 670 n/s ETA 0 h leaves 9 heavy 0; leaves 9: hyperplane fail 0, refuted at the root 5, passed on 4 (UNSAT 4, SAT 0, ABORT 0); nodes 50; 0.20s on 2 threads; with --gauge; 2 s
+   
+   c420 L=22 RAISED to 23; search: FINAL t=1s done 33/33 (100.000%) nodes 9535 mean 288.9 EST 9535 rate 9.41e+03 n/s ETA 0 h leaves 201 heavy 0; leaves 201: hyperplane fail 0, refuted at the root 115, passed on 86 (UNSAT 86, SAT 0, ABORT 0); nodes 2018; 0.21s on 4 threads; with --gauge; 2 s
+   c420 L=23 search not finished (rc 124, limit 45 s): 
+   c427 L=22 RAISED to 23; search: FINAL t=4s done 128/128 (100.000%) nodes 7.112e+05 mean 5557 EST 7.112e+05 rate 1.77e+05 n/s ETA 0 h leaves 62098 heavy 0; leaves 62098: hyperplane fail 0, refuted at the root 15270, passed on 46828 (UNSAT 46828, SAT 0, ABORT 0); nodes 99775692; 176.61s on 4 threads; with --gauge; 182 s
+   c427 L=23 search not finished (rc 124, limit 45 s): 
+   c429 L=21 RAISED to 22; search: FINAL t=1s done 0/0 (nan%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 0 heavy 0; leaves 0: hyperplane fail 0, refuted at the root 0, passed on 0 (UNSAT 0, SAT 0, ABORT 0); nodes 0; 0.17s on 2 threads; with --gauge; 2 s
+   c429 L=22 RAISED to 23; search: FINAL t=15s done 189/189 (100.000%) nodes 1.998e+06 mean 1.057e+04 EST 1.998e+06 rate 1.32e+05 n/s ETA 0 h leaves 205915 heavy 0; leaves 205915: hyperplane fail 0, refuted at the root 56380, passed on 149535 (UNSAT 149535, SAT 0, ABORT 0); nodes 283033335; 546.99s on 4 threads; with --gauge; 563 s
+   c430 L=21 RAISED to 22; search: FINAL t=4s done 78/78 (100.000%) nodes 5.331e+05 mean 6835 EST 5.331e+05 rate 1.32e+05 n/s ETA 0 h leaves 75041 heavy 0; leaves 75041: hyperplane fail 0, refuted at the root 13931, passed on 61110 (UNSAT 61110, SAT 0, ABORT 0); nodes 26584218; 48.77s on 4 threads; with --gauge; 54 s
+   c430 L=22 search not finished (rc 124, limit 60 s): 
+   c431 L=22 leafcheck failed (rc 143)
+      (the check was stopped by hand after 1 leaves with a checked completion were found: the rank of the class is 22)
+   c433 L=22 RAISED to 23; search: FINAL t=1s done 24/24 (100.000%) nodes 524 mean 21.83 EST 524 rate 518 n/s ETA 0 h leaves 5 heavy 0; leaves 5: hyperplane fail 0, refuted at the root 3, passed on 2 (UNSAT 2, SAT 0, ABORT 0); nodes 79; 0.18s on 4 threads; with --gauge; 3 s
+   c433 L=23 leafcheck failed (rc 143)
+   c434 L=22 RAISED to 23; search: FINAL t=1s done 8/8 (100.000%) nodes 267 mean 33.38 EST 267 rate 265 n/s ETA 0 h leaves 2 heavy 0; leaves 2: hyperplane fail 0, refuted at the root 2, passed on 0 (UNSAT 0, SAT 0, ABORT 0); nodes 2; 0.16s on 4 threads; with --gauge; 3 s
+   c434 L=23 leafcheck failed (rc 143)
+   c442 L=21 RAISED to 22; search: FINAL t=1s done 12/12 (100.000%) nodes 971 mean 80.92 EST 971 rate 968 n/s ETA 0 h leaves 15 heavy 0; leaves 15: hyperplane fail 0, refuted at the root 10, passed on 5 (UNSAT 5, SAT 0, ABORT 0); nodes 138; 0.16s on 2 threads; with --gauge; 2 s
+   c442 L=22 search not finished (rc 124, limit 60 s): 
+   c443 L=21 RAISED to 22; search: FINAL t=1s done 0/0 (nan%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 0 heavy 0; leaves 0: hyperplane fail 0, refuted at the root 0, passed on 0 (UNSAT 0, SAT 0, ABORT 0); nodes 0; 0.17s on 2 threads; with --gauge; 3 s
+   c443 L=22 RAISED to 23; search: FINAL t=10s done 72/72 (100.000%) nodes 1.333e+06 mean 1.851e+04 EST 1.333e+06 rate 1.32e+05 n/s ETA 0 h leaves 122316 heavy 0; leaves 122316: hyperplane fail 0, refuted at the root 109505, passed on 12811 (UNSAT 12811, SAT 0, ABORT 0); nodes 640728; 1.00s on 4 threads; with --gauge; 12 s
+   c447 L=22 RAISED to 23; search: FINAL t=2s done 143/143 (100.000%) nodes 1.688e+05 mean 1181 EST 1.688e+05 rate 8.36e+04 n/s ETA 0 h leaves 9220 heavy 0; leaves 9220: hyperplane fail 0, refuted at the root 4884, passed on 4336 (UNSAT 4336, SAT 0, ABORT 0); nodes 571360; 3.77s on 4 threads; with --gauge; 7 s
+   c450 L=22 RAISED to 23; search: FINAL t=1s done 113/113 (100.000%) nodes 1.063e+05 mean 940.9 EST 1.063e+05 rate 1.05e+05 n/s ETA 0 h leaves 5214 heavy 0; leaves 5214: hyperplane fail 0, refuted at the root 2109, passed on 3105 (UNSAT 3105, SAT 0, ABORT 0); nodes 1024308; 8.27s on 4 threads; with --gauge; 11 s
+   c451 L=21 RAISED to 22; search: FINAL t=1s done 29/29 (100.000%) nodes 355 mean 12.24 EST 355 rate 353 n/s ETA 0 h leaves 4 heavy 0; leaves 4: hyperplane fail 0, refuted at the root 3, passed on 1 (UNSAT 1, SAT 0, ABORT 0); nodes 5; 0.17s on 2 threads; with --gauge; 2 s
+   c451 L=22 search not finished (rc 124, limit 60 s): 
+   c452 L=22 RAISED to 23; search: FINAL t=1s done 70/70 (100.000%) nodes 6.08e+04 mean 868.6 EST 6.08e+04 rate 6.03e+04 n/s ETA 0 h leaves 2405 heavy 0; leaves 2405: hyperplane fail 0, refuted at the root 1170, passed on 1235 (UNSAT 1235, SAT 0, ABORT 0); nodes 158337; 1.05s on 4 threads; with --gauge; 3 s
+   c463 L=22 RAISED to 23; search: FINAL t=14s done 245/245 (100.000%) nodes 1.81e+06 mean 7388 EST 1.81e+06 rate 1.29e+05 n/s ETA 0 h leaves 150882 heavy 0; leaves 150882: hyperplane fail 0, refuted at the root 57551, passed on 93331 (UNSAT 93331, SAT 0, ABORT 0); nodes 96941769; 170.19s on 4 threads; with --gauge; 186 s
+   c464 L=22 RAISED to 23; search: FINAL t=2s done 81/81 (100.000%) nodes 1.192e+05 mean 1471 EST 1.192e+05 rate 5.92e+04 n/s ETA 0 h leaves 5884 heavy 0; leaves 5884: hyperplane fail 0, refuted at the root 3764, passed on 2120 (UNSAT 2120, SAT 0, ABORT 0); nodes 179721; 1.58s on 4 threads; with --gauge; 5 s
+   c465 L=21 RAISED to 22; search: FINAL t=1s done 0/0 (nan%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 0 heavy 0; leaves 0: hyperplane fail 0, refuted at the root 0, passed on 0 (UNSAT 0, SAT 0, ABORT 0); nodes 0; 0.16s on 2 threads; with --gauge; 2 s
+   c465 L=22 RAISED to 23; search: FINAL t=25s done 321/321 (100.000%) nodes 6.758e+06 mean 2.105e+04 EST 6.758e+06 rate 2.68e+05 n/s ETA 0 h leaves 820835 heavy 0; leaves 820835: hyperplane fail 0, refuted at the root 249951, passed on 570884 (UNSAT 570884, SAT 0, ABORT 0); nodes 260899936; 297.21s on 4 threads; with --gauge; 323  ..
+   c466 L=22 RAISED to 23; search: FINAL t=2s done 80/80 (100.000%) nodes 1.382e+05 mean 1728 EST 1.382e+05 rate 6.86e+04 n/s ETA 0 h leaves 6578 heavy 0; leaves 6578: hyperplane fail 0, refuted at the root 4098, passed on 2480 (UNSAT 2480, SAT 0, ABORT 0); nodes 93232; 0.74s on 4 threads; with --gauge; 3 s
+   c470 L=22 RAISED to 23; search: FINAL t=2s done 108/108 (100.000%) nodes 2.459e+05 mean 2277 EST 2.459e+05 rate 1.22e+05 n/s ETA 0 h leaves 13175 heavy 0; leaves 13175: hyperplane fail 0, refuted at the root 7744, passed on 5431 (UNSAT 5431, SAT 0, ABORT 0); nodes 1263393; 6.43s on 4 threads; with --gauge; 9 s
+   c471 L=22 RAISED to 23; search: FINAL t=5s done 124/124 (100.000%) nodes 5.117e+05 mean 4127 EST 5.117e+05 rate 1.02e+05 n/s ETA 0 h leaves 29276 heavy 0; leaves 29276: hyperplane fail 0, refuted at the root 14159, passed on 15117 (UNSAT 15117, SAT 0, ABORT 0); nodes 2610535; 16.25s on 4 threads; with --gauge; 22 s
+   c472 L=22 RAISED to 23; search: FINAL t=5s done 176/176 (100.000%) nodes 5.501e+05 mean 3126 EST 5.501e+05 rate 1.09e+05 n/s ETA 0 h leaves 31129 heavy 0; leaves 31129: hyperplane fail 0, refuted at the root 15448, passed on 15681 (UNSAT 15681, SAT 0, ABORT 0); nodes 2770982; 16.29s on 4 threads; with --gauge; 22 s
+
+   The bounds that these steps prove (exp/collect_raises.py: the chain of RAISED steps from the bound of the table):
+   132=19,221=22,374=22,376=22,412=22,413=22,419=22,420=23,427=23,429=23,430=22,433=23,434=23,442=22,443=23,447=23,450=23,451=22,452=23,463=23,464=23,465=23,466=23,470=23,471=23,472=23
+   Exact ranks (a leaf of length lb has a checked completion): class 369: 20; class 413: 22; class 431 (and 456,
+   its transposes): 22; of dimension 5: classes 120 and 125: 16.
+   Not finished within the limits used: at L = 22 the classes 374, 412, 430, 442, 451 (search over 60 s) and 419
+   (1,112,807 leaves, stopped at 231,009 checked, none with a completion), 376 not tried; at L = 23 the classes 420,
+   427 (search over 45 s), 433 and 434 (the leaf checks were stopped by hand); of dimension 5: 129 (one leaf over
+   60 s) and 140 (no result in 400 s).
+
+3. Cross-checks of the raise steps.
+   a. Tomar's own programs on two of them (run_plane.sh C 21 m8: lineenum9m8 and his tsolve334):
+      c374 L=21 RAISED to 22 if no ABORT: FINAL t=1s done 19/19 (100.000%) nodes 2618 mean 137.8 EST 2618 rate 2.59e+03 n/s ETA 0 h leaves 68 heavy 0; leaves 68, UNSAT 68, ABORT 0; 13 s
+      c376 L=21 RAISED to 22 if no ABORT: FINAL t=1s done 8/8 (100.000%) nodes 3647 mean 455.9 EST 3647 rate 3.62e+03 n/s ETA 0 h leaves 76 heavy 0; leaves 76, UNSAT 76, ABORT 0; 25 s
+   b. The pipeline of the plane raises (run_plane4.sh: lineenum9vrf or lineenum9m4f, the transposition in the group,
+      leafcheck through the pipe, CPU alone) on the classes whose IP has label caps up to 4:
+      c419 L=21 RAISED to 22, and with it the class of its transposes (classes 419,438); search: FINAL t=1s done 16/16 (100.000%) nodes 476 mean 29.75 EST 476 rate 472 n/s ETA 0 h leaves 9 heavy 0; state: 16 jobs, 476 nodes, 9 leaves; leaves checked 9 (refuted at the root 5, passed on 4), nodes of the com ..
+      c429 L=21 RAISED to 22, and with it the class of its transposes (classes 429,454); search: FINAL t=1s done 0/0 (nan%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 0 heavy 0; state: 0 jobs, 0 nodes, 0 leaves; leaves checked 0 (refuted at the root 0, passed on 0), nodes of the completion search 0; 3 ..
+      c442 L=21 RAISED to 22; search: FINAL t=1s done 9/9 (100.000%) nodes 606 mean 67.33 EST 606 rate 604 n/s ETA 0 h leaves 11 heavy 0; state: 9 jobs, 606 nodes, 11 leaves; leaves checked 11 (refuted at the root 7, passed on 4), nodes of the completion search 133; 3 s
+      c443 L=21 RAISED to 22; search: FINAL t=1s done 0/0 (nan%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 0 heavy 0; state: 0 jobs, 0 nodes, 0 leaves; leaves checked 0 (refuted at the root 0, passed on 0), nodes of the completion search 0; 4 s
+      c451 L=21 RAISED to 22, and with it the class of its transposes (classes 451,461); search: FINAL t=1s done 29/29 (100.000%) nodes 232 mean 8 EST 232 rate 231 n/s ETA 0 h leaves 4 heavy 0; state: 29 jobs, 232 nodes, 4 leaves; leaves checked 4 (refuted at the root 3, passed on 1), nodes of the complet ..
+      c465 L=21 RAISED to 22; search: FINAL t=1s done 0/0 (nan%) nodes 0 mean 0 EST 0 rate 0 n/s ETA 0 h leaves 0 heavy 0; state: 0 jobs, 0 nodes, 0 leaves; leaves checked 0 (refuted at the root 0, passed on 0), nodes of the completion search 0; 4 s
+      c369 L=20 NOT RAISED: 45 leaves have a completion; search: FINAL t=1s done 38/38 (100.000%) nodes 9544 mean 251.2 EST 9544 rate 9.43e+03 n/s ETA 0 h leaves 654 heavy 0; state: 38 jobs, 9544 nodes, 654 leaves; leaves checked 654 (refuted at the root 43, passed on 611), nodes of the completion search  ..
+   c. Class 369 at L = 20 by both: 81 leaves with a completion of 1,261 under the group of mkipS9 (order 4), 45 of
+      654 with the transposition (order 8); the images of the two sets under their groups are the same 225 profiles.
+   d. sub_raise.sh from the repository folder (not the first copy in runs/sub619): class 374 at L = 21 again RAISED
+      to 22 with 68 leaves; exp/ladder_steps.sh on class 443 at L = 21: RAISED to 22.
+
+4. The new option of run_plane4.sh: RAISEX="class=bound,.." gives mkipS9 these bounds (the classes of the
+   transposes get them too); the list is kept in raisex.txt and named in the result line.  Tests: class 419 at
+   L = 21 without the option: RAISED to 22 with 9 leaves, as before; class 619 with 13 classes at 22: the rows of the
+   IP are those of an IP built by hand with mkipS9 and the same list, and iptr.py finds the transposition (every row
+   kept with its cap, group 2 -> 4).
+
+5. Sizes of the raise of class 619 by exp/est_strat.py (the options of runs/est/est_strat_planes_2026-12-22.txt;
+   within a factor of 3 on known raises):
+      the first IP (2026-12-22)                         5.006e10 nodes, 3.347e9 leaves
+      13 classes at 22                                  2.773e+10 nodes, 1.551e+09 leaves in the part covered
+      the IP of the queue q5 (35 classes, 34 labels at 1) 1.449e+10 nodes, 8.132e+08 leaves in the part covered
+   The queue q6 (running since 04:50:47) has 38 classes raised: label caps 41 x 1, 21 x 2, 1 x 4 (the first IP:
+   38 x 2, 24 x 3, 1 x 4); 2,598 jobs (the first IP: 3,362).  First minutes: 36,000 to 64,000 leaves a second.
+
+6. A second way for the leaves with the label of class 369 four times (exp/lift369.py; a cross-check, the raise
+   does not use it).  S + <2> is the representative span(1, 2, 8, 272) of class 369, whose rank is 20.  In a
+   decomposition of T mod S with 24 terms of which four have the label 2, the other 20 terms reduce to a
+   decomposition of T mod (S + <2>) with 20 terms, so their labels modulo 2 are one of the 225 profiles of 3c.
+   lift369.py lists the leaves of class 619 that reduce to one of them and keep every row: 17 leaves, with the rows
+   of the first IP and with 13 classes at 22 alike.  leafcheck on the 17:
+      leaves 17: hyperplane fail 0, refuted at the root 0, passed on 17 (UNSAT 17, SAT 0, ABORT 0); nodes 11922; 0.20s on 2 threads; with --gauge
+      leaves 17: hyperplane fail 0, refuted at the root 0, passed on 17 (UNSAT 17, SAT 0, ABORT 0); nodes 2745049; 8.27s on 2 threads   (without --gauge and --pairsym)
+   Control: the search itself, without a symmetry group, below the prefix 2,2,2,2 (13 classes at 22): 516,525
+   leaves; exactly 17 of them reduce to one of the 225 profiles, and they are the 17 leaves of lift369.py.
+
+7. After the start of q6 (05:25 to 05:40).  Where the cost of the raise is: a sample of the leaves of the IP of q6
+   (the search on jobs for 12 s, then csolve --pairsym --gauge on 6,000 leaves of each group):
+      jobs with the label 2 three times in the prefix (job 0)      135 nodes a leaf   (448,677 leaves in the 12 s)
+      twice (20 jobs)                                              74 nodes a leaf   (284,620)
+      once (290 jobs, 12 sampled)                                   9 nodes a leaf   (104,513)
+      never (2,287 jobs, 12 sampled: all 12 done in 3 s)            2 nodes a leaf   (3,447)
+   So nearly all of the raise is in the leaves with the label of class 369 (rank exactly 20) two times or more.
+   q6 itself: 61,952,441 leaves checked in 2,968 s, none with a completion; 10,000 to 23,000 leaves a second after
+   the first minutes, with 100 to 270 nodes of the completion search a leaf.
+   The rows that hold these leaves are those of the spaces S + <2, u> of dimension 5, the classes above class 369
+   (exp/supclasses.py seeded334.tsv 369 ip.txt): bound 16: 120, 125, 138, 139, 155 (7 of the 31 labels of class
+   369); bound 18: 132, 146, 149, 154, 158, 159, 161 (15 labels); bound 20: 137, 142, 150, 153, 157 (9 labels).
+   Raise steps of them (sub_raise.sh; exp/ladder_steps.sh with limits of 300 to 420 s a step):
+      c132 L=18 RAISED to 19; search: FINAL t=1s done 2/2 (100.000%) nodes 23 mean 11.5 EST 23 rate 22.8 n/s ETA 0 h leaves 1 heavy 0; leaves 1: hyperplane fail 0, refuted at the root 0, passed on 1 (UNSAT 1, SAT 0, ABORT 0); nodes 11; 0.16s on 2 threads; with --gauge; 2 s
+      c149 L=18 RAISED to 19; search: FINAL t=1s done 33/33 (100.000%) nodes 1.727e+04 mean 523.4 EST 1.727e+04 rate 1.71e+04 n/s ETA 0 h leaves 3069 heavy 0; leaves 3069: hyperplane fail 0, refuted at the root 1903, passed on 1166 (UNSAT 1166, SAT 0, ABORT 0); nodes 92046; 0.40s on 4 threads; with --gaug ..
+      c154 L=18 RAISED to 19; search: FINAL t=1s done 3/3 (100.000%) nodes 184 mean 61.33 EST 184 rate 183 n/s ETA 0 h leaves 14 heavy 0; leaves 14: hyperplane fail 0, refuted at the root 2, passed on 12 (UNSAT 12, SAT 0, ABORT 0); nodes 3289; 0.20s on 4 threads; with --gauge; 2 s
+      not finished within the limit: 149 and 154 at L = 19 (396,635 and 19,967 leaves), and 137, 142 and 153 at L = 20
+      (1,112,847, 430 and 76,962 leaves): the leaf checks of these are costly (class 142: 430 leaves, no verdict in
+      400 s on 4 threads).  The classes 120 and 125 have rank exactly 16 (section 2).
+   The rows of the classes with bound 18 would need two or three steps to bind (a leaf with the label 2 three times
+   and the labels u, u + 2 of such a class: at most 24 - lb - 3 of them), so nothing was gained here in the time
+   given, and q6 runs on with the 38 classes of section 5.
+
+8. The point searches.  A trial IP of point 707 at L = 26 with the 18 planes and the 38 classes (ip334
+   --assume-classes; 18,136 of its 91,596 rows of dimension 4 get a lower cap) has 2,189 jobs for 2,213, of which
+   61 for 65 pass 50,000 nodes; the sampled estimates of the two IPs (1.1e9 and 4.5e8 nodes) differ by less than the
+   error of the estimator.  So these classes do not change the point searches much, and their IPs stay as they are.
+
+9. More steps of the classes above class 369, beside q6 (05:42 to 06:46; exp/ladder_steps.sh with 2 search threads and
+   4 to 6 checker threads, a leaf limit of 120 s and step limits of 1,800 and 3,000 s), and what their bounds give.
+      c159 L=18 RAISED to 19 (13 leaves)      c161 L=18 RAISED to 19 (3 leaves)
+      c161 L=19 RAISED to 20 (4,466 leaves: 982 refuted at the root, 3,484 by the completion search, 59,393,563
+      nodes, 277 s on 4 threads)
+      not finished: class 149 at L = 19 (396,635 leaves; at the step limit 380,070 had a verdict: 194,665 at the root,
+      185,391 by the completion search, none with a completion, 14 over the leaf limit), class 132 at L = 19 (3,801
+      leaves) and class 159 at L = 19 (34,266 leaves): no block of leaves done in 1,800 s
+   Bounds of the seven classes with bound 18 in the table: 132 = 146 = 149 = 154 = 158 = 159 = 19, 161 = 20.
+   The IP of class 619 with all of them (the list of q6 and 149=19,154=19,159=19,161=20; built as run_plane4.sh builds
+   it): labels, rows and group as the IP of q6; 19 rows of dimension 5 get a lower cap (15 from 6 to 5, 4 from 6 to 4).
+   Check on the leaf samples of section 7 (841,257 leaves of the IP of q6), by the number of times the label 2 occurs:
+      never, once, twice, three times (3,447; 104,513; 284,620; 325,783 leaves): no leaf breaks a new row
+      four times (122,894 leaves): 119,550 break a new row (97.3%)
+   The leaves with the label four times are few (section 6: 516,525 under the first 13 classes), so these bounds do
+   not change the raise, and q6 was not restarted.
+   Why the rows do not bind: the 31 spaces S + <2, v> are 31 lines {v, v + 2} of labels.  In every sampled leaf with
+   the label 2 three times, four terms lie on the line of class 120; in 87.1% of the leaves with it twice, four terms
+   lie on the line of class 120 and four on the line of class 125.  These two classes have rank exactly 16 (section
+   2), so their rows (at most 24 - 16 = 8 terms on the label 2 and the line) cannot get a lower cap.
+   What-if: a cap of 5 on all 31 lines would remove 100% of the sampled leaves with the label three times and 87.2% of
+   those with it twice; a cap of 5 on the 24 lines whose classes are not at 16 removes none of them, and a cap of 4
+   there (bound 20, the most that a class above class 369 can have) removes 1.7% and 4.1%.
+   So no raise of a class of dimension 5 above class 369 shortens the raise of class 619: its costly leaves are ended
+   only by the completion search.
+   q6 at 06:54, after 2.06 hours: 190,307,247 leaves checked (96,315,390 refuted at the root, 93,991,857 by the
+   completion search with 16,599,640,336 nodes), none with a completion, none over the time limit, 1,378 of the 2,598
+   jobs done; 10,000 to 72,000 leaves a second with 32 to 270 nodes a leaf, and since 06:46 a stretch of costly leaves
+   (1,000 to 5,000 leaves a second with 190 to 840 nodes a leaf, the search waiting for the leaf checks).

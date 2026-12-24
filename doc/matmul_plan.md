@@ -15,6 +15,53 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> THE PLANES 678, 685 AND 684 AT 25 (17 OF THE 18 OF THE POINT SEARCHES), AND CLASS 619 AGAIN WITH A STRONGER
+  IP: THE CLASSES ABOVE IT ARE RAISED FIRST (2026-12-23 22:00 to 2026-12-24 06:55; committed on Greg's "commit these 10
+  files to the main branch and push them to GitHub" of 2026-12-24 06:51).** **The raises** (queue q3, no leaf with a
+  completion, none over the time limit; `runs/gate/plane_raises_q3.txt`): class 678 (22:00 to 02:17, 4.27 h): 2,228
+  jobs under the group of order 6, 24,806,326,819 nodes, 1,886,616,154 leaves, 50.6 CPU-hours and 3.1 GPU-hours; class
+  685 (02:17 to 03:30, 1.22 h): 4,175 jobs, 7,053,578,430 nodes, 400,459,304 leaves, 15.1 CPU-hours and 0.7 GPU-hours,
+  and class 684 with it by the transposition. The queue q3 ended at 03:30:32: 17 of the 18 planes are at 25. **Class
+  619, first run** (queue q4, from 03:30:54, with the rule for equal first factors and 12 checker threads): no stall as
+  on 2026-12-23, but the leaf checks held the search at 10,000 to 20,000 leaves a second with 138 nodes of the
+  completion search a leaf: 57,899,578 leaves in 54 minutes, none with a completion, where the sampled estimate has
+  3.35e9 leaves. That is 2 to 4 days, not the 8 to 12 hours of the estimate of 2026-12-23, which took the search and
+  not the leaf checks as the limit. The raise was stopped by hand at 04:25 (Greg was away; reported to him at 05:00).
+  **The classes above class 619.** A row of the IP of a class S says that at most L - lb(W) terms have their first
+  factor in a superspace W of S, and the IPs so far took every lb(W) from Tomar's table. The 63 spaces S + <v> of class
+  619 are in 38 classes of dimension 4 with bounds 20 (class 369, one label), 21 (17 classes, 24 labels) and 22 (20
+  classes, 38 labels) (`exp/supclasses.py` and `exp/above_classes.py`, new). `sub_raise.sh C L` (new) makes one raise
+  step of such a class: Tomar's `mkipS9` and `lineenum9m8` with a leaf file, then `leafcheck --gauge` on the CPU;
+  `exp/ladder_steps.sh` (new) repeats steps and `exp/collect_raises.py` (new) gives the bounds that the steps in a
+  folder prove. Results of 04:00 to 04:50: all 17 classes with bound 21 are at 22, and 18 of the 20 with bound 22 and
+  four of the first group are at 23 (35 classes of dimension 4 raised); the classes 132, 146 and 221 of dimension 5 are
+  one higher. Every step is a search of seconds to minutes with all leaves refuted (one leaf over the time limit was
+  decided by `exp/oneleaf`). Exact ranks found on the way, each by a leaf with a checked completion: class 369 has rank
+  20, the classes 413, 431 and 456 have rank 22, and the classes 120 and 125 of dimension 5 have rank 16. **The new
+  IP.** `run_plane4.sh` has the option `RAISEX="class=bound,.."`: `mkipS9` gets these bounds, with the classes of the
+  transposes, the list is kept in `raisex.txt`, and the result line names it. With the 38 classes the IP of class 619
+  has 41 labels that may occur once, 21 twice and one four times (before: 38 twice, 24 three times, one four times) and
+  2,598 jobs for 3,362, and the sampled estimate falls from 3.35e9 leaves to 8.1e8. The queue q6 runs class 619 with
+  this IP since 04:50:47 (a queue q5 with 35 of the classes ran from 04:38 to 04:41), and the script that starts the
+  point searches waits for q6. At 06:54, after 2.06 hours, q6 had checked 190,307,247 leaves, none with a completion,
+  with 1,378 of its 2,598 jobs done; since 06:46 it is in a stretch of costly leaves (1,000 to 5,000 leaves a second
+  with 190 to 840 nodes a leaf). The raise of class 619 will rest on these small raises of ours, and its result line
+  will name them. **Checks** (`runs/gate/class619_ladder_2026-12-24.txt`): Tomar's own pipeline with `tsolve334` on two
+  steps and the pipeline of the plane raises on seven give the same verdicts; `run_plane4.sh` with `RAISEX` builds the
+  rows of an IP made by hand, and without it gives the results of the commit before; for the leaves with the label of
+  class 369 four times a second way (`exp/lift369.py`, new: such a leaf reduces to one of the 225 profiles of class 369
+  at length 20 that have a completion) leaves 17 leaves, all refuted, and the search itself lists 516,525 leaves with
+  the label four times, of which exactly these 17 reduce to one of the profiles. **What gave nothing.** The 38 classes
+  do not change the point searches (a trial IP of point 707 has 2,189 jobs for 2,213), so their IPs stay as they are.
+  The seven classes of dimension 5 above class 369 with bound 18 were raised to 19 (132, 146, 149, 154, 158, 159) and
+  20 (161), but on a sample of 841,257 leaves of q6 their rows remove only leaves with the label of class 369 four
+  times: the costly leaves have four terms on the lines of the classes 120 and 125, whose rank is exactly 16, so q6 was
+  not restarted. A split of a node by the two cases of a functional with one unit of slack, and a rule that a second
+  factor is not zero, gave 19% fewer nodes and 2% less time and were not installed. **Estimate, rough:** by the sampled
+  estimate (good to a factor of 3) and the mean rate so far (26,000 leaves a second) class 619 takes about 9 hours in
+  all, and more if the costly stretches are long; the two point searches (4 to 5 hours, 2 to 12) start by themselves
+  after it.
+
 - **<3,3,4> SIX MORE PLANES AT 25 (673 AND 660, 668, 657, 687 AND 686: 14 OF THE 18 OF THE POINT SEARCHES), THE POINT
   SEARCH 1.8 TO 2 TIMES AS FAST AGAIN, THE QUEUE ENDS AFTER CLASS 685, AND FOR CLASS 619 A RULE FOR EQUAL FIRST
   FACTORS IN THE COMPLETION SEARCH (2026-12-23, midday to night; on Greg's "Let's to the point-search speed work." of

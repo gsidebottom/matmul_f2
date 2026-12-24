@@ -28,7 +28,8 @@
 # class of each is added), TR (default 1: the transposition in the group), ENUMBIN, LEAFCHECK, LPOPTS, LPBACK (the LP bound
 # runs to depth L - LPBACK: default 4 for a plane IP, 1 for a point IP), and the search modes WARMX,
 # WXI, FREEX, SKIPX, INHTAU, SEPSTOP, and for a point IP SEPT, WTAU, WDEVEX, HOTX, PLANEX; B334 (Tomar's search archive unpacked in src/, its programs built in bin/; default
-# ~/projects/rank444-f2-search).
+# ~/projects/rank444-f2-search); RAISEX (classes above the class at bounds proved by sub_raise.sh, class=bound: the
+# rows of these superspaces get the caps of the new bounds; described below).
 # The transposition: (a, b, c) -> (a^T, c^T, b^T) fixes T (Tomar's paper, Section 2; his route does not use it), so
 # QuotLB(S, k) and QuotLB(S^T, k) are equivalent: the result line of a raise names the class of the transposes too.
 set -u
@@ -79,9 +80,15 @@ if [ ! -s ip.txt ] && { [ "$C" = 707 ] || [ "$C" = 708 ]; }; then
   "$HERE/ip334" "$I/seeded334.tsv" "$I/table_v2.tsv" "$C" "$L" ip.txt $AOPT > mkip.log 2>&1 || { echo "c$C L=$L ip334 failed" | tee result.txt; exit 1; }
   newip=1
 fi
-if [ ! -s ip.txt ]; then $B/mkipS9 "$I/seeded334.tsv" "$C" "$L" ip.txt --raise "$RAISE" --maxgroup 2048 > mkip.log 2>&1; rc=$?
+if [ ! -s ip.txt ]; then
+  # RAISEX: classes above the class (superspaces) with bounds that sub_raise.sh has proved, as class=bound; the classes
+  # of their transposes get the same bounds; the list is kept in raisex.txt and goes into the result line
+  rm -f raisex.txt
+  if [ -n "${RAISEX:-}" ]; then RAISEX=$(with_tp "$RAISEX"); echo "$RAISEX" > raisex.txt; RAISE="$RAISE,$RAISEX"; fi
+  $B/mkipS9 "$I/seeded334.tsv" "$C" "$L" ip.txt --raise "$RAISE" --maxgroup 2048 > mkip.log 2>&1; rc=$?
   if [ $rc -eq 3 ]; then echo "c$C L=$L MONOTONE: a superspace already has a bound above L" | tee result.txt; exit 0; fi
-  [ $rc -ne 0 ] && { echo "c$C L=$L mkipS9 rc=$rc" | tee result.txt; exit 1; }; newip=1; fi
+  [ $rc -ne 0 ] && { echo "c$C L=$L mkipS9 rc=$rc" | tee result.txt; exit 1; }; newip=1
+fi
 # the transposition: for a class equal to its transpose, iptr.py adds t(a) = P a^T Q (P S^T Q = S) to the group of the
 # IP, after it has checked that t keeps every row with its cap (exit 3: the class is not equal to its transpose)
 if [ $newip = 1 ] && [ "${TR:-1}" = 1 ]; then
@@ -182,5 +189,6 @@ s=$(grep -c '^SAT' completions.txt 2> /dev/null); a=$(grep -c '^ABORT' completio
 if [ "$s" -gt 0 ]; then verdict="NOT RAISED: $s leaves have a completion"; elif [ "$a" -gt 0 ]; then verdict="OPEN: $a leaves over the limit of ${LEAFSECS} s"; else verdict="RAISED to $((L+1))"
   tpc=$(with_tp "$C"); [ "$tpc" != "$C" ] && verdict="$verdict, and with it the class of its transposes (classes $tpc)"; fi
 [ -s assume.txt ] && verdict="$verdict, IF the bounds of the classes $(cat assume.txt) are one higher than in Tomar's table"
+[ -s raisex.txt ] && verdict="$verdict, WITH the classes above it at the bounds of sub_raise.sh ($(cat raisex.txt))"
 tot=$(awk '/^leaves /{gsub(/[:,;()]/," "); l+=$2; r+=$10; p+=$13; n+=$21} END{printf "leaves checked %d (refuted at the root %d, passed on %d), nodes of the completion search %d", l, r, p, n}' leafcheck.runs)
 echo "c$C L=$L $verdict; search: $(cut -c1-140 search.done); state: $(awk '{n+=$2; l+=$3} END{printf "%d jobs, %d nodes, %d leaves", NR, n, l}' state.txt); $tot; $(( $(date +%s) - t0 )) s" | tee result.txt
