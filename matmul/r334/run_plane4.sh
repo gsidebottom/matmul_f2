@@ -21,12 +21,13 @@
 # After a hard stop the jobs without a state line run again, and their leaves are checked again.
 # The script runs from a copy of itself and of the two programs in the run's folder, so a later edit or build does not
 # touch a run.  Environment: CTH (threads of leafcheck, default 6: a thread without work costs nothing, and when the
-# leaves come faster than they are checked the full pipe stops the search), GPU (default 1), SECS (after this many
+# leaves come faster than they are checked the full pipe stops the search; a class whose leaves are costly on the CPU,
+# such as 619, wants 12), GAUGE (leafcheck --gauge, see below), GPU (default 1), SECS (after this many
 # seconds the search stops cleanly, default 172800; a hard limit at 3 SECS), LEAFSECS (time limit of a leaf on the
 # CPU, default 3600), ASSUME (point searches: classes taken one higher, or class=bound, comma-separated; the transpose
 # class of each is added), TR (default 1: the transposition in the group), ENUMBIN, LEAFCHECK, LPOPTS, LPBACK (the LP bound
 # runs to depth L - LPBACK: default 4 for a plane IP, 1 for a point IP), and the search modes WARMX,
-# WXI, FREEX, SKIPX, INHTAU, SEPSTOP, and for a point IP SEPT, WTAU, WDEVEX; B334 (Tomar's search archive unpacked in src/, its programs built in bin/; default
+# WXI, FREEX, SKIPX, INHTAU, SEPSTOP, and for a point IP SEPT, WTAU, WDEVEX, HOTX, PLANEX; B334 (Tomar's search archive unpacked in src/, its programs built in bin/; default
 # ~/projects/rank444-f2-search).
 # The transposition: (a, b, c) -> (a^T, c^T, b^T) fixes T (Tomar's paper, Section 2; his route does not use it), so
 # QuotLB(S, k) and QuotLB(S^T, k) are equivalent: the result line of a raise names the class of the transposes too.
@@ -97,12 +98,16 @@ nlab=$(awk 'NR==1{print $4+0; exit}' ip.txt); mcap=$(awk '$1=="C" && $4==1 {if($
 # round adds up to 40 rows, a child keeps the rows of its parent's LP with a slack of at most 0.1 (WTAU), and the
 # dual simplex takes its leaving row by Devex weights (WDEVEX=1, lp/packlp_warm.h); the leaves are the same
 # (runs/gate/point_speed_2026-12-23.txt: 1.9 times as fast as SEPSTOP=20, 20 rows a round and the pass by rows).
+# Second round (the same record, part 7): a warm LP looks first at the 1,024 rows that entered LPs at its depth last
+# (HOTX), the counts of the rows are kept as bit planes (PLANEX=1), and the lookahead keeps only the rows of the two
+# largest kinds (--look 8: 256 rows, not 11,051); the leaves are the same, and the search is 1.9 times as fast again.
 # A plane IP has 2,761 rows: the full pass by rows and 10 rows a round, as in the runs before.
 # LPBACK: the LP bound runs at the depths 1 to L - LPBACK.  With one to three open slots the lookahead ends most dead
 # nodes, and an LP there costs more than it saves: with LPBACK=4 the search of deep sub-jobs of class 683 took 6 to
 # 8% less CPU time than with 1, with 1 to 2% more nodes and the same leaves (runs/gate/search_speed_2026-12-23.txt).
 # Default: 4 for a plane IP; 1, as before, for a point IP (not measured there).
-if [ "$nlab" -gt 64 ]; then export SEPSTOP=${SEPSTOP:-40} SEPT=${SEPT:-1} WTAU=${WTAU:-0.1} WDEVEX=${WDEVEX:-1}; LPOPTS=${LPOPTS:---inherit 1 --lpadd 40 --donate 12}; LPB=${LPBACK:-1}
+if [ "$nlab" -gt 64 ]; then export SEPSTOP=${SEPSTOP:-40} SEPT=${SEPT:-1} WTAU=${WTAU:-0.1} WDEVEX=${WDEVEX:-1} HOTX=${HOTX:-1024} PLANEX=${PLANEX:-1}
+  LPOPTS=${LPOPTS:---inherit 1 --lpadd 40 --look 8 --donate 12}; LPB=${LPBACK:-1}
 else LPOPTS=${LPOPTS:---inherit 1 --lpadd 10 --donate 12}; LPB=${LPBACK:-4}; fi
 [ $((L-LPB)) -ge 3 ] || LPB=1
 if [ -n "${ENUMBIN:-}" ]; then esrc=$ENUMBIN
@@ -133,11 +138,18 @@ if [ ! -s search.done ]; then
   exec 9<> leaves.fifo
   exec 8< leaves.fifo
   GOPT=""; [ "$GPU" = 1 ] && GOPT="--gpu"
+  # GAUGE: leafcheck --gauge (ccore.rs: the terms with one first factor have their second factors in reduced echelon
+  # form).  The rule holds when T mod S has no decomposition with fewer than L terms.  Default: 1 when mkip.log gives
+  # the class a seeded bound of at least L (a raise from its bound), else 0.  GAUGE=0 or 1 in the environment decides
+  # otherwise (1 for a point at L = 26 rests on Tomar's raise of both points to 26)
+  if [ -z "${GAUGE:-}" ]; then lb=$(sed -n 's/.*(dim [0-9]*, lb \([0-9]*\)).*/\1/p' mkip.log 2> /dev/null | head -1)
+    GAUGE=0; [ -n "$lb" ] && [ "$lb" -ge "$L" ] && GAUGE=1; fi
+  [ "$GAUGE" = 1 ] && GOPT="$GOPT --gauge"
   # KC: the CPU time (user and system, seconds) of the finished child processes of this shell: bash's "times", second
   # line.  Called in this shell, not in $( ): a subshell has its own count
   kids_cpu() { times > times.tmp; KC=$(awk 'NR==2{s=0; for(i=1;i<=2;i++){split($i,a,/[ms]/); s+=a[1]*60+a[2]} printf "%.0f", s}' times.tmp); rm -f times.tmp; }
   kids_cpu; c0=$KC
-  echo "$(date '+%F %T') search and leaf checks start (search $TH threads, leafcheck $CTH threads, GPU $GPU)" >> times.txt
+  echo "$(date '+%F %T') search and leaf checks start (search $TH threads, leafcheck $CTH threads, GPU $GPU, gauge $GAUGE)" >> times.txt
   "$LEAFCHECK" qS_c$C.t --raw "$I/seeded334.tsv" "$C" --in - --threads "$CTH" $GOPT --state state.txt \
     --sat completions.txt --stopfile STOP --timelimit "$LEAFSECS" <&8 > leafcheck.out 2>> leafcheck.log 8<&- 9>&- &
   LP=$!; echo $LP > leafcheck.pid

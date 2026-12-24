@@ -55,6 +55,14 @@
 //    the build of one word does (WIDEX=0 in the environment: his loops, as before).
 //  - packlp_warm.h: WDEVEX=1 (environment; default 0) takes the leaving row of the dual simplex by Devex weights.
 //    The LPs take other paths with it (and with a smaller WTAU): other duals, other fixings, the same leaves.
+//  - HOTX=n (environment; default 0): a warm LP looks first at a ring of the n rows that entered LPs at its depth last
+//    and at the rows that the child dropped from its parent's dictionary for their slack; the pass over all rows runs
+//    only in a round in which none of these is violated.  Other rows enter the LPs: other duals, the same leaves.
+//  - PLANEX=1 (environment; default 0; with SEPT=1): the counts of the rows are kept only as bit planes, which add()
+//    and undo() change in place with the bitmap of the label; every reader takes a count through cntOf.  The same
+//    search (-DCHECKCNT keeps the byte counts too and compares at every read and after every add).
+//  - For a point IP run_plane4.sh also gives --look 8: the lookahead keeps the 256 rows of the two largest kinds and
+//    not the 10,795 rows of the kind below, which cost a fifth of the time for half a percent of the nodes.
 //  Runs
 //  - DRAINFILE=f, DRAINAFTER=s (environment): a clean stop; once f exists (or after s seconds) no new job starts, the
 //    started jobs and their donated pieces finish and are recorded, and the run ends with "DRAINED" (exit code 4).
@@ -155,7 +163,7 @@ double Highs_getInfinity(const void*);
 }
 static bool FREEX=getenv("FREEX")&&atoi(getenv("FREEX"))>0; static std::atomic<long long> lpFreeT{0};
 static bool SIDID=false;
-static std::vector<u64> SBT, SKP; static size_t NWR=0;   // SEPT: SBT[l*NWR+w] has a bit for every separable row with the label l; SKP[p*NWR+w]: bit p of the caps
+static std::vector<u64> SBT, SKP, SKLT; static size_t NWR=0;   // SEPT: SBT[l*NWR+w] has a bit for every separable row with the label l; SKP[p*NWR+w]: bit p of the caps
 // lineenum9vrf: the separation pass (State::sepScan).  SEPHALF=1 (environment; the default): the rows that pass the
 // popcount bound get a second bound in halves before their exact sum; the rows found are the same.  SEPSTOP=k (default
 // 0: off): the pass of a warm LP scans the rows in blocks of SEPBLK rows (default 4096) from a moving start and ends
@@ -170,10 +178,22 @@ static bool SEPT=getenv("SEPT")&&atoi(getenv("SEPT"))>0;
 // default it keeps the active rows with their masks and needs by depth and reads them in one pass, as the build of
 // one word does (the same lookahead: the same nodes).
 static bool WIDEX=getenv("WIDEX")?atoi(getenv("WIDEX"))!=0:true;
+// HOTX=n (environment; default 0: off): a warm LP looks first at the n rows that entered LPs at its depth last (the
+// rows that its siblings and cousins violated); when its point violates some of them, they enter the LP and the pass
+// over all rows waits for a round in which none of them is violated.  A node is still kept only after a pass over all
+// rows that finds no violated row, and every prune passes the exact check of its dual, so the leaves are the same.
+static int HOTX=getenv("HOTX")?atoi(getenv("HOTX")):0;
+// PLANEX=1 (environment; default 0; needs SEPT=1 and an IP whose rows are all separable): the counts of the rows are
+// kept only as bit planes (State::cplane, five words of digits for every 64 rows), which add() and undo() change in
+// place with the bitmap of the label; a row of the label whose count reaches its cap is found by a comparison of the
+// planes with the planes of the caps.  The byte counts and the lists of a label's rows are not touched (a label of a
+// point IP is in 29,000 rows).  Every reader takes a count from the planes (cntOf).  The same search.
+static bool PLANEX=getenv("PLANEX")&&atoi(getenv("PLANEX"))>0;
 static double WXI=getenv("WXI")?atof(getenv("WXI")):0; static std::atomic<long long> wCertRetry{0};
 static bool WARMX=getenv("WARMX")&&atoi(getenv("WARMX"))>0; static double WTAU=getenv("WTAU")?atof(getenv("WTAU")):0.5;
 static std::atomic<long long> wCalls{0}, wKills{0}, wKept{0}, wFallback{0}, wPivots{0}, wFreeBad{0};
 static std::atomic<long long> gSbScans{0}, gSbChunks{0}, gSbCand{0}, gSbPlanes{0};
+static std::atomic<long long> gHotChecks{0}, gHotHits{0}, gHotRows{0}, gHotViol{0};
 static int SKIPX=getenv("SKIPX")?atoi(getenv("SKIPX")):0; static std::atomic<long long> skLazy{0}, skLazyOk{0}, skTests{0}, skW{0}, skOwn{0}, skRing{0}, skSib{0}, skLP{0}, skLPok{0};
 static long long LEAFBUF=getenv("LEAFBUF")?atoll(getenv("LEAFBUF")):65536;   // lineenum9vrf: bytes of leaves a thread keeps before it writes them (0: each leaf at once)
 static const bool STATEMARK=getenv("STATEMARK")&&atoi(getenv("STATEMARK"))!=0;
@@ -232,7 +252,11 @@ struct State {
   std::vector<u64> amw[NW][64]; std::vector<uint8_t> wbuf; std::vector<int16_t> aneed[64]; std::vector<uint8_t> aslack[64];
 #endif
   long long visited=0, leaves=0; long long depthCnt[64]={0}; long long budgetEnd=LLONG_MAX; bool aborted=false;
-  State(){ cnt.assign(rows.size()+16,0); memset(mult,0,sizeof mult); allowed=M128{}; r2=M128{}; r3=M128{}; ng=G.size(); imgv.assign((size_t)(R+2)*ng*64,0);
+  State(){ cnt.assign(rows.size()+16,0);
+#if NW>1
+    if(PLANEX) cplane.assign(5*NWR,0);
+#endif
+    memset(mult,0,sizeof mult); allowed=M128{}; r2=M128{}; r3=M128{}; ng=G.size(); imgv.assign((size_t)(R+2)*ng*64,0);
     for(int l=0;l<N;l++){ if(ub[l]>=1) SET(allowed,l); if(ub[l]>=2) SET(r2,l); if(ub[l]>=3) SET(r3,l); }
     for(int r:look) if(R-capv[r]>=1) act[0].push_back(r);
 #if NW==1
@@ -277,7 +301,7 @@ struct State {
     w.Z=0; for(int l=0;l<N;l++){ long long x=SC-T[l]; if(x>0){ w.W[l]=x; w.Z|=1ULL<<l; } else w.W[l]=0; } }
   inline long long certBw(const std::vector<uint32_t>& rs,const std::vector<long long>& Y,const DualW& w,M128 S1,M128 S2,M128 S3){
     long long B=0; const uint32_t* r=rs.data(); const long long* y=Y.data(); const size_t n=rs.size();
-    for(size_t i=0;i<n;i++) B+=y[i]*(long long)((int)capv[r[i]]-(int)cnt[r[i]]);
+    for(size_t i=0;i<n;i++) B+=y[i]*(long long)((int)capv[r[i]]-cntOf(r[i]));
     u64 m=S1.w[0]&w.Z; while(m){ int l=__builtin_ctzll(m); m&=m-1; B+=w.W[l]; }
     m=S2.w[0]&w.Z; while(m){ int l=__builtin_ctzll(m); m&=m-1; B+=w.W[l]; }
     m=S3.w[0]&w.Z; while(m){ int l=__builtin_ctzll(m); m&=m-1; B+=w.W[l]; }
@@ -301,7 +325,7 @@ struct State {
   // exact weak-duality value (times SC) of the integer dual Y on rows rs at the current node
   long long certB(const std::vector<uint32_t>& rs,const std::vector<long long>& Y,M128 S1,M128 S2,M128 S3,int pos){
     long long B=0; long long T[256]; for(int l=pos;l<N;l++) T[l]=0;
-    for(size_t i=0;i<rs.size();i++){ int r=rs[i]; B+=Y[i]*(long long)((int)capv[r]-(int)cnt[r]); M128 m=AND(rows[r].mask,S1);
+    for(size_t i=0;i<rs.size();i++){ int r=rs[i]; B+=Y[i]*(long long)((int)capv[r]-cntOf(r)); M128 m=AND(rows[r].mask,S1);
       FORBITS(m,l_,T[l_]+=Y[i]) }
     for(int l=pos;l<N;l++) if(TST(S1,l) && T[l]<SC) B+=(long long)(1+TST(S2,l)+TST(S3,l))*(SC-T[l]);
     return B; }
@@ -313,7 +337,7 @@ struct State {
     M128 S1=AND(allowed,suf[pos]), S2=AND(r2,suf[pos]), S3=AND(r3,suf[pos]);
     const auto& rs=dsup[d]; const auto& Y=dY[d];
     long long B=0; long long T[256]; for(int l=pos;l<N;l++) T[l]=0;
-    for(size_t i=0;i<rs.size();i++){ int r=rs[i]; B+=Y[i]*(long long)((int)capv[r]-(int)cnt[r]); M128 m=AND(rows[r].mask,S1);
+    for(size_t i=0;i<rs.size();i++){ int r=rs[i]; B+=Y[i]*(long long)((int)capv[r]-cntOf(r)); M128 m=AND(rows[r].mask,S1);
       FORBITS(m,l_,T[l_]+=Y[i]) }
     for(int l=pos;l<N;l++) if(TST(S1,l) && T[l]<SC) B+=(long long)(1+TST(S2,l)+TST(S3,l))*(SC-T[l]);
     long long gap=B-(long long)rem*SC; if(gap<0) return -2; // cannot happen after a failed prune; be safe
@@ -358,6 +382,44 @@ struct State {
   // they come in its order (by block from the moving start, by row inside a block), so `viol` is the same list.
   // Returns false when it does not apply; then sepScan takes the pass by rows.
   std::vector<u64> cpl[65]; bool cpOk[65]={false}; long long sbScans=0, sbChunks=0, sbCand=0, sbPlanes=0;
+  // lineenum9vrf, 2026-12-23: PLANEX, the counts of all rows as bit planes, changed in place
+  std::vector<u64> cplane;
+  inline int cntOf(int r) const {
+#if NW>1
+    if(PLANEX){ const u64* P=cplane.data()+((size_t)r>>6); const int b=r&63; int c=0; for(int p=0;p<5;p++) c|=(int)((P[(size_t)p*NWR]>>b)&1)<<p;
+#ifdef CHECKCNT
+      if(c!=(int)cnt[r]){ fprintf(stderr,"CHECKCNT: row %d has the count %d in the planes and %d in the bytes\n",r,c,(int)cnt[r]); abort(); }
+#endif
+      return c; }
+#endif
+    return cnt[r]; }
+#if NW>1
+  // add: the planes plus the bitmap of the label (a carry from digit to digit); the rows of the label whose count is
+  // now their cap (SKP: the planes of the caps; SKLT: the rows with a cap below 32) lose their labels from `allowed`
+  inline void planeAdd(int l){ const u64* b=&SBT[(size_t)l*NWR]; u64* P=cplane.data(); const u64* K=SKP.data(); const u64* LT=SKLT.data();
+    size_t w=0;
+#ifdef __ARM_NEON
+    // two words at a time (NWR is even)
+    for(;w+2<=NWR;w+=2){ const uint64x2_t bw=vld1q_u64(b+w); uint64x2_t c=bw, ne=vdupq_n_u64(0);
+      for(int p=0;p<5;p++){ u64* q=P+(size_t)p*NWR+w; const uint64x2_t x=vld1q_u64(q); const uint64x2_t y=veorq_u64(x,c); vst1q_u64(q,y); c=vandq_u64(c,x);
+        ne=vorrq_u64(ne,veorq_u64(y,vld1q_u64(K+(size_t)p*NWR+w))); }
+      const uint64x2_t f=vbicq_u64(vandq_u64(bw,vld1q_u64(LT+w)),ne);
+      u64 f0=vgetq_lane_u64(f,0), f1=vgetq_lane_u64(f,1);
+      if(f0|f1){ for(;f0;f0&=f0-1) allowed=ANDN(allowed,rows[(w<<6)+__builtin_ctzll(f0)].mask);
+        for(;f1;f1&=f1-1) allowed=ANDN(allowed,rows[((w+1)<<6)+__builtin_ctzll(f1)].mask); } }
+#endif
+    for(;w<NWR;w++){ const u64 bw=b[w]; u64 c=bw, ne=0;
+      for(int p=0;p<5;p++){ const u64 x=P[(size_t)p*NWR+w]; const u64 y=x^c; P[(size_t)p*NWR+w]=y; c&=x; ne|=y^K[(size_t)p*NWR+w]; }
+      u64 f=bw&LT[w]&~ne;
+      for(;f;f&=f-1) allowed=ANDN(allowed,rows[(w<<6)+__builtin_ctzll(f)].mask); } }
+  inline void planeSub(int l){ const u64* b=&SBT[(size_t)l*NWR]; u64* P=cplane.data();
+    size_t w=0;
+#ifdef __ARM_NEON
+    for(;w+2<=NWR;w+=2){ uint64x2_t c=vld1q_u64(b+w);
+      for(int p=0;p<5;p++){ u64* q=P+(size_t)p*NWR+w; const uint64x2_t x=vld1q_u64(q); vst1q_u64(q,veorq_u64(x,c)); c=vbicq_u64(c,x); } }
+#endif
+    for(;w<NWR;w++){ u64 c=b[w]; for(int p=0;p<5;p++){ const u64 x=P[(size_t)p*NWR+w]; P[(size_t)p*NWR+w]=x^c; c&=~x; } } }
+#endif
   void cntPlanes(int k){
     if(cpOk[k]) return;
     if(cpl[k].size()<5*NWR) cpl[k].assign(5*NWR,0);
@@ -370,14 +432,14 @@ struct State {
     const int NS=(int)SID.size(); if(R>31 || nm>3 || !NWR) return false;
     const bool stp=mayStop && SEPSTOP>0 && SEPBLK<NS; const int BS=stp?SEPBLK:NS;
     if(stp && (BS&4095)) return false;                       // a block is a whole number of chunks of 4096 rows
-    const double thr=sx-1e-7; const uint8_t* sc=SCAP.data(); const uint8_t* cn=cnt.data();
+    const double thr=sx-1e-7; const uint8_t* sc=SCAP.data();
     const M128& supp=*mp[0];
     M128 h[4], un=M128{}; for(int k=0;k<nm;k++){ h[k]=M128{}; for(int q=0;q<NW;q++) un.w[q]|=mp[k]->w[q]; }
     FORBITS(supp,l_,{ const double x=xl[l_]; for(int k=0;k<nm;k++) if(x>k+0.5+1e-10) SET(h[k],l_); })
     const u64* in[3][256]; int ni[3]={0,0,0};                // the bitmaps by binary digit of c_l (c_l <= 6)
     FORBITS(un,l_,{ int c=0; for(int k=0;k<nm;k++) c+=(int)TST(*mp[k],l_)+(int)TST(h[k],l_); const u64* b=&SBT[(size_t)l_*NWR]; for(int g=0;g<3;g++) if((c>>g)&1) in[g][ni[g]++]=b; })
     auto exact=[&](int i)->double{ const M128 ms=AND(rows[i].mask,supp); double a=0; FORBITS(ms,l_,a+=xl[l_]) return a; };   // (SIDID: the row i is rows[i])
-    cntPlanes(d); const u64* cp=cpl[d].data();
+    const u64* cp; if(PLANEX) cp=cplane.data(); else { cntPlanes(d); cp=cpl[d].data(); }
     enum { CH=64, NL=13 };                                   // words a chunk; digits (the sum is below 2^11)
     u64 S[NL][CH], C[NL][3][CH], G[CH], E[CH];
     struct Lvl { const u64* v[2]; int n, ck; } lv[NL+1];
@@ -406,11 +468,43 @@ struct State {
           if(a && k){ for(int w=0;w<CH;w++){ const u64 A=a[w], K=k[w]; G[w]|=E[w]&A&~K; E[w]&=~(A^K); } }
           else if(a){ for(int w=0;w<CH;w++){ const u64 A=a[w]; G[w]|=E[w]&A; E[w]&=~A; } }
           else if(k){ for(int w=0;w<CH;w++) E[w]&=~k[w]; } }
-        for(int w=0;w<CH;w++) for(u64 g=G[w]; g; g&=g-1){ const int r=(int)((wo+w)<<6)+__builtin_ctzll(g); const int b=(int)sc[r]-(int)cn[r]; sbCand++;
+        for(int w=0;w<CH;w++) for(u64 g=G[w]; g; g&=g-1){ const int r=(int)((wo+w)<<6)+__builtin_ctzll(g); const int b=(int)sc[r]-cntOf(r); sbCand++;
           if(inW[r] || b>=thr) continue;
           const double a=exact(r); if(a>b+1e-7) viol.push_back({a-b,r}); } }
       if(stp && (int)viol.size()>=SEPSTOP){ sepStart=(blk+1)%nb; return true; } }
     return true; }
+  // lineenum9vrf, 2026-12-23: HOTX, the rows that entered LPs at a depth last: a ring of HOTX different rows a depth,
+  // each with its mask and cap (hotIn[r] has a bit for every depth whose ring holds the row r).  The count of a row
+  // comes from its mask and the labels taken at least once, twice and three times (MMw; a label is taken at most three
+  // times in this build), so a look at a ring reads the ring and inW only.
+  struct HotE { uint32_t r; uint32_t cap; M128 m; };
+  std::vector<HotE> hot[64]; int hotN[64]={0}, hotH[64]={0}; std::vector<u64> hotIn; M128 MMw[3]={M128{},M128{},M128{}};
+  std::vector<uint32_t> wDrop[64];   // the rows of the parent's dictionary that warmChild took out for their slack (not the redundant ones)
+  long long hotChecks=0, hotHits=0, hotRows=0, hotViol=0;
+  inline int cntMask(const M128& m) const { return PC(AND(m,MMw[0]))+PC(AND(m,MMw[1]))+PC(AND(m,MMw[2])); }
+  inline void hotAdd(int dd,uint32_t r){ if(HOTX<=0) return; if(hotIn.empty()) hotIn.assign(rows.size(),0);
+    if((hotIn[r]>>dd)&1) return;
+    auto& h=hot[dd]; if((int)h.size()<HOTX) h.resize(HOTX);
+    if(hotN[dd]==HOTX) hotIn[h[hotH[dd]].r]&=~(1ULL<<dd); else hotN[dd]++;
+    h[hotH[dd]]=HotE{r,(uint32_t)capv[r],rows[r].mask}; hotIn[r]|=1ULL<<dd; hotH[dd]=(hotH[dd]+1)%HOTX; }
+  // the rows of the ring of depth dd, and the rows that warmChild dropped, that the point xl violates (not those in the LP)
+  void hotScan(int dd,const double* xl,const M128& supp,double sx,std::vector<std::pair<double,int>>& viol){
+    const int n=hotN[dd]; if(n==0 && wDrop[dd].empty()) return;
+    const double thr=sx-1e-7; hotChecks++;
+    for(uint32_t r:wDrop[dd]){ if(inW[r]) continue; const int b=(int)capv[r]-cntOf(r); if(b>=thr) continue; hotRows++;
+      const M128 ms=AND(rows[r].mask,supp); double a=0; FORBITS(ms,l_,a+=xl[l_])
+      if(a>b+1e-7) viol.push_back({a-b,(int)r}); }
+    const size_t nd=viol.size(); const HotE* h=hot[dd].data();
+    for(int k=0;k<n;k++){ const HotE& e=h[k]; if(inW[e.r]) continue;
+#if NW>1
+      const int b=(int)e.cap-cntMask(e.m);      // (MMw is kept in a build of more than one word)
+#else
+      const int b=(int)e.cap-cntOf((int)e.r);
+#endif
+      if(b>=thr) continue; hotRows++;
+      const M128 ms=AND(e.m,supp); double a=0; FORBITS(ms,l_,a+=xl[l_])
+      if(a>b+1e-7){ bool dup=false; for(size_t q=0;q<nd;q++) if(viol[q].second==(int)e.r){ dup=true; break; } if(!dup) viol.push_back({a-b,(int)e.r}); } }
+    if(!viol.empty()){ hotHits++; hotViol+=viol.size(); } }
   int sepStart=0;
   void sepScan(const double* xl,const M128* const* mp,int nm,double sx,std::vector<std::pair<double,int>>& viol,bool mayStop){
     if(SEPT && SIDID && SEPHALF && sepScanBits(xl,mp,nm,sx,viol,mayStop)) return;
@@ -451,7 +545,7 @@ struct State {
 #ifdef LPSTATS
     ST_calls++; ST_gapC[curGap+1]++;
 #endif
-    auto bres=[&](int r)->int{ return (int)capv[r]-(int)cnt[r]; };
+    auto bres=[&](int r)->int{ return (int)capv[r]-cntOf(r); };
     std::vector<std::pair<double,int>> viol;
     size_t inLP=0;   // lineenum9vrf: the rows of Wr already in the LP (warm start: later rounds add rows and run the dual simplex)
     for(int round=0; round<200; round++){
@@ -552,12 +646,13 @@ struct State {
   void warmChild(int pos,M128 S1,M128 S2,M128 S3){
     WarmLP& W=wslot[d]; W.copyFrom(wslot[d-1]);
     auto uOf=[&](int l)->double{ return (l>=pos && TST(S1,l)) ? (double)(1+TST(S2,l)+TST(S3,l)) : 0.0; };
-    auto nonred=[&](int r)->bool{ if(capv[r]==255) return false; const M128& m=rows[r].mask; return (int)capv[r]-(int)cnt[r] < PC(AND(m,S1))+PC(AND(m,S2))+PC(AND(m,S3)); };
+    auto nonred=[&](int r)->bool{ if(capv[r]==255) return false; const M128& m=rows[r].mask; return (int)capv[r]-cntOf(r) < PC(AND(m,S1))+PC(AND(m,S2))+PC(AND(m,S3)); };
     for(int j=0;j<W.n;j++){ int v=W.Nv[j]; if(v<WarmLP::SLK) W.colSetUb(j,uOf(v)); else if(TST(rows[v-WarmLP::SLK].mask,pos)) W.colRhs(j,-1.0); }
     for(int i=0;i<W.m;i++){ int v=W.B[i]; if(v<WarmLP::SLK) W.ubB[i]=uOf(v); else if(TST(rows[v-WarmLP::SLK].mask,pos)) W.cur[i]-=1.0; }
     for(int j=W.n-1;j>=0;j--) if(W.Nv[j]<WarmLP::SLK && W.ubN[j]==0) W.delCol(j);
     // rows with a basic slack: the loose ones and the ones that the bounds imply leave
-    for(int i=W.m-1;i>=0;i--){ int v=W.B[i]; if(v>=WarmLP::SLK){ int r=v-WarmLP::SLK; if(W.cur[i]>WTAU || !nonred(r)) W.delRow(i); } } }
+    wDrop[d].clear();
+    for(int i=W.m-1;i>=0;i--){ int v=W.B[i]; if(v>=WarmLP::SLK){ int r=v-WarmLP::SLK; const bool nr=nonred(r); if(W.cur[i]>WTAU || !nr){ if(nr && HOTX>0) wDrop[d].push_back((uint32_t)r); W.delRow(i); } } } }
   bool warmDuals(const WarmLP& W){ dsup[d].clear(); dY[d].clear(); DWBAD(d); bool big=false;
     for(int j=0;j<W.n;j++){ int v=W.Nv[j]; if(v<WarmLP::SLK) continue; double y=-W.d[j]; if(!(y>0)) continue; double yd=y*(double)SC; if(!(yd<1e12)){ big=true; continue; }
       long long Y=(long long)floor(yd); if(Y>0){ dsup[d].push_back((uint32_t)(v-WarmLP::SLK)); dY[d].push_back(Y); } }
@@ -565,7 +660,7 @@ struct State {
   // 1 = pruned, 0 = kept, -1 = trouble
   int lpWarm(int pos,int rem,M128 S1,M128 S2,M128 S3,int& lreq,bool& fixed){
     WarmLP& W=wslot[d]; warmChild(pos,S1,S2,S3); W.valid=false; tl.wCalls++;
-    auto bres=[&](int r)->int{ return (int)capv[r]-(int)cnt[r]; };
+    auto bres=[&](int r)->int{ return (int)capv[r]-cntOf(r); };
     for(int r:Wr) inW[r]=0; Wr.clear();
     for(int j=0;j<W.n;j++) if(W.Nv[j]>=WarmLP::SLK){ int r=W.Nv[j]-WarmLP::SLK; inW[r]=1; Wr.push_back(r); }
     for(int i=0;i<W.m;i++) if(W.B[i]>=WarmLP::SLK){ int r=W.B[i]-WarmLP::SLK; inW[r]=1; Wr.push_back(r); }
@@ -591,7 +686,8 @@ struct State {
       memcpy(&xsave[(size_t)d*256],xl,sizeof(double)*N);
       // separation over the separable rows (the pass of lpCustom, --sepmode 1)
       viol.clear();
-      { const M128* mp_[]={&supp,&sup2,&sup3}; sepScan(xl,mp_,3,sx,viol,true); }
+      if(HOTX>0) hotScan(d,xl,supp,sx,viol);
+      if(viol.empty()){ const M128* mp_[]={&supp,&sup2,&sup3}; sepScan(xl,mp_,3,sx,viol,true); }
       if(viol.empty()){ dvalid[d]=warmDuals(W); lastObj[d]=W.z; xval[d]=true; WrD[d]=Wr; W.valid=true; tl.wKept++;
         if(dvalid[d] && LPFIX){ int q=lpFix(pos,rem,fixed); if(q!=-2) lreq=q; } return 0; }
       if((int)viol.size()>LPADD){ std::nth_element(viol.begin(),viol.begin()+LPADD,viol.end(),[](const std::pair<double,int>& x,const std::pair<double,int>& y){ return x.first>y.first; }); viol.resize(LPADD); }
@@ -599,7 +695,7 @@ struct State {
       for(int j=0;j<W.n;j++) if(W.Nv[j]<WarmLP::SLK) wPosN[W.Nv[j]]=j;
       for(int i=0;i<W.m;i++) if(W.B[i]<WarmLP::SLK) wPosB[W.B[i]]=i;
       for(auto& v:viol){ int r=v.second; inW[r]=1; Wr.push_back(r); int labs[256]; int nl=0; M128 mk=AND(rows[r].mask,S1); FORBITS(mk,l_,labs[nl++]=l_)
-        W.addRow(WarmLP::SLK+r,labs,nl,bres(r),wPosB,wPosN); } }
+        W.addRow(WarmLP::SLK+r,labs,nl,bres(r),wPosB,wPosN); hotAdd(d,(uint32_t)r); } }
     return -1; }
   std::vector<std::pair<double,int>> wViol;
 #endif
@@ -632,7 +728,7 @@ struct State {
     if(!USEPL || SKIPX==2) return false;
     int colOf[256], labOf[256]; double cu[256]; int nc=0;
     for(int l=0;l<N;l++){ colOf[l]=-1; if(l>=p1 && TST(S1,l)){ colOf[l]=nc; labOf[nc]=l; cu[nc]=1+TST(S2,l)+TST(S3,l); nc++; } }
-    auto bres=[&](int r)->int{ return (int)capv[r]-(int)cnt[r]; };
+    auto bres=[&](int r)->int{ return (int)capv[r]-cntOf(r); };
     auto nonred=[&](int r)->bool{ if(capv[r]==255) return false; const M128& m=rows[r].mask; return bres(r) < PC(AND(m,S1))+PC(AND(m,S2))+PC(AND(m,S3)); };
     // keep the node's own LP data
     tmpDS.swap(dsup[d]); tmpDY.swap(dY[d]); bool dv=dvalid[d], xv=xval[d]; double lo=lastObj[d]; memcpy(xtmp,&xsave[(size_t)d*256],sizeof(double)*N);
@@ -685,7 +781,7 @@ struct State {
       if(st>=0){ if(st==1){ if(SIBK>0){ int jl=(kH[d]-1+SIBK)%SIBK; lkS[d]=&kS[d][jl]; lkY[d]=&kY[d][jl]; LKW(d,&kWt[d][jl]); } else lkS[d]=nullptr; } return st==1; }
       tl.wFallback++; dvalid[d]=false; lreq=N; fixed=false; xval[d]=false; }
 #endif
-    auto bres=[&](int r)->int{ return (int)capv[r]-(int)cnt[r]; };
+    auto bres=[&](int r)->int{ return (int)capv[r]-cntOf(r); };
     auto nonred=[&](int r)->bool{ if(capv[r]==255) return false; const M128& m=rows[r].mask; return bres(r) < PC(AND(m,S1))+PC(AND(m,S2))+PC(AND(m,S3)); };
     for(int r:Wr) inW[r]=0; Wr.clear();
     if(d>0) for(int r:dsup[d-1]) if(!inW[r] && nonred(r)){ inW[r]=1; Wr.push_back(r); }
@@ -747,6 +843,9 @@ struct State {
   inline void add(int l){ stA[d]=allowed; st2[d]=r2; st3[d]=r3;
     for(int g=1;g<ng;g++){ const int* I=img(d,g); int* J=img(d+1,g); int x=G[g][l]; int i=0,j=0; while(i<d && I[i]<x) J[j++]=I[i++]; J[j++]=x; while(i<d) J[j++]=I[i++]; }
     mult[l]++; seq[d++]=l; int res=ub[l]-mult[l]; cpOk[d]=false;
+#if NW>1
+    if(mult[l]<=3) SET(MMw[mult[l]-1],l);
+#endif
 #if NW==1
     if(mult[l]<=3) MM[mult[l]-1]|=1ULL<<l;
 #endif
@@ -762,6 +861,16 @@ struct State {
           for(;g1;g1&=g1-1) allowed=ANDN(allowed,rows[i+8+(__builtin_ctzll(g1)>>3)].mask); } } }
     else
 #endif
+#if NW>1
+    if(PLANEX){
+#ifdef CHECKCNT
+      { const uint32_t* p=&incF[incO[l]]; const uint32_t* e=&incF[incO[l+1]]; M128 al=allowed; for(;p<e;p++){ int r=*p; if(++cnt[r]==capv[r]) al=ANDN(al,rows[r].mask); }
+        planeAdd(l); for(int q=0;q<NW;q++) if(al.w[q]!=allowed.w[q]){ fprintf(stderr,"CHECKCNT: add(%d) at depth %d: the allowed labels differ\n",l,d); abort(); } }
+#else
+      planeAdd(l);
+#endif
+    } else
+#endif
     { const uint32_t* p=&incF[incO[l]]; const uint32_t* e=&incF[incO[l+1]];
     for(;p<e;p++){ int r=*p; if(++cnt[r]==capv[r]) allowed=ANDN(allowed,rows[r].mask); } }
     r2=AND(r2,allowed); r3=AND(r3,allowed); }
@@ -770,9 +879,19 @@ struct State {
     if(NRP){ const uint8_t* iv=&INCD[(size_t)l*NRP]; uint8_t* cn=cnt.data(); for(size_t i=0;i<NRP;i+=16) vst1q_u8(cn+i,vsubq_u8(vld1q_u8(cn+i),vld1q_u8(iv+i))); }
     else
 #endif
+#if NW>1
+    if(PLANEX){ planeSub(l);
+#ifdef CHECKCNT
+      { const uint32_t* p=&incF[incO[l]]; const uint32_t* e=&incF[incO[l+1]]; for(;p<e;p++) cnt[*p]--; }
+#endif
+    } else
+#endif
     { const uint32_t* p=&incF[incO[l]]; const uint32_t* e=&incF[incO[l+1]]; for(;p<e;p++) cnt[*p]--; }
 #if NW==1
     if(mult[l]<=3) MM[mult[l]-1]&=~(1ULL<<l);
+#endif
+#if NW>1
+    if(mult[l]<=3) CLR(MMw[mult[l]-1],l);
 #endif
     mult[l]--; d--; allowed=stA[d]; r2=st2[d]; r3=st3[d]; }
   // Slack bookkeeping.  At a node, prep() computes lmax and, for every active row r, a lower bound s_r on
@@ -821,7 +940,7 @@ struct State {
           // lineenum9vrf: the need of the row from its need at the parent (as in prep; l is the label that was added)
           int need=(int)pnd[i]-1+(int)((m>>l)&1);
 #ifdef CHECKNEED
-          if(need!=rem-capv[r]+cnt[r]){ fprintf(stderr,"need mismatch in post, row %d: %d vs %d\n",r,need,rem-capv[r]+cnt[r]); abort(); }
+          if(need!=rem-capv[r]+cntOf(r)){ fprintf(stderr,"need mismatch in post, row %d: %d vs %d\n",r,need,rem-capv[r]+cntOf(r)); abort(); }
 #endif
           if(need<=0) continue;
           if(__builtin_popcountll(a1&~m)+__builtin_popcountll(a2&~m)+__builtin_popcountll(a3&~m)<need){ postRow=r; return false; } } }
@@ -852,7 +971,7 @@ struct State {
         const int i1=i0+16<na?i0+16:na;
         for(int i=i0;i<i1;i++){ if(sl[i]>=sg) continue; const int r=ar[i]; const int need=(int)pnd[i]-1+(int)((am[lq][i]>>ls)&1);
 #ifdef CHECKNEED
-          if(need!=rem-capv[r]+cnt[r]){ fprintf(stderr,"need mismatch in post, row %d: %d vs %d\n",r,need,rem-capv[r]+cnt[r]); abort(); }
+          if(need!=rem-capv[r]+cntOf(r)){ fprintf(stderr,"need mismatch in post, row %d: %d vs %d\n",r,need,rem-capv[r]+cntOf(r)); abort(); }
 #endif
           if(need<=0) continue; const M128& mk=rows[r].mask;
           const int wt=PC(ANDN(A,mk))+PC(ANDN(A2,mk))+PC(ANDN(A3,mk)); if(wt<need){ postRow=r; return false; } } }
@@ -861,7 +980,7 @@ struct State {
 #endif
     int e=sigma>SMAX+1?(int)srow[pd].size():sstart[pd][sigma];
     const uint32_t* rr=srow[pd].data();
-    for(int i=0;i<e;i++){ int r=rr[i]; int need=rem-capv[r]+cnt[r]; if(need<=0) continue; const M128& m=rows[r].mask;
+    for(int i=0;i<e;i++){ int r=rr[i]; int need=rem-capv[r]+cntOf(r); if(need<=0) continue; const M128& m=rows[r].mask;
       if(PC(ANDN(A,m))+PC(ANDN(A2,m))+PC(ANDN(A3,m))<need){ postRow=r; return false; } }
     return true; }
   // at a node: build act[d], the largest candidate label worth trying, and the slack buckets
@@ -895,16 +1014,16 @@ struct State {
         uint32_t* ad=act[d].data(); int16_t* ndd=aneed[d].data(); const uint32_t* app=ap.data(); size_t k=0;
         for(size_t i=0;i<np;i++){ const int16_t nd=(int16_t)(pn[i]-1+(int)((lw[i]>>ls)&1)); ad[k]=app[i]; for(int q=0;q<NW;q++) tq[q][k]=mq[q][i]; ndd[k]=nd; k+=(nd>=1); }
         act[d].resize(k); aneed[d].resize(k); for(int q=0;q<NW;q++) amw[q][d].resize(k); } }
-    else if(d>0){ act[d].clear(); for(int r:act[d-1]) if(rem-capv[r]+cnt[r]>=1) act[d].push_back(r); }
+    else if(d>0){ act[d].clear(); for(int r:act[d-1]) if(rem-capv[r]+cntOf(r)>=1) act[d].push_back(r); }
 #endif
     M128 A=AND(allowed,suf[pos]), A2=AND(r2,suf[pos]), A3=AND(r3,suf[pos]);
     int lmax=topk(A,A2,A3,rem); prepRow=-1; if(lmax<pos) return -1;
     M128 L1=AND(A,suf[lmax]), L2=AND(A2,suf[lmax]), L3=AND(A3,suf[lmax]);
-    auto bind=[&](int r)->bool{ int need=rem-capv[r]+cnt[r]; const M128& m=rows[r].mask;
+    auto bind=[&](int r)->bool{ int need=rem-capv[r]+cntOf(r); const M128& m=rows[r].mask;
       int w=PC(ANDN(L1,m))+PC(ANDN(L2,m))+PC(ANDN(L3,m)); if(w>=need) return false;
       lmax=topk(ANDN(A,m),ANDN(A2,m),ANDN(A3,m),need); prepRow=r; if(lmax>=pos){ L1=AND(A,suf[lmax]); L2=AND(A2,suf[lmax]); L3=AND(A3,suf[lmax]); }
       return true; };
-    for(int i=0;i<nh[d];i++){ int r=hint[d][i]; if(rem-capv[r]+cnt[r]>=1){ bind(r); if(lmax<pos) return -1; } }
+    for(int i=0;i<nh[d];i++){ int r=hint[d][i]; if(rem-capv[r]+cntOf(r)>=1){ bind(r); if(lmax<pos) return -1; } }
     size_t na=act[d].size(); if(cert || NW!=1){ tmpR.resize(na); tmpS.resize(na); } int hc[SMAX+2]; if(cert || NW!=1) memset(hc,0,sizeof hc);
 #if NW==1
     // lineenum9vrf: the weights w of all rows for the current L1..L3 in one pass that the compiler vectorizes; when a row
@@ -929,7 +1048,7 @@ struct State {
 #endif
       int r=act[d][i]; int need=ndp[i]; int w=wbuf[i];
 #ifdef CHECKNEED
-      if(need!=rem-capv[r]+cnt[r]){ fprintf(stderr,"need mismatch row %d: %d vs %d\n",r,need,rem-capv[r]+cnt[r]); abort(); }
+      if(need!=rem-capv[r]+cntOf(r)){ fprintf(stderr,"need mismatch row %d: %d vs %d\n",r,need,rem-capv[r]+cntOf(r)); abort(); }
 #endif
       if(w<need){ const M128& m=rows[r].mask; lmax=topk(ANDN(A,m),ANDN(A2,m),ANDN(A3,m),need); prepRow=r; if(lmax<pos) return -1;
         L1=AND(A,suf[lmax]); L2=AND(A2,suf[lmax]); L3=AND(A3,suf[lmax]); w=PC(ANDN(L1,m))+PC(ANDN(L2,m))+PC(ANDN(L3,m));
@@ -958,7 +1077,7 @@ struct State {
 #endif
         int r=act[d][i]; int need=ndp[i]; int w=wbuf[i];
 #ifdef CHECKNEED
-        if(need!=rem-capv[r]+cnt[r]){ fprintf(stderr,"need mismatch row %d: %d vs %d\n",r,need,rem-capv[r]+cnt[r]); abort(); }
+        if(need!=rem-capv[r]+cntOf(r)){ fprintf(stderr,"need mismatch row %d: %d vs %d\n",r,need,rem-capv[r]+cntOf(r)); abort(); }
 #endif
         if(w<need){ const M128& mk=rows[r].mask;
           lmax=topk(ANDN(A,mk),ANDN(A2,mk),ANDN(A3,mk),need); prepRow=r; if(lmax<pos) return -1;
@@ -968,7 +1087,7 @@ struct State {
         int s=w-need; if(s>SMAX) s=SMAX+1; slp[i]=(uint8_t)s; }
       return lmax; }
     // (NW > 1: end)
-    for(size_t i=0;i<na;i++){ int r=act[d][i]; int need=rem-capv[r]+cnt[r]; const M128& m=rows[r].mask;
+    for(size_t i=0;i<na;i++){ int r=act[d][i]; int need=rem-capv[r]+cntOf(r); const M128& m=rows[r].mask;
       int w=PC(ANDN(L1,m))+PC(ANDN(L2,m))+PC(ANDN(L3,m));
       if(w<need){ lmax=topk(ANDN(A,m),ANDN(A2,m),ANDN(A3,m),need); prepRow=r; if(lmax<pos) return -1;
         L1=AND(A,suf[lmax]); L2=AND(A2,suf[lmax]); L3=AND(A3,suf[lmax]); w=PC(ANDN(L1,m))+PC(ANDN(L2,m))+PC(ANDN(L3,m));
@@ -1130,6 +1249,7 @@ static void lpReport(){
   if(wCalls) fprintf(stderr,"warm LPs %lld: pruned %lld, kept %lld, back to a cold solve %lld; dual pivots %lld (%.1f a call); free children whose dictionary was not feasible %lld\n",
     (long long)wCalls,(long long)wKills,(long long)wKept,(long long)wFallback,(long long)wPivots,(double)wPivots/std::max(1LL,(long long)wCalls),(long long)wFreeBad);
   if(wCertRetry) fprintf(stderr,"early stops whose dual failed the exact check %lld\n",(long long)wCertRetry);
+  if(gHotChecks) fprintf(stderr,"hot rows: %lld looks, %lld with a violated row (%.1f rows a look, %.1f violated a hit)\n",(long long)gHotChecks,(long long)gHotHits,(double)gHotRows/std::max(1LL,(long long)gHotChecks),(double)gHotViol/std::max(1LL,(long long)gHotHits));
   if(gSbScans) fprintf(stderr,"separation by bit planes: %lld passes, %lld chunks of 4096 rows (%.1f a pass), %lld rows on to the exact sum (%.1f a chunk), %lld sets of count planes\n",
     (long long)gSbScans,(long long)gSbChunks,(double)gSbChunks/std::max(1LL,(long long)gSbScans),(long long)gSbCand,(double)gSbCand/std::max(1LL,(long long)gSbChunks),(long long)gSbPlanes);
   if(skLazy) fprintf(stderr,"tests after an ended child %lld: the same dual ends the later children %lld\n",(long long)skLazy,(long long)skLazyOk);
@@ -1186,7 +1306,10 @@ int main(int argc,char** argv){
   if(SEPT && SIDID && !SID.empty()){ const size_t ns=SID.size(); NWR=((ns+4095)>>12)<<6; SBT.assign((size_t)N*NWR,0); SKP.assign(8*NWR,0);
     for(size_t i=0;i<ns;i++){ for(int q=0;q<NW;q++) for(u64 w_=SW[q][i]; w_; w_&=w_-1) SBT[(size_t)(64*q+__builtin_ctzll(w_))*NWR+(i>>6)]|=1ULL<<(i&63);
       for(int p=0;p<8;p++) if((SCAP[i]>>p)&1) SKP[(size_t)p*NWR+(i>>6)]|=1ULL<<(i&63); }
+    SKLT.assign(NWR,0); for(size_t w=0;w<NWR;w++) SKLT[w]=~(SKP[5*NWR+w]|SKP[6*NWR+w]|SKP[7*NWR+w]);
     fprintf(stderr,"sept: the separation pass by bit planes (%zu rows, %zu words a label)\n",ns,NWR); }
+  if(PLANEX && !(NW>1 && NWR>0 && R<=31 && SID.size()==rows.size())){ PLANEX=false; fprintf(stderr,"planex: off (it needs a build of more than one word, SEPT=1, R <= 31 and an IP whose rows are all separable)\n"); }
+  if(PLANEX) fprintf(stderr,"planex: the counts of the rows as bit planes\n");
   if(VSEP) fprintf(stderr,"vsep: %zu separable rows\n",SID.size());
   for(size_t r=0;r<rows.size();r++) if(rows[r].k>=LOOKK && capv[r]<255) look.push_back(r);
   if(R>60){ fprintf(stderr,"R too large\n"); return 2; }
@@ -1304,7 +1427,7 @@ int main(int argc,char** argv){
     ndone++; sumN+=jnodes[ix]; sizes.push_back(jnodes[ix]); if(STATEMARK){ std::lock_guard<std::mutex> lo(outmu); if(OUT){ fprintf(OUT,"#S %d %lld %lld %.3f\n",ix,jnodes[ix],jleaves[ix],sec); fflush(OUT); } }
     else if(SF){ fprintf(SF,"%d %lld %lld %.3f\n",ix,jnodes[ix],jleaves[ix],sec); fflush(SF); } };
   auto checkFin=[&](){ if(nextI.load()>=order.size() && PQ.empty() && activeR==0 && activeP==0 && !fdone){ fdone=true; qcv.notify_all(); } };   // caller holds qmu
-  auto worker=[&](int tid){ State s; s.cert=(CERTP!=nullptr); struct Fin{ State& s; std::vector<long long>& dh; std::mutex& m; ~Fin(){ std::lock_guard<std::mutex> lk(m); for(int i=0;i<64;i++) dh[i]+=s.depthCnt[i]; wCalls+=s.tl.wCalls; wKills+=s.tl.wKills; wKept+=s.tl.wKept; wFallback+=s.tl.wFallback; wPivots+=s.tl.wPivots; wFreeBad+=s.tl.wFreeBad; wCertRetry+=s.tl.wCertRetry; gSbScans+=s.sbScans; gSbChunks+=s.sbChunks; gSbCand+=s.sbCand; gSbPlanes+=s.sbPlanes; skLazy+=s.tl.skLazy; skLazyOk+=s.tl.skLazyOk; skTests+=s.tl.skTests; skW+=s.tl.skW; skOwn+=s.tl.skOwn; skRing+=s.tl.skRing; skSib+=s.tl.skSib; skLP+=s.tl.skLP; skLPok+=s.tl.skLPok; lpFreeT+=s.tl.lpFreeN; } } fin{s,dh,rm};
+  auto worker=[&](int tid){ State s; s.cert=(CERTP!=nullptr); struct Fin{ State& s; std::vector<long long>& dh; std::mutex& m; ~Fin(){ std::lock_guard<std::mutex> lk(m); for(int i=0;i<64;i++) dh[i]+=s.depthCnt[i]; wCalls+=s.tl.wCalls; wKills+=s.tl.wKills; wKept+=s.tl.wKept; wFallback+=s.tl.wFallback; wPivots+=s.tl.wPivots; wFreeBad+=s.tl.wFreeBad; wCertRetry+=s.tl.wCertRetry; gSbScans+=s.sbScans; gSbChunks+=s.sbChunks; gSbCand+=s.sbCand; gSbPlanes+=s.sbPlanes; gHotChecks+=s.hotChecks; gHotHits+=s.hotHits; gHotRows+=s.hotRows; gHotViol+=s.hotViol; skLazy+=s.tl.skLazy; skLazyOk+=s.tl.skLazyOk; skTests+=s.tl.skTests; skW+=s.tl.skW; skOwn+=s.tl.skOwn; skRing+=s.tl.skRing; skSib+=s.tl.skSib; skLP+=s.tl.skLP; skLPok+=s.tl.skLPok; lpFreeT+=s.tl.lpFreeN; } } fin{s,dh,rm};
     while(true){
       // lineenum9vrf: a clean stop.  When the file DRAINFILE exists, no worker starts a new job; the jobs started (and their
       // donated pieces) run to the end and are recorded, so a resumed run loses nothing.  The run then ends with DRAINED.

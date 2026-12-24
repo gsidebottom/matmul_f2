@@ -8,6 +8,12 @@
 //     lower);
 //   - a node first tests every term for one candidate (most nodes end there), and counts only when all have one;
 //   - one solver per thread serves every leaf (no allocation per leaf or per node).
+//   - a node below the root first updates the functionals that the term without a candidate of the last dead node of
+//     its depth reads, and tests that term (lastdead: most dead children of one node end at the same term, so the
+//     other half of the functionals and the other terms are not touched; the test is that of choose, so the tree is
+//     the same).
+// Not the same tree: set_gauge (--gauge of the three programs), the reduced echelon form of the second factors of the
+// terms with one first factor.  It needs a premise (gauge_of below) and replaces his order of equal first factors.
 // Entry points: begin (a leaf; false on a hyperplane fail), solve (the whole search), and for a caller that sends the
 // children of a node elsewhere (the GPU): root_expand, expand_at, solve_at, dead_at.
 #![allow(dead_code)]
@@ -195,6 +201,8 @@ pub struct Solver<'a> {
     pub nodes: u64, pub maxnodes: u64, pub aborted: bool, pub found: bool, pub t0: std::time::Instant, pub tlim: f64,
     check: bool,                         // CSOLVE_CHECK: also run his after-step rank check (it never fails: Lemma 6.1)
     pairsym: bool,                       // --pairsym: the symmetry of the pairs (b, c) under GL4 beyond his root rule
+    gauge: bool,                         // --gauge: the terms with one first factor have their b in reduced echelon form (set_gauge)
+    lastdead: [std::cell::Cell<u8>; MAXR + 1], // per depth: the term without a candidate at the last dead node (255: none)
     bl: Vec<u16>, cl_buf: Vec<u16>, bsys: Vec<(u32, Sys)>,
     saved: Vec<(u16, Info)>,             // the information that the nodes on the path replaced
     cands: Vec<Vec<(u16, u16)>>,         // the candidate lists, by depth
@@ -204,7 +212,7 @@ impl<'a> Solver<'a> {
     pub fn new(cl: &'a Class, maxnodes: u64, tlim: f64, pairsym: bool) -> Solver<'a> {
         Solver { cl, r: 0, a: [0; MAXR], xl: 0, grp: [0; MAXR], gsz: [0; MAXR], xs: [&[]; MAXR], res: vec![], rest: vec![], u: vec![], inf: vec![],
                  assigned: 0, bb: [0; MAXR], cc: [0; MAXR], nodes: 0, maxnodes, aborted: false, found: false, t0: std::time::Instant::now(), tlim,
-                 check: std::env::var("CSOLVE_CHECK").is_ok(), pairsym, bl: Vec::with_capacity(4096), cl_buf: Vec::with_capacity(4096), bsys: Vec::with_capacity(4096),
+                 check: std::env::var("CSOLVE_CHECK").is_ok(), pairsym, gauge: false, lastdead: std::array::from_fn(|_| std::cell::Cell::new(255u8)), bl: Vec::with_capacity(4096), cl_buf: Vec::with_capacity(4096), bsys: Vec::with_capacity(4096),
                  saved: Vec::with_capacity(4096), cands: (0..MAXR + 1).map(|_| Vec::new()).collect() }
     }
 
@@ -229,6 +237,7 @@ impl<'a> Solver<'a> {
         for x in self.u.iter_mut() { *x = 0; }
         for l in 0..r { for &x in self.xs[l].iter() { self.u[x as usize] += 1; } }
         self.assigned = 0; self.nodes = 0; self.aborted = false; self.found = false; self.saved.clear(); self.t0 = std::time::Instant::now();
+        for c in self.lastdead.iter() { c.set(255); }
         (1..xl).all(|x| cl.rank[x] <= self.u[x])
     }
 
@@ -258,6 +267,36 @@ impl<'a> Solver<'a> {
     }
     #[inline] fn check_after(&self, l: usize) -> bool { self.xs[l].iter().all(|&x| rank_rows(&self.res[x as usize][..NB]) <= self.u[x as usize]) }
 
+    pub fn set_gauge(&mut self, on: bool) { self.gauge = on; }
+
+    // --gauge.  The terms of a group (one first factor a, k terms) enter the equations only through the matrix
+    // M = sum b_i c_i^T.  When no decomposition with fewer terms than the leaf exists (a raise: the length of the leaf is
+    // the proved bound of the class), M has rank k in every completion, and the pairs with this M are exactly the
+    // (B G, C G^-T), G in GL_k.  One of them has the b_i, in the order of the terms, as the reduced echelon basis of
+    // their span: the leading bits increase, and no b_i has the leading bit of another.  Only that one is searched.
+    // For term l this gives: the bits that b must not have (the leading bits of the assigned terms of the group before
+    // l), and the places that the leading bit of b may take (room for the terms before and after it, above the leading
+    // bits of the assigned ones before it, below those of the assigned ones after it and at none of their bits).
+    #[inline] fn gauge_of(&self, l: usize) -> (u16, u16) {
+        let g = self.grp[l];
+        let (mut below, mut above) = (0i32, 0i32);
+        for t in 0..self.r { if t != l && self.grp[t] == g { if t < l { below += 1; } else { above += 1; } } }
+        let (mut lo, mut hi) = (below, NB as i32 - 1 - above);
+        let (mut zero, mut forbid) = (0u16, 0u16);
+        let mut p = 0i32;
+        for t in 0..self.r { if self.grp[t] == g {
+            if t != l && (self.assigned >> t) & 1 == 1 {
+                let h2 = 15 - self.bb[t].leading_zeros() as i32;
+                if t < l { zero |= 1 << h2; lo = lo.max(h2 + (below - p)); }
+                else { forbid |= self.bb[t]; hi = hi.min(h2 - (p - below)); }
+            }
+            p += 1;
+        } }
+        if lo > hi { return (zero, 0); }
+        let allowed = ((((1u32 << (hi + 1)) - 1) as u16) & !(((1u32 << lo) - 1) as u16)) & !forbid;
+        (zero, allowed)
+    }
+
     // the tight functionals of term l (u_X = rank) and those with slack 1, and the two linear systems of the tight ones:
     // b is orthogonal to every left kernel, c to every right kernel
     #[inline] fn systems(&self, l: usize, tight: &mut [u16; 512], s1: &mut [u16; 512]) -> (usize, usize, Sys, Sys) {
@@ -265,6 +304,7 @@ impl<'a> Solver<'a> {
         for &x in self.xs[l].iter() { let s = self.u[x as usize] as i64 - self.inf[x as usize].rk as i64; if s == 0 { tight[nt] = x; nt += 1; } else if s == 1 { s1[ns] = x; ns += 1; } }
         let mut bs = Sys::new(NB);
         for &x in &tight[..nt] { let i = &self.inf[x as usize]; for k in 0..i.nlk { bs.add(i.lker[k], 0); } }
+        if self.gauge && self.gsz[self.grp[l]] > 1 { let (mut z, _) = self.gauge_of(l); while z != 0 { let h = z.trailing_zeros(); bs.add(1 << h, 0); z &= z - 1; } }
         let mut base = Sys::new(NC);
         for &x in &tight[..nt] { let i = &self.inf[x as usize]; for k in 0..i.nrk { base.add(i.rker[k], 0); } }
         (nt, ns, bs, base)
@@ -306,10 +346,14 @@ impl<'a> Solver<'a> {
         }
         let mut xcur = [0u16; 64]; let mut mcur = [0u16; 64];
         let mut tot = 0u64;
+        let gz = self.gauge && self.gsz[self.grp[l]] > 1; let allowed = if gz { self.gauge_of(l).1 } else { 0 }; let mut b = 0u16;
+        if gz && allowed == 0 { return 0; }
         for g in 1u32..(1u32 << nf) {
             let j = g.trailing_zeros() as usize;
+            b ^= basis[j];
             for q in 0..nt { xcur[q] ^= xb[q][j]; }
             for q in 0..ns { mcur[q] ^= mb[q][j]; }
+            if gz && (allowed >> (15 - b.leading_zeros())) & 1 == 0 { continue; }
             let mut s = base;
             for q in 0..nt { s.add(xcur[q], 1); if s.bad { break; } }
             if s.bad { continue; }
@@ -340,7 +384,9 @@ impl<'a> Solver<'a> {
             }
         } else {
             // the b with a c by the Gray code of count(); then his order of the b: by their bits at the free places
-            debug_assert!(nt <= 64 && ns <= 64);
+            // as count(): at most 64 tight functionals and 64 with slack 1 are read (the tables below); the others are left
+            // out, which keeps every pair that all of them allow (a quotient by a line or a point has terms with more)
+            let nt = nt.min(64); let ns = ns.min(64);
             let mut bsys = std::mem::take(&mut self.bsys); bsys.clear();
             let mut basis = [0u16; 16]; let nf = bs.null_basis(&mut basis);
             let mut xb = [[0u16; 16]; 64]; let mut mb = [[0u16; 16]; 64];
@@ -349,11 +395,13 @@ impl<'a> Solver<'a> {
                 for (q, &x) in s1[..ns].iter().enumerate() { let i = &self.inf[x as usize]; let mut m = 0u16; for k in 0..i.nlk { m |= (((basis[j] & i.lker[k]).count_ones() & 1) as u16) << k; } mb[q][j] = m; }
             }
             let mut xcur = [0u16; 64]; let mut mcur = [0u16; 64]; let mut b = 0u16;
+            let gz = self.gauge && self.gsz[self.grp[l]] > 1; let allowed = if gz { self.gauge_of(l).1 } else { 0 };
             for g in 1u32..(1u32 << nf) {
                 let j = g.trailing_zeros() as usize;
                 b ^= basis[j];
                 for q in 0..nt { xcur[q] ^= xb[q][j]; }
                 for q in 0..ns { mcur[q] ^= mb[q][j]; }
+                if gz && (allowed >> (15 - b.leading_zeros())) & 1 == 0 { continue; }
                 let mut s = base;
                 for q in 0..nt { s.add(xcur[q], 1); if s.bad { break; } }
                 if s.bad { continue; }
@@ -413,10 +461,30 @@ impl<'a> Solver<'a> {
         // them only then)
         let sbase = self.saved.len();
         if changed != usize::MAX {
+            // most dead nodes of one parent have the same term without a candidate: its functionals first, then its
+            // test (the same test as in choose, so the node is dead exactly when it was before), then the others
+            let t = self.lastdead[depth].get() as usize;
+            let pre = t < self.r && (self.assigned >> t) & 1 == 0;
+            if pre {
+                let at = self.a[t];
+                for k in 0..self.xs[changed].len() {
+                    let x = self.xs[changed][k] as usize;
+                    if (at & x).count_ones() & 1 == 1 { self.saved.push((x as u16, self.inf[x])); self.update_info(x); }
+                }
+                if self.count(t, 0, false) == 0 {
+                    while self.saved.len() > sbase { let (x, i) = self.saved.pop().unwrap(); self.inf[x as usize] = i; }
+                    return;
+                }
+                for k in 0..self.xs[changed].len() {
+                    let x = self.xs[changed][k] as usize;
+                    if (at & x).count_ones() & 1 == 0 { self.saved.push((x as u16, self.inf[x])); self.update_info(x); }
+                }
+            } else {
             for k in 0..self.xs[changed].len() {
                 let x = self.xs[changed][k] as usize;
                 self.saved.push((x as u16, self.inf[x]));
                 self.update_info(x);
+            }
             }
         }
         self.node_body(depth);
@@ -437,7 +505,7 @@ impl<'a> Solver<'a> {
         for i in 0..n { key[i] = self.xs[ord[i]].iter().filter(|&&x| self.u[x as usize] == self.inf[x as usize].rk).count(); }
         for i in 1..n { let (o, k) = (ord[i], key[i]); let mut j = i; while j > 0 && key[j - 1] < k { ord[j] = ord[j - 1]; key[j] = key[j - 1]; j -= 1; } ord[j] = o; key[j] = k; }
         // most nodes end here: a term without any candidate (a count with cap 0 stops at the first candidate)
-        if !alive { for &l in &ord[..n] { if self.count(l, 0, sym_now) == 0 { return None; } } }
+        if !alive { for &l in &ord[..n] { if self.count(l, 0, sym_now) == 0 { self.lastdead[depth].set(l as u8); return None; } } }
         if !sym_now {
             // the exact counts: the terms with the fewest b first (the first count is not capped, the later ones stop
             // at the least count so far); the choice does not depend on the order
@@ -484,6 +552,7 @@ impl<'a> Solver<'a> {
 
     // his ordering of equal first factors: the pairs of the assigned terms with the coset of l are in increasing order
     #[inline] fn order_bad(&self, l: usize, b: u16, c: u16) -> bool {
+        if self.gauge { let (zero, allowed) = self.gauge_of(l); return b & zero != 0 || (allowed >> (15 - b.leading_zeros())) & 1 == 0; }
         let key = ((b as u64) << NC) | c as u64;
         for l2 in 0..self.r {
             if l2 != l && self.grp[l2] == self.grp[l] && (self.assigned >> l2) & 1 == 1 {

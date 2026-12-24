@@ -167,3 +167,139 @@
   ok   k_11 with --donate 12 on 6 threads: the same leaves
   all tests passed
   gate F done 09:22:14
+
+== 7. The second round (2026-12-23, 12:35 to 13:35; Greg: "Let's to the point-search speed work.")
+#  Benchmark B: four whole jobs (31, 75, 888, 685 of the 2,213 jobs at depth 3) of point 707 at L = 26 with the 18
+#  planes taken at 25, the IP of the real search (group 192): 152,859 nodes, 642 leaves.  Benchmark C: two whole jobs
+#  (73, 75 of 1,348) of point 708 with the same planes: 191,740 nodes, no leaf.  Where the time of B went with the
+#  settings of part 1: the separation pass 50% (177,112 passes for 124,542 LP calls, 64 of the 102 chunks a pass: most
+#  passes are complete and find a few rows), the lookahead 16%, add() 11%, the dual simplex 8%.
+#  What changed
+#   6. HOTX=1024: a warm LP looks first at a ring of the 1,024 different rows that entered LPs at its depth last (with
+#      their masks; the count of a row from its mask and the labels taken once, twice, three times) and at the rows
+#      that the child dropped from its parent's dictionary for their slack.  The pass over all rows runs only in a
+#      round in which none of them is violated: 33,642 passes on B where there were 177,112 (19,597 of them are the
+#      last, clean pass of a kept node).  Other rows enter the LPs: other duals, the same leaves.
+#   7. --look 8: the lookahead keeps the 256 rows of the kinds 8 and 9 and not the 10,795 rows of kind 7.  With all
+#      11,051 rows it read 10,394 active rows at every node and rejected 1,699 of 150,916 children.
+#   8. PLANEX=1: the counts of the rows only as bit planes, changed in place by add() and undo() with the bitmap of
+#      the label (two words at a time); a row whose count reaches its cap is found by a comparison with the planes of
+#      the caps.  A label of a point IP is in 29,211 rows, and the byte counts took 26 us an add.  The same search.
+#  run_plane4.sh sets 6, 7 and 8 for a point IP.
+
+  gate V (the build of commit e0ffe1e = "old"; the new build with the new parts off; with PLANEX=1; the final settings;
+  the final settings with -DCHECKCNT -DCHECKNEED):
+  == gate V 2026-12-23 13:11:13
+  v26_old [26] opts '--inherit 1 --lpadd 40' SEPSTOP=40: nodes 36023 leaves 116 user 12.56s ins 191.57e9 cyc 44.67e9 | warm LPs 28373: pruned 25759, kept 2614, dual pivots 2404942 (84.8 a call)
+  v26_new0 [26] opts '--inherit 1 --lpadd 40' SEPSTOP=40: nodes 36023 leaves 116 user 13.95s ins 192.24e9 cyc 46.79e9 | warm LPs 28373: pruned 25759, kept 2614, dual pivots 2404942 (84.8 a call)
+  v26_px [26] opts '--inherit 1 --lpadd 40' SEPSTOP=40: nodes 36023 leaves 116 user 14.05s ins 180.61e9 cyc 45.64e9 | warm LPs 28373: pruned 25759, kept 2614, dual pivots 2404942 (84.8 a call)
+  v26_fin [26] opts '--inherit 1 --lpadd 40 --look 8' SEPSTOP=40: nodes 36053 leaves 116 user 9.42s ins 108.73e9 cyc 30.73e9 | warm LPs 27977: pruned 25363, kept 2614, dual pivots 2199427 (78.6 a call)
+  v26_chk [26] opts '--inherit 1 --lpadd 40 --look 8' SEPSTOP=40: nodes 36053 leaves 116 user 11.01s ins 130.73e9 cyc 35.83e9 | warm LPs 27977: pruned 25363, kept 2614, dual pivots 2199427 (78.6 a call)
+    ok   W = 26: the new build with the new parts off against the build of commit e0ffe1e: 33 jobs, the same nodes and leaves of every job, LP counts and leaf lines
+    ok   W = 26: PLANEX=1 against PLANEX=0: 33 jobs, the same nodes and leaves of every job, LP counts and leaf lines
+    ok   W = 26: the final settings (HOTX=1024 PLANEX=1 --look 8) against the build of commit e0ffe1e: the same leaf lines (116) and the same leaves of every job
+    ok   W = 26: the final settings with -DCHECKCNT -DCHECKNEED (mismatches: 0): 33 jobs, the same nodes and leaves of every job, LP counts and leaf lines
+  v25_old [25] opts '--inherit 1 --lpadd 40' SEPSTOP=40: nodes 37756 leaves 0 user 51.11s ins 497.62e9 cyc 167.46e9 | warm LPs 30883: pruned 28509, kept 2374, dual pivots 4533400 (146.8 a call)
+  v25_new0 [25] opts '--inherit 1 --lpadd 40' SEPSTOP=40: nodes 37756 leaves 0 user 46.02s ins 499.21e9 cyc 160.35e9 | warm LPs 30883: pruned 28509, kept 2374, dual pivots 4533400 (146.8 a call)
+  v25_px [25] opts '--inherit 1 --lpadd 40' SEPSTOP=40: nodes 37756 leaves 0 user 44.82s ins 489.96e9 cyc 155.64e9 | warm LPs 30883: pruned 28509, kept 2374, dual pivots 4533400 (146.8 a call)
+  v25_fin [25] opts '--inherit 1 --lpadd 40 --look 8' SEPSTOP=40: nodes 38026 leaves 0 user 36.63s ins 366.01e9 cyc 127.81e9 | warm LPs 30734: pruned 28360, kept 2374, dual pivots 4245596 (138.1 a call)
+  v25_chk [25] opts '--inherit 1 --lpadd 40 --look 8' SEPSTOP=40: nodes 38026 leaves 0 user 38.31s ins 396.71e9 cyc 134.66e9 | warm LPs 30734: pruned 28360, kept 2374, dual pivots 4245596 (138.1 a call)
+    ok   W = 25: the new build with the new parts off against the build of commit e0ffe1e: 56 jobs, the same nodes and leaves of every job, LP counts and leaf lines
+    ok   W = 25: PLANEX=1 against PLANEX=0: 56 jobs, the same nodes and leaves of every job, LP counts and leaf lines
+    ok   W = 25: the final settings (HOTX=1024 PLANEX=1 --look 8) against the build of commit e0ffe1e: the same leaf lines (0) and the same leaves of every job
+    ok   W = 25: the final settings with -DCHECKCNT -DCHECKNEED (mismatches: 0): 56 jobs, the same nodes and leaves of every job, LP counts and leaf lines
+  vB_old opts '--inherit 1 --lpadd 40' sibk 4: jobs 4 nodes 152859 leaves 642 (md5 fd0b6ce3c8) user 43.86s ins 690.70e9 cyc 152.47e9 | warm LPs 124542: pruned 104945, kept 19597, dual pivots 7950415 (63.8 a call) | PACKLP solves 142 pivots 26377 fails 0 f
+  vB_new0 opts '--inherit 1 --lpadd 40' sibk 4: jobs 4 nodes 152859 leaves 642 (md5 fd0b6ce3c8) user 44.70s ins 692.98e9 cyc 154.43e9 | warm LPs 124542: pruned 104945, kept 19597, dual pivots 7950415 (63.8 a call) | PACKLP solves 142 pivots 26377 fails 0 f
+  vB_fin opts '--inherit 1 --lpadd 40 --look 8' sibk 4: jobs 4 nodes 150976 leaves 642 (md5 fd0b6ce3c8) user 24.99s ins 315.30e9 cyc 83.68e9 | warm LPs 121759: pruned 102162, kept 19597, dual pivots 7362943 (60.5 a call) | PACKLP solves 142 pivots 26377 fails 0 f
+  vB_chk opts '--inherit 1 --lpadd 40 --look 8' sibk 4: jobs 4 nodes 150976 leaves 642 (md5 fd0b6ce3c8) user 30.07s ins 404.06e9 cyc 101.70e9 | warm LPs 121759: pruned 102162, kept 19597, dual pivots 7362943 (60.5 a call) | PACKLP solves 142 pivots 26377 fails 0 f
+    ok   B: the new build with the new parts off against the build of commit e0ffe1e: 4 jobs, the same nodes and leaves of every job, LP counts and leaf lines
+    ok   B: the final settings against the build of commit e0ffe1e: the same leaf lines (642) and the same leaves of every job
+    ok   B: the final settings with -DCHECKCNT -DCHECKNEED (mismatches: 0): 4 jobs, the same nodes and leaves of every job, LP counts and leaf lines
+  gate V done 13:19:08
+
+  cycles, old -> final: the 33 jobs at L = 26 (17 planes) 44.67e9 -> 30.73e9 (1.45); the 56 jobs at L = 25 167.46e9 ->
+  127.81e9 (1.31); benchmark B 152.47e9 -> 83.68e9 (1.82); benchmark C (point 708):
+    c8_old opts '--inherit 1 --lpadd 40' sibk 4: jobs 2 nodes 191740 leaves 0 (md5 d41d8cd98f) user 57.37s ins 868.35e9 cyc 192.51e9 | warm LPs 152185: pruned 136163, kept 16022, dual pivots 11734966 (77.1 a call) | PACKLP solves 50 pivots 5310 fails 0 fal
+    c8_fin opts '--inherit 1 --lpadd 40 --look 8' sibk 4: jobs 2 nodes 188314 leaves 0 (md5 d41d8cd98f) user 28.40s ins 362.55e9 cyc 94.84e9 | warm LPs 148777: pruned 132755, kept 16022, dual pivots 10784746 (72.5 a call) | PACKLP solves 50 pivots 5310 fails 0 fal
+  (192.51e9 -> 94.84e9: 2.03).  A node of B now costs 0.17 ms of CPU (0.30 before this round), a node of C 0.15 ms.
+
+  gate W (the builds installed in lp/; W1 as rerun from clean files, see the note below):
+  == gate E 2026-12-23 13:25:10: 395f8f2b7adb d374be6f9a1d 7c52743fc9d4 229dab873d08 
+    ok   class 658, the 60 benchmark jobs (lineenum9vrf): 78,165 leaf lines, 2881068 nodes, the same nodes and leaves of every job and LP counts
+    ok   class 683, 1,636 sub-jobs at depth 13 (lineenum9m4f): 592,101 leaf lines, 4686381 nodes, the same nodes and leaves of every job and LP counts
+    ok   class 683, 189 whole jobs from depth 3 (lineenum9m4f): 22428 leaf lines, 1035974 nodes, the same nodes and leaves of every job and LP counts
+  class 658, 60 jobs, 6 threads, work sharing:
+  e_d          jobs 60, nodes   2880446, leaves  78165 (the same as his: True), thread-seconds    23.8, user	0m23.753s
+  gate E done 13:27:03
+  == W2 13:21:37: the installed lineenum9vrf4 on benchmark B, the settings of run_plane4.sh (expected: 150976 nodes, 642 leaves, md5 fd0b6ce3c8)
+  w2 opts '--inherit 1 --lpadd 40 --look 8' sibk 4: jobs 4 nodes 150976 leaves 642 (md5 fd0b6ce3c8) user 25.59s ins 315.31e9 cyc 84.78e9 | warm LPs 121759: pruned 102162, kept 19597, dual pivots 7362943 (60.5 a call)
+  == W3 13:22:04: benchmark B on 4 threads with work sharing
+  exit 0; jobs 4, nodes 150401, leaves 642, distinct 642
+    ok   4 threads with work sharing: the leaf lines of the build of commit e0ffe1e on one thread (642)
+  == W4 13:22:12: the whole search of point 707 at L = 25 through run_plane4.sh (3 threads, no GPU)
+  c707 L=25 RAISED to 26; search: FINAL t=80s done 589/589 (100.000%) nodes 5e+05 mean 848.8 EST 5e+05 rate 6.29e+03 n/s ETA 0 h leaves 1 heavy 0; state: 589 jobs, 499972 nodes, 1 leaves; leaves checked 1 (refuted at the root 0, passed on 1), nodes of the completion search 14; 92 s
+  2026-12-23 13:22:19 search program lineenum9vrf4 (255 labels, largest label cap 2)
+  2026-12-23 13:22:23 search and leaf checks start (search 3 threads, leafcheck 1 threads, GPU 0)
+  2026-12-23 13:23:45 CPU time of the search and leafcheck together: 232 s; leafcheck: end t=82s: CPU time 0.21 s user and 0.01 s system on 1 threads; peak memory 10 MB
+  sept: the separation pass by bit planes (416943 rows, 6528 words a label)
+  sept: the separation pass by bit planes (416943 rows, 6528 words a label)
+  PACKLP solves 7773 pivots 1499724 fails 0 fallbacks 1; warm rounds 0 (dual pivots 0, fails 0)
+  warm LPs 378165: pruned 356694, kept 21470, dual pivots 44962771 (118.9 a call)
+  separation by bit planes: 77883 passes, 7858189 chunks of 4096 rows (100.9 a pass), 1411874953 rows on to the exact sum (179.7 a chunk), 0 sets of count planes
+  == W5 13:23:45: test_plane4.sh
+  ok   whole_gpu1: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 78165
+  ok   whole_gpu1: the counts of the file pipeline
+  ok   whole_gpu0: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 78165
+  ok   whole_gpu0: the counts of the file pipeline
+       kill_search: search killed after 4 s: c658 L=24 search not finished (rc 137, 26 of 60 jobs done): 
+  ok   kill_search: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 2, leaves checked in all 87957
+       kill_leafcheck: leafcheck killed after 4 s: c658 L=24 leafcheck failed (rc 137)
+  ok   kill_leafcheck: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 1, leaves checked in all 40122
+       clean_stop: STOP after 3 s: c658 L=24 search stopped cleanly (28 of 60 jobs done): run this script again to resume
+  ok   clean_stop: 60 jobs once, 78165 leaves, RAISED; runs of leafcheck: 2, leaves checked in all 78165
+  ok   late_c620: 0 jobs, 0 leaves checked: c620 L=21 RAISED to 22, and with it the class of its transposes (classes 620,624)
+  ok   late_c596: 20 jobs, 1 leaves checked: c596 L=22 RAISED to 23, and with it the class of its transposes (classes 596,603)
+  all tests passed
+  == W6 13:24:58: lp/bench/m4f_tests.sh
+
+  note on W1: its first run in gate W found the state files of the run of 09:08 (part 4), so the search resumed with
+  every job done and did nothing; one check failed on its leaf count and one passed on stale files.  The script now
+  deletes its files first and takes a comparison only when both logs say "resumed 0 done"; the lines above are that run.
+
+  single steps on B (cycles; nodes; pairs of runs back to back, 3% noise):
+    the ring with repeats, 2,048 entries, and the dropped rows:   158.4e9 -> 123.1e9   (152,859 -> 149,851 nodes)
+    --look 7, 8, 9, 10 (11,051, 256, 1, 0 rows):                  118.4e9, 90.8e9, 92.3e9, 93.4e9   (149,851, 150,612, 152,242, 152,242 nodes)
+    PLANEX=0 -> 1:                                                92.1e9 -> 82.9e9   (the same search)
+    a ring of 256, 512, 1,024, 2,048 different rows:              85.2e9, 84.6e9, 83.1e9, 85.4e9   (53,513, 42,372, 33,642, 28,571 passes)
+    --sibk 8: 95.2e9 against 94.0e9; SEPSTOP and --lpadd 20, 40, 80: 88.9e9, 94.0e9 and 90.8e9, 89.2e9; WTAU 0.02, 0.1, 0.3: 82.9e9, 83.1e9, 88.2e9
+  tried and not kept: a bound-flipping ratio test (the entering variable lands outside its bounds in 8.6% of the pivots);
+  the count of a candidate row from its mask, and a popcount bound before the exact sum of a ring row (no gain).
+  where the time of B goes now (samples): the dual simplex 35%, the pass over all rows 30%, the look at the ring 11%,
+  the count planes 10%, the exact checks of the duals 4%.
+
+  W6 as it ended (the heading above was written while it ran):
+  lineenum9vrf: nodes 2879308, warm LPs 1752124: pruned 1477882, kept 274242, back to a cold solve 0; dual pivots 23622132 (13, leaves 78165
+  lineenum9m4f: nodes 2879308, warm LPs 1752124: pruned 1477882, kept 274242, back to a cold solve 0; dual pivots 23622132 (13, leaves 78165
+  ok   the same leaves, the same nodes and leaves of every job, the same nodes by depth and LP counts
+  == 2. plane 683, L = 24: the sub-problems of bench/m4f_sub.txt, his lineenum9m4 against lineenum9m4f (3 threads)
+  class 683 (dim 3, lb 24) at L=24: 63 cosets, 2824 rows, |Stab|=1; label caps min 2 max 4
+  ok   k_0: leaves 18487 (his 18487), with a label four times 116; nodes: his 659738, lineenum9m4f 370981
+  ok   k_1: leaves 12454 (his 12454), with a label four times 137; nodes: his 467777, lineenum9m4f 263799
+  ok   k_2: leaves 2673 (his 2673), with a label four times 32; nodes: his 182868, lineenum9m4f 87734
+  ok   k_3: leaves 11237 (his 11237), with a label four times 65; nodes: his 437153, lineenum9m4f 236506
+  ok   k_4: leaves 10590 (his 10590), with a label four times 95; nodes: his 476422, lineenum9m4f 258817
+  ok   k_5: leaves 10897 (his 10897), with a label four times 69; nodes: his 529593, lineenum9m4f 269473
+  ok   k_6: leaves 9634 (his 9634), with a label four times 137; nodes: his 496680, lineenum9m4f 262784
+  ok   k_7: leaves 14664 (his 14664), with a label four times 137; nodes: his 601275, lineenum9m4f 334817
+  ok   k_8: leaves 108290 (his 108290), with a label four times 64; nodes: his 2495447, lineenum9m4f 1575333
+  ok   k_9: leaves 19110 (his 19110), with a label four times 171; nodes: his 747340, lineenum9m4f 401003
+  ok   k_10: leaves 10692 (his 10692), with a label four times 137; nodes: his 466682, lineenum9m4f 258163
+  ok   k_11: leaves 87065 (his 87065), with a label four times 99; nodes: his 2323826, lineenum9m4f 1446692
+  all 12: 315793 leaves, 1259 with a label four times
+  == 3. on k_8 and k_11: the build with -DCHECKNEED, and the work sharing on 6 threads
+  ok   k_8 with -DCHECKNEED: no mismatch, the same leaves
+  ok   k_8 with --donate 12 on 6 threads: the same leaves
+  ok   k_11 with -DCHECKNEED: no mismatch, the same leaves
+  ok   k_11 with --donate 12 on 6 threads: the same leaves
+  all tests passed
+  gate W done 13:31:26

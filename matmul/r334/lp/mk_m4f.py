@@ -88,7 +88,7 @@ R = [('struct Piece { int ix; std::vector<int> seq; M128 a,b,c; /* allowed,r2,r3
  ('  // when T_l < SC.  Upper bounds shrink allowed/r2/r3; a label forced to appear caps the next label at it.', '  // when T_l < SC.  Upper bounds shrink allowed/r2/r3/r4; a label forced to appear caps the next label at it.', 1),
  ('void warmChild(int pos,M128 S1,M128 S2,M128 S3){', 'void warmChild(int pos,M128 S1,M128 S2,M128 S3,M128 S4){', 1),
  ('? (double)(1+TST(S2,l)+TST(S3,l)) : 0.0; };', '? (double)(1+TST(S2,l)+TST(S3,l)+TST(S4,l)) : 0.0; };', 1),
- ('return (int)capv[r]-(int)cnt[r] < PC(AND(m,S1))+PC(AND(m,S2))+PC(AND(m,S3)); };', 'return (int)capv[r]-(int)cnt[r] < PC(AND(m,S1))+PC(AND(m,S2))+PC(AND(m,S3))+PC(AND(m,S4)); };', 1),
+ ('return (int)capv[r]-cntOf(r) < PC(AND(m,S1))+PC(AND(m,S2))+PC(AND(m,S3)); };', 'return (int)capv[r]-cntOf(r) < PC(AND(m,S1))+PC(AND(m,S2))+PC(AND(m,S3))+PC(AND(m,S4)); };', 1),
  ('int lpWarm(int pos,int rem,M128 S1,M128 S2,M128 S3,int& lreq,bool& fixed){', 'int lpWarm(int pos,int rem,M128 S1,M128 S2,M128 S3,M128 S4,int& lreq,bool& fixed){', 1),
  ('WarmLP& W=wslot[d]; warmChild(pos,S1,S2,S3); W.valid=false;', 'WarmLP& W=wslot[d]; warmChild(pos,S1,S2,S3,S4); W.valid=false;', 1),
  ('M128 supp=M128{}, sup2=M128{}, sup3=M128{};', 'M128 supp=M128{}, sup2=M128{}, sup3=M128{}, sup4=M128{};', 1),

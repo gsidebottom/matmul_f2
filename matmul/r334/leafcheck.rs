@@ -13,7 +13,7 @@
 //
 // usage: leafcheck TARGET [--raw SEEDED_TSV CLASS] [--in FILE] [--threads W] [--gpu] [--state FILE] [--sat FILE]
 //                  [--stopfile FILE] [--timelimit S] [--maxnodes N] [--batch N] [--blockbytes N] [--alivemax N]
-//                  [--nopairsym]
+//                  [--nopairsym] [--gauge]
 //        leafcheck TARGET --gputest INSTANCES     (every child of every root: the GPU's answer against the CPU's)
 //   TARGET: lines "x y z" (T mod S).  Leaves: lines "tag: v1 .. vR" (coset coordinates), or with --raw lines of
 //   9-bit labels as the search writes them (sorted and converted as leafq.py does).  --in: a file (default: standard
@@ -25,6 +25,9 @@
 //   of them searched on the CPU alone (default: no such limit; 256 was the rule of the first version).  Prints the
 //   counts at the end, and on the error output a line every 30 s and at the end the CPU time and the peak memory of
 //   the process.
+//   --gauge: the rule of ccore.rs for the terms with one first factor (their second factors in reduced echelon form).
+//   It holds only when no decomposition of T mod S has fewer terms than the leaves have, as in a raise from a proved
+//   bound; the GPU keeps its test, which ends no node that the rule keeps.
 // build: rustc --edition 2021 -O -C target-cpu=native leafcheck.rs -o leafcheck   (ccore.rs and lcgpu.rs in the same folder)
 mod ccore;
 mod lcgpu;
@@ -293,6 +296,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mut pos: Vec<String> = vec![];
     let (mut th, mut tlim, mut maxnodes, mut pairsym, mut use_gpu, mut batch) = (1usize, 1e30f64, u64::MAX, true, false, 1usize << 16);
+    let mut gauge = false;
     let mut alive_max = usize::MAX;
     let mut blockbytes = 1usize << 20;
     let (mut raw, mut input, mut state, mut satf, mut stopf, mut gputest): (Option<(String, usize)>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>) = (None, None, None, None, None, None);
@@ -306,6 +310,7 @@ fn main() {
             "--alivemax" => { i += 1; alive_max = args[i].parse().unwrap(); }
             "--blockbytes" => { i += 1; blockbytes = args[i].parse().unwrap(); }
             "--nopairsym" => { pairsym = false; }
+            "--gauge" => { gauge = true; }
             "--gpu" => { use_gpu = true; }
             "--raw" => { raw = Some((args[i + 1].clone(), args[i + 2].parse().unwrap())); i += 2; }
             "--in" => { i += 1; input = Some(args[i].clone()); }
@@ -328,7 +333,7 @@ fn main() {
         let mut gpu = lcgpu::Gpu::new(&cl.tx, &cl.txt, &cl.rank, 1 << 20).expect("no GPU");
         eprintln!("GPU: {}", gpu.name());
         let txt = std::fs::read_to_string(&f).unwrap();
-        let mut s = Solver::new(&cl, maxnodes, tlim, pairsym);
+        let mut s = Solver::new(&cl, maxnodes, tlim, pairsym); s.set_gauge(gauge);
         // per depth (1, 2): the leaf records, the nodes, the CPU's answers
         let mut gl: [Vec<u8>; 2] = [vec![], vec![]]; let mut gn: [Vec<u32>; 2] = [vec![], vec![]]; let mut cpu: [Vec<u8>; 2] = [vec![], vec![]];
         let (mut v, mut kids, mut kids2) = (vec![], vec![], vec![]);
@@ -433,7 +438,8 @@ fn main() {
         for _ in 0..th.max(1) {
             let (brx, rtx, cl, lq, gtx) = (brx.clone(), rtx.clone(), &cl, &lq, gpu_tx.clone());
             sc.spawn(move || {
-                let mut w = Worker { s: Solver::new(cl, maxnodes, tlim, pairsym), gpu: gtx, batch, tlim, maxnodes, alive_max, pend: vec![], gl: vec![], gn: vec![], kids: vec![], c: Counts::default(), sat: vec![], open: vec![] };
+                let mut s0 = Solver::new(cl, maxnodes, tlim, pairsym); s0.set_gauge(gauge);
+                let mut w = Worker { s: s0, gpu: gtx, batch, tlim, maxnodes, alive_max, pend: vec![], gl: vec![], gn: vec![], kids: vec![], c: Counts::default(), sat: vec![], open: vec![] };
                 let (mut v, mut cs): (Vec<usize>, Vec<usize>) = (vec![], vec![]);
                 loop {
                     let got = brx.lock().unwrap().recv();
@@ -486,9 +492,10 @@ fn main() {
     if let Some(h) = gpu_thread { h.join().unwrap(); }
     let dt = t0.elapsed().as_secs_f64();
     let g = *gstat.lock().unwrap();
-    println!("leaves {}: hyperplane fail {}, refuted at the root {}, passed on {} (UNSAT {}, SAT {}, ABORT {}); nodes {}; {:.2}s on {} threads{}",
+    println!("leaves {}: hyperplane fail {}, refuted at the root {}, passed on {} (UNSAT {}, SAT {}, ABORT {}); nodes {}; {:.2}s on {} threads{}{}",
              total.leaves, total.hyper, total.root_dead, total.hard, total.unsat, total.sat, total.abort, total.nodes, dt, th,
-             if use_gpu { format!("; GPU: children {} (dead {}, undecided {}), searched on the CPU {}; {:.2} s on the GPU in {} dispatches ({:.2} s with the copies)", total.gpu_nodes, total.gpu_dead, total.gpu_undecided, total.cpu_children, g.0, g.2, g.1) } else { String::new() });
+             if use_gpu { format!("; GPU: children {} (dead {}, undecided {}), searched on the CPU {}; {:.2} s on the GPU in {} dispatches ({:.2} s with the copies)", total.gpu_nodes, total.gpu_dead, total.gpu_undecided, total.cpu_children, g.0, g.2, g.1) } else { String::new() },
+             if gauge { "; with --gauge" } else { "" });
     let _ = (satn, openn);
     let (cu, cs, rss) = cpu_usage();
     eprintln!("end t={:.0}s: CPU time {:.2} s user and {:.2} s system on {} threads; peak memory {} MB", dt, cu, cs, th, rss >> 20);

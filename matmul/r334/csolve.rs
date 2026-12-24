@@ -17,8 +17,14 @@
 // nonzero b that are the smallest of their orbit (not a Gray code over all 4,095).  The search itself is in ccore.rs.
 //
 // --pairsym: also the symmetry of the pairs (b, c) under GL4 beyond his root rule (a smaller tree; not his).
+// --gauge: the terms with one first factor a (a group of k terms) enter every equation only through the matrix
+// M = sum b_i c_i^T.  When T mod S has no decomposition with fewer terms than the leaf (a raise from a proved bound:
+// the leaf has as many terms as the bound), M has rank k in every completion, so the pairs with this M are the
+// (B G, C G^-T), G in GL_k, and exactly one of them has the b_i, in the order of the terms, as the reduced echelon
+// basis of their span.  Only that one is searched (in place of his order of the pairs, which it implies): a smaller
+// tree, not his.  Without that premise the rule can lose a completion (one with a group of lower rank).
 //
-// usage: csolve TARGET INSTANCES [--threads T] [--timelimit S] [--maxnodes N] [--pairsym]
+// usage: csolve TARGET INSTANCES [--threads T] [--timelimit S] [--maxnodes N] [--pairsym] [--gauge]
 //   TARGET: lines "x y z" (T mod S); INSTANCES: lines "tag: v1 .. vR" (as leafq.py writes).  Output lines as tsolve334:
 //   "UNSAT|SAT|ABORT <line>| nodes N time Ts", in the order of the input.
 // build: rustc --edition 2021 -O -C target-cpu=native csolve.rs -o csolve   (ccore.rs in the same folder)
@@ -29,7 +35,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let mut pos: Vec<String> = vec![]; let mut th = 1usize; let mut tlim = 1e30f64; let mut maxnodes = u64::MAX; let mut pairsym = false;
+    let mut pos: Vec<String> = vec![]; let mut th = 1usize; let mut tlim = 1e30f64; let mut maxnodes = u64::MAX; let mut pairsym = false; let mut gauge = false;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
@@ -37,6 +43,7 @@ fn main() {
             "--timelimit" => { i += 1; tlim = args[i].parse().unwrap(); }
             "--maxnodes" => { i += 1; maxnodes = args[i].parse().unwrap(); }
             "--pairsym" => { pairsym = true; }
+            "--gauge" => { gauge = true; }
             _ => pos.push(args[i].clone()),
         }
         i += 1;
@@ -63,7 +70,7 @@ fn main() {
         let out: Vec<std::sync::Mutex<String>> = (0..lines.len()).map(|_| std::sync::Mutex::new(String::new())).collect();
         std::thread::scope(|sc| {
             for _ in 0..th.max(1) {
-                sc.spawn(|| { let mut s = Solver::new(&cl, maxnodes, tlim, pairsym); loop {
+                sc.spawn(|| { let mut s = Solver::new(&cl, maxnodes, tlim, pairsym); s.set_gauge(gauge); loop {
                     let k = next.fetch_add(1, Ordering::Relaxed); if k >= lines.len() { break; }
                     let ln = lines[k].as_str();
                     let body = match ln.find(':') { Some(p) => &ln[p + 1..], None => ln };

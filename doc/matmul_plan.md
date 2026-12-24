@@ -15,6 +15,64 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> SIX MORE PLANES AT 25 (673 AND 660, 668, 657, 687 AND 686: 14 OF THE 18 OF THE POINT SEARCHES), THE POINT
+  SEARCH 1.8 TO 2 TIMES AS FAST AGAIN, THE QUEUE ENDS AFTER CLASS 685, AND FOR CLASS 619 A RULE FOR EQUAL FIRST
+  FACTORS IN THE COMPLETION SEARCH (2026-12-23, midday to night; on Greg's "Let's to the point-search speed work." of
+  12:36 and his "yes" of 11:53 to the question "Should the queue stop after class 685 so that the point searches start
+  with the 18 planes raised by then?"; committed on his "yes to both" of 22:22).** **The raises** (queue q3, no leaf
+  with a completion, none over the time limit; `runs/gate/plane_raises_q3.txt`): class 673 (10:37 to 15:52, 5.26 h;
+  5,286 jobs, 28,370,240,935 nodes, 1,957,272,346 leaves; class 660 with it by the transposition), class 668 (0.79 h;
+  2,942 jobs, 4,531,290,168 nodes, 266,866,862 leaves), class 657 (0.71 h; 2,201 jobs, 3,700,402,373 nodes,
+  247,055,483 leaves) and class 687 (17:30 to 22:00, 4.51 h; 4,425 jobs, 26,393,275,179 nodes, 1,702,149,209 leaves;
+  class 686 with it). The size indicator (nodes at L = 23 times 101,900, twice for a class that is not equal to its
+  transpose) was 25% and 28% high on 673 and 687 (3.55e10 for 2.84e10 nodes, 3.37e10 for 2.64e10). **The point search,
+  second round** (`lp/lineenum9vrf.cc`, `run_plane4.sh`, `lp/mk_m4f.py`; `runs/gate/point_speed_2026-12-23.txt`, part
+  7): a warm LP looks first at a ring of the 1,024 rows that entered LPs at its depth last (`HOTX`: 33,642 passes over
+  all rows where there were 177,112; a node is still kept only after a pass over all rows that finds nothing), the
+  lookahead reads the 256 rows of the two largest kinds (`--look 8`: 0.5% more nodes, 23% less time), and the counts
+  of the rows are bit planes (`PLANEX=1`: five words of binary digits for 64 rows; the same search). Whole jobs of the
+  real searches with the 18 planes: four of point 707, 152.5e9 to 83.7e9 cycles (1.82 times as fast); two of point
+  708, 192.5e9 to 94.8e9 (2.03); the whole point 707 at L = 25, 355 to 232 CPU-seconds, the one leaf. Gates: with the
+  new parts off the build has the nodes, leaves and LP counts of every job of commit e0ffe1e on three job sets, the
+  final settings have its leaf lines, a build with `-DCHECKCNT` and `-DCHECKNEED` has no mismatch, the one-word builds
+  equal the builds of the queue on three plane benchmarks. A gate script passed one check on stale files of its first
+  run; it now starts clean and takes only fresh runs. **The queue ends after class 685:** the twelve small raises
+  (about 19 hours) do not run, since with the 18 planes alone the estimates of 2026-12-22 give point searches 1.2 and
+  1.8 times as large. `stop_queue_after.sh`, `start_points_after.sh` and `start_queue_after.sh` (new) chain the
+  queues: when the plane raises of the list all say "RAISED to 25", the point searches 707 and 708 start at L = 26
+  from tools frozen before (`runs/gate/point_start_tests_2026-12-23.txt`: fake queues, point 707 at L = 25 through the
+  queue, a dry run at L = 26 with the 2,213 jobs of the estimate, a hard stop and a resume). **Class 619** started at
+  16:40 and was stopped by hand at 16:46 (reported to Greg; reversible): `leafcheck` fell from 37,000 to under 1,000
+  leaves a second and held the search. Its costly leaves have a first factor 3 or 4 times (label cap 4): 500 to 2,700
+  nodes of the completion search a leaf, below the two levels of the GPU; about 91 CPU-hours of leaf checks by a
+  sampled estimate. **The rule** (`ccore.rs` `set_gauge`, `--gauge` of `csolve`, `leafcheck` and `exp/oneleaf`): the k
+  terms with one first factor enter the equations only through M = sum b_i c_i^T; when no decomposition with fewer
+  terms than the leaf exists (a raise from the proved bound), M has rank k, the pairs with this M are the (B G, C
+  G^-T) with G in GL_k, and the search keeps the one whose b_i are the reduced echelon basis of their span in the
+  order of the terms (one of 3, 28, 840 for k = 2, 3, 4, where Tomar's order keeps one of k!). `run_plane4.sh` sets it
+  only for a raise from the seeded bound; the point searches run without it. **The early test:** a node first updates
+  the functionals of the term that had no candidate at the last dead node of its depth and tests that term (the same
+  tree). **A correction:** the list of candidate pairs read tables of 64 entries with all tight functionals of a term
+  and stopped with an index error at more than 64; no plane raise can meet it (32 functionals a term), a line class
+  does (706) and a point search could have. Measured on leaves of class 619: 3,165,234 to 965,743 nodes and 36.1 to
+  8.6 s on the costliest sample, 2.2 times on the middle one, through `leafcheck` with the GPU 57.8 to 17.4
+  CPU-seconds on 42,784 leaves. Gates (`runs/gate/gauge_rule_2026-12-23.txt`): without the rule every leaf has the
+  verdict and node count of the committed `csolve` (22,499 leaves with and without `--pairsym`, 12,000 of class 619);
+  with it all are refuted; of 1,000 leaves with a known completion none is refuted (629 completed, 371 over 10 s);
+  `exp/planted_gauge.py` (new): 1,500 targets with a planted decomposition, the rule finds it in all;
+  `exp/count_gauge.py` (new): on 538 small targets the number of completions without the rule equals the number with
+  it times the product of |GL_k| / k! in every instance; `exp/oneleaf` has the node counts of `csolve`; the GPU test
+  has no dead node that the CPU keeps; `test_plane4.sh` passes with a case for the rule; both frozen tool sets give
+  known results. Tried and not kept: a test of all children that share a factor (2% of the dead children). **The chain
+  now:** q3 runs class 678 since 22:00, then 685; then class 619 from its first job with the rule and 12 `leafcheck`
+  threads (queue q4), then the point searches with 12 checker threads on the CPU (the frozen point checker has the
+  counts of the point benchmark with 12 threads, and `exp/oneleaf` has the node count of `csolve`, 52,249,798, on the
+  slowest point leaf met so far, in 193 s on 4 threads). Estimates: class 619 8 to 12 hours, the point searches 4 to 5
+  hours with their leaf checks (2 to 12). **If class 619 fails** (its rank is 24 or 25): point 708 hardly changes
+  without it, point 707 comes out 5 to 50 times as large; on Greg's "yes" of 22:22 the point search of class 708 then
+  starts with the other 17 planes and a size estimate of point 707 runs beside it, and the decision on point 707 is
+  his.
+
 - **<3,3,4> FOUR MORE PLANE RAISES (679, 659, 682, 680), A LEAF OVER THE TIME LIMIT DECIDED APART, A PLANE SEARCH WITH
   A THIRD LESS CPU TIME, AND A POINT SEARCH 1.9 TIMES AS FAST (2026-12-22 evening to 2026-12-23 morning; on Greg's
   "I'll be back in the morning. Do anything you can to speed up the run overnight." of 23:15; committed on his "Yes,

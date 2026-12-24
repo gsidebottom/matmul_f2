@@ -10,6 +10,8 @@ echo "#"
 echo "# the tools:"; awk '{print "#   " $1 "  " $2}' "$F/tools.sha256"
 grep ' end rc ' "$F/queue.log" | while read -r d t cls C rest; do
   D=$RUNS/c${C}_L24
+  # a raise that did not end with rc 0 (stopped or failed) has only its line of the queue log here
+  case "$rest" in *"end rc 0:"*) ;; *) echo; echo "== class $C: not finished in this queue ($d $t: $(echo "$rest" | cut -c1-70))"; continue;; esac
   echo; echo "== class $C"
   sed 's/^/  /' "$D/times.txt"
   echo "  leafcheck: $(head -1 "$D/leafcheck.out")"

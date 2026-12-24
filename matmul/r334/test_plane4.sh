@@ -3,6 +3,9 @@
 #   1. a whole run with the GPU, and one on the CPU alone (GPU=0): 60 jobs, the benchmark's 78,165 leaves, and the leaf
 #      counts of the file pipeline (leafroot --raw, then csolve --pairsym of the commit before this one): 76,556 leaves
 #      refuted at the root, 1,609 passed on, 88,547 nodes of the completion search, no completion;
+#   1b. a whole run with leafcheck --gauge (GAUGE=1; the run folders of this test have no mkip.log, so the other cases
+#      run without it): the same leaves, no completion, every leaf refuted at the root or below it (the nodes differ:
+#      the rule gives another tree);
 #   2. the search killed (kill -9) after K1 seconds, then the script again;
 #   3. leafcheck killed (kill -9) after K2 seconds, then the script again;
 #   4. a clean stop (the file STOP) after K3 seconds, then the script again;
@@ -37,6 +40,10 @@ for g in 1 0; do
   n=whole_gpu$g; setup $n; run $n $g; check $n
   case "$(head -1 "$W/$n/leafcheck.out")" in "$want"*) echo "ok   $n: the counts of the file pipeline";; *) echo "FAIL $n: $(head -1 "$W/$n/leafcheck.out" | cut -c1-160)"; fail=1;; esac
 done
+n=whole_gauge; setup $n; ( cd "$HERE" && RP4_DIR="$W/$n" SECS=${TSECS:-600} CTH=2 GPU=1 GAUGE=1 bash run_plane4.sh 658 24 "$TH" ) > "$W/$n.out" 2>&1; check $n
+if head -1 "$W/$n/leafcheck.out" | awk '{gsub(/[:,;()]/," "); ok = ($2 == 78165 && $5 == 0 && $10 + $13 == 78165 && $15 == $13 && $17 == 0 && $19 == 0 && $0 ~ /with --gauge$/); exit !ok}'; then
+  echo "ok   $n: 78165 leaves, all refuted, with --gauge: $(head -1 "$W/$n/leafcheck.out" | cut -c1-150)"
+else echo "FAIL $n: $(head -1 "$W/$n/leafcheck.out" | cut -c1-200)"; fail=1; fi
 n=kill_search; setup $n; run $n & sleep "$K1"
 p=$(pgrep -P "$(cat "$W/$n/search.pid" 2> /dev/null)" 2> /dev/null | head -1); [ -n "$p" ] && kill -9 "$p"; wait
 echo "     $n: search killed after $K1 s: $(cat "$W/$n/result.txt" | cut -c1-120)"; run $n; check $n

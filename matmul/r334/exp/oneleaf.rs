@@ -10,7 +10,7 @@
 // run repeats the small ones); a later run with the same file takes these subtrees as done, so a run can be stopped
 // at any time.
 //
-// usage: oneleaf TARGET [--raw SEEDED_TSV CLASS] --in FILE [--threads N] [--budget B] [--maxsplit D] [--nopairsym]
+// usage: oneleaf TARGET [--raw SEEDED_TSV CLASS] --in FILE [--threads N] [--budget B] [--maxsplit D] [--nopairsym] [--gauge]
 //                [--log FILE] [--logdepth K] [--sat FILE] [--progress SECS] [--scatter K]
 //   --scatter K: K of the threads take the children of a random open node, not of the newest, while at most 64 are open.
 //   Leaves: lines "tag: v1 .. vR" (coset coordinates), or with --raw lines of 9-bit labels as the search writes them.
@@ -69,9 +69,13 @@ fn child_done(sh: &Shared, rec: &Arc<Rec>, n: u64) {
     if rec.pending.fetch_sub(1, SeqCst) == 1 { finish(sh, rec); }
 }
 
+// --gauge (ccore.rs: the terms with one first factor have their second factors in reduced echelon form; it holds only
+// when no decomposition of T mod S has fewer terms than the leaf)
+static GAUGE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 fn worker(sh: &Shared, cl: &Class, cs: &[usize], pairsym: bool, budget: u64, maxsplit: usize, scatter: bool, seed: u64) {
     let mut rng = seed.wrapping_mul(0x9E3779B97F4A7C15) | 1;
-    let mut s = Solver::new(cl, u64::MAX, 1e30, pairsym);
+    let mut s = Solver::new(cl, u64::MAX, 1e30, pairsym); s.set_gauge(GAUGE.load(std::sync::atomic::Ordering::Relaxed));
     let ok = s.begin(cs); assert!(ok);
     let mut kids: Vec<(u16, u16)> = vec![];
     let mut path: Vec<Step> = vec![];
@@ -191,6 +195,7 @@ fn main() {
             "--logmin" => { i += 1; logmin = args[i].parse().unwrap(); }
             "--progress" => { i += 1; progress = args[i].parse().unwrap(); }
             "--nopairsym" => { pairsym = false; }
+            "--gauge" => { GAUGE.store(true, std::sync::atomic::Ordering::Relaxed); }
             "--raw" => { raw = Some((args[i + 1].clone(), args[i + 2].parse().unwrap())); i += 2; }
             "--in" => { i += 1; input = Some(args[i].clone()); }
             "--log" => { i += 1; logf = Some(args[i].clone()); }
@@ -214,12 +219,13 @@ fn main() {
         }
         let name = if lq.is_some() { format!("raw: {}", ln.trim()) } else { ln.to_string() };
         let t0 = std::time::Instant::now();
-        let mut s = Solver::new(&cl, u64::MAX, 1e30, pairsym);
+        let gauge = GAUGE.load(std::sync::atomic::Ordering::Relaxed);
+        let mut s = Solver::new(&cl, u64::MAX, 1e30, pairsym); s.set_gauge(gauge);
         if !s.begin(&cs) { println!("UNSAT {}| nodes 0 time {:.4}s (hyperplane)", name, t0.elapsed().as_secs_f64()); continue; }
         let mut kids: Vec<(u16, u16)> = vec![];
         let l = match s.root_expand(&mut kids) { Some(l) => l, None => { println!("UNSAT {}| nodes 1 time {:.4}s", name, t0.elapsed().as_secs_f64()); continue; } };
         // the record of an earlier run of this leaf
-        let head = format!("# leaf {} pairsym {}", cs.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(" "), pairsym as u8);
+        let head = format!("# leaf {} pairsym {}{}", cs.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(" "), pairsym as u8, if gauge { " gauge 1" } else { "" });
         let mut done: HashMap<Vec<Step>, u64> = HashMap::new();
         let mut logw = None;
         if let Some(f) = logf.as_ref() {
