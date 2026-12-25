@@ -29,7 +29,14 @@
 //   It holds only when no decomposition of T mod S has fewer terms than the leaves have, as in a raise from a proved
 //   bound; the GPU keeps its test, which ends no node that the rule keeps.
 // build: rustc --edition 2021 -O -C target-cpu=native leafcheck.rs -o leafcheck   (ccore.rs and lcgpu.rs in the same folder)
+//        On a system without Apple's Metal (Linux) the same line builds a checker without the GPU part: lcgpu_none.rs
+//        stands in for lcgpu.rs, and --gpu prints a line and checks every leaf on the CPU.  (--cfg nogpu: the same on macOS.)
 mod ccore;
+// the GPU part: Apple's Metal on macOS; elsewhere, or with --cfg nogpu, a stand-in without a GPU (all on the CPU)
+#[cfg(all(target_os = "macos", not(nogpu)))]
+mod lcgpu;
+#[cfg(not(all(target_os = "macos", not(nogpu))))]
+#[path = "lcgpu_none.rs"]
 mod lcgpu;
 use ccore::*;
 use lcgpu::{LSTRIDE, NSTRIDE};
@@ -46,7 +53,8 @@ extern "C" { fn getrusage(who: i32, r: *mut RUsage) -> i32; }
 fn cpu_usage() -> (f64, f64, i64) {
     let mut r: RUsage = unsafe { std::mem::zeroed() };
     unsafe { getrusage(0, &mut r); }
-    (r.utime.sec as f64 + r.utime.usec as f64 * 1e-6, r.stime.sec as f64 + r.stime.usec as f64 * 1e-6, r.maxrss)
+    // ru_maxrss: bytes on macOS, kilobytes on Linux
+    (r.utime.sec as f64 + r.utime.usec as f64 * 1e-6, r.stime.sec as f64 + r.stime.usec as f64 * 1e-6, if cfg!(target_os = "macos") { r.maxrss } else { r.maxrss << 10 })
 }
 
 // the quotient map of leafq.py for a class of seeded334.tsv: reduce by the class's reduced echelon basis, then keep
@@ -398,12 +406,16 @@ fn main() {
     let mut gpu_thread = None;
     if use_gpu && cl.xlt != 64 { eprintln!("the GPU kernel is for classes with 64 functionals (this target has {}): all on the CPU", cl.xlt); use_gpu = false; }
     if use_gpu {
-        let gpu = lcgpu::Gpu::new(&cl.tx, &cl.txt, &cl.rank, (batch * 16).max(1 << 16)).expect("no GPU");
-        eprintln!("GPU: {}", gpu.name());
-        let (tx, rx) = mpsc::channel::<GpuReq>();
-        let st = gstat.clone();
-        gpu_thread = Some(std::thread::spawn(move || gpu_service(gpu, rx, st)));
-        gpu_tx = Some(tx);
+        match lcgpu::Gpu::new(&cl.tx, &cl.txt, &cl.rank, (batch * 16).max(1 << 16)) {
+            Ok(gpu) => {
+                eprintln!("GPU: {}", gpu.name());
+                let (tx, rx) = mpsc::channel::<GpuReq>();
+                let st = gstat.clone();
+                gpu_thread = Some(std::thread::spawn(move || gpu_service(gpu, rx, st)));
+                gpu_tx = Some(tx);
+            }
+            Err(e) => { eprintln!("no GPU ({}): all on the CPU", e); use_gpu = false; gpu_tx = None; }
+        }
     } else { gpu_tx = None; }
 
     // the reader cuts the stream into blocks of whole lines; the workers judge the blocks; the results come back to

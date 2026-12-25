@@ -15,6 +15,95 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> THE HANDOFF TO A LARGER MACHINE (A RUNBOOK, A LINUX BUILD, GATES), AND WHAT 2026-12-24 SHOWED: RARE, VERY
+  LARGE LEAVES LIMIT THE ROUTE (2026-12-24 08:55 to 19:30; Greg, 12:36: "I want to run the whole 3x3x4 search on the AWS
+  machine driven by a different agent than you. Is everything that agent would need to know pushed to our github repo?";
+  committed on his "Yes to all" of 18:42 to my two questions: the commit with its push, and the download of the wheel
+  highspy 1.15.1 for a container test with the real LP library).** **The handoff.** `matmul/r334/RUNBOOK.md` (new) is
+  written for an agent without this history: the statement and its parts with their state, how a raise works and what
+  its files mean, the setup on Amazon Linux 2023 (aarch64), the gates with expected values, every step with its command
+  and the results of the Mac (the 13 plane raises with their exact leaf counts), the special cases (a leaf over the time
+  limit, a leaf with a completion), what to record, and what is not tested. New: `lcgpu_none.rs` (leafcheck without
+  Apple's Metal: every leaf on the CPU; chosen by the target system or `--cfg nogpu`), `lp/build_linux.sh`,
+  `gate/run_gates.sh` with small inputs (nine tests, and the raise of class 659 as a test at full size),
+  `exp/split_jobs.sh` (the open jobs of a stopped raise cut into sub-jobs; the search takes job prefixes of any length),
+  `mopup_open.sh` (decides the leaves over the time limit with `exp/oneleaf`), `exp/ladder619.sh` (proves again the 38
+  bounds of the raise list of class 619), `exp/tight_rows.py` (the full rows of a leaf with their classes),
+  `gate/c619_mac/` (the job list of class 619 and its 1,378 finished jobs). Changed: `leafcheck.rs` (the stand-in, a
+  line and no GPU when there is none, the unit of the peak memory), `run_plane4.sh` (the stack limit on Linux),
+  `raise_queue.sh` (`sha256sum`). Tests on the Mac (`runs/gate/handoff_2026-12-24.txt`): the gate script passes without
+  the GPU; the build without the GPU part has the verdicts and node counts of the build with it; the split gives exactly
+  the leaves of the whole jobs (78,165 on 60 jobs, 30 of them cut into 4,560); the mop-up refuted the three leaves over
+  the limit of point 707. **A Linux test before the handoff:** in a Debian 12 container on the Mac (aarch64, g++ 12.2,
+  rustc 1.94.1, no network; a stand-in for the LP library that ends the program at any LP call, `gate/linux_test/`) the
+  first build failed: the NEON loads and stores of `lp/lineenum9vrf.cc` do not compile with g++ on Linux, where uint64_t
+  is unsigned long. With two macros that cast (the Mac builds the same three programs byte for byte from the old and the
+  new source), Tomar's build.sh, our build script and all eight gates pass there with the Mac's node and leaf counts,
+  the point search at L = 25 included. **The same container with the real LP library (18:45 to 19:06).** On Greg's yes
+  the wheel highspy 1.15.1 for Linux on aarch64 came from PyPI (sha256 070c1ce9..., the value that PyPI lists; wheels
+  exist for Python 3.9 to 3.14), and its `libhighs.so.1` went into the container: both builds link it, all nine gates
+  pass with the Mac's counts, and two classes of step A (132 and 221: Tomar's `mkipS9` and `lineenum9m8`, our
+  `leafcheck`) give the Mac's 1 and 6 leaves. A statement of mine was wrong and is corrected in the README, the runbook
+  and the record: his search programs do not solve every LP with HiGHS; like ours they take their own LP solver first
+  and HiGHS when it gives up, so no LP of these runs went to HiGHS. `gate/linux_test/highs_lp_test.sh` (new) gives every
+  LP to it (`--highs`): our search on 10 benchmark jobs of class 658 has the 23,430 leaves of the run with its own
+  solver (sorted files equal), and his `lineenum9m8` the 6 leaves of class 221. Not tested: Amazon Linux itself, more
+  than 12 threads. **The day.** Greg, 08:53, on my two questions (pause class 619 and run the point searches first;
+  commit the correction): "yes to both". Class 619 is paused since 08:59 (198 million leaves checked, none with a
+  completion; three leaves over the limit of an hour, not decided). The point search of class 707 runs since 09:00 with
+  class 619 taken as raised: at 18:40 2,210 of 2,216 jobs done by the search, 9,879,059 leaves written, 9,865,589
+  checked, none with a completion; the job 1,2,2 ended after 9.2 hours with 1,571,447 leaves, and the six open jobs
+  (1,2,3; 1,2,4; 2,2,3; 2,3,4; 2,4,5; 4,5,6) have written 8.2 million leaves with nothing to say how much is left; 14
+  leaves over the limit of an hour, all by 16:14 (twelve in the job 1,2,2, two in the job 1,2,3), eleven of them refuted
+  so far (6.9e7 to 3.2e8 nodes each; such a leaf is searched twice, and at five an hour they took about as much of the
+  machine as all other leaves). **The finding:** the cost is in rare leaves. Of 8,220 leaves sampled along two open jobs
+  of class 619, the 100 costliest hold 76% of the nodes; in the costliest every node is at depth 3 or above. The leaves
+  over the limit are full on rows of a few classes with low bounds (class 619: the classes 137, 150, 45, 52; point 707:
+  one plane of class 595 with four terms at its cap), and the raises that would lower those caps are large themselves:
+  class 595 at L = 22 wrote 342,928 leaves in a minute and its checker finished no block in four minutes; class 596 at L
+  = 23 had 5.3 million leaves after 27 minutes. Both stopped. **The low planes:** the 40 bounds of the survey of
+  2026-12-22 lower 4,179 plane rows of the point IP; they remove families of leaves (44% of 760 leaves of the start of
+  one job survive, none with class 628 at 24), but a sampled estimate of the whole search does not change (3.2e8, 4.9e8,
+  4.5e8 nodes), and of the 17,403 leaves that the search writes in 150 s on that job 95.2% keep every row (84.6% with
+  class 628 at 24), while the excluded leaves hold 1.6% (2.0%) of the completion nodes of every tenth leaf: small
+  levers. `exp/ladder_low.sh` with `gate/low_planes.txt` (new) proves the 40 bounds again (tested on three classes). My
+  first message to Greg about this (10:31) was too strong and was corrected at 10:47, and a line of 14:30 (91% of the
+  nodes in excluded leaves, from the 760) was corrected in the next status: the same error as in the entry below, a
+  sample from the start of one job. The raise of class 628 from 23 to 24 was taken up again and is paused since 14:38
+  (2,847 of 2,854 jobs, 19.8 million leaves checked, none with a completion). **Exact ranks (new):** a walk in the flip
+  graph on the plane classes 594 to 653 meets our proved lower bound for class 595 (22), class 627 (22), the classes 623
+  and 625 (23), 637 and 644 (24), 639 (24) and 653 (24), each decomposition multiplied out (`runs/ub/`); so class 595
+  cannot be raised, and no raise excludes the leaves with four terms in one of its planes. **The image of a point
+  leaf:** its terms outside such a plane are a 22-term leaf of class 595, but that smaller problem is the larger tree
+  (92.6 million nodes at 36% for one image, 115 million for its point leaf), and images repeat too little for a table
+  (165 among 398 leaves). **The rule for equal first factors on the costly point leaves:** 12 of the 14 have a label
+  twice; with `--gauge` (premise at L = 26: Tomar's bound 26 for the point classes) `exp/oneleaf` refutes one with
+  51,599,469 nodes for 141,348,380, and the leaf script runs with it since 16:38; for the checker it stays off (ordinary
+  leaves: 14% fewer nodes on one sample, 28% more on another). **Measured, not installed:** a third level of the
+  completion search on the GPU and the rule for equal first factors in its kernel: 6.02 to 3.03 CPU-seconds on 64 costly
+  leaves, the same verdicts and node counts. **Dropped:** a test of a whole group with the functionals of slack 1 (5%
+  fewer nodes on the costly leaves, 19% more time); the rule for equal first factors on point leaves (no less time).
+  **The restart in pieces (18:20 to 18:45, after a second reading of the runbook as its reader).** `run_plane4.sh` has
+  the option `SPLIT=K`: at a resume the jobs without a state line are cut into their sub-jobs K levels below by
+  `exp/split_jobs.sh`, with the program and the options of the raise's own search, and the two lists are exchanged in
+  the raise's folder under a mark file (a state file read with the other job list would name wrong jobs as done; a run
+  that finds the mark stops). `raise_queue.sh` freezes `exp/split_jobs.sh` with the other tools. Tests: `test_plane4.sh`
+  case 6 (new): 30 of the 60 benchmark jobs of class 658, then `SPLIT=2` (4,590 jobs, 2,000 of them run), then `SPLIT=1`
+  (12,958 jobs): every job once, 48,484 + 16,013 + 13,668 = 78,165 leaves; two jobs of the real point search of class
+  707 (1,2,18 and 1,2,19: 7,839 leaves whole, the 5,415 + 2,424 of the run's state lines, and 7,839 from their 649
+  pieces, sorted files equal); the planned stop of the runbook through the queue on class 640 at L = 23 (the search
+  stopped by its process id after 12 s with 707 of 3,862 jobs done, then the queue again with `SPLIT=2`: 43,588 jobs,
+  each once, 247,623 leaves, raised to 24); `gate/run_gates.sh` test 8b (new): the point search of class 707 at L = 25
+  stopped after 300 jobs and ended with `SPLIT=2`. `mopup_open.sh` and the result line of `run_plane4.sh` count a leaf
+  once whose `ABORT` line is there twice (a job that ran again after a hard stop): before, `open_decided.txt` was never
+  written in that case. The runbook: its table cited "his Section 4" for the last step, which is Tomar's Lemma 3.1 and
+  the argument of his Proposition 3.2 with 27 for 26; its setup names the package of the static C++ runtime that his
+  build.sh links (not checked on Amazon Linux) and says that Python 3.9 is enough. **Greg, 18:42, after his yes:** "Keep
+  the search running on this Mac at the meantime and speed it up where you see that you can. It might be a while before
+  I fire it up in AWS. I'd like to have a Verus/Rust certified correct version when I do. Can we do that?" **Estimate
+  for 192 Graviton cores** (rough; nothing has run there): 10 hours for the 13 plane raises again, 5 to 30 for class
+  619, 1 to 20 for the two point searches.
+
 - **<3,3,4> A CORRECTION OF COMMIT 97e1a97 (A RAISE ABOVE CLASS 369 CAN SHORTEN THE RAISE OF CLASS 619), THE SIZE OF
   CLASS 619, AND THE POINT SEARCHES FIRST WITH CLASS 619 PAUSED (2026-12-24 06:55 to 09:10; committed on Greg's "yes to
   both" of 2026-12-24 08:53 to the questions "Should I pause class 619, stop the waiting start script, and start the two

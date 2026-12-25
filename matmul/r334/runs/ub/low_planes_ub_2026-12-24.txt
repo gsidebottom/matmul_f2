@@ -1,0 +1,67 @@
+# Upper bounds of the 60 plane classes 594 to 653 by a walk in the flip graph (exp/flipub, 15 s on 2 threads a class,
+# 2026-12-24), with the bound of Tomar's table (tv2) and the lower bound that our survey of 2026-12-22 proved
+# (gate/low_planes.txt; the table's where the survey proved no more).  Two classes that are transposes of each other
+# have the same rank, so a pair takes the larger lower bound and the smaller upper bound.  "exact": the two meet,
+# and the class cannot be raised.  The decompositions of the exact classes are in this folder (ub_c<C>_r<R>.txt,
+# multiplied out by exp/check_ub.py: check.txt); an upper bound above the lower bound is only what a short walk found.
+# class	table	proved	upper	transpose	lower	upper	note
+594	19	19	20	602	19	20	
+595	21	22	22	-	22	22	exact
+596	22	23	24	603	23	24	
+597	21	21	22	605	21	22	
+598	22	22	23	601	22	23	
+599	22	22	24	604	22	24	
+600	22	22	23	606	22	23	
+601	22	22	23	598	22	23	
+602	19	19	20	594	19	20	
+603	22	23	24	596	23	24	
+604	22	22	24	599	22	24	
+605	21	21	22	597	21	22	
+606	22	22	23	600	22	23	
+607	22	22	26	-	22	26	
+608	22	24	26	611	24	26	
+609	22	23	24	614	23	24	
+610	24	24	26	-	24	26	
+611	22	24	26	608	24	26	
+612	22	22	26	-	22	26	
+613	24	24	26	615	24	26	
+614	22	23	24	609	23	24	
+615	24	24	26	613	24	26	
+616	22	24	25	-	24	25	
+617	22	23	24	-	23	24	
+618	24	24	24	-	24	24	exact
+619	24	24	27	-	24	27	
+620	21	22	24	624	22	24	
+621	22	22	22	-	22	22	exact
+622	22	23	24	-	23	24	
+623	22	23	23	625	23	23	exact
+624	21	22	24	620	22	24	
+625	22	23	24	623	23	23	exact
+626	22	23	24	-	23	24	
+627	21	22	22	-	22	22	exact
+628	22	23	24	-	23	24	
+629	22	23	24	-	23	24	
+630	22	24	26	641	24	26	
+631	22	24	25	634	24	25	
+632	23	23	24	636	23	24	
+633	22	24	26	642	24	26	
+634	22	24	25	631	24	25	
+635	22	24	25	643	24	25	
+636	23	23	24	632	23	24	
+637	22	24	24	644	24	24	exact
+638	22	24	25	645	24	25	
+639	22	24	24	-	24	24	exact
+640	22	24	25	646	24	25	
+641	22	24	26	630	24	26	
+642	22	24	26	633	24	26	
+643	22	24	25	635	24	25	
+644	22	24	24	637	24	24	exact
+645	22	24	25	638	24	25	
+646	22	24	26	640	24	25	
+647	22	24	25	-	24	25	
+648	22	24	25	-	24	25	
+649	22	23	25	-	23	25	
+650	22	24	26	651	24	26	
+651	22	24	26	650	24	26	
+652	22	24	26	-	24	26	
+653	22	24	24	-	24	24	exact

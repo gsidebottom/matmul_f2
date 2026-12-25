@@ -29,11 +29,15 @@
 # runs to depth L - LPBACK: default 4 for a plane IP, 1 for a point IP), and the search modes WARMX,
 # WXI, FREEX, SKIPX, INHTAU, SEPSTOP, and for a point IP SEPT, WTAU, WDEVEX, HOTX, PLANEX; B334 (Tomar's search archive unpacked in src/, its programs built in bin/; default
 # ~/projects/rank444-f2-search); RAISEX (classes above the class at bounds proved by sub_raise.sh, class=bound: the
-# rows of these superspaces get the caps of the new bounds; described below).
+# rows of these superspaces get the caps of the new bounds; described below); SPLIT (at a resume: the open jobs are
+# first cut into sub-jobs SPLIT levels below, see at the job list).
 # The transposition: (a, b, c) -> (a^T, c^T, b^T) fixes T (Tomar's paper, Section 2; his route does not use it), so
 # QuotLB(S, k) and QuotLB(S^T, k) are equivalent: the result line of a raise names the class of the transposes too.
 set -u
 C=${1:?class}; L=${2:?length}; TH=${3:-12}; CTH=${CTH:-6}; GPU=${GPU:-1}; SECS=${SECS:-172800}; LEAFSECS=${LEAFSECS:-3600}
+# Linux: the search keeps a large frame in each thread, and glibc gives a thread the soft stack limit (8 MB by
+# default); the macOS build gives its threads 256 MB through the bits/stdc++.h stand-in
+[ "$(uname -s)" = Linux ] && ulimit -s 262144 2> /dev/null
 if [ -z "${RP4_HERE:-}" ]; then
   HERE=$(cd "$(dirname "$0")" && pwd); D=${RP4_DIR:-$HERE/runs/raise4/c${C}_L$L}; mkdir -p "$D/bin" || exit 2
   cp "$0" "$D/bin/run_plane4.sh" || exit 2
@@ -43,6 +47,7 @@ HERE=$RP4_HERE; D=$RP4_DIR
 B334=${B334:-$HOME/projects/rank444-f2-search}
 B=$B334/bin; I=$B334/src/search/inputs
 cd "$D" || exit 2
+[ -e SPLITTING ] && { echo "c$C L=$L the exchange of the job list by SPLIT was cut off: put back the newest frontier3.before_split<n>.txt and state.before_split<n>.txt as frontier3.txt and state.txt, then remove SPLITTING" | tee result.txt; exit 1; }
 rm -f STOP; export DRAINFILE=$D/STOP; export INHTAU=${INHTAU:-0.5}
 export WARMX=${WARMX:-1} WXI=${WXI:-1e-8} FREEX=${FREEX:-1} SKIPX=${SKIPX:-2}
 cp "${LEAFCHECK:-$HERE/leafcheck}" bin/leafcheck.new && mv bin/leafcheck.new bin/leafcheck || exit 2
@@ -128,11 +133,31 @@ ENUMBIN=$D/bin/enum; echo "$(date '+%F %T') search program $(basename "$esrc") (
 [ -s qS_c$C.t ] || python3 -I "$HERE/leafq.py" "$I/seeded334.tsv" "$C" /dev/null . > /dev/null
 if [ ! -s search.done ]; then
   # the jobs: the nodes at depth 3, kept in frontier3.txt by the first run; state.txt names a job by its line there
+  newfr=0
   if [ ! -e frontier3.txt ]; then
     [ -s state.txt ] && { echo "c$C L=$L state.txt without frontier3.txt" | tee result.txt; exit 1; }
     DUMPFRONTIER=frontier3.txt DUMPONLY=1 $ENUMBIN ip.txt --lp 1 $((L-LPB)) --sepmode 1 $LPOPTS --sibk 4 \
       --threads "$TH" --frontier 3 --seed 1 >> search.log 2>&1
     [ -e frontier3.txt ] || { echo "c$C L=$L no job list" | tee result.txt; exit 1; }
+    newfr=1
+  fi
+  # SPLIT=K, at a resume only (the job list was there before this run): the jobs without a state line are cut into
+  # their sub-jobs K levels below (exp/split_jobs.sh: the nodes of this search at that depth, with this program and
+  # these options, so the sub-jobs of a job hold exactly its leaves).  A later stop then loses less, and state.txt
+  # shows the progress inside the long jobs.  The lists before the cut stay as frontier3.before_split<n>.txt and
+  # state.before_split<n>.txt, and split<n>.txt is the record.  The file SPLITTING marks the exchange of the two
+  # lists: a state file read with the other job list would name wrong jobs as done, so a run that finds the mark
+  # (an exchange that was cut off) stops at once.
+  if [ -n "${SPLIT:-}" ] && [ $newfr = 0 ] && [ -s frontier3.txt ]; then
+    [ -s "$HERE/exp/split_jobs.sh" ] || { echo "c$C L=$L SPLIT: no exp/split_jobs.sh beside the tools" | tee result.txt; exit 1; }
+    nsp=$(( $(ls split[0-9]*.txt 2> /dev/null | grep -c .) + 1 )); rm -rf split.tmp
+    ENUM=$ENUMBIN LPARGS="--lp 1 $((L-LPB)) --sepmode 1 $LPOPTS --sibk 4" TH=$TH bash "$HERE/exp/split_jobs.sh" "$D" "$D/split.tmp" "$SPLIT" \
+      > split.out 2>&1 || { echo "c$C L=$L SPLIT failed: $(tail -1 split.out | cut -c1-200)" | tee result.txt; exit 1; }
+    touch state.txt; cp frontier3.txt frontier3.before_split$nsp.txt && cp state.txt state.before_split$nsp.txt || exit 2
+    touch SPLITTING || exit 2
+    cp split.tmp/state.txt state.txt && cp split.tmp/frontier3.txt frontier3.txt && cp split.tmp/split.txt split$nsp.txt || exit 2
+    rm -f SPLITTING; rm -rf split.tmp; mv split.out split$nsp.log
+    echo "$(date '+%F %T') SPLIT=$SPLIT: $(sed -n 3p split$nsp.txt | cut -c1-200)" >> times.txt
   fi
   if [ -s frontier3.txt ]; then FR="--frontierfile frontier3.txt"; else FR="--frontier 3"; fi   # (an empty list: no node at depth 3)
   # the pipe; this shell keeps it open for reading and writing, so that neither program waits for the other to open
@@ -185,7 +210,8 @@ if [ ! -s search.done ]; then
     echo "c$C L=$L search not finished (rc $rc, $nd of $nj jobs done): $(grep '^t=' search.log | tail -1)" | tee result.txt; exit 1
   fi
 fi
-s=$(grep -c '^SAT' completions.txt 2> /dev/null); a=$(grep -c '^ABORT' completions.txt 2> /dev/null); s=${s:-0}; a=${a:-0}
+# (distinct ABORT lines: a job that ran again after a hard stop wrote the line of its leaf a second time)
+s=$(grep -c '^SAT' completions.txt 2> /dev/null); a=$(grep '^ABORT' completions.txt 2> /dev/null | sort -u | grep -c .); s=${s:-0}; a=${a:-0}
 if [ "$s" -gt 0 ]; then verdict="NOT RAISED: $s leaves have a completion"; elif [ "$a" -gt 0 ]; then verdict="OPEN: $a leaves over the limit of ${LEAFSECS} s"; else verdict="RAISED to $((L+1))"
   tpc=$(with_tp "$C"); [ "$tpc" != "$C" ] && verdict="$verdict, and with it the class of its transposes (classes $tpc)"; fi
 [ -s assume.txt ] && verdict="$verdict, IF the bounds of the classes $(cat assume.txt) are one higher than in Tomar's table"

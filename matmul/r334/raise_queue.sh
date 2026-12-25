@@ -2,7 +2,7 @@
 # raise_queue.sh NAME THREADS CLASS... : class raises one after another (run_plane4.sh C L THREADS for each class of
 # the list, L = 24 or the value of QL), from a frozen copy of the tools.
 # The copy is runs/raise4/NAME/ (made at the first call with that name: run_plane4.sh, iptr.py, leafq.py, ip334,
-# leafcheck and the three search programs of lp/), so a later edit or build in this folder does not touch a queue that
+# leafcheck, the three search programs of lp/ and exp/split_jobs.sh for SPLIT), so a later edit or build in this folder does not touch a queue that
 # runs, and a second call with the same name goes on with the same tools.  This script too runs from its copy there.
 # Each raise has its folder runs/raise4/c<C>_L<L> (run_plane4.sh resumes a raise that was stopped), and
 # runs/raise4/NAME/queue.log gets a line at the start and at the end of each.
@@ -16,7 +16,9 @@ if [ -z "${RQ_HERE:-}" ]; then
     mkdir -p "$F/tools/lp" || exit 2
     cp "$HERE"/run_plane4.sh "$HERE"/iptr.py "$HERE"/leafq.py "$HERE"/ip334 "$HERE"/leafcheck "$0" "$F/tools/" || exit 2
     cp "$HERE"/lp/lineenum9vrf "$HERE"/lp/lineenum9m4f "$HERE"/lp/lineenum9vrf4 "$F/tools/lp/" || exit 2
-    ( cd "$F/tools" && shasum -a 256 run_plane4.sh iptr.py leafq.py ip334 leafcheck lp/* ) > "$F/tools.sha256"
+    mkdir -p "$F/tools/exp" && cp "$HERE"/exp/split_jobs.sh "$F/tools/exp/" || exit 2
+    # (shasum is a Perl script that a Linux system may not have; sha256sum writes the same lines)
+    ( cd "$F/tools" && if command -v shasum > /dev/null; then shasum -a 256 run_plane4.sh iptr.py leafq.py ip334 leafcheck lp/* exp/*; else sha256sum run_plane4.sh iptr.py leafq.py ip334 leafcheck lp/* exp/*; fi ) > "$F/tools.sha256"
   fi
   RQ_HERE=$HERE exec bash "$F/tools/$(basename "$0")" "$N" "$TH" "$@"
 fi

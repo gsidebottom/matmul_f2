@@ -14,6 +14,11 @@
 #      script has closed its end of the pipe before the checker reads: the result line must come, every job must have
 #      its state line and the leaf its verdict.  (Until 2026-12-22 leafcheck opened the pipe by its name; in this
 #      case the leaves were gone and the run waited without end: two short raises of a survey beside a full load.)
+#   6. SPLIT.  A run of the first 30 jobs only (--jobs through LPOPTS: the script ends with "search not finished"),
+#      then the script again with SPLIT=2: the other 30 jobs are cut two levels deeper, and of the new list only the
+#      first 2,000 jobs run; then the script with SPLIT=1: the open sub-jobs are cut once more, and all of them run.
+#      After it: every job of the last list once in state.txt, the 78,165 leaves, RAISED, the lists before each cut
+#      kept, and a folder with the mark SPLITTING (an exchange of the lists that was cut off) is refused.
 # After every resume: state.txt has each of the 60 jobs once, its leaf counts add up to 78,165, the result is RAISED.
 # R: the folder with ip.txt and frontier3.txt of class 658 (default runs/raise/c658_L24: run_plane.sh 658 24 writes
 # them; the benchmark's job numbers lp/bench/jobs60.txt are lines of that frontier3.txt).
@@ -63,5 +68,23 @@ for cl in "620 21" "596 22"; do
     echo "ok   $n: $nj jobs, $sl leaves checked: $(sed 's/;.*//' "$d/result.txt")"
   else echo "FAIL $n: rc $rc, jobs $ns of $nj, leaves of the search $sl, checked $cl2, result: $(cat "$d/result.txt" 2> /dev/null | cut -c1-100)"; fail=1; fi
 done
+# 6. SPLIT (LP0: the options that run_plane4.sh gives the search of a plane IP; --jobs F: only the jobs of the list F)
+n=split; setup $n; d=$W/$n; LP0="--inherit 1 --lpadd 10 --donate 12"
+seq 0 29 > "$W/$n.j1"; seq 0 1999 > "$W/$n.j2"
+runs() { ( cd "$HERE" && RP4_DIR="$d" SECS=${TSECS:-600} CTH=2 GPU=0 bash run_plane4.sh 658 24 "$TH" ) >> "$W/$n.out" 2>&1; }
+: > "$W/$n.out"
+LPOPTS="$LP0 --jobs $W/$n.j1" runs; r1=$(cut -c1-90 "$d/result.txt"); s1=$(grep -c . "$d/state.txt")
+SPLIT=2 LPOPTS="$LP0 --jobs $W/$n.j2" runs; r2=$(cut -c1-90 "$d/result.txt"); s2=$(grep -c . "$d/state.txt"); f2=$(grep -c . "$d/frontier3.txt")
+SPLIT=1 runs
+jobs=$(awk '{print $1}' "$d/state.txt" | sort -n | uniq | grep -c .); leaves=$(awk '{l+=$3} END{print l+0}' "$d/state.txt"); f3=$(grep -c . "$d/frontier3.txt")
+if [ "$s1" = 30 ] && [ "$s2" = 2000 ] && [ "$f2" -gt 2000 ] && [ "$f3" -gt "$f2" ] && [ "$jobs" = "$f3" ] && [ "$(grep -c . "$d/state.txt")" = "$f3" ] \
+   && [ "$leaves" = 78165 ] && grep -q 'RAISED to 25' "$d/result.txt" && [ ! -s "$d/completions.txt" ] && [ ! -e "$d/SPLITTING" ] \
+   && [ "$(grep -c . "$d/frontier3.before_split1.txt")" = 60 ] && [ "$(grep -c . "$d/state.before_split1.txt")" = 30 ] \
+   && [ "$(grep -c . "$d/frontier3.before_split2.txt")" = "$f2" ] && [ "$(grep -c . "$d/state.before_split2.txt")" = 2000 ] && [ -s "$d/split2.txt" ]; then
+  echo "ok   $n: 30 of 60 jobs, then SPLIT=2 ($f2 jobs, 2000 run), then SPLIT=1 ($f3 jobs): each once, 78165 leaves, RAISED"
+else echo "FAIL $n: after the first run: $s1 jobs ($r1); after SPLIT=2: $s2 of $f2 jobs ($r2); at the end: $jobs of $f3 jobs, state lines $(grep -c . "$d/state.txt"), leaves $leaves, result: $(cut -c1-100 "$d/result.txt")"; fail=1; fi
+touch "$d/SPLITTING"; runs; rc=$?
+if [ $rc = 1 ] && grep -q 'was cut off' "$d/result.txt"; then echo "ok   $n: a folder with the mark SPLITTING is refused"; else echo "FAIL $n: the mark SPLITTING: rc $rc, $(cut -c1-100 "$d/result.txt")"; fail=1; fi
+rm -f "$d/SPLITTING"; runs
 [ $fail = 0 ] && echo "all tests passed" || echo "SOME TESTS FAILED"
 exit $fail

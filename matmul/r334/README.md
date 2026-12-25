@@ -1526,6 +1526,207 @@ slack 2 becomes tight when b is outside its column space and c outside its row s
 `exp/raise_record.sh` (a raise that did not finish has one line), `runs/gate/gauge_rule_2026-12-23.txt` (new),
 `runs/gate/plane_raises_q3.txt` (with the classes 657 and 687).
 
+## 2026-12-24: the leaves that limit the route, and the handoff to a larger machine
+
+**The handoff.** `RUNBOOK.md` (new) is for an agent that runs the search on a new machine without this history: the
+statement and its parts, the setup on Linux, the gates with their expected values, every step with its command and
+the results of the Mac, and what is not tested yet. Greg plans the run on an AWS r8g.48xlarge (192 Graviton4 cores,
+no GPU). New for it:
+
+- `lcgpu_none.rs` and three places of `leafcheck.rs`: on a system without Apple's Metal (or with `--cfg nogpu`) the
+  stand-in replaces `lcgpu.rs`, `--gpu` prints a line and every leaf is checked on the CPU; the peak memory is read
+  in the unit of the system. A build with `--cfg nogpu` on the Mac gives the verdicts and node counts of the build
+  with the GPU (1,514,678 nodes on the 64 leaves of `gate/monster_c619.a`, 297,683 on `gate/inst126_c619.a`).
+- `lp/build_linux.sh`: the three search programs, `leafcheck`, `csolve`, `ip334` and `exp/oneleaf` on Linux. It ran
+  in a Linux container on the Mac (below). A build of the search without its NEON paths (`-U__ARM_NEON`, as x86-64
+  compiles it) gives the 78,165 leaves of the 60 benchmark jobs, 21% slower.
+- `run_plane4.sh` sets the stack limit on Linux (the Mac build gives the search's threads 256 MB through the
+  stand-in of `bits/stdc++.h`); `raise_queue.sh` takes `sha256sum` when `shasum` is missing.
+- `gate/run_gates.sh` with its small inputs: nine tests with expected values (the ninth, test 8b, since the evening:
+  the point search at L = 25 restarted in pieces), and with `FULL=1` the raise of class 659 as a test at full size.
+  On the Mac without the GPU (6 + 6 threads) all pass
+  (`runs/gate/handoff_2026-12-24.txt`), and in the Linux container too.
+- `exp/split_jobs.sh SRC DST K`: the job list and state file of a new run folder in which every job that is not
+  done is cut into its sub-jobs K levels deeper (`--roots` of the search; `--frontierfile` takes prefixes of any
+  length). Test: 60 benchmark jobs of class 658, 30 taken as done; the 30 done jobs and the 4,560 sub-jobs of the
+  other 30 give exactly the 78,165 leaves (sorted files equal). A restart then loses minutes, not the hours of the
+  last large jobs, and a job list in small pieces is what many cores or several machines need.
+- `SPLIT=K` of `run_plane4.sh` (18:30): at a resume the script calls `exp/split_jobs.sh` with the program and the
+  options of its own search and exchanges the two lists in the raise's folder (the lists before the cut are kept;
+  a mark file guards the exchange, because a state file read with the other job list would name wrong jobs as
+  done). `raise_queue.sh` freezes `exp/split_jobs.sh` with the other tools. `test_plane4.sh` has it as case 6: 30
+  of the 60 jobs, then `SPLIT=2` (4,590 jobs, of which 2,000 run), then `SPLIT=1` (12,958 jobs): every job once,
+  48,484 + 16,013 + 13,668 = 78,165 leaves, raised; a folder with the mark is refused.
+- `mopup_open.sh DIR CLASS THREADS [--gauge]`: decides the leaves over the time limit of a raise (the `ABORT` lines)
+  with `exp/oneleaf`, one after another, and writes `open_decided.txt`. It ran beside the point search of class 707.
+  A leaf whose job ran again after a hard stop has its `ABORT` line twice; it is decided and counted once.
+- `exp/ladder619.sh`: proves again the 38 bounds that the raise of class 619 takes (tested on three classes).
+- `exp/ladder_low.sh` with `gate/low_planes.txt`: proves again the 40 bounds of the low planes of the survey of
+  2026-12-22 (tested on three classes), for a point search that takes them.
+- `exp/tight_rows.py`: the full rows of a leaf by dimension, with the classes of their spaces.
+
+**The Linux build, tested in a container (15:00 to 15:15).** A Linux image that was on the Mac already (Debian 12 on
+aarch64: g++ 12.2, rustc 1.94.1, Python 3.11, mawk) ran without a network on a copy of the files of this commit and
+of Tomar's sources (`gate/linux_test/run_in_container.sh`). No Linux build of the LP library was at hand, so the
+programs were linked with a stand-in that ends the program at any LP call of HiGHS (`gate/linux_test/highs_stub.c`).
+
+- The first run found a fault: the NEON loads and stores of `lp/lineenum9vrf.cc` did not compile with g++ on Linux,
+  where `uint64_t` is `unsigned long` and not `unsigned long long`. Two macros with a cast correct it; on the Mac
+  the old and the new source build the same three programs byte for byte.
+- The second run: Tomar's `build.sh` builds his 12 programs, `lp/build_linux.sh` builds our 7, and
+  `gate/run_gates.sh` (6 + 6 threads) passes all eight tests with the numbers of the Mac: 1,514,678 and 297,683
+  nodes of the completion search, 2,309,384 nodes of `exp/oneleaf`, the IP of class 658 with the Mac's checksum (by
+  his `mkipS9` built there), 78,165 and 4,515,614 leaves of the benchmark jobs, `test_plane4.sh` with its stops and
+  restarts, class 640 raised to 24 with 247,623 leaves, and point 707 at L = 25 raised to 26 with one leaf.
+- No gate needed an LP of HiGHS there (the point search at L = 25 needs one on the Mac; the LP is floating point,
+  and the job list at depth 3 of class 658 has 8,920 jobs there for 8,860 and 8,768 on the Mac).
+- (This list first said that Tomar's search programs solve every LP with HiGHS. That was wrong: like ours they take
+  their own LP solver first and HiGHS when it gives up, or for every LP with the option `--highs`.)
+
+**The same container with the real LP library (18:45 to 19:06; Greg, 18:42, on the download: "Yes to all").** The
+wheel highspy 1.15.1 for Linux on aarch64 came from PyPI (Python 3.11, glibc 2.28 or later; its sha256 is the value
+that PyPI lists; PyPI has such wheels for Python 3.9 to 3.14), and its file `highspy/libhighs.so.1` went into the
+container (`runs/gate/handoff_2026-12-24.txt`, section 18, has the checksums and the counts).
+
+- Tomar's `build.sh` and `lp/build_linux.sh` link it, and all nine gates pass with the Mac's counts: test 6 with its
+  new case of the restart in pieces, and test 8b (the point search at L = 25 stopped after 300 of its 589 jobs, then
+  `SPLIT=2`: 1,967 jobs, each once, the one leaf).
+- Two classes of step A of the runbook (`exp/ladder619.sh` on the classes 132 and 221: his `mkipS9` and
+  `lineenum9m8`, our `leafcheck`) give the Mac's results: 1 and 6 leaves, raised to 19 and 22.
+- No LP of these runs went to HiGHS, so `gate/linux_test/highs_lp_test.sh` (new) gives every LP to it: our search on
+  10 benchmark jobs of class 658 has the 23,430 leaves of the run with its own solver (sorted files equal; 50 s
+  for 2 s), and his `lineenum9m8` the 6 leaves of class 221.
+- Still new on the real machine: Amazon Linux 2023 with its own compilers and its Python 3.9, and more than 12
+  threads.
+
+**What the day showed: the searches are limited by rare, very large leaves.**
+
+- *Class 619* (queue q6, paused at 08:59:16 after 4.1 hours by a stop signal to its search; the checker went on
+  with what it had). 198,209,963 leaves checked, none with a completion; 1,378 of 2,598 jobs done. Three leaves
+  ran over the limit of 3,600 s on one thread with the GPU (labels 2 2 2 4 4 6 16 16 18 20 32 38 48 52 64 66 and
+  eight more) and are not decided. The 12 jobs in progress, found by repeating the shuffle of the search
+  (all 1,378 finished jobs are among the first 1,390 of its order): `2,4,6` `2,4,18` `2,2,2` `2,4,4` `2,2,16` `2,4,16`
+  `2,16,18` `4,6,16` `2,2,6` `2,16,16` `2,32,34` `2,4,20`.
+- *Where its cost is.* The search alone writes the first 10.15 million leaves of job `2,2,2` in 300 s on one thread.
+  Of 8,220 leaves sampled along the first leaves of two such jobs, the 10 costliest hold 44% of the nodes of the
+  completion search, the 100 costliest 76% and the 300 costliest 89% (largest: 200,582 nodes). In the three
+  costliest every node is at depth 3 or above, and every node at depth 3 is dead (393, 50,161 and 150,027 nodes at
+  the depths 1 to 3 of the first). `exp/tight_rows.py`: the three leaves over the limit are full on rows of the
+  classes 137 and 150 (dimension 5, bound 20 in the table), 45, 52, 38 and 42 (dimension 6, bound 20), 23 and 37
+  (dimension 6, bound 16) and 12 and 13 (dimension 7, bound 16).
+- *The point search of class 707* (queue `pt`, from 09:00:07, started by hand with class 619 taken as raised:
+  its result holds only if that raise ends well; two pauses of 42 and 11 minutes). At 12:54: 2,205 of 2,216 jobs
+  done by the search, 1,528,516 leaves written, 1,423,222 checked, none with a completion. Three leaves ran over the
+  limit; `exp/oneleaf` refutes all three with 314,443,209, 309,503,954 and 115,259,531 nodes. A leaf check of the
+  point search costs 400 to 2,600 nodes a leaf at 15 to 30 microseconds a node, on the CPU alone: the search waits
+  for its checker (40 to 250 leaves a second).
+- *All three have the labels 1, 2, 2, 3*: four terms in one plane of class 595 at its cap (bound 21 in the table,
+  22 by our survey). Class 595 at 23 would exclude all three, class 596 at 24 two of them. Both raises were tried
+  and stopped: class 595 at L = 22 (148 jobs under the group of order 128) wrote 342,928 leaves in a minute, and the
+  checker with the GPU finished no block of them in four minutes (150 sampled leaves: median 43 nodes, mean 26,248,
+  9 over 4 s); class 596 at L = 23 has a label cap of 5, which only Tomar's `lineenum9m8` takes: 405 of 408 jobs and
+  5.3 million leaves after 27 minutes. So the raises that would remove such leaves are large searches themselves,
+  and the one of class 595 cannot succeed: its rank is exactly 22 (found later that day, see "Exact ranks" below).
+
+**The low planes.** The point IPs take the bounds of the plane classes below 24 from Tomar's table. The survey of
+2026-12-22 proved more for 40 of them (`runs/est/low_planes_2026-12-22.txt`):
+
+```text
+595=22 596=23 603=23 608=24 609=23 611=24 614=23 616=24 617=23 620=22 622=23 623=23 624=22 625=23 626=23 627=22
+628=23 629=23 630=24 631=24 633=24 634=24 635=24 637=24 638=24 639=24 640=24 641=24 642=24 643=24 644=24 645=24
+646=24 647=24 648=24 649=23 650=24 651=24 652=24 653=24
+```
+
+With them 4,179 plane rows of the IP of point 707 get lower caps (3,204 from 4 to 2, 892 from 4 to 3, 83 from 5 to
+4). Of 760 leaves from the start of the job `1,2,2`, 44% keep every new row, and none does when class 628 is also
+taken at 24 (each of them is full on about 23 of its 384 planes). But that sample is one corner of the tree again:
+a sampled estimate of the whole search gives 3.2e8 nodes with these bounds and class 628 at 24, 4.9e8 with the
+bounds alone and 4.5e8 without them, all inside the error of the estimator; and in 150 s the search alone writes
+17,403, 26,155 and 89,477 leaves of that job under the three problems (the stronger problem reaches its other
+leaves sooner). The other 16 high planes at 25 keep 98% of the sample. So these bounds remove families of leaves
+and cost nothing, but they do not make the search small. The raise of class 628 from 23 to 24 was taken up again
+(the survey had 2,313 of its 2,854 jobs): at 13:04 it had 2,847 jobs done and 17,494,215 leaves checked, none with
+a completion; its old leaf over a limit of 30 s is refuted (2,309,384 nodes). It is not finished.
+
+**The low bounds on a larger sample, and the pause of class 628 (14:38).** The 17,403 leaves that the search alone
+writes in 150 s on the job `1,2,2` (4 threads): 16,564 (95.2%) keep every row of the IP with the 40 bounds, and 14,727
+(84.6%) with class 628 at 24 as well. Every tenth leaf got the node count of its completion search (`csolve
+--pairsym`, 8 s a leaf): the 84 leaves that the 40 bounds exclude hold 1.6% of the nodes (mean 399 nodes; the 1,657
+kept leaves: mean 1,208, 7 over the limit), and with class 628 at 24 the excluded leaves hold 2.0%. In the 760 leaves
+of the first seconds of that job the leaves with five terms in the plane of class 595 held 91% of the nodes: the
+corner again. A uniform sample finds no heavy part at all: 102 random sub-jobs three levels below 17 jobs with small
+labels whose leaves were not all checked yet end within 40 s, with 52 leaves together. So the proved low bounds and
+class 628 at 24 are small levers for the point search. `exp/ladder_low.sh` (new) proves the 40 bounds of
+`gate/low_planes.txt` again (tested on the classes 616, 631 and 639 without the GPU: the leaf counts of the survey,
+1,545, 18,164 and 24,634). The raise of class 628 is paused since 14:38 by a stop signal to its search: 2,847 of 2,854
+jobs, 20.2 million leaves written, 19.8 million checked, none with a completion.
+
+**Exact ranks of low planes (new).** A walk in the flip graph (`exp/flipub`, 15 s on 2 threads a class) on the 60
+plane classes 594 to 653 (`runs/ub/low_planes_ub_2026-12-24.txt`) meets the lower bound that our survey proved for
+six classes and their transposes, and `exp/check_ub.py` multiplies each decomposition out (`runs/ub/check.txt`):
+
+| Class | Rank | Lower bound | Decomposition |
+|---|---|---|---|
+| 595 | 22 | our raise from 21 | `runs/ub/ub_c595_r22.txt` (found in under a second) |
+| 627 | 22 | our raise from 21 | `runs/ub/ub_c627_r22.txt` |
+| 623 and its transpose class 625 | 23 | our raise from 22 | `runs/ub/ub_c623_r23.txt` |
+| 637 and its transpose class 644 | 24 | our raises from 22 | `runs/ub/ub_c637_r24.txt` |
+| 639 | 24 | our raises from 22 | `runs/ub/ub_c639_r24.txt` |
+| 653 | 24 | our raises from 22 | `runs/ub/ub_c653_r24.txt` |
+
+With class 621 (rank 22, survey) and class 618 (rank 24, Tomar's bound) ten of the 60 classes have a known rank. For
+the point searches the first row counts: no raise can exclude a leaf with four terms in a plane of class 595.
+
+**The image of a point leaf in a plane class: no cheaper refutation.** If a leaf of a point search has n terms in a
+plane W through the point, its other 26 - n terms, taken modulo W, are a leaf of the class of W of length 26 - n,
+and a completion of the point leaf gives a completion of that image. For seven of the eight leaves over the limit of
+class 707 (14:08; labels 1 2 2 3) W is the plane of class 595 in its own basis, and the image has 22 terms, the rank
+of the class. Tested as a way to decide such leaves: `csolve --pairsym --gauge` refutes none of the eight images in
+240 s (7 to 23 million nodes each), and `exp/oneleaf` on the image of the third leaf had 92.6 million nodes at 36% of
+its tree, where the point leaf needs 115,259,531 nodes in all. The image has 63 functionals for the 255 of the point
+leaf: it is the weaker problem and the larger tree. A table of refuted images would not pay either: two of the seven
+leaves have one image, and among the 760 leaves of the first seconds of the job `1,2,2` the 398 with four terms in
+that plane have 165 different images.
+
+**Class 707 at 18:40** (9.7 hours): 2,210 of 2,216 jobs done by the search, 9,879,059 leaves written, 9,865,589
+checked (7,390,511,567 nodes of the completion search), none with a completion. The job `1,2,2` ended after 9.2
+hours with 87,957,613 nodes and 1,571,447 leaves. The six open jobs `1,2,3`, `1,2,4`, `2,2,3`, `2,3,4`, `2,4,5` and
+`4,5,6` have written 8.2 million leaves so far, at 250 to 650 a second since 14:23, and nothing says how much of
+them is left (the sampled estimates of 2026-12-22 gave 2e5 to 4.4e5 leaves for the whole search: the leaves sit in
+few subtrees that a sample of sub-jobs does not meet). 14 leaves ran over the limit of an hour, all by 16:14: twelve
+in the job `1,2,2` (the ones with the label 2 twice) and two in the job `1,2,3`. The eleven decided so far have no
+completion (`exp/oneleaf` on 5 threads beside the search: 314,443,209, 309,503,954, 115,259,531, 324,526,285,
+229,118,090 and 141,348,380 nodes without the rule of the next paragraph, then 153,506,804, 76,243,827, 69,061,285,
+121,226,719 and 169,311,878 with it; 11 to 87 minutes each). Such a leaf is searched twice, by its checker thread
+for an hour and then from its root again. In the two hours with five such leaves an hour they took about as much
+of the machine as all other leaves together. No leaf written between 15:15 and 17:40 ran over the limit, and the
+leaves of 17:01 to 18:17 cost 311 nodes each, where the average of the run is 749.
+
+**The rule for equal first factors on the costly point leaves (16:38).** Twelve of the 14 leaves over the limit of
+class 707 have a label twice (the label 2). The rule `--gauge` keeps one of the three equivalent pairs of second and
+third factors of such two terms. It needs that no decomposition with fewer than 26 terms exists, which is Tomar's
+bound 26 for the two point classes (`cert_lb` in his `table_v2.tsv`). With it `exp/oneleaf` refutes the sixth leaf
+with 51,599,469 nodes for 141,348,380 without, and the seventh with 153,506,804 nodes, where the run without the
+rule had 172,811,374 nodes at 27% of the tree (the run with it: 68,111,964 at 28%). From the seventh leaf on
+`mopup_open.sh` runs with `--gauge` (its log says so for each leaf), so the verdicts of these leaves rest on that
+bound too. For the checker of the point search the rule stays off: on ordinary leaves it changes the tree both
+ways (14% fewer nodes on the 760 leaves of the morning, 28% more on 1,734 of the 17,403: 1,033,919 to 1,320,074,
+with the same verdicts on all 1,741).
+
+**Measured and not installed** (a scratch build; a later commit when its gates are complete): a third level of the
+completion search on the GPU (`leafcheck --levels 3`: the nodes of the second level that are not dead are expanded
+on the CPU and their children tested on the GPU) and the rule for equal first factors in the GPU kernel. On the 64
+costly leaves: 6.02, 3.23 and 3.03 CPU-seconds for two levels, three levels, and three levels with the rule; the
+same verdicts and node counts, and no node that the GPU ends and the CPU keeps, at all three levels on four sets.
+**Tried and dropped:** a test of all unassigned terms of a group at once that also reads the functionals with one
+unit of slack (the rank of [[R, B], [C^T, I]] is the rank of R plus the rank of a small matrix, so at most one
+direction of the b and c lies outside): 24% fewer nodes on an early test set, 5% on the real costly leaves, 19% more
+time. The rule for equal first factors on point leaves: 14% fewer nodes, the same time.
+
+**Estimate for 192 Graviton cores** (RUNBOOK.md, section 10): about 10 hours for the 13 finished plane raises again,
+5 to 30 hours for class 619, 1 to 10 hours for the two point searches. Basis: about 575 core-hours and 35 GPU-hours
+of the Mac for the 13 raises, a GPU node counted as 8 microseconds of a Mac core, 1.9 Graviton cores for a Mac core.
+
 ## References
 
 1. T. S. Tomar. "The rank of 4x4 matrix multiplication over F2 is at least 35." 2026.

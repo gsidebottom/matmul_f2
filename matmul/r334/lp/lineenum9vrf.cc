@@ -122,6 +122,10 @@
 #include <unistd.h>
 #ifdef __ARM_NEON
 #include <arm_neon.h>
+// NEON loads and stores take uint64_t*, which is unsigned long on Linux; u64 of this file is unsigned long long
+// (the same 64 bits, and the same type as uint64_t on macOS)
+#define LD2(p) vld1q_u64((const uint64_t*)(p))
+#define ST2(p,v) vst1q_u64((uint64_t*)(p),(v))
 #endif
 #include "packlp_w.h"
 #include "packlp_fast.h"
@@ -400,10 +404,10 @@ struct State {
     size_t w=0;
 #ifdef __ARM_NEON
     // two words at a time (NWR is even)
-    for(;w+2<=NWR;w+=2){ const uint64x2_t bw=vld1q_u64(b+w); uint64x2_t c=bw, ne=vdupq_n_u64(0);
-      for(int p=0;p<5;p++){ u64* q=P+(size_t)p*NWR+w; const uint64x2_t x=vld1q_u64(q); const uint64x2_t y=veorq_u64(x,c); vst1q_u64(q,y); c=vandq_u64(c,x);
-        ne=vorrq_u64(ne,veorq_u64(y,vld1q_u64(K+(size_t)p*NWR+w))); }
-      const uint64x2_t f=vbicq_u64(vandq_u64(bw,vld1q_u64(LT+w)),ne);
+    for(;w+2<=NWR;w+=2){ const uint64x2_t bw=LD2(b+w); uint64x2_t c=bw, ne=vdupq_n_u64(0);
+      for(int p=0;p<5;p++){ u64* q=P+(size_t)p*NWR+w; const uint64x2_t x=LD2(q); const uint64x2_t y=veorq_u64(x,c); ST2(q,y); c=vandq_u64(c,x);
+        ne=vorrq_u64(ne,veorq_u64(y,LD2(K+(size_t)p*NWR+w))); }
+      const uint64x2_t f=vbicq_u64(vandq_u64(bw,LD2(LT+w)),ne);
       u64 f0=vgetq_lane_u64(f,0), f1=vgetq_lane_u64(f,1);
       if(f0|f1){ for(;f0;f0&=f0-1) allowed=ANDN(allowed,rows[(w<<6)+__builtin_ctzll(f0)].mask);
         for(;f1;f1&=f1-1) allowed=ANDN(allowed,rows[((w+1)<<6)+__builtin_ctzll(f1)].mask); } }
@@ -415,8 +419,8 @@ struct State {
   inline void planeSub(int l){ const u64* b=&SBT[(size_t)l*NWR]; u64* P=cplane.data();
     size_t w=0;
 #ifdef __ARM_NEON
-    for(;w+2<=NWR;w+=2){ uint64x2_t c=vld1q_u64(b+w);
-      for(int p=0;p<5;p++){ u64* q=P+(size_t)p*NWR+w; const uint64x2_t x=vld1q_u64(q); vst1q_u64(q,veorq_u64(x,c)); c=vbicq_u64(c,x); } }
+    for(;w+2<=NWR;w+=2){ uint64x2_t c=LD2(b+w);
+      for(int p=0;p<5;p++){ u64* q=P+(size_t)p*NWR+w; const uint64x2_t x=LD2(q); ST2(q,veorq_u64(x,c)); c=vbicq_u64(c,x); } }
 #endif
     for(;w<NWR;w++){ u64 c=b[w]; for(int p=0;p<5;p++){ const u64 x=P[(size_t)p*NWR+w]; P[(size_t)p*NWR+w]=x^c; c&=~x; } } }
 #endif
@@ -453,8 +457,8 @@ struct State {
         auto push=[&](int p,const u64* x){ for(;;){ Lvl& L=lv[p]; if(L.n<2){ L.v[L.n++]=x; return; }
             u64* s=S[p]; u64* c=C[p][L.ck]; L.ck=(L.ck+1)%3; const u64* a=L.v[0]; const u64* b=L.v[1];
 #ifdef __ARM_NEON
-            for(int w=0;w<CH;w+=2){ const uint64x2_t A=vld1q_u64(a+w), B=vld1q_u64(b+w), X=vld1q_u64(x+w); const uint64x2_t u=veorq_u64(A,B);
-              vst1q_u64(c+w,vbslq_u64(u,X,A)); vst1q_u64(s+w,veorq_u64(u,X)); }
+            for(int w=0;w<CH;w+=2){ const uint64x2_t A=LD2(a+w), B=LD2(b+w), X=LD2(x+w); const uint64x2_t u=veorq_u64(A,B);
+              ST2(c+w,vbslq_u64(u,X,A)); ST2(s+w,veorq_u64(u,X)); }
 #else
             for(int w=0;w<CH;w++){ const u64 A=a[w], B=b[w], X=x[w]; const u64 u=A^B; c[w]=(A&B)|(u&X); s[w]=u^X; }
 #endif
