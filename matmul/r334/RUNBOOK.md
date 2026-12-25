@@ -250,7 +250,8 @@ WATCH=1 nohup bash mopup_open.sh runs/raise4/c707_L26 707 48 --gauge > runs/mop7
   a point search holds only when every class of that list is raised (steps B and C).
 - A point IP has 255 labels and 417,198 rows; its leaf checks are slow (about 15 to 30 microseconds a node on a Mac
   core, 255 functionals) and are the limit.
-- Class 708 had not started on the Mac. The estimate of 2026-12-22 puts it at 1.8 times class 707.
+- Class 708 started on the Mac on 2026-12-25 at 03:24 (1,349 jobs under its group of order 336). The estimate of
+  2026-12-22 puts it at 1.8 times class 707.
 - Optional, a slightly stronger problem: `ASSUME` also takes `class=bound`. Our survey of 2026-12-22 raised 40 low
   plane classes above Tomar's table (`gate/low_planes.txt`). `STH=96 CTH=96 GPU=0 bash exp/ladder_low.sh runs/low`
   proves them again (42 steps of `run_plane4.sh`, seconds to minutes each on the Mac; the last line must say that
@@ -261,16 +262,19 @@ WATCH=1 nohup bash mopup_open.sh runs/raise4/c707_L26 707 48 --gauge > runs/mop7
   a plane of class 595, and class 595 has rank exactly 22, its bound here (`runs/ub/low_planes_ub_2026-12-24.txt`
   lists ten low plane classes of known rank). Deciding such a leaf through the smaller problem modulo that plane is
   not cheaper either (README, "The image of a point leaf").
-- Class 707 on the Mac at 18:40 on 2026-12-24 (9.7 hours with two pauses; 12 + 12 threads beside other jobs):
-  9,879,059 leaves written, 9,865,589 checked, none with a completion; 2,210 of 2,216 jobs done. The job `1,2,2`
-  took 9.2 hours (87,957,613 nodes, 1,571,447 leaves); the jobs `1,2,3`, `1,2,4`, `2,2,3`, `2,3,4`, `2,4,5` and
-  `4,5,6` are open and have written 8.2 million leaves. The size of what is left is not known. These seven jobs
-  are the reason for the planned stop with `SPLIT` (section 5): do it for a point search when about 90% of its
-  jobs are done (class 707 on the Mac: after about an hour).
+- **Class 707 on the Mac, the whole search** (2026-12-24 09:00 to 2026-12-25 03:24, 18.4 hours with two pauses;
+  12 + 12 threads beside other jobs; `runs/gate/point707_L26_2026-12-25.txt`): 2,216 jobs, 4,533,586,018 nodes,
+  **21,877,161 leaves** (this count must come out on any machine with the same `ASSUME`), none with a completion:
+  6,491,800 refuted at the root, 15,385,347 by the completion search of leafcheck (9,917,801,354 nodes), 14 over
+  the limit of 3,600 s and refuted by `exp/oneleaf` (4,681,685,005 nodes). 2,214 jobs were done after 11.2 hours;
+  the jobs `2,2,3` (892,743,087 nodes, 5,907,734 leaves) and `2,3,4` (2,275,856,238 nodes, 10,050,431 leaves) ran
+  7.2 hours more. Seven jobs (`1,2,2`, `1,2,3`, `1,2,4`, `2,2,3`, `2,3,4`, `2,4,5`, `4,5,6`) hold nearly all of
+  the work. They are the reason for the planned stop with `SPLIT` (section 5): do it for a point search when
+  about 90% of its jobs are done (class 707 on the Mac: after about an hour).
 - **Leaves over the limit can be a large part of a point search.** Class 707 had 14 of them in its first 5.6
-  million leaves (twelve in the job `1,2,2`, two in the job `1,2,3`, five in one hour) and none in the next 4.2
-  million. The eleven decided so far have 6.9e7 to 3.2e8 nodes each (up to a core-hour of the Mac each, all without
-  a completion); while they came they cost about as much as all the other leaves together. A leaf over
+  million leaves (twelve in the job `1,2,2`, two in the job `1,2,3`, five in one hour) and none in the other 16.3
+  million. Twelve have 6.9e7 to 3.2e8 nodes each and two have 1.2e9 and 1.3e9 (all without a completion); while
+  they came they cost about as much as all the other leaves together. A leaf over
   the limit is searched twice: by its checker thread until the limit, then by `exp/oneleaf` from the start. So keep
   `LEAFSECS` low here (300), give `mopup_open.sh` many threads beside the search (the three thread counts above are
   first values: watch whether the search waits for the checker and how many `ABORT` lines wait), and do not count on

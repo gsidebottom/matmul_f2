@@ -1,0 +1,146 @@
+The point search of class 707 of <3,3,4> at L = 26 (2026-12-24 09:00 to 2026-12-25 03:24): every leaf refuted,
+under one condition
+
+1. What the run shows
+
+Class 707 is the span of the rank-2 point v2 (Tomar's table: bound 26).  The search lists every profile of 26
+first factors that the IP of the class allows, and each profile (leaf) must have no completion.  The IP is
+Tomar's with the bounds of 18 plane classes taken one higher (25 for 24): the classes 619, 657, 658, 659, 660,
+668, 672, 673, 677, 678, 679, 680, 682, 683, 684, 685, 686 and 687.  Seventeen of them are raised by our plane
+raises (README: 13 raises, with the transposes).  Class 619 is NOT raised: its raise is paused since 2026-12-24
+08:59 with 198 million leaves checked and none with a completion.
+
+Result: all 21,877,161 leaves of the search are refuted.  So T mod v2 has no decomposition with 26 terms (class
+707 has bound 27) IF class 619 has bound 25.  Without the raise of class 619 this run proves nothing.
+
+2. The numbers
+
+  jobs at depth 3 (under the group of order 192)        2,216, each once in state.txt
+  nodes of the profile search                            4,533,586,018
+  leaves                                                 21,877,161
+    refuted at the root of the completion search         6,491,800
+    refuted by the completion search of leafcheck        15,385,347
+    over the time limit of 3,600 s, refuted by exp/oneleaf        14
+    with a completion                                    0
+  nodes of the completion search in leafcheck            9,917,801,354
+  nodes of exp/oneleaf on the 14 leaves                  4,681,685,005
+  wall time                                              18.41 hours (66,270 s) on the M4 Pro, 12 search threads and
+                                                         12 checker threads on the CPU; exp/oneleaf on 5 threads beside
+  CPU time, search and leafcheck                         599,736 s (166.6 hours), of which leafcheck 176,049 s (48.9)
+
+The result line of run_plane4.sh ("OPEN" means leaves over the time limit; mopup_open.sh decided them, section 4):
+  c707 L=26 OPEN: 14 leaves over the limit of 3600 s, IF the bounds of the classes 619,657,658,659,660,668,672,673,677
+  ,678,679,680,682,683,684,685,686,687 are one higher than in Tomar's table; search: FINAL t=66257s done 2216/2216 (10
+  0.000%) nodes 4.534e+09 mean 2.046e+06 EST 4.534e+09 rate 6.84e+04 n/s ETA 0 h leaves 21877161 heavy 0; state: 2216 
+  jobs, 4533586018 nodes, 21877161 leaves; leaves checked 21877161 (refuted at the root 6491800, passed on 15385361), 
+  nodes of the completion search 9917801354; 66270 s
+
+times.txt:
+  2026-12-24 09:00:12 class 707: t(a) = P a^T Q with P = (1, 2, 4), Q = (1, 2, 4) (rows as bit masks); 255 labels, 417
+  198 rows (417198 distinct), every row kept with its cap; group 96 -> 192; wrote ip_tr.txt
+  2026-12-24 09:00:13 search program lineenum9vrf4 (255 labels, largest label cap 3)
+  2026-12-24 09:00:17 search and leaf checks start (search 12 threads, leafcheck 12 threads, GPU 0, gauge 0)
+  2026-12-25 03:24:37 search end rc 0, leafcheck end rc 0: leaves 21877161: hyperplane fail 0, refuted at the root 649
+  1800, passed on 15385361 (UNSAT 15385347, SAT 0, ABORT 14); nodes 9917801354; 66260.04s on 12 threads
+  2026-12-25 03:24:37 CPU time of the search and leafcheck together: 599736 s; leafcheck: end t=66260s: CPU time 17573
+  6.18 s user and 313.27 s system on 12 threads; peak memory 494 MB
+
+3. Where the work was
+
+The six largest jobs (job, first three labels, nodes, leaves, seconds of the thread that began the job):
+    290  2,3,4       2,275,856,238 nodes   10,050,431 leaves    66257 s
+    272  2,2,3         892,743,087 nodes    5,907,734 leaves    55437 s
+    309  2,4,5         511,170,835 nodes      155,463 leaves    35257 s
+      2  1,2,4         185,614,316 nodes      756,674 leaves    28888 s
+      1  1,2,3         167,472,411 nodes    3,309,146 leaves    38866 s
+    709  4,5,6         132,355,522 nodes       30,315 leaves    37242 s
+The two jobs 2,3,4 and 2,2,3 hold 70% of the nodes and 73% of the leaves.  2,214 of the 2,216 jobs were done
+after 11.2 hours; the last two ran alone for the other 7.2 hours, shared by the 12 threads (job 2,2,3 ended
+after 17.7 hours).
+
+4. The 14 leaves over the time limit (mopup_open.sh with exp/oneleaf, 5 threads; all refuted)
+
+  leaf  nodes of exp/oneleaf   seconds   first factors (labels of the search)
+    1     314,443,209      1367   1 2 2 3 4 5 6 18 32 34 48 50 64 67 128 146 192 209 256 292 320 359 384 438 448 501
+    2     309,503,954      5248   1 2 2 3 4 5 6 16 18 34 48 50 64 67 128 146 192 209 256 292 320 359 384 438 448 501
+    3     115,259,531      1891   1 2 2 3 4 7 16 17 32 50 256 260 288 292 320 325 354 359 384 390 432 438 448 455 498
+      501
+    4     324,526,285      3810   1 2 2 3 4 5 6 7 16 18 32 48 64 67 128 146 192 209 256 292 320 359 384 438 448 501
+    5     229,118,090      2074   1 2 2 3 4 5 6 7 16 18 32 50 64 67 128 146 192 209 256 292 320 359 384 438 448 501
+    6     141,348,380      1391   1 2 2 3 4 5 6 7 16 32 34 48 50 64 67 128 146 192 256 292 320 359 384 438 448 501
+    7     153,506,804      1225   1 2 2 3 4 5 6 7 16 32 34 48 64 67 128 146 192 209 256 292 320 359 384 438 448 501
+    8      76,243,827       684   1 2 3 4 6 16 17 18 36 54 256 260 288 292 320 325 354 359 384 390 432 438 448 455
+      498 501
+    9      69,061,285      1087   1 2 3 4 6 16 17 18 36 54 64 66 192 210 260 292 320 325 354 359 390 438 448 455 498 501
+   10     121,226,719      1090   1 2 2 3 4 5 6 7 18 32 34 48 50 64 67 128 146 192 209 256 292 320 359 384 438 448
+   11     169,311,878      1606   1 2 2 3 4 5 6 7 18 32 34 48 50 64 67 128 146 192 256 292 320 359 384 438 448 501
+   12     152,831,659      1689   1 2 2 3 4 5 6 7 18 32 34 48 50 64 128 146 192 209 256 292 320 359 384 438 448 501
+   13   1,276,948,918      9749   1 2 2 3 4 5 6 7 18 32 34 48 64 67 128 146 192 209 256 292 320 359 384 438 448 501
+   14   1,228,354,466      2128   1 2 2 3 4 5 6 16 18 32 34 48 64 67 128 146 192 209 256 292 320 359 384 438 448 501
+
+  Leaves 1 to 6 were decided without the rule for equal first factors, leaves 7 to 14 with it (--gauge).  The
+  rule needs that T mod v2 has no decomposition with fewer than 26 terms, which is Tomar's bound 26 for the class.
+  Twelve of the 14 leaves have the label 2 twice.  Leaf 14 ran 72 minutes with the exp/oneleaf of commit 2774723
+  and was finished by the exp/oneleaf with the completion-search core of commit 30d90e0 from the record of
+  finished subtrees (the same tree; README, section of 2026-12-24, night); its seconds are those of the second
+  run.  The 14 leaves are exactly the 14 ABORT lines of completions.txt.
+  The log of the leaf script:
+    2026-12-24 10:55:12 leaf 1 was decided by hand before this script ran (10:07 to 10:33, two runs, 6 and 12 threads)
+    : UNSAT nodes 314443209
+    2026-12-24 10:55:16 leaf 2 starts (5 threads)
+    2026-12-24 12:22:45 leaf 2: UNSAT nodes 309503954 time 5248.1250s
+    2026-12-24 12:22:46 leaf 3 starts (5 threads)
+    2026-12-24 12:54:17 leaf 3: UNSAT nodes 115259531 time 1891.2292s
+    2026-12-24 14:09:21 leaf 4 starts (5 threads)
+    2026-12-24 15:12:52 leaf 4: UNSAT nodes 324526285 time 3810.2356s
+    2026-12-24 15:12:52 leaf 5 starts (5 threads)
+    2026-12-24 15:47:27 leaf 5: UNSAT nodes 229118090 time 2074.1903s
+    2026-12-24 15:47:27 leaf 6 starts (5 threads)
+    2026-12-24 16:10:38 leaf 6: UNSAT nodes 141348380 time 1390.8797s
+    2026-12-24 16:10:38 leaf 7 starts (5 threads)
+    2026-12-24 16:37:57 leaf 7: the run without --gauge is stopped by hand at 173 million nodes (its files: cut_1224_1
+    640/); the script starts again with --gauge (premise: Tomar's bound 26 for the point classes, cert_lb of table_v2.
+    tsv); test on leaf 6: 51,599,469 nodes with the rule, 141,348,380 without
+    2026-12-24 16:38:05 leaf 7 starts (5 threads, --gauge)
+    2026-12-24 16:58:31 leaf 7: UNSAT nodes 153506804 time 1225.3880s
+    2026-12-24 16:58:31 leaf 8 starts (5 threads, --gauge)
+    2026-12-24 17:09:55 leaf 8: UNSAT nodes 76243827 time 684.2837s
+    2026-12-24 17:09:55 leaf 9 starts (5 threads, --gauge)
+    2026-12-24 17:28:02 leaf 9: UNSAT nodes 69061285 time 1086.9406s
+    2026-12-24 17:28:02 leaf 10 starts (5 threads, --gauge)
+    2026-12-24 17:46:13 leaf 10: UNSAT nodes 121226719 time 1090.2512s
+    2026-12-24 17:46:13 leaf 11 starts (5 threads, --gauge)
+    2026-12-24 18:12:59 leaf 11: UNSAT nodes 169311878 time 1605.6434s
+    2026-12-24 18:12:59 leaf 12 starts (5 threads, --gauge)
+    2026-12-24 18:41:08 leaf 12: UNSAT nodes 152831659 time 1689.0214s
+    2026-12-24 18:41:08 leaf 13 starts (5 threads, --gauge)
+    2026-12-24 21:23:37 leaf 13: UNSAT nodes 1276948918 time 9748.5753s
+    2026-12-24 21:23:37 leaf 14 starts (5 threads, --gauge)
+    2026-12-24 22:36:19 the leaf script was stopped in leaf 14 and starts again with the program oneleaf_v2 (the compl
+    etion search with the same tree, about 4 times as fast; it reads the record leaf14.log of the first run)
+    2026-12-24 22:36:22 leaf 14 starts (5 threads, --gauge)
+    2026-12-24 23:11:51 leaf 14: UNSAT nodes 1228354466 time 2128.0593s
+
+5. The tools
+
+The search and the leaf checker ran from the frozen tools of the queue pt (2026-12-23; SHA-256):
+  732db49e1542b7497aba43341a32a17dd132a32652d4100ca6363d220ddcd8d9  run_plane4.sh
+  fec4ccb29c6fa3d6a79ae6d7144b046e8290effef6d48f2f6e7460d7e61adfcd  iptr.py
+  6dcdc9b5d03453cb081394af17462b949dc05c44312120ce43101e1710434300  leafq.py
+  21693da1a692dfb59160dbb6a9586d939ba1bff86ce012327b08495272b78158  ip334
+  57b7cb9d2aa067c41d9f5d8dcfc1033c000e71aa90ef7df67ff6a7f0a7dbbf76  leafcheck
+  d374be6f9a1d4e0b1ee711f8212c996c96e0864e2ce2a5cbad3f5ed42e592de4  lp/lineenum9m4f
+  395f8f2b7adbf491f8be1e51383be9408ba3080d6c299ed080f7bb56d0817352  lp/lineenum9vrf
+  85d28602a41d067d60acedd3aefab03ceb05549f88428f5ee607d68921202431  lp/lineenum9vrf4
+Settings: QL=26 GPU=0 GAUGE=0 CTH=12 LEAFSECS=3600, 12 search threads; the search options of run_plane4.sh for a
+point IP (README, "The point search 1.9 times as fast" and the second round).  The search was paused twice by
+SIGSTOP on 2026-12-24 (about 50 minutes in all) for other runs; a pause loses no work and changes no result.
+
+6. Checks of the files of the run
+
+  - state.txt has the 2,216 jobs of frontier3.txt, each once; its leaves sum to the 21,877,161 leaves that
+    leafcheck counted.
+  - leafcheck: root 6,491,800 + completion search 15,385,347 + over the limit 14 = 21,877,161; no SAT line.
+  - open_decided.txt: "UNSAT: all 14 leaves over the time limit have no completion (exp/oneleaf --gauge,
+    4681685005 nodes in all; the lines are in open_leaves/decided.txt)".  (The words "--gauge" there name the
+    option of the last call of the script; section 4 says which leaves had the rule.)

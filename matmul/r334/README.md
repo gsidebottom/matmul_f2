@@ -1796,6 +1796,26 @@ nodes in all; the first six without the rule for equal first factors, the others
 new programs: its leaf checker has changes 1 to 5 (the queue `pt3`, frozen at 22:59 after the gate script had
 passed with them), its leaf script all seven.
 
+**Class 707 at L = 26: every leaf refuted, under one condition** (2026-12-25 03:24; the record with all numbers is
+`runs/gate/point707_L26_2026-12-25.txt`). The point search of class 707 ended after 18.4 hours: 2,216 jobs,
+4,533,586,018 nodes, 21,877,161 leaves. No leaf has a completion: 6,491,800 are refuted at the root of the
+completion search, 15,385,347 by the completion search of `leafcheck` (9,917,801,354 nodes), and the 14 leaves over
+the time limit by `exp/oneleaf` (4,681,685,005 nodes). So T mod v2 has no decomposition with 26 terms, and class
+707 has bound 27, **if class 619 has bound 25**: the IP takes the 18 planes at 25, and class 619 is the one of
+them whose raise has not ended (paused at 198 million leaves checked, none with a completion). Two jobs of the
+2,216 hold 70% of the nodes and 73% of the leaves; they ran alone for the last 7.2 hours.
+
+**Class 708 at L = 26 started, and a gap in the time limit of a leaf is closed** (2026-12-25;
+`runs/gate/leafcheck_limit_2026-12-25.txt`). Class 708 started at 03:24 with the new leaf checker (1,349 jobs under
+its group of order 336). After 6 minutes 1,210 jobs were done, and the search was stopped as planned to cut the open
+jobs into pieces. The leaf checker did not end: one leaf held a thread for over seven minutes at a limit of 300 s.
+Cause: on the CPU path `leafcheck` searches the children of the root of a leaf one after another, and the solver
+tests its time limit only at every 1,024th node of one such call, so a leaf whose subtrees are all smaller had no
+limit (its verdict was never wrong; it ran to its end). `leafcheck` now tests the time of the leaf before every
+subtree. With a limit of 0.002 s a leaf, the old program ends none of 600 point leaves and the new one 45; without
+a limit the node counts are the same, and `test_plane4.sh` passes. Class 708 went on at 03:44 in the queue `pt4`
+with this checker and `SPLIT=2`: its 529 open jobs became 57,649 sub-jobs, 58,469 jobs in all.
+
 ## References
 
 1. T. S. Tomar. "The rank of 4x4 matrix multiplication over F2 is at least 35." 2026.

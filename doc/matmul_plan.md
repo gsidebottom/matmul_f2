@@ -15,6 +15,31 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> THE POINT SEARCH OF CLASS 707 AT L = 26 ENDED: EVERY LEAF REFUTED, IF CLASS 619 IS RAISED; CLASS 708 RUNS;
+  A GAP IN THE TIME LIMIT OF A LEAF IS CLOSED (2026-12-25 03:24 to 08:30; committed on Greg's word of 07:21: "commit
+  the five files (the fix in leafcheck.rs, the two new records, the README paragraphs and the runbook numbers) to the
+  main branch and push them to GitHub, after the gate script has passed in a clean copy").** **Class 707**
+  (`matmul/r334/runs/gate/point707_L26_2026-12-25.txt`): 2026-12-24 09:00 to 2026-12-25 03:24, 18.4 hours on the M4
+  Pro; 2,216 jobs, 4,533,586,018 nodes, 21,877,161 leaves; 6,491,800 refuted at the root of the completion search,
+  15,385,347 by the completion search of leafcheck (9,917,801,354 nodes), 14 over the limit of 3,600 s and refuted by
+  `exp/oneleaf` (4,681,685,005 nodes; the last two with 1.28e9 and 1.23e9); no completion. So T mod v2 has no
+  decomposition with 26 terms (class 707 has bound 27) IF class 619 has bound 25: the IP takes 18 planes at 25, 17
+  of them raised, and the raise of class 619 is paused at 198 million leaves checked. Two jobs (`2,3,4`:
+  2,275,856,238 nodes, 10,050,431 leaves; `2,2,3`: 892,743,087 nodes, 5,907,734 leaves) hold 70% of the nodes and ran
+  alone for the last 7.2 hours. **Class 708** started by itself at 03:24 with the new leaf checker (1,349 jobs under
+  its group of order 336); after 6 minutes 1,210 jobs were done and the search was stopped as planned for `SPLIT=2`.
+  **The gap** (`runs/gate/leafcheck_limit_2026-12-25.txt`): the leaf checker then held one thread on one leaf for over
+  seven minutes at `LEAFSECS=300`. On the CPU path leafcheck searches the children of the root of a leaf one after
+  another, and the solver tests its limit only at every 1,024th node of one call, so a leaf whose subtrees are all
+  smaller had no limit (no verdict was wrong). `leafcheck.rs` (cpu_below) now tests the time of the leaf before every
+  subtree: with a limit of 0.002 s a leaf the old program ends none of 600 point leaves and the new one 45; node
+  counts without a limit are the same; the gate script and the gates of the three GPU levels pass in a clean copy.
+  The stuck checker was stopped by hand (820 of 1,349 jobs recorded), and class 708 went on at 03:44 in the queue
+  `pt4` with the fixed checker: its 529 open jobs became 57,649 sub-jobs (58,469 jobs in all), which run in random
+  order. **The runs at the commit:** class 708 has 45,185 of its 58,469 jobs done at 08:20 on 2026-12-25, with
+  2,060,693 leaves checked, none with a completion and none over the time limit; class 619 stays paused at 198 million
+  leaves checked until class 708 has ended.
+
 - **<3,3,4> THE COMPLETION SEARCH WITH LESS WORK FOR THE SAME TREE (3 TIMES AS FAST ON POINT LEAVES), AND A THIRD LEVEL
   ON THE GPU AS AN OPTION (2026-12-24 21:40 to 24:00; Greg, 18:42: "Keep the search running on this Mac at
   the meantime and speed it up where you see that you can"; committed on his "yes please" of 22:45 to "When the

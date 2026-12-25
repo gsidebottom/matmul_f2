@@ -1,0 +1,152 @@
+The time limit of a leaf in leafcheck, tested before every subtree (leafcheck.rs cpu_below; 2026-12-25)
+
+1. What happened
+
+Class 708 at L = 26 started on 2026-12-25 at 03:24:43 (queue pt3; LEAFSECS=300).  At 03:31:25, with 1,210 of its
+1,349 jobs done, the search was stopped as planned (RUNBOOK.md section 5) to cut the open jobs with SPLIT=2.  The
+leaf checker did not end: one of its threads stayed on one leaf for over seven minutes (no new leaf was counted
+from second 453 to second 899 of the run), and no ABORT line came.  A sample showed the thread in solve_at below
+the root of that leaf.  The checker was stopped by hand at 03:39:49; 820 of the 1,349 jobs had their line in
+state.txt (the lines of the others waited for that leaf), so about 390 small jobs ran again after the restart.
+
+2. The cause
+
+leafcheck searches the children of the root of a leaf one after another (cpu_below: one call of the solver a
+child).  The solver tests its time limit at every 1,024th node of one call.  A leaf whose subtrees below the root
+are all smaller than 1,024 nodes never reached that test, whatever its time.  The paths with the GPU test the time
+of the leaf before each child; the CPU path, which the point searches use, did not.  (The verdict of such a leaf
+was never wrong: it ran to its end.  In class 707 no leaf is known to have done this.)
+
+3. The change
+
+cpu_below now ends a leaf whose time is over the limit before it starts the next subtree (an ABORT line, as the
+other ends by the limit).
+
+4. Tests (M4 Pro; the leafcheck before the change is that of commit 30d90e0)
+
+  - 600 leaves of the point search of class 707, 3 threads, no limit: 98,755 nodes before and after (the count of
+    csolve).
+  - The same leaves with a limit of 0.002 s a leaf: before: UNSAT 261, ABORT 0 (98,755 nodes: the limit never
+    acted).  After: UNSAT 216, ABORT 45 (16,414 nodes).  With 0.0005 s: before UNSAT 261, ABORT 0; after UNSAT 189,
+    ABORT 72 (9,382 nodes).
+  - 2,000 leaves of class 619 with the GPU at three levels (the paths that had the test): no limit 297,683 nodes
+    before and after; with 0.0005 s a leaf: UNSAT 1,261 and ABORT 124 before and after.
+  - test_plane4.sh (the search, the pipe and leafcheck with kills, a clean stop, resumes and SPLIT; GPU, 8 search
+    threads): all tests passed.
+
+5. The run after it
+
+Class 708 went on at 03:44:36 in the queue pt4 with this leafcheck: SPLIT=2 cut the 529 jobs without a state
+line into 57,649 sub-jobs (4 to 4,653 a job; 412 of the 529 have no sub-job), so the list has 58,469 jobs.
+
+6. The code of the commit in a clean copy (a worktree of a test object with the leafcheck.rs of the commit; all
+   programs built there; beside the point search of class 708, 2026-12-25 07:23 to 08:00)
+
+6.1 The time limit (600 leaves of the point search of class 707, 3 threads; how many leaves a limit ends depends
+    on the speed of the run):
+  limit none: leaves 600: hyperplane fail 0, refuted at the root 339, passed on 261 (UNSAT 261, SAT 0, ABORT 0); nodes
+   98755
+  limit 0.002: leaves 600: hyperplane fail 0, refuted at the root 339, passed on 261 (UNSAT 211, SAT 0, ABORT 50); nod
+  es 13719
+  limit 0.0005: leaves 600: hyperplane fail 0, refuted at the root 339, passed on 261 (UNSAT 178, SAT 0, ABORT 83); no
+  des 8529
+
+6.2 gate/run_gates.sh with the GPU (6 search threads, 6 checker threads):
+
+  gates of 2026-12-25 07:23:33 on Darwin arm64, 6 search threads, 6 checker threads
+  ok   1 csolve on 64 costly leaves: UNSAT 64 of 64, nodes 1514678
+  ok   2 leafcheck on 2,000 leaves: leaves 2000: hyperplane fail 0, refuted at the root 615, passed on 1385 (UNSAT 138
+  5, SAT 0, ABORT 0); nodes 297683
+  ok   3 leaves with a completion: SAT 181 (multiplied out 181), over the limit 19, refuted 0
+  ok   4 oneleaf on one leaf of class 628: UNSAT nodes 2309384
+  ok   5a the IP of class 658 at L = 24 (mkipS9): the checksum of the Mac's
+  note 5b: the job list made now has 8860 jobs and is not the first list of the Mac (8,768 jobs): the LP options and t
+  he floating-point LP decide which nodes at depth 3 are pruned; the tests go on with the Mac's lists
+  ok   5c the 60 benchmark jobs: 78165 leaves
+  ok   5d the 14 leaf-rich jobs: 14 of 14 jobs with the leaf count of the reference, 4515614 leaves in all
+  ok   6 test_plane4.sh: all tests passed
+  ok   7 class 640 from 23 to 24: c640 L=23 RAISED to 24, and with it the class of its transposes (classes 640,646); s
+  earch: FINAL t=66s done 3862/3862 (100.000%) nodes 1.594e+07 mean 
+  ok   8 point 707 at L = 25: c707 L=25 RAISED to 26; search: FINAL t=87s done 589/589 (10 .. 589 jobs, 501693 nodes, 
+  1 leaves; leaves checked 1 (refuted at the root 0, passed on 1), nodes of the completion search 
+  ok   8b point 707 at L = 25 in pieces: 300 jobs, then SPLIT=2: 1966 jobs, each once, 1 leaf, RAISED to 26
+  ALL GATES PASSED
+
+6.3 The gates of the three GPU levels (2 checker threads; the tests of runs/gate/levels3_2026-12-24.txt).  A first
+    run of these gates stopped on missing input files: the scratch folder of the session had lost its files older
+    than three days at midnight (the leaf sets with known completions and the hard leaves of plane 658).  The sets
+    were restored from a kept copy (the sets with known completions rebuilt from their recorded result files and
+    compared with gate/sat_c605.a and with copies of the day before), and the gates ran again:
+
+  == G1: leaves with known completions (the first 80 of each set; none may be refuted; limit 3 s a leaf)
+  class 595 [--levels 2]: UNSAT 0, SAT 53, ABORT 27; nodes 16285849
+  class 595 [--levels 3 --gpugauge]: UNSAT 0, SAT 53, ABORT 27; nodes 16407391
+  class 595 recorded csolve --pairsym --gauge (10 s a leaf), the same 80: SAT 55 ABORT 25 
+  class 605 [--levels 2]: UNSAT 0, SAT 68, ABORT 12; nodes 5194554
+  class 605 [--levels 3 --gpugauge]: UNSAT 0, SAT 68, ABORT 12; nodes 6340369
+  class 605 recorded csolve --pairsym --gauge (10 s a leaf), the same 80: SAT 68 ABORT 12 
+  class 610 [--levels 2]: UNSAT 0, SAT 43, ABORT 37; nodes 30763753
+  class 610 [--levels 3 --gpugauge]: UNSAT 0, SAT 41, ABORT 39; nodes 27835043
+  class 610 recorded csolve --pairsym --gauge (10 s a leaf), the same 80: SAT 49 ABORT 31 
+  == G2: the GPU's answers against the CPU's at three levels, with the gauge in the kernel (GPU dead but CPU not: must
+   be 0)
+  -- sat_c595.a
+  depth 1: nodes 21888: dead on the CPU 837, dead on the GPU 690, undecided on the GPU 0; GPU dead but CPU not 0 (must
+   be 0), CPU dead but GPU not 147
+  depth 2: nodes 5137422: dead on the CPU 3482703, dead on the GPU 3403737, undecided on the GPU 0; GPU dead but CPU n
+  ot 0 (must be 0), CPU dead but GPU not 78966
+  depth 3: nodes 50064420: dead on the CPU 47044467, dead on the GPU 46977449, undecided on the GPU 0; GPU dead but CP
+  U not 0 (must be 0), CPU dead but GPU not 67018
+     rc 0
+  -- sat_c605.a
+  depth 1: nodes 11692: dead on the CPU 2804, dead on the GPU 2804, undecided on the GPU 0; GPU dead but CPU not 0 (mu
+  st be 0), CPU dead but GPU not 0
+  depth 2: nodes 364413: dead on the CPU 209032, dead on the GPU 177022, undecided on the GPU 0; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 32010
+  depth 3: nodes 1577172: dead on the CPU 989166, dead on the GPU 953261, undecided on the GPU 0; GPU dead but CPU not
+   0 (must be 0), CPU dead but GPU not 35905
+     rc 0
+  -- sat60_610.a
+  depth 1: nodes 2678: dead on the CPU 0, dead on the GPU 0, undecided on the GPU 0; GPU dead but CPU not 0 (must be 0
+  ), CPU dead but GPU not 0
+  depth 2: nodes 496376: dead on the CPU 112896, dead on the GPU 106942, undecided on the GPU 0; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 5954
+  depth 3: nodes 33349813: dead on the CPU 17539705, dead on the GPU 14095866, undecided on the GPU 0; GPU dead but CP
+  U not 0 (must be 0), CPU dead but GPU not 3443839
+     rc 0
+  -- monster.a
+  depth 1: nodes 13729: dead on the CPU 4996, dead on the GPU 4996, undecided on the GPU 0; GPU dead but CPU not 0 (mu
+  st be 0), CPU dead but GPU not 0
+  depth 2: nodes 938780: dead on the CPU 889654, dead on the GPU 889654, undecided on the GPU 10; GPU dead but CPU not
+   0 (must be 0), CPU dead but GPU not 0
+  depth 3: nodes 546634: dead on the CPU 543852, dead on the GPU 543852, undecided on the GPU 0; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 0
+     rc 0
+  -- mix3k.a
+  depth 1: nodes 27138: dead on the CPU 20844, dead on the GPU 20844, undecided on the GPU 0; GPU dead but CPU not 0 (
+  must be 0), CPU dead but GPU not 0
+  depth 2: nodes 184813: dead on the CPU 157149, dead on the GPU 156725, undecided on the GPU 0; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 424
+  depth 3: nodes 150326: dead on the CPU 140427, dead on the GPU 140427, undecided on the GPU 1; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 0
+     rc 0
+  -- s658.a
+  depth 1: nodes 64374: dead on the CPU 63799, dead on the GPU 63799, undecided on the GPU 0; GPU dead but CPU not 0 (
+  must be 0), CPU dead but GPU not 0
+  depth 2: nodes 9431: dead on the CPU 9431, dead on the GPU 9431, undecided on the GPU 0; GPU dead but CPU not 0 (mus
+  t be 0), CPU dead but GPU not 0
+  depth 3: nodes 0: dead on the CPU 0, dead on the GPU 0, undecided on the GPU 0; GPU dead but CPU not 0 (must be 0), 
+  CPU dead but GPU not 0
+     rc 0
+  == G3: node totals against csolve --pairsym --gauge on class 619 sets
+  -- inst6.a: recorded csolve: UNSAT 6000 nodes 81761
+     [--levels 2]: leaves 6000, hyperplane 0, root 4028, UNSAT 1972, SAT 0, ABORT 0; nodes 81761; user 0.47
+     [--levels 3 --gpugauge]: leaves 6000, hyperplane 0, root 4028, UNSAT 1972, SAT 0, ABORT 0; nodes 81761; user 0.45
+  -- inst_c619.a: recorded csolve: UNSAT 12000 nodes 1557153
+     [--levels 2]: leaves 12000, hyperplane 0, root 5164, UNSAT 6836, SAT 0, ABORT 0; nodes 1557153; user 5.41
+     [--levels 3 --gpugauge]: leaves 12000, hyperplane 0, root 5164, UNSAT 6836, SAT 0, ABORT 0; nodes 1557153; user 4
+  .74
+  == G4: 5,000 hard leaves of plane 658: two levels against three
+     [--levels 2]: UNSAT 5000, SAT 0, ABORT 0; nodes 78805; user 0.37
+     [--levels 3 --gpugauge]: UNSAT 5000, SAT 0, ABORT 0; nodes 78805; user 0.38
+  GATES DONE

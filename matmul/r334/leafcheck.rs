@@ -170,6 +170,10 @@ impl<'a> Worker<'a> {
 
     // the search below a node on the CPU; false when the leaf is settled (a completion, or over the limit)
     fn cpu_below(&mut self, p: &mut Pend, path: &[(usize, u16, u16)]) -> bool {
+        // The time limit of the leaf, tested before every subtree: the solver tests its limit only at every 1,024th
+        // node of one call, so a leaf whose subtrees are all smaller ran on without a limit (2026-12-25: a leaf of the
+        // point search of class 708 held the checker for over seven minutes at a limit of 300 s).
+        if p.secs > self.tlim { p.aborted = true; self.open.push(p.raw.clone()); return false; }
         self.s.nodes = 0; self.s.t0 = std::time::Instant::now();
         self.s.tlim = (self.tlim - p.secs).max(0.0); self.s.maxnodes = self.maxnodes.saturating_sub(p.nodes).max(1);
         self.s.solve_at(path);
