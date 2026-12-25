@@ -252,6 +252,10 @@ pub struct Solver<'a> {
     bcache: Vec<(u16, u16, u16)>,        // per depth of a node and functional x: for the b of its last child that read x,
                                          // (b, a left kernel vector y0 with y0 . b = 1 or 0, v with M v = b when y0 = 0)
     cands: Vec<Vec<(u16, u16)>>,         // the candidate lists, by depth
+    // the all-completions mode (exp/allcomp.rs): every completion goes to allsol with (a, b, c), and the search goes on
+    // unless it returns true; nsol counts them.  None (the default): the first completion ends the search.
+    pub allsol: Option<Box<dyn FnMut(&[usize], &[u16], &[u16]) -> bool + Send + 'a>>,
+    pub nsol: u64,
 }
 
 impl<'a> Solver<'a> {
@@ -260,7 +264,7 @@ impl<'a> Solver<'a> {
                  vinf: vec![], pb: 0, pc: 0, novirt: std::env::var("CSOLVE_NOVIRT").is_ok(), hf: Vec::new(), hb: Vec::new(), bcache: vec![],
                  assigned: 0, bb: [0; MAXR], cc: [0; MAXR], nodes: 0, maxnodes, aborted: false, found: false, t0: std::time::Instant::now(), tlim,
                  check: std::env::var("CSOLVE_CHECK").is_ok(), pairsym, gauge: false, fullmin: std::env::var("CSOLVE_FULLMIN").ok().and_then(|s| s.parse().ok()).unwrap_or(4), lastdead: std::array::from_fn(|_| std::cell::Cell::new(255u8)), alive_run: std::array::from_fn(|_| std::cell::Cell::new(0u8)), bl: Vec::with_capacity(4096), cl_buf: Vec::with_capacity(4096), bsys: Vec::with_capacity(4096),
-                 saved: Vec::with_capacity(4096), cands: (0..MAXR + 1).map(|_| Vec::new()).collect() }
+                 saved: Vec::with_capacity(4096), cands: (0..MAXR + 1).map(|_| Vec::new()).collect(), allsol: None, nsol: 0 }
     }
 
     // a new leaf with the first factors a; false: some functional X has rank T(X) > u_X (a hyperplane fail)
@@ -288,6 +292,7 @@ impl<'a> Solver<'a> {
         for x in self.u.iter_mut() { *x = 0; }
         for l in 0..r { for &x in self.xs[l].iter() { self.u[x as usize] += 1; } }
         self.assigned = 0; self.nodes = 0; self.aborted = false; self.found = false; self.saved.clear(); self.saved_rk.clear(); self.t0 = std::time::Instant::now();
+        self.nsol = 0;
         for c in self.lastdead.iter() { c.set(255); }
         for c in self.alive_run.iter() { c.set(0); }
         (1..xl).all(|x| cl.rank[x] <= self.u[x])
@@ -759,7 +764,7 @@ impl<'a> Solver<'a> {
         let full: u32 = if self.r == 32 { u32::MAX } else { (1u32 << self.r) - 1 };
         if self.assigned == full {
             for x in 1..self.xl { for y in 0..NB { if self.res[x][y] != 0 { return; } } }
-            self.found = true; return;
+            self.completion(); return;
         }
         // the rank of every changed functional; the bases only when its slack u - rank is 0 or 1 (the counts read
         // them only then)
@@ -803,7 +808,7 @@ impl<'a> Solver<'a> {
             let mut zero = true;
             'z: for x in 1..self.xl { for y in 0..NB { if self.res[x][y] != 0 { zero = false; break 'z; } } }
             self.apply_res(l, b, c);
-            if zero { self.found = true; }
+            if zero { self.completion(); }
             return;
         }
         let sbase = self.frame();
@@ -948,6 +953,16 @@ impl<'a> Solver<'a> {
 
     // the whole search of the leaf of begin
     pub fn solve(&mut self) { self.dfs_from(0, usize::MAX); }
+
+    // a completion in bb and cc (every term assigned, every residual zero): it ends the search, or in the
+    // all-completions mode goes to allsol, which ends the search only when it returns true
+    #[inline] fn completion(&mut self) {
+        let r = self.r;
+        match self.allsol.as_mut() {
+            None => { self.found = true; }
+            Some(f) => { self.nsol += 1; if f(&self.a[..r], &self.bb[..r], &self.cc[..r]) { self.found = true; } }
+        }
+    }
 
     // the root node alone: None when a term has no candidates (the leaf is refuted with one node); else the branching
     // term, with its children in out

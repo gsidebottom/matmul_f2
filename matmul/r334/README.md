@@ -1816,6 +1816,52 @@ subtree. With a limit of 0.002 s a leaf, the old program ends none of 600 point 
 a limit the node counts are the same, and `test_plane4.sh` passes. Class 708 went on at 03:44 in the queue `pt4`
 with this checker and `SPLIT=2`: its 529 open jobs became 57,649 sub-jobs, 58,469 jobs in all.
 
+## 2026-12-25: class 708 has leaves with a completion, and a finer last step
+
+**Completions in class 708** (10:33; `runs/gate/point708_completions_2026-12-25.txt`). After 49,140 of its 58,469
+jobs, the point search of class 708 found four leaves with a completion. These are four decompositions of T mod v3
+with 26 terms (v3 = 84, the anti-diagonal 3 x 3 matrix, rank 3). A second script, which builds T from its trace
+form, multiplies all four out. So T mod v3 has rank exactly 26: Tomar proved 26 as its lower bound, and this does not
+depend on the assumed plane bounds. The planned last step needs rank 27 for both point classes, so it cannot give
+rank >= 28. The completions give no new upper bound either. Over all 2^26 lifts of each one, the least rank of the
+remainder is 3, which gives a decomposition of <3,3,4> with 29 terms, the known bound.
+
+**The finer last step.** A decomposition of <3,3,4> with 27 terms has a first factor of rank 2 or 3 (Tomar's Lemma
+3.1: the ranks of the first factors sum to at least 36). Class 707 excludes rank 2, if class 619 is raised. For rank
+3, a symmetry makes the first factor v3. Then the other 26 terms are a completion of a leaf of class 708, and the
+lift with these first factors leaves a remainder v3 (x) b c^T of rank 1. So rank(<3,3,4>) >= 28 over F2 follows if:
+- the raise of class 619 ends with every leaf refuted, and
+- no completion of any leaf of class 708 at L = 26 has a lift whose remainder has rank 1 or 0.
+
+The symmetries of the point IP fix v3 and keep the rank of every remainder, so the leaves that the search lists are
+enough.
+
+**Every completion and every lift** (`runs/gate/allcomp_708_2026-12-25.txt`). The completion search has an
+all-completions mode, off by default (`ccore.rs`): a completion goes to a callback, and the search goes on.
+`exp/allcomp.rs` (new) lists every completion of each leaf and gives each to the lift test of `exp/lift.rs` (new).
+The lifts give exactly the matrices of an affine space M_0 + S, where S is spanned by the 26 matrices b c^T. A rank
+of 1 or less in that space is found by 4,095 small linear systems, and a rank of 2 by 2,794,155. Each lift that the
+test finds is checked, and its decomposition of <3,3,4> is multiplied out. Results on the four leaves:
+- each leaf has 2 classes of completions under GL4, with stabilizer 1, so 20,160 completions a class;
+- each leaf takes less than 0.1 s, and every remainder has rank 3 or more;
+- so no decomposition with 26, 27 or 28 terms comes from these leaves.
+
+The checks:
+- with the new mode off, the solver gives the lines of the installed `csolve` on three test sets;
+- the lift test agrees with a Gray code over every lift on 840 random cases;
+- without the symmetry rules, each leaf has exactly 40,320 = 2 x 20,160 completions in the same two classes;
+- Tomar's own completion search, with a small patch that lists every completion, gives the same 1,840 completions
+  in the same order, with the same node counts;
+- a count by the SAT solver CaDiCaL found no solution in 30 minutes, so it checks nothing.
+
+**Class 708 to its end, then class 619** (Greg, 2026-12-25 13:11). `run_plane4.sh` has a new switch `NOSTOP=1`: the
+leaf checker gets no stop file, so a completion does not stop the search. `test_plane4.sh` passes with and without
+it. `exp/allcomp_run.sh` (new) sends every leaf with a completion of a point search through `exp/allcomp` and writes
+the verdict to `allcomp_result.txt`. A local chain script runs three steps one after another:
+1. When the started jobs of the stopped run end, class 708 goes on in the queue `pt5` with `NOSTOP=1` and `SPLIT=1`.
+2. When it ends, `exp/allcomp_run.sh` checks every leaf with a completion.
+3. If no lift has rank 1 or 0, the raise of class 619 goes on in the queue `q7` (`LEVELS3=1`, `SPLIT=2`).
+
 ## References
 
 1. T. S. Tomar. "The rank of 4x4 matrix multiplication over F2 is at least 35." 2026.

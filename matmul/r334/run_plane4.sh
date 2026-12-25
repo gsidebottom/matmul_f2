@@ -17,7 +17,7 @@
 #   times.txt (the start and the end of every run, and its CPU time: of the search and leafcheck together, and of
 #   leafcheck alone as it reports it; the GPU time is in the counts line)
 # A clean stop: touch STOP in the run's folder (the search starts no new job and finishes the started ones; leafcheck
-# does the same when it finds a completion).  Running the script again resumes: the jobs of state.txt are not repeated.
+# does the same when it finds a completion, except with NOSTOP=1).  Running the script again resumes: the jobs of state.txt are not repeated.
 # After a hard stop the jobs without a state line run again, and their leaves are checked again.
 # The script runs from a copy of itself and of the two programs in the run's folder, so a later edit or build does not
 # touch a run.  Environment: CTH (threads of leafcheck, default 6: a thread without work costs nothing, and when the
@@ -31,7 +31,9 @@
 # ~/projects/rank444-f2-search); RAISEX (classes above the class at bounds proved by sub_raise.sh, class=bound: the
 # rows of these superspaces get the caps of the new bounds; described below); SPLIT (at a resume: the open jobs are
 # first cut into sub-jobs SPLIT levels below, see at the job list); LEVELS3 (1: three levels of the completion
-# search on the GPU with the rule in its test, see at the options of leafcheck).
+# search on the GPU with the rule in its test, see at the options of leafcheck); NOSTOP (1: leafcheck gets no
+# --stopfile, so a completion does not stop the search: the run goes to its end and completions.txt has every leaf
+# with a completion; for the finer step of a point search, which tests every completion with exp/allcomp.rs).
 # The transposition: (a, b, c) -> (a^T, c^T, b^T) fixes T (Tomar's paper, Section 2; his route does not use it), so
 # QuotLB(S, k) and QuotLB(S^T, k) are equivalent: the result line of a raise names the class of the transposes too.
 set -u
@@ -186,9 +188,11 @@ if [ ! -s search.done ]; then
   # line.  Called in this shell, not in $( ): a subshell has its own count
   kids_cpu() { times > times.tmp; KC=$(awk 'NR==2{s=0; for(i=1;i<=2;i++){split($i,a,/[ms]/); s+=a[1]*60+a[2]} printf "%.0f", s}' times.tmp); rm -f times.tmp; }
   kids_cpu; c0=$KC
-  echo "$(date '+%F %T') search and leaf checks start (search $TH threads, leafcheck $CTH threads, GPU $GPU, gauge $GAUGE; options of leafcheck:$GOPT)" >> times.txt
+  # NOSTOP=1: no --stopfile, so a completion does not stop the search
+  SOPT="--stopfile STOP"; [ "${NOSTOP:-0}" = 1 ] && SOPT=""
+  echo "$(date '+%F %T') search and leaf checks start (search $TH threads, leafcheck $CTH threads, GPU $GPU, gauge $GAUGE; options of leafcheck:$GOPT$([ -z "$SOPT" ] && echo '; no stop at a completion (NOSTOP=1)'))" >> times.txt
   "$LEAFCHECK" qS_c$C.t --raw "$I/seeded334.tsv" "$C" --in - --threads "$CTH" $GOPT --state state.txt \
-    --sat completions.txt --stopfile STOP --timelimit "$LEAFSECS" <&8 > leafcheck.out 2>> leafcheck.log 8<&- 9>&- &
+    --sat completions.txt $SOPT --timelimit "$LEAFSECS" <&8 > leafcheck.out 2>> leafcheck.log 8<&- 9>&- &
   LP=$!; echo $LP > leafcheck.pid
   exec 8<&-
   STATEMARK=1 DRAINAFTER=$SECS timeout $((3*SECS)) "$ENUMBIN" ip.txt --lp 1 $((L-LPB)) --sepmode 1 $LPOPTS --sibk 4 --threads "$TH" \

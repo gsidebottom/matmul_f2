@@ -15,6 +15,33 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> CLASS 708 HAS LEAVES WITH A COMPLETION, SO THE PLANNED LAST STEP FAILS; A FINER LAST STEP, THE PROGRAM
+  THAT LISTS EVERY COMPLETION AND TESTS EVERY LIFT, AND CLASS 708 TO ITS END (2026-12-25 10:33 to 13:40;
+  committed on Greg's word of 13:11: "yes to both", to my question whether to commit the new programs and the record
+  to the main branch and push them).** **Completions** (`matmul/r334/runs/gate/point708_completions_2026-12-25.txt`):
+  after 49,140 of its 58,469 jobs the leaf checker of the point search of class 708 at L = 26 found four leaves with a
+  completion, four decompositions of T mod v3 with 26 terms (v3 = 84, the anti-diagonal, rank 3), each multiplied out
+  by a second script; so T mod v3 has rank 26 (Tomar's lower bound), and the step "both point classes at 27" fails;
+  over all 2^26 lifts of each, the least rank of the remainder is 3 (29 terms, the known bound). **The finer step**: a
+  decomposition with 27 terms has a first factor of rank 2 or 3 (Tomar's Lemma 3.1); class 707 excludes rank 2 if
+  class 619 is raised; rank 3 gives a completion of a leaf of class 708 whose lift leaves a remainder of rank 1; so
+  rank >= 28 follows if class 619 is raised and no completion of a leaf of class 708 lifts with a remainder of rank
+  <= 1. **The program** (`matmul/r334/runs/gate/allcomp_708_2026-12-25.txt`): an all-completions mode of the
+  completion search (`ccore.rs`, off by default), `exp/allcomp.rs`, `exp/lift.rs` (the lift test: 4,095 small linear
+  systems for rank <= 1, 2,794,155 for rank 2; every lift found is checked and multiplied out), `exp/lifttest.rs` and
+  `exp/allcomp_run.sh` (new). The four leaves: 2 classes of completions under GL4 each (stabilizer 1), under 0.1 s a
+  leaf, every remainder of rank 3 or more. Checks: the default mode gives the lines of the installed `csolve` on three
+  test sets; the lift test agrees with a Gray code over every lift on 840 random cases; without the symmetry rules
+  each leaf has 40,320 = 2 x 20,160 completions in the same two classes; Tomar's own completion search, patched to list
+  every completion, gives the same 1,840 completions in the same order with the same node counts; a count by the SAT
+  solver CaDiCaL found nothing in 30 minutes and checks nothing. **The run**: `run_plane4.sh` has the switch
+  `NOSTOP=1` (no stop at a completion; `test_plane4.sh` passes with and without it); a local chain resumes class 708 in
+  the queue pt5 with `NOSTOP=1` and `SPLIT=1` when its started jobs end, then runs `exp/allcomp_run.sh`, then restarts
+  the raise of class 619 in the queue q7 if no lift has rank <= 1. The commit was checked in a clean copy: the builds,
+  the new tests and `gate/run_gates.sh` with the GPU pass. At the commit (13:37): class 708 has 49,147 of 58,469 jobs
+  done and 5,913,996 leaves checked, 4 with a completion and none over the time limit; its started jobs run, and the
+  chain waits for them; class 619 stays paused at 198 million leaves checked.
+
 - **<3,3,4> THE POINT SEARCH OF CLASS 707 AT L = 26 ENDED: EVERY LEAF REFUTED, IF CLASS 619 IS RAISED; CLASS 708 RUNS;
   A GAP IN THE TIME LIMIT OF A LEAF IS CLOSED (2026-12-25 03:24 to 08:30; committed on Greg's word of 07:21: "commit
   the five files (the fix in leafcheck.rs, the two new records, the README paragraphs and the runbook numbers) to the

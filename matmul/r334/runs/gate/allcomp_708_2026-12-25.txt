@@ -1,0 +1,113 @@
+# Every completion of the four leaves of class 708 that have one, and the lift test (2026-12-25)
+
+1. Why
+
+The point search of class 708 of <3,3,4> at L = 26 (v3 = 84: the anti-diagonal 3 x 3 matrix, rank 3) found four
+leaves with a completion on 2026-12-25 (runs/gate/point708_completions_2026-12-25.txt).  So T mod v3 has rank 26, and
+the last step of the route, which needs rank 27 for both point classes, cannot work as planned.  A finer form of the
+step can still give rank >= 28:
+  - a decomposition of T with 27 terms has a first factor of rank 2 or 3 (Tomar's Lemma 3.1: the ranks of the first
+    factors sum to at least 36);
+  - rank 2: after a symmetry the first factor is v2 (= 10), and the other 26 terms decompose T mod v2; the point search
+    of class 707 at L = 26 excludes this (runs/gate/point707_L26_2026-12-25.txt), if class 619 is raised;
+  - rank 3: after a symmetry the first factor is v3, and the other 26 terms are a completion of a leaf of the point
+    search of class 708 (none of their cosets is 0: Tomar's bound 26 for T mod v3 and 27 for T).  With these 26 first
+    factors as its lift, the remainder T - (the 26 terms) = v3 (x) b c^T has rank 1 (exp/lift.rs).
+So rank(<3,3,4>) >= 28 over F2 follows if class 619 is raised and no completion of any leaf of class 708 at L = 26 has
+a lift whose remainder has rank 1 (or 0).  The leaves are the profiles up to the group of the point IP (order 336: the
+symmetries of T that fix v3, with the transposition); these symmetries keep the rank of every remainder, so the
+leaves that the search lists are enough.
+
+2. The programs
+
+ccore.rs: an all-completions mode, off by default (field allsol of Solver, None): a completion goes to a callback, and
+  the search goes on.  The two places where the search sees a completion (dfs_from and child) call one function
+  (completion), which in the default mode sets found as before; nothing else changes.
+exp/lift.rs (new): the lift test.  T from the trace form; the remainder M_0 of the lift with the element of each coset
+  that has the pivot bit clear, and the check that T minus the lift is v (x) M_0 (a check of the completion that does
+  not use the solver's tables); the lifts give exactly the matrices of M_0 + S, S = span{b_l c_l^T}; rank <= 1: for
+  some b != 0 the reduction of M_0 modulo S lies in the span of the reductions of b e_k^T (k < 12), a test of 4,095
+  small linear systems; rank <= 2: the same with the 2,794,155 spaces <b1, b2> (a Gray code over b2).  Every lift that
+  it finds is checked by the matrix identity, and the decomposition of T with 26 + rank terms is multiplied out.
+exp/allcomp.rs (new): every completion of each leaf (the search of csolve in the all-completions mode), each with the
+  lift test, and with --canon its class under GL4 (the least key over the group, the terms of equal coset sorted) and
+  the size of its stabilizer.  Options --nopairsym and --nosym switch the symmetry rules off (for the checks).
+exp/lifttest.rs (new): the lift test against the least rank over every lift by a Gray code, on random affine spaces.
+
+3. Results on the four leaves
+
+allcomp qS_c708.t four.a --point 84 --threads 4 --rank2 --canon (four.a: the cosets of the four SAT lines of
+runs/raise4/c708_L26/completions.txt):
+
+  leaf   completions   nodes   time      classes under GL4   stabilizers   least remainder rank of each completion
+  1      2               269   0.02 s    2                   1, 1          >= 3, >= 3
+  2      2             2,459   0.07 s    2                   1, 1          >= 3, >= 3
+  3      2               370   0.03 s    2                   1, 1          >= 3, >= 3
+  4      2               336   0.02 s    2                   1, 1          >= 3, >= 3
+  (the times without the rank-2 test; with it 1.6 to 1.7 s a leaf)
+
+- Every completion: dim S = 26 (the 26 matrices b_l c_l^T are independent, so the 2^26 lifts give 2^26 different
+  remainders), and rank(M_0) >= 4.
+- No lift of rank 0, 1 or 2: these leaves give no decomposition of <3,3,4> with 26, 27 or 28 terms.  For the first
+  completion of each leaf the least rank is exactly 3 (minrank.rs, the Gray code over all 2^26 lifts: 29 terms, the
+  known upper bound; runs/gate/point708_completions_2026-12-25.txt).
+- The first completion that allcomp lists for each leaf is the one of the leaf checker (the same B and C).
+
+4. Checks
+
+a. The default mode is unchanged: csolve built from the new ccore.rs and the installed csolve give the same output
+   lines (without the times) on the 64 costly leaves of class 619 (--pairsym --gauge: all refuted, 1,514,678 nodes,
+   the value of gate 1 of gate/run_gates.sh) and on the 200 leaves of class 605 with a completion (gate/sat_c605.a,
+   --maxnodes 3000000; with --pairsym --gauge 185 completions with the same B and C and 15 over the node limit; with
+   --pairsym alone 157 and 43).
+b. The lift test against the Gray code over every lift (exp/lifttest): 600 random cases with 16 terms and 240 with 20
+   terms (a planted matrix of rank 0 to 3 or a random M_0; the b from all of F2^12 or from a subspace of dimension 3 or
+   4): the class of the least rank (0, 1, 2, >= 3) agrees in all 840 (140, 151, 270 and 279 cases).
+c. The symmetry rules: without the pair symmetry (the root rule only) the four leaves have 1,440, 104, 104 and 192
+   completions; without any GL4 rule 40,320 each (2,621,281, 30,897,121, 4,891,681 and 3,676,321 nodes; 8 to 15
+   minutes a leaf with the classes); always the same two classes, and 40,320 = 2 x 20,160 = the members of two classes
+   with stabilizer 1.  So the rules lose no class here, and the program lists every member once.
+d. Tomar's own search: tsolve334.cc of his archive with a small patch (--all: a completion is printed with its
+   check and the search goes on; a scratch copy, not in the repository), with his root rule: on the four leaves it
+   lists exactly the completions of allcomp --nopairsym, in the same order (the B and C of all 1,840 lines equal), with
+   the same node counts (58,081, 567,953, 45,097 and 36,365), and multiplies each out (verified 1 in all 1,840).
+e. An independent count by the SAT solver CaDiCaL (gen_cnf.py and enum_sat.py: the equations of a completion as CNF,
+   with b of one term fixed to the 15 representatives of the GL4 orbits; 16 solutions expected on leaf 1): no
+   solution in 30 minutes, so this check gives nothing (the solver has no rank reasoning, which the completion
+   search uses at every node).
+
+5. What this means
+
+- The finer step is cheap per leaf: these leaves have two classes of completions each, and the lift test takes a
+  millisecond (a second with the rank-2 test).
+- It still needs (1) the point search of class 708 at L = 26 to its end (about 9,300 of its 58,469 jobs were open at
+  12:40 on 2026-12-25), with the leaf checker recording completions without stopping, and every leaf with a completion
+  through allcomp; and (2) the raise of class 619, whose bound 25 both point searches assume.
+- If both end as hoped, rank(<3,3,4>) >= 28 over F2, resting on our programs (not verified).
+
+6. Class 708 to its end, then class 619 (Greg, 2026-12-25 13:11:31: "yes to both")
+
+run_plane4.sh: the switch NOSTOP=1 (new): leafcheck gets no --stopfile, so a completion does not stop the search;
+  the run goes to its end, and completions.txt has every leaf with a completion (the file is appended to, so the
+  lines of earlier runs stay).  Tests: leafcheck on the four leaves with --stopfile makes the stop file and without
+  it does not, with 4 SAT lines each time; test_plane4.sh passes without the switch and with NOSTOP=1 (whose runs
+  write "no stop at a completion (NOSTOP=1)" into times.txt).
+exp/allcomp_run.sh DIR CLASS V [THREADS] (new): every leaf with a completion of the point search in DIR (the SAT lines
+  of completions.txt, and the leaves over the time limit that exp/oneleaf decided SAT, each once) through
+  exp/allcomp --rank2 --canon; allcomp_result.txt starts with NONE, OK, RANK2, RANK1 or ERROR (exit status 0, 0, 0,
+  4, 1).  Tests on copies of the files: the four SAT lines give OK (8 completions, 8 classes); a leaf over the limit
+  without a verdict gives ERROR; one decided SAT is taken once; no completion gives NONE; a stand-in program gives
+  RANK1 (exit 4), RANK2 and ERROR.
+The chain (runs/raise4/chain708c/, local, with frozen copies of exp/allcomp_run.sh, exp/allcomp and the restart
+  script of class 619): when the queue pt4 has ended (the started jobs of the stopped run), class 708 goes on in the
+  queue pt5 with NOSTOP=1 and SPLIT=1 (its other options as in pt4), with a new leaf script for the leaves over the
+  time limit; when pt5 ends, exp/allcomp_run.sh; if its exit status is 0, the raise of class 619 goes on in the queue
+  q7 (LEVELS3=1, SPLIT=2, GPU=1, 12 + 12 threads, LEAFSECS=900).
+
+7. Files
+
+exp/allcomp.rs, exp/lift.rs, exp/lifttest.rs, exp/allcomp_run.sh (new); ccore.rs (the field allsol and the function
+completion); run_plane4.sh (NOSTOP).  Not in the repository: the patched copy of Tomar's tsolve334.cc (its change, in
+words: with --all, where the search finds a completion it prints the completion with its check and goes on, and the
+result line gets the count), gen_cnf.py and enum_sat.py (the SAT count), and the outputs of the checks.
+Build: rustc --edition 2021 -O -C target-cpu=native exp/allcomp.rs -o exp/allcomp (and exp/lifttest.rs the same way).
