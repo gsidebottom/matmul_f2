@@ -30,7 +30,8 @@
 # WXI, FREEX, SKIPX, INHTAU, SEPSTOP, and for a point IP SEPT, WTAU, WDEVEX, HOTX, PLANEX; B334 (Tomar's search archive unpacked in src/, its programs built in bin/; default
 # ~/projects/rank444-f2-search); RAISEX (classes above the class at bounds proved by sub_raise.sh, class=bound: the
 # rows of these superspaces get the caps of the new bounds; described below); SPLIT (at a resume: the open jobs are
-# first cut into sub-jobs SPLIT levels below, see at the job list).
+# first cut into sub-jobs SPLIT levels below, see at the job list); LEVELS3 (1: three levels of the completion
+# search on the GPU with the rule in its test, see at the options of leafcheck).
 # The transposition: (a, b, c) -> (a^T, c^T, b^T) fixes T (Tomar's paper, Section 2; his route does not use it), so
 # QuotLB(S, k) and QuotLB(S^T, k) are equivalent: the result line of a raise names the class of the transposes too.
 set -u
@@ -177,11 +178,15 @@ if [ ! -s search.done ]; then
   if [ -z "${GAUGE:-}" ]; then lb=$(sed -n 's/.*(dim [0-9]*, lb \([0-9]*\)).*/\1/p' mkip.log 2> /dev/null | head -1)
     GAUGE=0; [ -n "$lb" ] && [ "$lb" -ge "$L" ] && GAUGE=1; fi
   [ "$GAUGE" = 1 ] && GOPT="$GOPT --gauge"
+  # LEVELS3=1 (with the GPU and the rule only): leafcheck --levels 3 --gpugauge: a third level of the completion
+  # search on the GPU, and the rule for equal first factors in the GPU's test.  The same tree and node counts; made
+  # for the costly leaves of class 619 (twice as fast there, no change on the leaves of plane 658).  Default: off
+  [ "${LEVELS3:-0}" = 1 ] && [ "$GPU" = 1 ] && [ "$GAUGE" = 1 ] && GOPT="$GOPT --levels 3 --gpugauge"
   # KC: the CPU time (user and system, seconds) of the finished child processes of this shell: bash's "times", second
   # line.  Called in this shell, not in $( ): a subshell has its own count
   kids_cpu() { times > times.tmp; KC=$(awk 'NR==2{s=0; for(i=1;i<=2;i++){split($i,a,/[ms]/); s+=a[1]*60+a[2]} printf "%.0f", s}' times.tmp); rm -f times.tmp; }
   kids_cpu; c0=$KC
-  echo "$(date '+%F %T') search and leaf checks start (search $TH threads, leafcheck $CTH threads, GPU $GPU, gauge $GAUGE)" >> times.txt
+  echo "$(date '+%F %T') search and leaf checks start (search $TH threads, leafcheck $CTH threads, GPU $GPU, gauge $GAUGE; options of leafcheck:$GOPT)" >> times.txt
   "$LEAFCHECK" qS_c$C.t --raw "$I/seeded334.tsv" "$C" --in - --threads "$CTH" $GOPT --state state.txt \
     --sat completions.txt --stopfile STOP --timelimit "$LEAFSECS" <&8 > leafcheck.out 2>> leafcheck.log 8<&- 9>&- &
   LP=$!; echo $LP > leafcheck.pid

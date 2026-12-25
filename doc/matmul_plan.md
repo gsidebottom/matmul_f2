@@ -15,6 +15,48 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> THE COMPLETION SEARCH WITH LESS WORK FOR THE SAME TREE (3 TIMES AS FAST ON POINT LEAVES), AND A THIRD LEVEL
+  ON THE GPU AS AN OPTION (2026-12-24 21:40 to 24:00; Greg, 18:42: "Keep the search running on this Mac at
+  the meantime and speed it up where you see that you can"; committed on his "yes please" of 22:45 to "When the
+  repository's gates have passed and the records are written, should I commit these files to the main branch and push
+  them to GitHub?").** **Why.** At 21:44 the point search of class 707 had used 63.0 CPU-hours for its search and 43.6
+  for its leaf checker, and its 13 decided leaves over the time limit had taken 9.1 hours of `exp/oneleaf` on 5 threads
+  (3,453,330,539 nodes). Profiles of the two running programs: in the checker 55% of the time was the count of the
+  candidate pairs of a term; in `exp/oneleaf` 47% was the eliminations for the ranks and kernels of a child and 14%
+  the update of the residuals. **What changed in `ccore.rs`** (the tree and every node count are the same): a child's
+  pair goes into the residuals only when the child has children; the rank of M + b c^T comes from the information of
+  M (rank + 1 when b is outside the column space and c outside the row space, rank - 1 when both are inside and
+  c . v = 1 for b = M v, the same rank otherwise); for the functionals that the first test of a child reads, the
+  kernels and the solutions of M + b c^T come from those of M too, so a child that ends at this test (97% on a large
+  leaf) has no elimination; the count of the candidates of a term ends at once when no b or no c is left, and reduces
+  the equations of the tight functionals as bilinear forms first (nine in ten of the counts with the result 0 end
+  before the loop over the b); the pair symmetry is applied while the candidates are listed; a count reads the
+  functionals with slack 1 per b for its first 16 b; and the choice of the branching term makes its counts once, not
+  twice, at a depth where the last four nodes all lived on (on a leaf with equal first factors one node in eleven has
+  children, and nearly every node that passes the first test lives on). **Measured** (one thread, CPU cycles, every
+  leaf with the verdict and node count of before): 7,839 leaves of the point search of class 707 671.6e9 to 209.0e9
+  (3.2 times), the first 2,000,000 nodes of a large point leaf 74.2e9 to 14.9e9 (5.0), the 14 leaves over the limit
+  of class 707 with `--gauge` (300,000 nodes each) 259.9e9 to 132.0e9 (2.0), 64 costly leaves of class 619 33.3e9 to
+  16.9e9 (2.0), 22,499 hard leaves of plane 658 16.3e9 to 10.9e9 (1.5); `exp/oneleaf` on the large point leaf:
+  52,249,798 nodes in 50 to 60 s for 192.7 s. **Gates**
+  (`matmul/r334/runs/gate/ccore_fast_2026-12-24.txt`): against the `csolve` of commit 2774723 every output line is
+  equal on 24 runs (28,499 plane leaves, 70 of class 619, 7,868 point leaves, 100 leaves with a known completion of
+  each of five classes; with and without `--pairsym` and `--gauge`); `CSOLVE_CHECK=1` (every rank, kernel and solution
+  of the new rules against eliminations) passes on 11 sets; `gate/run_gates.sh` passes with the GPU, in the working
+  tree and in a clean copy of the commit's code; a resume of `exp/oneleaf` from half of the old program's record gives
+  the known node count. **The third level on the GPU**
+  (`leafcheck --levels 3 --gpugauge`; `run_plane4.sh` with `LEVELS3=1`, default off; `lcgpu.rs`, `lcgpu_none.rs`,
+  `test_plane4.sh` case 1c): measured in the morning (6.02 to 3.03 CPU-seconds on 64 costly leaves of class 619) and
+  held back by one failed test item; the cause was the test mode `--gputest`, which sent more nodes in one request
+  than the kernel takes (a leaf with a completion has over 2^20 nodes at the third level); with pieces the GPU ends no
+  node that the CPU keeps on six sets (`runs/gate/levels3_2026-12-24.txt`). **In use on the Mac:** the leaf script of
+  class 707 went on in its last leaf with the new `exp/oneleaf` from 22:36 (from the record of the first run); class
+  708 will start with the new programs (the queue `pt3`). **The runs at the commit:** the point search of class 707
+  (its results hold only if class 619 is raised) has 2,214 of 2,216 jobs done at 23:36 on 2026-12-24, with 15,710,709
+  leaves checked and none with a completion; its 14 leaves over the time limit are all refuted (4,681,685,005 nodes of
+  exp/oneleaf in all; the last one, 1,228,354,466 nodes, with the new program from its record); class 708 waits for
+  its end, and class 619 stays paused at 198 million leaves checked.
+
 - **<3,3,4> THE HANDOFF TO A LARGER MACHINE (A RUNBOOK, A LINUX BUILD, GATES), AND WHAT 2026-12-24 SHOWED: RARE, VERY
   LARGE LEAVES LIMIT THE ROUTE (2026-12-24 08:55 to 19:30; Greg, 12:36: "I want to run the whole 3x3x4 search on the AWS
   machine driven by a different agent than you. Is everything that agent would need to know pushed to our github repo?";

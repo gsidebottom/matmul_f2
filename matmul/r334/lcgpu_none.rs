@@ -7,6 +7,7 @@ pub const NSTRIDE: usize = 4;
 pub struct Gpu {
     pub cap_nodes: usize, pub cap_leaves: usize,
     pub gpu_secs: f64, pub wall_secs: f64, pub dispatches: u64, pub nodes_done: u64,
+    pub gauge: bool,
 }
 
 impl Gpu {

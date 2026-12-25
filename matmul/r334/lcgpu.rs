@@ -251,10 +251,12 @@ kernel void node_dead(device const uchar *leaves [[buffer(0)]],
     Asg A; A.n = P.depth;
     uint amask = 0u;                              // the assigned terms
     ulong chg = 0ul;                              // the functionals that hold an assigned term
-    for (uint i = 0; i < 3u; i++) { A.a[i] = 0u; A.b[i] = 0u; A.c[i] = 0u; }
+    uint al[3];                                   // the terms of the assigned pairs
+    for (uint i = 0; i < 3u; i++) { A.a[i] = 0u; A.b[i] = 0u; A.c[i] = 0u; al[i] = 255u; }
     for (uint i = 0; i < A.n; i++) {
         uint w = nodes[gid * 4u + 1u + i];
         uint l = w >> 24;
+        al[i] = l;
         A.a[i] = (uint)L[l]; A.b[i] = (w >> 12) & 4095u; A.c[i] = w & 4095u;
         amask |= 1u << l; chg |= xsm[A.a[i]];
     }
@@ -329,6 +331,32 @@ kernel void node_dead(device const uchar *leaves [[buffer(0)]],
             }
             q++;
         }
+        // the gauge of ccore.rs (gauge_of) for the term bl, when the caller asks for it and the term's first factor
+        // occurs more than once: b has no leading bit of an assigned term of the group before it (more equations for
+        // b), and its own leading bit is in 'allowed'
+        uint allowed = 0xfffu; bool gz = false;
+        if (P.pad0 != 0u) {
+            int below = 0, above = 0;
+            for (uint t = 0; t < r; t++) if (t != bl && (uint)L[t] == v) { if (t < bl) below++; else above++; }
+            if (below + above > 0) {
+                gz = true;
+                int lo = below, hi = 11 - above, p = 0; uint zero = 0u, forbid = 0u;
+                for (uint t = 0; t < r; t++) {
+                    if ((uint)L[t] != v) continue;
+                    if (t != bl && ((amask >> t) & 1u) != 0u) {
+                        uint bt = 0u;
+                        for (uint i = 0; i < A.n; i++) if (al[i] == t) bt = A.b[i];
+                        int h2 = 31 - (int)clz(bt);
+                        if (t < bl) { zero |= 1u << (uint)h2; lo = max(lo, h2 + (below - p)); }
+                        else { forbid |= bt; hi = min(hi, h2 - (p - below)); }
+                    }
+                    p++;
+                }
+                if (lo > hi) { dead = true; break; }
+                allowed = (((1u << (uint)(hi + 1)) - 1u) & ~((1u << (uint)lo) - 1u)) & ~forbid;
+                for (uint h = 0; h < 12; h++) if (((zero >> h) & 1u) != 0u) sys_add(bs, 1u << h, 0u);
+            }
+        }
         // a basis of the b
         ushort basis[12]; uint nf = 0u;
         for (uint f = 0; f < 12; f++) {
@@ -386,10 +414,13 @@ kernel void node_dead(device const uchar *leaves [[buffer(0)]],
         for (uint qq = 0; qq < NT; qq++) xcur[qq] = 0;
         for (uint qq = 0; qq < NS; qq++) mcur[qq] = 0;
         bool cand = false;
+        uint bcur = 0u;
         for (uint g = 1u; g < (1u << nf); g++) {
             uint j = (uint)ctz(g);
+            bcur ^= (uint)basis[j];
             for (uint qq = 0; qq < nt; qq++) xcur[qq] ^= xb[qq][j];
             for (uint qq = 0; qq < ns; qq++) mcur[qq] ^= mb[qq][j];
+            if (gz && ((allowed >> (31u - clz(bcur))) & 1u) == 0u) continue;
             Sys s = base;
             for (uint qq = 0; qq < nt && s.bad == 0u; qq++) sys_add(s, (uint)xcur[qq], 1u);
             if (s.bad != 0u) continue;
@@ -412,6 +443,7 @@ pub struct Gpu {
     leaves: Obj, nodes: Obj, tab: Obj, xsm: Obj, crank: Obj, out: Obj,
     pub cap_nodes: usize, pub cap_leaves: usize,
     pub gpu_secs: f64, pub wall_secs: f64, pub dispatches: u64, pub nodes_done: u64,
+    pub gauge: bool,                    // the kernel applies the gauge of ccore.rs (the caller's premise, as --gauge)
 }
 // the Metal objects are used by one thread at a time (the GPU service of leafcheck)
 unsafe impl Send for Gpu {}
@@ -433,7 +465,7 @@ impl Gpu {
             let c = contents::<u8>(&crank);
             for x in 0..64 { *c.add(x) = rank[x] as u8; }
         }
-        Ok(Gpu { metal, pso, tg: most.min(64), leaves, nodes, tab, xsm, crank, out, cap_nodes, cap_leaves, gpu_secs: 0.0, wall_secs: 0.0, dispatches: 0, nodes_done: 0 })
+        Ok(Gpu { metal, pso, tg: most.min(64), leaves, nodes, tab, xsm, crank, out, cap_nodes, cap_leaves, gpu_secs: 0.0, wall_secs: 0.0, dispatches: 0, nodes_done: 0, gauge: false })
     }
     pub fn name(&self) -> &str { &self.metal.name }
 
@@ -447,7 +479,7 @@ impl Gpu {
             std::ptr::copy_nonoverlapping(leaves.as_ptr(), contents::<u8>(&self.leaves), leaves.len());
             std::ptr::copy_nonoverlapping(nodes.as_ptr(), contents::<u32>(&self.nodes), nodes.len());
         }
-        let p = Params { n_nodes: n as u32, depth: depth as u32, pad0: 0, pad1: 0 };
+        let p = Params { n_nodes: n as u32, depth: depth as u32, pad0: self.gauge as u32, pad1: 0 };
         let secs = self.metal.run(&self.pso, self.tg, n, &[(&self.leaves, 0), (&self.nodes, 1), (&self.tab, 2), (&self.xsm, 3), (&self.crank, 4), (&self.out, 5)], as_bytes(&p), 6)?;
         unsafe { std::ptr::copy_nonoverlapping(contents::<u8>(&self.out), out.as_mut_ptr(), n); }
         self.gpu_secs += secs; self.wall_secs += t0.elapsed().as_secs_f64(); self.dispatches += 1; self.nodes_done += n as u64;

@@ -1713,7 +1713,7 @@ bound too. For the checker of the point search the rule stays off: on ordinary l
 ways (14% fewer nodes on the 760 leaves of the morning, 28% more on 1,734 of the 17,403: 1,033,919 to 1,320,074,
 with the same verdicts on all 1,741).
 
-**Measured and not installed** (a scratch build; a later commit when its gates are complete): a third level of the
+**Measured, and an option since the evening** (the next section): a third level of the
 completion search on the GPU (`leafcheck --levels 3`: the nodes of the second level that are not dead are expanded
 on the CPU and their children tested on the GPU) and the rule for equal first factors in the GPU kernel. On the 64
 costly leaves: 6.02, 3.23 and 3.03 CPU-seconds for two levels, three levels, and three levels with the rule; the
@@ -1726,6 +1726,75 @@ time. The rule for equal first factors on point leaves: 14% fewer nodes, the sam
 **Estimate for 192 Graviton cores** (RUNBOOK.md, section 10): about 10 hours for the 13 finished plane raises again,
 5 to 30 hours for class 619, 1 to 10 hours for the two point searches. Basis: about 575 core-hours and 35 GPU-hours
 of the Mac for the 13 raises, a GPU node counted as 8 microseconds of a Mac core, 1.9 Graviton cores for a Mac core.
+
+## The completion search with less work for the same tree, and a third level on the GPU (2026-12-24, night)
+
+**Result.** The completion search of `csolve`, `leafcheck` and `exp/oneleaf` (`ccore.rs`) has the same tree and the
+same node counts as before and needs a third of the CPU time on the leaves of a point search. Measured on one
+thread in CPU cycles, each set with the same verdict and node count for every leaf:
+
+| Leaves | Nodes | Cycles before | Cycles now | Factor |
+|---|---|---|---|---|
+| 7,839 leaves of two jobs of the point search of class 707 | 16,725,592 | 671.6e9 | 209.0e9 | 3.2 |
+| A large point leaf, the first 2,000,000 nodes | 2,000,001 | 74.2e9 | 14.9e9 | 5.0 |
+| The 14 leaves over the time limit of class 707, 300,000 nodes each, `--gauge` | 4,200,014 | 259.9e9 | 132.0e9 | 2.0 |
+| 64 costly leaves of class 619, `--gauge` | 1,514,678 | 33.3e9 | 16.9e9 | 2.0 |
+| 22,499 hard leaves of plane 658 | 478,624 | 16.3e9 | 10.9e9 | 1.5 |
+
+`exp/oneleaf` decides the large point leaf of 2026-12-23 in 50 to 60 s on 4 threads, with the known 52,249,798
+nodes (192.7 s before). The record with the gates is `runs/gate/ccore_fast_2026-12-24.txt`.
+
+**Why.** At 21:44 the point search of class 707 had used 63.0 CPU-hours for the search and 43.6 for its leaf
+checker, and the 13 decided leaves over the time limit had 3,453,330,539 nodes of `exp/oneleaf` on 5 threads. Two
+profiles of the running programs showed where the time went. In the checker, 55% was the count of the candidate
+pairs of a term. In `exp/oneleaf`, 47% was the eliminations that give a child its ranks and kernels, and 14% the
+update of the residuals. Counts on the large leaf showed why this is waste: 97% of the nodes end at the test of one
+term, and of the counts with the result 0, nine in ten can be decided before any b is tried.
+
+**What changed.** M is the residual of a functional at a node, and a child adds b c^T to it.
+
+1. The pair of a child goes into the residuals only when the child has children itself.
+2. The rank of M + b c^T follows from the node's information for M without an elimination. It is rank M + 1 when
+   b is outside the column space and c outside the row space. It is rank M - 1 when b = M v and c are inside and
+   c . v = 1. It is rank M otherwise.
+3. The first test of a child reads the kernels of the functionals of one term. These follow from the kernels of M
+   in the same cases, and so do the solutions x of (M + b c^T) x = b'. A child that ends at this test has no
+   elimination at all. A child that lives on gets its information by eliminations, as before.
+4. The count of the candidate pairs of a term ends with 0 when the left kernels of its tight functionals leave no
+   b, or their right kernels no c. Then it reduces the equations of the tight functionals once: each equation
+   c . x(b) = 1 is a bilinear form in b and c, and a combination that gives the zero form with right side 1 means 0
+   for every b. Only the independent equations go on to the loop over the b.
+5. The pair symmetry is applied while the candidates are listed: an element of the group that lowers b ends all
+   pairs with this b before their c are made.
+6. A count reads the functionals with slack 1 for each b itself during its first 16 b, and builds its table for
+   them only in a longer run. Most counts end after a few b.
+7. The choice of the branching term made every count twice at a node that lives on: a pass that only looks for a
+   term without a candidate, then the exact counts. At a depth where the last four nodes all lived on, the first
+   pass is left out. This matters on the leaves with equal first factors, where one node in eleven has children.
+
+The tree is the same because the counts depend only on the kernels as spaces and on solution sets, and each
+change keeps those. `CSOLVE_CHECK=1` compares every rank, every kernel and every solution of the new rules with
+eliminations on the true residual.
+
+**Gates.** Against the `csolve` of commit 2774723, every output line (the verdict and the node count of each leaf,
+and the pairs of a found completion) is equal on 24 runs: 28,499 plane leaves, 70 costly leaves of class 619,
+7,868 point leaves, and 100 leaves with a known completion from each of five classes, with and without
+`--pairsym` and `--gauge`. The check mode passes on 11 sets. `gate/run_gates.sh` passes with the GPU, and so do
+the gates of the three GPU levels (`runs/gate/ccore_fast_2026-12-24.txt`, sections 4 to 6).
+
+**The third level on the GPU** (`leafcheck --levels 3 --gpugauge`, `run_plane4.sh` with `LEVELS3=1`, default off):
+the option of the paragraph "Measured" above is in `leafcheck.rs` and `lcgpu.rs` now. One test item had failed in
+the morning: the test mode `--gputest` sent all nodes of one depth of a leaf in one request, which is more than the
+kernel's capacity of 2^20 nodes for a leaf with a completion. The test mode sends pieces now, and no answer of the
+GPU was wrong. Gates: `runs/gate/levels3_2026-12-24.txt` (the gate script with a new case of `test_plane4.sh`; on
+six leaf sets the GPU ends no node that the CPU keeps, with 50 and 33 million nodes at the third level).
+
+**In use.** The leaf script of class 707 was stopped in its last leaf at 22:36 (655 million nodes after 72
+minutes) and went on with the new `exp/oneleaf` from the record of finished subtrees. It ended at 23:11 with
+1,228,354,466 nodes and no completion, so all 14 leaves over the time limit of class 707 are refuted (4,681,685,005
+nodes in all; the first six without the rule for equal first factors, the others with it). Class 708 will start with the
+new programs: its leaf checker has changes 1 to 5 (the queue `pt3`, frozen at 22:59 after the gate script had
+passed with them), its leaf script all seven.
 
 ## References
 

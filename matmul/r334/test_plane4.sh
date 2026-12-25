@@ -6,6 +6,8 @@
 #   1b. a whole run with leafcheck --gauge (GAUGE=1; the run folders of this test have no mkip.log, so the other cases
 #      run without it): the same leaves, no completion, every leaf refuted at the root or below it (the nodes differ:
 #      the rule gives another tree);
+#   1c. the same with LEVELS3=1 (leafcheck --levels 3 --gpugauge: a third level of the completion search on the GPU,
+#      and the rule in the GPU's test): the counts line of case 1b, node count included;
 #   2. the search killed (kill -9) after K1 seconds, then the script again;
 #   3. leafcheck killed (kill -9) after K2 seconds, then the script again;
 #   4. a clean stop (the file STOP) after K3 seconds, then the script again;
@@ -49,6 +51,11 @@ n=whole_gauge; setup $n; ( cd "$HERE" && RP4_DIR="$W/$n" SECS=${TSECS:-600} CTH=
 if head -1 "$W/$n/leafcheck.out" | awk '{gsub(/[:,;()]/," "); ok = ($2 == 78165 && $5 == 0 && $10 + $13 == 78165 && $15 == $13 && $17 == 0 && $19 == 0 && $0 ~ /with --gauge$/); exit !ok}'; then
   echo "ok   $n: 78165 leaves, all refuted, with --gauge: $(head -1 "$W/$n/leafcheck.out" | cut -c1-150)"
 else echo "FAIL $n: $(head -1 "$W/$n/leafcheck.out" | cut -c1-200)"; fail=1; fi
+# 1c. three levels on the GPU with the rule in its test (LEVELS3=1): the counts line of the run with --gauge
+n=whole_l3; setup $n; ( cd "$HERE" && RP4_DIR="$W/$n" SECS=${TSECS:-600} CTH=2 GPU=1 GAUGE=1 LEVELS3=1 bash run_plane4.sh 658 24 "$TH" ) > "$W/$n.out" 2>&1; check $n
+a=$(head -1 "$W/whole_gauge/leafcheck.out" | sed -E 's/; [0-9.]+s on .*//'); b=$(head -1 "$W/$n/leafcheck.out" | sed -E 's/; [0-9.]+s on .*//')
+if [ -n "$a" ] && [ "$a" = "$b" ] && { grep -q -- '--levels 3 --gpugauge' "$W/$n/times.txt" || ! grep -q '^GPU:' "$W/$n/leafcheck.log"; }; then echo "ok   $n: the counts of the run with --gauge: $(echo "$b" | cut -c1-120)"
+else echo "FAIL $n: $(echo "$b" | cut -c1-160) (with --gauge alone: $(echo "$a" | cut -c1-160))"; fail=1; fi
 n=kill_search; setup $n; run $n & sleep "$K1"
 p=$(pgrep -P "$(cat "$W/$n/search.pid" 2> /dev/null)" 2> /dev/null | head -1); [ -n "$p" ] && kill -9 "$p"; wait
 echo "     $n: search killed after $K1 s: $(cat "$W/$n/result.txt" | cut -c1-120)"; run $n; check $n

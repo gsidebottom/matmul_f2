@@ -1,0 +1,123 @@
+The third level of the completion search on the GPU, and the rule for equal first factors in the GPU kernel
+(leafcheck --levels 3 --gpugauge; run_plane4.sh LEVELS3=1): gates of 2026-12-24
+
+1. What it is
+
+leafcheck --gpu sends the children of the root and of the second level to the GPU, which ends the dead ones
+(lcgpu.rs).  With --levels 3 the children of the second level that the GPU does not end are expanded on the CPU and
+their children go to the GPU as well.  With --gpugauge (only with --gauge) the kernel applies the rule for equal
+first factors in its test, so it ends the nodes that the CPU ends with the rule.  The tree and the node counts are
+those of the CPU search with --pairsym --gauge.  run_plane4.sh adds both options when LEVELS3=1, GPU=1 and GAUGE=1
+(default: off).  On 64 costly leaves of class 619 the checker needs 3.03 CPU-seconds for 6.02 with two levels
+(README, section of 2026-12-24).
+
+2. The test item that failed in the morning, and its cause
+
+The test mode (leafcheck --gputest: every answer of the GPU against the CPU's) stopped with exit code 101 on the
+leaf sets of the classes 595 and 610.  Cause: the test mode sent all nodes of one depth of a leaf in one request,
+and a leaf with a completion has more than 2^20 nodes at the third level, which is the capacity that Gpu::run
+asserts.  The normal path already sends pieces.  The test mode now sends pieces of the capacity too.  No answer of
+the GPU was wrong.
+
+3. The gates of the merged checker (the working tree's leafcheck; M4 Pro, beside the point search of class 707)
+
+3.1 gate/run_gates.sh with the GPU (4 search threads, 4 checker threads):
+
+  gates of 2026-12-24 20:34:47 on Darwin arm64, 4 search threads, 4 checker threads
+  ok   1 csolve on 64 costly leaves: UNSAT 64 of 64, nodes 1514678
+  ok   2 leafcheck on 2,000 leaves: leaves 2000: hyperplane fail 0, refuted at the root 615, passed on 1385 (UNSAT 138
+  ok   3 leaves with a completion: SAT 179 (multiplied out 179), over the limit 21, refuted 0
+  ok   4 oneleaf on one leaf of class 628: UNSAT nodes 2309384
+  ok   5a the IP of class 658 at L = 24 (mkipS9): the checksum of the Mac's
+  note 5b: the job list made now has 8860 jobs and is not the first list of the Mac (8,768 jobs): the LP options and t
+  ok   5c the 60 benchmark jobs: 78165 leaves
+  ok   5d the 14 leaf-rich jobs: 14 of 14 jobs with the leaf count of the reference, 4515614 leaves in all
+  ok   6 test_plane4.sh: all tests passed
+  ok   7 class 640 from 23 to 24: c640 L=23 RAISED to 24, and with it the class of its transposes (classes 640,646); s
+  ok   8 point 707 at L = 25: c707 L=25 RAISED to 26; search: FINAL t=180s done 589/589 (1 .. 589 jobs, 499624 nodes, 
+  ok   8b point 707 at L = 25 in pieces: 300 jobs, then SPLIT=2: 1966 jobs, each once, 1 leaf, RAISED to 26
+  ALL GATES PASSED
+
+  Test 6 (test_plane4.sh) has the new case 1c: the 60 benchmark jobs of class 658 through run_plane4.sh with GPU=1
+  GAUGE=1 LEVELS3=1: 78,165 leaves, all refuted, and the counts line of the run with GAUGE=1 alone (refuted at the
+  root 76,556, passed on 1,609, nodes 88,547).
+
+3.2 The gates of the three levels (2 checker threads):
+
+  == G1: leaves with known completions (the first 80 of each set; none may be refuted; limit 3 s a leaf)
+  class 595 [--levels 2]: UNSAT 0, SAT 53, ABORT 27; nodes 11984593
+  class 595 [--levels 3 --gpugauge]: UNSAT 0, SAT 52, ABORT 28; nodes 13073507
+  class 595 recorded csolve --pairsym --gauge (10 s a leaf), the same 80: SAT 55 ABORT 25 
+  class 605 [--levels 2]: UNSAT 0, SAT 67, ABORT 13; nodes 4175030
+  class 605 [--levels 3 --gpugauge]: UNSAT 0, SAT 68, ABORT 12; nodes 5001911
+  class 605 recorded csolve --pairsym --gauge (10 s a leaf), the same 80: SAT 68 ABORT 12 
+  class 610 [--levels 2]: UNSAT 0, SAT 41, ABORT 39; nodes 12644679
+  class 610 [--levels 3 --gpugauge]: UNSAT 0, SAT 41, ABORT 39; nodes 13052490
+  class 610 recorded csolve --pairsym --gauge (10 s a leaf), the same 80: SAT 49 ABORT 31 
+  == G2: the GPU's answers against the CPU's at three levels, with the gauge in the kernel (GPU dead but CPU not: must
+   be 0)
+  -- sat_c595.a
+  depth 1: nodes 21888: dead on the CPU 837, dead on the GPU 690, undecided on the GPU 0; GPU dead but CPU not 0 (must
+   be 0), CPU dead but GPU not 147
+  depth 2: nodes 5137422: dead on the CPU 3482703, dead on the GPU 3403737, undecided on the GPU 0; GPU dead but CPU n
+  ot 0 (must be 0), CPU dead but GPU not 78966
+  depth 3: nodes 50064420: dead on the CPU 47044467, dead on the GPU 46977449, undecided on the GPU 0; GPU dead but CP
+  U not 0 (must be 0), CPU dead but GPU not 67018
+     rc 0
+  -- sat_c605.a
+  depth 1: nodes 11692: dead on the CPU 2804, dead on the GPU 2804, undecided on the GPU 0; GPU dead but CPU not 0 (mu
+  st be 0), CPU dead but GPU not 0
+  depth 2: nodes 364413: dead on the CPU 209032, dead on the GPU 177022, undecided on the GPU 0; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 32010
+  depth 3: nodes 1577172: dead on the CPU 989166, dead on the GPU 953261, undecided on the GPU 0; GPU dead but CPU not
+   0 (must be 0), CPU dead but GPU not 35905
+     rc 0
+  -- sat60_610.a
+  depth 1: nodes 2678: dead on the CPU 0, dead on the GPU 0, undecided on the GPU 0; GPU dead but CPU not 0 (must be 0
+  ), CPU dead but GPU not 0
+  depth 2: nodes 496376: dead on the CPU 112896, dead on the GPU 106942, undecided on the GPU 0; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 5954
+  depth 3: nodes 33349813: dead on the CPU 17539705, dead on the GPU 14095866, undecided on the GPU 0; GPU dead but CP
+  U not 0 (must be 0), CPU dead but GPU not 3443839
+     rc 0
+  -- monster.a
+  depth 1: nodes 13729: dead on the CPU 4996, dead on the GPU 4996, undecided on the GPU 0; GPU dead but CPU not 0 (mu
+  st be 0), CPU dead but GPU not 0
+  depth 2: nodes 938780: dead on the CPU 889654, dead on the GPU 889654, undecided on the GPU 10; GPU dead but CPU not
+   0 (must be 0), CPU dead but GPU not 0
+  depth 3: nodes 546634: dead on the CPU 543852, dead on the GPU 543852, undecided on the GPU 0; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 0
+     rc 0
+  -- mix3k.a
+  depth 1: nodes 27138: dead on the CPU 20844, dead on the GPU 20844, undecided on the GPU 0; GPU dead but CPU not 0 (
+  must be 0), CPU dead but GPU not 0
+  depth 2: nodes 184813: dead on the CPU 157149, dead on the GPU 156725, undecided on the GPU 0; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 424
+  depth 3: nodes 150326: dead on the CPU 140427, dead on the GPU 140427, undecided on the GPU 1; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 0
+     rc 0
+  -- s658.a
+  depth 1: nodes 64374: dead on the CPU 63799, dead on the GPU 63799, undecided on the GPU 0; GPU dead but CPU not 0 (
+  must be 0), CPU dead but GPU not 0
+  depth 2: nodes 9431: dead on the CPU 9431, dead on the GPU 9431, undecided on the GPU 0; GPU dead but CPU not 0 (mus
+  t be 0), CPU dead but GPU not 0
+  depth 3: nodes 0: dead on the CPU 0, dead on the GPU 0, undecided on the GPU 0; GPU dead but CPU not 0 (must be 0), 
+  CPU dead but GPU not 0
+     rc 0
+  == G3: node totals against csolve --pairsym --gauge on class 619 sets
+  -- inst6.a: recorded csolve: UNSAT 6000 nodes 81761
+     [--levels 2]: leaves 6000, hyperplane 0, root 4028, UNSAT 1972, SAT 0, ABORT 0; nodes 81761; user 0.53
+     [--levels 3 --gpugauge]: leaves 6000, hyperplane 0, root 4028, UNSAT 1972, SAT 0, ABORT 0; nodes 81761; user 0.52
+  -- inst_c619.a: recorded csolve: UNSAT 12000 nodes 1557153
+     [--levels 2]: leaves 12000, hyperplane 0, root 5164, UNSAT 6836, SAT 0, ABORT 0; nodes 1557153; user 8.67
+     [--levels 3 --gpugauge]: leaves 12000, hyperplane 0, root 5164, UNSAT 6836, SAT 0, ABORT 0; nodes 1557153; user 7
+  .55
+  == G4: 5,000 hard leaves of plane 658: two levels against three
+     [--levels 2]: UNSAT 5000, SAT 0, ABORT 0; nodes 78805; user 0.41
+     [--levels 3 --gpugauge]: UNSAT 5000, SAT 0, ABORT 0; nodes 78805; user 0.40
+  GATES DONE
+
+  G1: no leaf with a known completion is refuted (the limit of 3 s a leaf decides how many are found).
+  G2: at every depth of every set the GPU ends no node that the CPU keeps ("GPU dead but CPU not 0"); the sets with
+      completions give 50,064,420 (class 595) and 33,349,813 (60 leaves of class 610) nodes at the third level.
+  G3, G4: the node totals of two levels, of three levels with the rule in the kernel, and of csolve are equal.

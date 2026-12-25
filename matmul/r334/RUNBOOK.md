@@ -126,6 +126,7 @@ line at the start and the end of each raise. The queue stops after a raise that 
 | `CTH` | threads of leafcheck | 144 (a checker thread without work costs nothing; the search waits at the pipe when the checker is behind) |
 | `GPU` | 1: leafcheck uses Apple's Metal | 0 (the Linux build has no GPU part and says so if asked) |
 | `LEAFSECS` | time limit of one leaf, seconds (default 3600) | 900 for plane raises, 300 for point searches: see 7.2 |
+| `LEVELS3` | 1: a third level of the completion search on the GPU, with the rule for equal first factors in the GPU's test (only with `GPU=1` and the rule on; default 0) | not on Linux (no GPU) |
 | `SECS` | clean stop after this many seconds (default 172800) | default |
 | `GAUGE` | the rule for equal first factors in leafcheck (default: on when the class's bound in the IP log is L) | default for planes; `GAUGE=0` for the points, as on the Mac |
 | `RAISEX` | bounds of classes above the class, `c=b,c=b,..`, that our own small raises proved | class 619 only (6.1) |
@@ -367,6 +368,13 @@ Basis: the Mac's measured CPU and GPU hours, a GPU node counted as 8 microsecond
 for one Mac core, perfect scaling. Class 619's size is known only to a factor of 3. For the point searches: what
 took the Mac 9.7 hours on class 707 is about an hour and a quarter at these rates, but neither class has ended
 anywhere, so the upper end is open.
+
+The table is from measurements before the night of 2026-12-24. Since then the completion search of `ccore.rs` has
+the same tree with less work (README, the last section): a third of the CPU time on the leaves of a point search,
+two thirds on plane leaves. In the point search of class 707 on the Mac the leaf checks and the leaves over the
+limit had taken about half of the CPU time, so 6.4 may need about two thirds of the time above. In the plane raises
+the leaf checks were a fifth to a third of the CPU time (the Mac's GPU did the rest of them), so 6.2 and 6.3 change
+less.
 
 ## References
 

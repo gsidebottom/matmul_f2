@@ -13,7 +13,7 @@
 //
 // usage: leafcheck TARGET [--raw SEEDED_TSV CLASS] [--in FILE] [--threads W] [--gpu] [--state FILE] [--sat FILE]
 //                  [--stopfile FILE] [--timelimit S] [--maxnodes N] [--batch N] [--blockbytes N] [--alivemax N]
-//                  [--nopairsym] [--gauge]
+//                  [--nopairsym] [--gauge] [--levels 2|3] [--gpugauge]
 //        leafcheck TARGET --gputest INSTANCES     (every child of every root: the GPU's answer against the CPU's)
 //   TARGET: lines "x y z" (T mod S).  Leaves: lines "tag: v1 .. vR" (coset coordinates), or with --raw lines of
 //   9-bit labels as the search writes them (sorted and converted as leafq.py does).  --in: a file (default: standard
@@ -28,6 +28,11 @@
 //   --gauge: the rule of ccore.rs for the terms with one first factor (their second factors in reduced echelon form).
 //   It holds only when no decomposition of T mod S has fewer terms than the leaves have, as in a raise from a proved
 //   bound; the GPU keeps its test, which ends no node that the rule keeps.
+//   --levels 3 (default 2): the children of the second level that the GPU does not end are expanded on the CPU, as
+//   the first level was, and their children go to the GPU too; the search on the CPU starts one level lower.  The
+//   tree and the node counts are the same.  --gpugauge (with --gauge only): the GPU's test uses the rule too, so it
+//   ends the nodes that the rule ends on the CPU.  Both were made for the costly leaves of class 619 (2026-12-24:
+//   6.02, 3.23 and 3.03 CPU-seconds on 64 of them for two levels, three levels, and three levels with --gpugauge).
 // build: rustc --edition 2021 -O -C target-cpu=native leafcheck.rs -o leafcheck   (ccore.rs and lcgpu.rs in the same folder)
 //        On a system without Apple's Metal (Linux) the same line builds a checker without the GPU part: lcgpu_none.rs
 //        stands in for lcgpu.rs, and --gpu prints a line and checks every leaf on the CPU.  (--cfg nogpu: the same on macOS.)
@@ -85,11 +90,11 @@ fn quotient_map(seeded: &str, class: usize) -> Vec<usize> {
 
 #[derive(Clone, Copy, Default)]
 struct Counts { leaves: u64, hyper: u64, root_dead: u64, hard: u64, unsat: u64, sat: u64, abort: u64, nodes: u64,
-                gpu_nodes: u64, gpu_dead: u64, gpu_undecided: u64, cpu_children: u64 }
+                gpu_nodes: u64, gpu_dead: u64, gpu_undecided: u64, cpu_children: u64, gpu3_nodes: u64 }
 impl Counts {
     fn add(&mut self, o: &Counts) {
         self.leaves += o.leaves; self.hyper += o.hyper; self.root_dead += o.root_dead; self.hard += o.hard; self.unsat += o.unsat; self.sat += o.sat;
-        self.abort += o.abort; self.nodes += o.nodes; self.gpu_nodes += o.gpu_nodes; self.gpu_dead += o.gpu_dead; self.gpu_undecided += o.gpu_undecided; self.cpu_children += o.cpu_children;
+        self.abort += o.abort; self.nodes += o.nodes; self.gpu_nodes += o.gpu_nodes; self.gpu_dead += o.gpu_dead; self.gpu_undecided += o.gpu_undecided; self.cpu_children += o.cpu_children; self.gpu3_nodes += o.gpu3_nodes;
     }
 }
 
@@ -145,10 +150,11 @@ const GPU_NODE_SECS: f64 = 1e-6;
 
 struct Pend { cs: Vec<usize>, raw: String, l: usize, kids: Vec<(u16, u16)>, found: bool, aborted: bool, secs: f64, nodes: u64 }
 struct Pend2 { leaf: usize, b: u16, c: u16, l2: usize, kids: Vec<(u16, u16)> }
+struct Pend3 { leaf: usize, b: u16, c: u16, l2: usize, b2: u16, c2: u16, l3: usize, kids: Vec<(u16, u16)> }
 
 struct Worker<'a> {
     s: Solver<'a>, gpu: Option<mpsc::Sender<GpuReq>>, batch: usize, tlim: f64, maxnodes: u64,   // the limits of a leaf
-    alive_max: usize,
+    alive_max: usize, levels: usize,
     pend: Vec<Pend>, gl: Vec<u8>, gn: Vec<u32>, kids: Vec<(u16, u16)>,
     c: Counts, sat: Vec<String>, open: Vec<String>,
 }
@@ -269,22 +275,73 @@ impl<'a> Worker<'a> {
         for p in pend.iter() { if p.found { self.c.sat += 1; } else if p.aborted { self.c.abort += 1; } else { self.c.unsat += 1; } }
     }
 
-    // the second level: the GPU's answers for the children of the expanded nodes; the search below those not dead
+    // the second level: the GPU's answers for the children of the expanded nodes.  --levels 2: the search below those
+    // not dead on the CPU.  --levels 3: those not dead are expanded on the CPU as the first level was, and their
+    // children go to the GPU in turn (flush3, in pieces of four batches); a node with more children than a batch
+    // holds is searched on the CPU alone.  The nodes are counted as the search on the CPU counts them.
     fn flush2(&mut self, pend: &mut Vec<Pend>, gl2: Vec<u8>, gn2: Vec<u32>, pend2: Vec<Pend2>) {
         if pend2.is_empty() { return; }
         let out2 = self.ask(gl2, gn2, 2);
+        let l3on = self.levels >= 3;
+        let (mut gl3, mut gn3): (Vec<u8>, Vec<u32>) = (vec![], vec![]);
+        let mut pend3: Vec<Pend3> = vec![];
+        let mut kids3: Vec<(u16, u16)> = vec![];
         let mut k = 0;
         for q in pend2.iter() {
-            let p = &mut pend[q.leaf];
-            let mut begun = false;
+            let pi = q.leaf;
+            let mut begun = false; let mut li3 = u32::MAX;
             for &(b2, c2) in q.kids.iter() {
                 let a = out2[k]; k += 1;
                 if a == 0 { self.c.gpu_dead += 1; self.c.nodes += 1; continue; }
                 if a == 2 { self.c.gpu_undecided += 1; }
+                if pend[pi].found || pend[pi].aborted { continue; }
+                if !begun { let ok = self.s.begin(&pend[pi].cs); debug_assert!(ok); begun = true; li3 = u32::MAX; }
+                let l = pend[pi].l;
+                let path2 = [(l, q.b, q.c), (q.l2, b2, c2)];
+                if !l3on { self.cpu_below(&mut pend[pi], &path2); continue; }
+                if pend[pi].secs > self.tlim { pend[pi].aborted = true; let r = pend[pi].raw.clone(); self.open.push(r); continue; }
+                self.s.nodes = 0;
+                let t = std::time::Instant::now();
+                let e = self.s.expand_at(&path2, a == 1, &mut kids3);
+                self.c.nodes += 1; self.c.cpu_children += 1; pend[pi].nodes += 1; pend[pi].secs += t.elapsed().as_secs_f64();
+                if let Some(l3) = e {
+                    if kids3.is_empty() { continue; }
+                    if kids3.len() > self.batch {
+                        self.c.nodes -= 1; pend[pi].nodes -= 1;
+                        self.cpu_below(&mut pend[pi], &path2);
+                        continue;
+                    }
+                    if li3 == u32::MAX { li3 = (gl3.len() / LSTRIDE) as u32; leaf_record(&pend[pi].cs, &self.s.u, &mut gl3); }
+                    for &(b3, c3) in kids3.iter() { gn3.extend_from_slice(&[li3, pack(l, q.b, q.c), pack(q.l2, b2, c2), pack(l3, b3, c3)]); }
+                    pend3.push(Pend3 { leaf: pi, b: q.b, c: q.c, l2: q.l2, b2, c2, l3, kids: kids3.clone() }); pend[pi].secs += kids3.len() as f64 * GPU_NODE_SECS;
+                    if gn3.len() / NSTRIDE >= 4 * self.batch {
+                        // flush3 moves the solver to other leaves: this leaf begins again at its next node
+                        self.flush3(pend, std::mem::take(&mut gl3), std::mem::take(&mut gn3), std::mem::take(&mut pend3));
+                        begun = false;
+                    }
+                }
+            }
+        }
+        self.flush3(pend, gl3, gn3, pend3);
+    }
+
+    // the third level: the GPU's answers for the children of the expanded nodes of the second level; the search below
+    // those not dead on the CPU
+    fn flush3(&mut self, pend: &mut Vec<Pend>, gl3: Vec<u8>, gn3: Vec<u32>, pend3: Vec<Pend3>) {
+        if pend3.is_empty() { return; }
+        let out3 = self.ask(gl3, gn3, 3);
+        self.c.gpu3_nodes += out3.len() as u64;
+        let mut k = 0; let mut cur = usize::MAX;
+        for q in pend3.iter() {
+            for &(b3, c3) in q.kids.iter() {
+                let a = out3[k]; k += 1;
+                if a == 0 { self.c.gpu_dead += 1; self.c.nodes += 1; continue; }
+                if a == 2 { self.c.gpu_undecided += 1; }
+                let p = &mut pend[q.leaf];
                 if p.found || p.aborted { continue; }
-                if !begun { let ok = self.s.begin(&p.cs); debug_assert!(ok); begun = true; }
+                if cur != q.leaf { let ok = self.s.begin(&p.cs); debug_assert!(ok); cur = q.leaf; }
                 let l = p.l;
-                self.cpu_below(p, &[(l, q.b, q.c), (q.l2, b2, c2)]);
+                self.cpu_below(p, &[(l, q.b, q.c), (q.l2, q.b2, q.c2), (q.l3, b3, c3)]);
             }
         }
     }
@@ -306,6 +363,8 @@ fn main() {
     let (mut th, mut tlim, mut maxnodes, mut pairsym, mut use_gpu, mut batch) = (1usize, 1e30f64, u64::MAX, true, false, 1usize << 16);
     let mut gauge = false;
     let mut alive_max = usize::MAX;
+    let mut levels = 2usize;
+    let mut gpugauge = false;
     let mut blockbytes = 1usize << 20;
     let (mut raw, mut input, mut state, mut satf, mut stopf, mut gputest): (Option<(String, usize)>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>) = (None, None, None, None, None, None);
     let mut i = 1;
@@ -316,6 +375,8 @@ fn main() {
             "--maxnodes" => { i += 1; maxnodes = args[i].parse().unwrap(); }
             "--batch" => { i += 1; batch = args[i].parse().unwrap(); }
             "--alivemax" => { i += 1; alive_max = args[i].parse().unwrap(); }
+            "--gpugauge" => { gpugauge = true; }
+            "--levels" => { i += 1; levels = args[i].parse().unwrap(); assert!(levels == 2 || levels == 3, "--levels 2 or 3"); }
             "--blockbytes" => { i += 1; blockbytes = args[i].parse().unwrap(); }
             "--nopairsym" => { pairsym = false; }
             "--gauge" => { gauge = true; }
@@ -339,21 +400,25 @@ fn main() {
         // every child of every root, and every child of the children that are not dead: the GPU's answer against the CPU's
         assert!(cl.xlt == 64, "the GPU kernel is for classes with 64 functionals");
         let mut gpu = lcgpu::Gpu::new(&cl.tx, &cl.txt, &cl.rank, 1 << 20).expect("no GPU");
-        eprintln!("GPU: {}", gpu.name());
+        gpu.gauge = gauge && gpugauge;
+        eprintln!("GPU: {}{}", gpu.name(), if gpu.gauge { ", with the gauge in the kernel" } else { "" });
         let txt = std::fs::read_to_string(&f).unwrap();
         let mut s = Solver::new(&cl, maxnodes, tlim, pairsym); s.set_gauge(gauge);
-        // per depth (1, 2): the leaf records, the nodes, the CPU's answers
-        let mut gl: [Vec<u8>; 2] = [vec![], vec![]]; let mut gn: [Vec<u32>; 2] = [vec![], vec![]]; let mut cpu: [Vec<u8>; 2] = [vec![], vec![]];
-        let (mut v, mut kids, mut kids2) = (vec![], vec![], vec![]);
+        // per depth (1, 2, 3): the leaf records, the nodes, the CPU's answers
+        let mut gl: [Vec<u8>; 3] = [vec![], vec![], vec![]]; let mut gn: [Vec<u32>; 3] = [vec![], vec![], vec![]]; let mut cpu: [Vec<u8>; 3] = [vec![], vec![], vec![]];
+        let (mut v, mut kids, mut kids2, mut kids3) = (vec![], vec![], vec![], vec![]);
         let (mut leaves, mut hard) = (0u64, 0u64);
-        let mut cpu_secs = [0f64; 2]; let mut gpu_secs = [0f64; 2];
+        let mut cpu_secs = [0f64; 3]; let mut gpu_secs = [0f64; 3];
         // n, dead on the CPU, dead on the GPU, GPU dead but CPU not, CPU dead but GPU says not dead, undecided
-        let mut st = [[0u64; 6]; 2];
+        let mut st = [[0u64; 6]; 3];
         let mut run = |d: usize, gl: &mut Vec<u8>, gn: &mut Vec<u32>, cpu: &mut Vec<u8>, gpu: &mut lcgpu::Gpu| {
             let k = gn.len() / NSTRIDE; if k == 0 { return; }
             let mut out = vec![0u8; k];
             let g0 = gpu.gpu_secs;
-            gpu.run(gl, gn, d + 1, &mut out).expect("the GPU dispatch failed");
+            // in pieces of the GPU's capacity, as gpu_service does: one leaf with a completion can have more nodes at
+            // the third level than the buffers hold (the classes 595 and 610: the assertion of Gpu::run stopped the test)
+            let cap = gpu.cap_nodes; let mut off = 0usize;
+            while off < k { let m = (k - off).min(cap); gpu.run(gl, &gn[off * NSTRIDE..(off + m) * NSTRIDE], d + 1, &mut out[off..off + m]).expect("the GPU dispatch failed"); off += m; }
             gpu_secs[d] += gpu.gpu_secs - g0;
             for j in 0..k {
                 st[d][0] += 1; if cpu[j] == 1 { st[d][1] += 1; }
@@ -369,7 +434,7 @@ fn main() {
             if let Some(l) = s.root_expand(&mut kids) {
                 hard += 1;
                 let li = (gl[0].len() / LSTRIDE) as u32; leaf_record(&v, &s.u, &mut gl[0]);
-                let mut li2 = u32::MAX;
+                let mut li2 = u32::MAX; let mut li3 = u32::MAX;
                 for &(b, c) in kids.iter() {
                     let tc = std::time::Instant::now();
                     let dead = s.dead_at(&[(l, b, c)]);
@@ -384,16 +449,29 @@ fn main() {
                             let dead2 = s.dead_at(&[(l, b, c), (l2, b2, c2)]);
                             cpu_secs[1] += tc.elapsed().as_secs_f64();
                             cpu[1].push(dead2 as u8); gn[1].extend_from_slice(&[li2, pack(l, b, c), pack(l2, b2, c2), 0]);
+                            if dead2 { continue; }
+                            // the third level, as leafcheck --levels 3 sends it
+                            let path2 = [(l, b, c), (l2, b2, c2)];
+                            if let Some(l3) = s.expand_at(&path2, true, &mut kids3) {
+                                if kids3.is_empty() { continue; }
+                                if li3 == u32::MAX { li3 = (gl[2].len() / LSTRIDE) as u32; leaf_record(&v, &s.u, &mut gl[2]); }
+                                for &(b3, c3) in kids3.iter() {
+                                    let tc = std::time::Instant::now();
+                                    let dead3 = s.dead_at(&[(l, b, c), (l2, b2, c2), (l3, b3, c3)]);
+                                    cpu_secs[2] += tc.elapsed().as_secs_f64();
+                                    cpu[2].push(dead3 as u8); gn[2].extend_from_slice(&[li3, pack(l, b, c), pack(l2, b2, c2), pack(l3, b3, c3)]);
+                                }
+                            }
                         }
                     }
                 }
-                for d in 0..2 { if gn[d].len() / NSTRIDE >= batch { let (a, b, c) = (&mut gl[d], &mut gn[d], &mut cpu[d]); run(d, a, b, c, &mut gpu); } }
+                for d in 0..3 { if gn[d].len() / NSTRIDE >= batch { let (a, b, c) = (&mut gl[d], &mut gn[d], &mut cpu[d]); run(d, a, b, c, &mut gpu); } }
             }
         }
-        for d in 0..2 { let (a, b, c) = (&mut gl[d], &mut gn[d], &mut cpu[d]); run(d, a, b, c, &mut gpu); }
+        for d in 0..3 { let (a, b, c) = (&mut gl[d], &mut gn[d], &mut cpu[d]); run(d, a, b, c, &mut gpu); }
         println!("leaves {}, with children {}", leaves, hard);
         let mut wrong = 0;
-        for d in 0..2 {
+        for d in 0..3 {
             let x = st[d]; wrong += x[3];
             println!("depth {}: nodes {}: dead on the CPU {}, dead on the GPU {}, undecided on the GPU {}; GPU dead but CPU not {} (must be 0), CPU dead but GPU not {}; CPU {:.2} s ({:.2} us a node), GPU {:.2} s ({:.3} us a node, {:.0} nodes a second)",
                      d + 1, x[0], x[1], x[2], x[5], x[3], x[4], cpu_secs[d], cpu_secs[d] / x[0].max(1) as f64 * 1e6, gpu_secs[d], gpu_secs[d] / x[0].max(1) as f64 * 1e6, x[0] as f64 / gpu_secs[d].max(1e-9));
@@ -407,8 +485,9 @@ fn main() {
     if use_gpu && cl.xlt != 64 { eprintln!("the GPU kernel is for classes with 64 functionals (this target has {}): all on the CPU", cl.xlt); use_gpu = false; }
     if use_gpu {
         match lcgpu::Gpu::new(&cl.tx, &cl.txt, &cl.rank, (batch * 16).max(1 << 16)) {
-            Ok(gpu) => {
-                eprintln!("GPU: {}", gpu.name());
+            Ok(mut gpu) => {
+                gpu.gauge = gauge && gpugauge;
+                eprintln!("GPU: {}{}", gpu.name(), if gpu.gauge { ", with the gauge in the kernel" } else { "" });
                 let (tx, rx) = mpsc::channel::<GpuReq>();
                 let st = gstat.clone();
                 gpu_thread = Some(std::thread::spawn(move || gpu_service(gpu, rx, st)));
@@ -451,7 +530,7 @@ fn main() {
             let (brx, rtx, cl, lq, gtx) = (brx.clone(), rtx.clone(), &cl, &lq, gpu_tx.clone());
             sc.spawn(move || {
                 let mut s0 = Solver::new(cl, maxnodes, tlim, pairsym); s0.set_gauge(gauge);
-                let mut w = Worker { s: s0, gpu: gtx, batch, tlim, maxnodes, alive_max, pend: vec![], gl: vec![], gn: vec![], kids: vec![], c: Counts::default(), sat: vec![], open: vec![] };
+                let mut w = Worker { s: s0, gpu: gtx, batch, tlim, maxnodes, alive_max, levels, pend: vec![], gl: vec![], gn: vec![], kids: vec![], c: Counts::default(), sat: vec![], open: vec![] };
                 let (mut v, mut cs): (Vec<usize>, Vec<usize>) = (vec![], vec![]);
                 loop {
                     let got = brx.lock().unwrap().recv();
@@ -506,7 +585,7 @@ fn main() {
     let g = *gstat.lock().unwrap();
     println!("leaves {}: hyperplane fail {}, refuted at the root {}, passed on {} (UNSAT {}, SAT {}, ABORT {}); nodes {}; {:.2}s on {} threads{}{}",
              total.leaves, total.hyper, total.root_dead, total.hard, total.unsat, total.sat, total.abort, total.nodes, dt, th,
-             if use_gpu { format!("; GPU: children {} (dead {}, undecided {}), searched on the CPU {}; {:.2} s on the GPU in {} dispatches ({:.2} s with the copies)", total.gpu_nodes, total.gpu_dead, total.gpu_undecided, total.cpu_children, g.0, g.2, g.1) } else { String::new() },
+             if use_gpu { format!("; GPU: children {} (dead {}, undecided {}), searched on the CPU {}; {:.2} s on the GPU in {} dispatches ({:.2} s with the copies)", total.gpu_nodes, total.gpu_dead, total.gpu_undecided, total.cpu_children, g.0, g.2, g.1) + &(if levels >= 3 { format!("; --levels 3: {} of the children at the third level", total.gpu3_nodes) } else { String::new() }) } else { String::new() },
              if gauge { "; with --gauge" } else { "" });
     let _ = (satn, openn);
     let (cu, cs, rss) = cpu_usage();

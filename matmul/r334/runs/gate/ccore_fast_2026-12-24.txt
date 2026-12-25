@@ -1,0 +1,266 @@
+The completion search with the same tree and less work (ccore.rs of 2026-12-24, night): measurements and gates
+
+1. Why
+
+Profiles of the running point search of class 707 (the macOS tool sample, 5 s each, 2026-12-24 21:44):
+  - leafcheck on ordinary point leaves: count 55% of its CPU time, update_info 17%, list 5%, systems 5%, apply and
+    unapply 7%;
+  - exp/oneleaf on a leaf over the time limit: update_info 47%, count 22%, systems 9%, apply and unapply 14%.
+In that run the search had used 63.0 CPU-hours and its leaf checker 43.6 CPU-hours (12 hours 41 minutes after the
+start), and the 13 decided leaves over the time limit had taken 9.1 hours of exp/oneleaf on 5 threads
+(3,453,330,539 nodes).
+Counted on the first 150,000 nodes of a large point leaf: a node has 66 calls of update_info, 24 of them with the
+two eliminations of info(); of 149,788 counts with the result 0, 14,212 have no b at all and 121,005 more have a
+contradiction among the equations of the tight functionals as bilinear forms; a node with children has 707
+children, and 97% of the nodes end at the test of the term that ended their last sibling.
+On a leaf with equal first factors (the last leaf over the limit of class 707, --gauge) a node with children has
+11 children, and nearly every node that passes the first test lives on (13,758 of 13,813).
+
+2. What changed (the tree and every node count stay the same)
+
+  a. A child's pair (b, c) goes into the residuals only when the child has children itself (child, expand).
+  b. The rank of a functional of the child follows from the node's information for M, the node's residual:
+     rank(M + b c^T) = rank M + 1 when b is outside the column space and c outside the row space, rank M - 1 when
+     b = M v and c are inside and c . v = 1, rank M otherwise (update_lazy).  A node with 4 children or more gets
+     the information of all functionals of its branching term first.
+  c. For the functionals that the first test of a child reads, the kernels and the solutions of M + b c^T follow
+     from those of M in the same five cases (VInfo, update_virtual, lker_of, rker_of, solve_of): no elimination
+     for a child that ends at that test.  A child that lives on gets the information of an elimination, as before.
+     What depends on b alone is kept across the children of a node, which come in runs of one b.  A functional
+     with slack 4 or more at the node has slack 2 or more at the child and waits until the child lives on.
+  d. The count of the candidate pairs of a term below the root (count): 0 at once when the left kernels of the
+     tight functionals leave no b, or their right kernels no c; the c in coordinates of the null space of those
+     right kernels; the equations c . x_X(b) = 1 of the tight functionals X reduced once as bilinear forms on
+     (the b) x (the c): the zero form with right side 1 gives 0 for every b, and dependent equations are
+     dropped; the right kernels of the functionals with slack 1 as their nonzero coordinates, at the first use.
+  e. The pair symmetry (--pairsym) inside the listing of the candidates: an element of the group that lowers b
+     ends all pairs with this b before their c are made (list, children).
+  f. A count reads the functionals with slack 1 for each b itself during its first 16 b and builds its table for
+     them only in a longer run (count).
+  g. The choice of the branching term (choose) made every count twice at a node that lives on: a pass with cap 0
+     that only looks for a term without a candidate, then the exact counts.  At a depth where the last four nodes
+     all lived on, the first pass is left out (the second finds a term without a candidate as well).  Which pass
+     runs changes the work only: a node is dead when some term has no candidate, in either order.
+Why the counts are the same: they depend on the kernels as spaces and on the solution sets only, and every
+change keeps those.  The switch CSOLVE_CHECK=1 compares every rank, every information and every virtual
+information with eliminations on the true residual (check_lazy, check_virtual).
+
+3. Measured (one thread, CPU cycles of the process by /usr/bin/time -l, beside the running point search)
+
+  set                                               nodes        before        a to e     a to g   factor
+  7,839 leaves of point 707 (jobs 1,2,18; 1,2,19)   16,725,592   671.6e9       214.1e9   209.0e9   3.2
+  one large point leaf, the first 2,000,000 nodes    2,000,001    74.2e9        14.7e9    14.9e9   5.0
+  the 14 leaves over the limit of class 707,          4,200,014   259.9e9       161.2e9   132.0e9   2.0
+    300,000 nodes each, --gauge
+  64 costly leaves of class 619, --gauge             1,514,678    33.3e9        20.1e9    16.9e9   2.0
+  22,499 hard leaves of plane 658                      478,624    16.3e9        11.1e9    10.9e9   1.5
+  (all with --pairsym; "before" is the csolve of commit 2774723; the factor is before over a to g.)
+  By step, on the large point leaf: a and b 59.7e9; with d 46.5e9; with c 23.5e9; with e and the b kept 16.6e9;
+  with the wait of c 15.0e9.  The last leaf over the limit, 300,000 nodes: a to e 17.1e9, with f 14.5e9, with g
+  12.2e9; g without the rule of four nodes in a row made the large point leaf 24% slower.
+  exp/oneleaf on the large point leaf, 4 threads: 52,249,798 nodes in 49.8 s (a to e) and 59.9 s (a to g, at a
+  higher load of the machine); 192.7 s on 2026-12-23.
+
+4. Gates of the core against the csolve of commit 2774723 (3 threads; every output line compared: the verdict
+   and the node count of each leaf, and for a leaf with a completion the pairs found)
+
+4.1 The changes a to g (a scratch build whose ccore.rs is the committed one but for comment lines):
+
+  gates of the core i, 2026-12-24 22:52:34
+  ok   s658_ps [--pairsym]: 22499 leaves (UNSAT 22499 ), nodes 478624: every line as the base build
+  ok   s658_nops []: 3000 leaves (UNSAT 3000 ), nodes 1757257: every line as the base build
+  ok   s658_gauge [--pairsym --gauge]: 3000 leaves (UNSAT 3000 ), nodes 48755: every line as the base build
+  ok   mon [--pairsym --gauge]: 64 leaves (UNSAT 64 ), nodes 1514678: every line as the base build
+  ok   mon_nogauge [--pairsym --maxnodes 200000]: 6 leaves (ABORT 1 UNSAT 5 ), nodes 451493: every line as the base bu
+  ild
+  ok   pt [--pairsym]: 7839 leaves (UNSAT 7839 ), nodes 16725592: every line as the base build
+  ok   lf58 [--pairsym --maxnodes 2000000]: 1 leaves (ABORT 1 ), nodes 2000001: every line as the base build
+  ok   ptab [--pairsym --maxnodes 300000]: 14 leaves (ABORT 14 ), nodes 4200014: every line as the base build
+  ok   ptab_gauge [--pairsym --gauge --maxnodes 300000]: 14 leaves (ABORT 14 ), nodes 4200014: every line as the base 
+  build
+  ok   sat595 [--pairsym --maxnodes 30000]: 100 leaves (ABORT 44 SAT 56 ), nodes 1346734: every line as the base build
+  ok   sat595_gauge [--pairsym --gauge --maxnodes 30000]: 100 leaves (ABORT 66 SAT 34 ), nodes 2023170: every line as 
+  the base build
+  ok   sat595_nops [--maxnodes 30000]: 20 leaves (ABORT 11 SAT 9 ), nodes 338581: every line as the base build
+  ok   sat605 [--pairsym --maxnodes 30000]: 100 leaves (ABORT 21 SAT 79 ), nodes 679637: every line as the base build
+  ok   sat605_gauge [--pairsym --gauge --maxnodes 30000]: 100 leaves (ABORT 17 SAT 83 ), nodes 616079: every line as t
+  he base build
+  ok   sat605_nops [--maxnodes 30000]: 20 leaves (SAT 20 ), nodes 13876: every line as the base build
+  ok   sat610 [--pairsym --maxnodes 30000]: 100 leaves (ABORT 53 SAT 47 ), nodes 1618089: every line as the base build
+  ok   sat610_gauge [--pairsym --gauge --maxnodes 30000]: 100 leaves (ABORT 63 SAT 37 ), nodes 2011873: every line as 
+  the base build
+  ok   sat610_nops [--maxnodes 30000]: 20 leaves (ABORT 5 SAT 15 ), nodes 171858: every line as the base build
+  ok   sat690 [--pairsym --maxnodes 30000]: 100 leaves (ABORT 68 SAT 32 ), nodes 2101445: every line as the base build
+  ok   sat690_gauge [--pairsym --gauge --maxnodes 30000]: 100 leaves (ABORT 67 SAT 33 ), nodes 2088078: every line as 
+  the base build
+  ok   sat690_nops [--maxnodes 30000]: 20 leaves (ABORT 16 SAT 4 ), nodes 480135: every line as the base build
+  ok   sat706 [--pairsym --maxnodes 30000]: 100 leaves (ABORT 37 SAT 63 ), nodes 1315520: every line as the base build
+  ok   sat706_gauge [--pairsym --gauge --maxnodes 30000]: 100 leaves (ABORT 44 SAT 56 ), nodes 1541560: every line as 
+  the base build
+  ok   sat706_nops [--maxnodes 30000]: 20 leaves (ABORT 8 SAT 12 ), nodes 248189: every line as the base build
+  == check mode (CSOLVE_CHECK=1: every rank, information and virtual information against eliminations)
+  ok   check c_s658 [--pairsym]: 400 leaves, nodes 3918, no assertion failed, his rank check failed 0 times
+  ok   check c_s658_nops []: 400 leaves, nodes 84510, no assertion failed, his rank check failed 0 times
+  ok   check c_mon [--pairsym --gauge --maxnodes 150000]: 6 leaves, nodes 700559, no assertion failed, his rank check 
+  failed 0 times
+  ok   check c_pt [--pairsym]: 600 leaves, nodes 98755, no assertion failed, his rank check failed 0 times
+  ok   check c_lf58 [--pairsym --maxnodes 60000]: 1 leaves, nodes 60001, no assertion failed, his rank check failed 0 
+  times
+  ok   check c_ptab [--pairsym --gauge --maxnodes 40000]: 3 leaves, nodes 120003, no assertion failed, his rank check 
+  failed 0 times
+  ok   check c_sat595 [--pairsym --gauge --maxnodes 8000]: 20 leaves, nodes 112182, no assertion failed, his rank chec
+  k failed 0 times
+  ok   check c_sat605 [--pairsym --gauge --maxnodes 8000]: 20 leaves, nodes 14763, no assertion failed, his rank check
+   failed 0 times
+  ok   check c_sat610 [--pairsym --gauge --maxnodes 8000]: 20 leaves, nodes 88787, no assertion failed, his rank check
+   failed 0 times
+  ok   check c_sat690 [--pairsym --gauge --maxnodes 8000]: 20 leaves, nodes 128132, no assertion failed, his rank chec
+  k failed 0 times
+  ok   check c_sat706 [--pairsym --gauge --maxnodes 8000]: 20 leaves, nodes 97610, no assertion failed, his rank check
+   failed 0 times
+  == oneleaf on the large point leaf (4 threads): 52,249,798 nodes expected
+  ok   oneleaf: nodes 52249798 time 59.8816s; real 60.37 user 108.25 
+  ALL CORE GATES PASSED
+  22:57:18 done
+
+4.2 The changes a to e alone gave the same lines on every run, the same check mode, and exp/oneleaf with
+    52,249,798 nodes in 49.8 s (2026-12-24 22:24 to 22:33).
+
+  The sets: s658: the hard leaves of the 100,000-leaf sample of plane 658; mon: gate/monster_c619.a; pt: the leaves
+  of two jobs of the running point search of class 707; lf58: the large point leaf of 2026-12-23; ptab: the 14
+  leaves over the time limit of class 707; sat<c>: the first 100 (20) leaves with a known completion of the
+  classes 595, 605, 610, 690 and 706 (class 706 is a point class).  nops: without --pairsym, the tree of Tomar's
+  solver.  A node limit, not a time limit, so the runs are deterministic.
+
+5. More checks before the first use (the changes a to e)
+
+  - gate test 4 (exp/oneleaf on gate/open_c628.txt with --raw and --gauge): 2,309,384 nodes.
+  - A resume across the versions: the new exp/oneleaf from the first half of the old program's record of the large
+    point leaf (1,375 finished subtrees, the last line cut off): 52,249,798 nodes.
+  - The three programs on known values: csolve 1,514,678 nodes (64 leaves); leafcheck on gate/inst126_c619.a
+    297,683 nodes on the CPU, with the GPU at three levels, and in the build --cfg nogpu.
+  - gate/run_gates.sh with the GPU (4 search threads, 4 checker threads), the working tree with the changes a to e:
+
+  gates of 2026-12-24 22:34:43 on Darwin arm64, 4 search threads, 4 checker threads
+  ok   1 csolve on 64 costly leaves: UNSAT 64 of 64, nodes 1514678
+  ok   2 leafcheck on 2,000 leaves: leaves 2000: hyperplane fail 0, refuted at the root 615, passed on 1385 (UNSAT 138
+  5, SAT 0, ABORT 0); nodes 297683
+  ok   3 leaves with a completion: SAT 180 (multiplied out 180), over the limit 20, refuted 0
+  ok   4 oneleaf on one leaf of class 628: UNSAT nodes 2309384
+  ok   5a the IP of class 658 at L = 24 (mkipS9): the checksum of the Mac's
+  note 5b: the job list made now has 8860 jobs and is not the first list of the Mac (8,768 jobs): the LP options and t
+  he floating-point LP decide which nodes at depth 3 are pruned; the tests go on with the Mac's lists
+  ok   5c the 60 benchmark jobs: 78165 leaves
+  ok   5d the 14 leaf-rich jobs: 14 of 14 jobs with the leaf count of the reference, 4515614 leaves in all
+  ok   6 test_plane4.sh: all tests passed
+  ok   7 class 640 from 23 to 24: c640 L=23 RAISED to 24, and with it the class of its transposes (classes 640,646); s
+  earch: FINAL t=109s done 3862/3862 (100.000%) nodes 1.59e+07 mean 
+  ok   8 point 707 at L = 25: c707 L=25 RAISED to 26; search: FINAL t=144s done 589/589 (1 .. 589 jobs, 500152 nodes, 
+  1 leaves; leaves checked 1 (refuted at the root 0, passed on 1), nodes of the completion search 
+  ok   8b point 707 at L = 25 in pieces: 300 jobs, then SPLIT=2: 1966 jobs, each once, 1 leaf, RAISED to 26
+  ALL GATES PASSED
+
+6. The code of the commit in a clean copy (a worktree of a test object with the ccore.rs, leafcheck.rs, lcgpu.rs,
+   lcgpu_none.rs, run_plane4.sh and test_plane4.sh of the commit; all programs built there; three gate runs side by
+   side on the M4 Pro, beside the point search of class 707)
+
+6.1 The core against the csolve of commit 2774723, as in 4.1: 36 lines "ok", none "FAIL"; exp/oneleaf:
+  ok   oneleaf: nodes 52249798 time 68.3581s; real 68.64 user 107.95 
+
+6.2 gate/run_gates.sh with the GPU (6 search threads, 6 checker threads):
+
+  gates of 2026-12-24 23:06:34 on Darwin arm64, 6 search threads, 6 checker threads
+  ok   1 csolve on 64 costly leaves: UNSAT 64 of 64, nodes 1514678
+  ok   2 leafcheck on 2,000 leaves: leaves 2000: hyperplane fail 0, refuted at the root 615, passed on 1385 (UNSAT 138
+  5, SAT 0, ABORT 0); nodes 297683
+  ok   3 leaves with a completion: SAT 180 (multiplied out 180), over the limit 20, refuted 0
+  ok   4 oneleaf on one leaf of class 628: UNSAT nodes 2309384
+  ok   5a the IP of class 658 at L = 24 (mkipS9): the checksum of the Mac's
+  note 5b: the job list made now has 8860 jobs and is not the first list of the Mac (8,768 jobs): the LP options and t
+  he floating-point LP decide which nodes at depth 3 are pruned; the tests go on with the Mac's lists
+  ok   5c the 60 benchmark jobs: 78165 leaves
+  ok   5d the 14 leaf-rich jobs: 14 of 14 jobs with the leaf count of the reference, 4515614 leaves in all
+  ok   6 test_plane4.sh: all tests passed
+  ok   7 class 640 from 23 to 24: c640 L=23 RAISED to 24, and with it the class of its transposes (classes 640,646); s
+  earch: FINAL t=69s done 3862/3862 (100.000%) nodes 1.594e+07 mean 
+  ok   8 point 707 at L = 25: c707 L=25 RAISED to 26; search: FINAL t=79s done 589/589 (10 .. 589 jobs, 501563 nodes, 
+  1 leaves; leaves checked 1 (refuted at the root 0, passed on 1), nodes of the completion search 
+  ok   8b point 707 at L = 25 in pieces: 300 jobs, then SPLIT=2: 1966 jobs, each once, 1 leaf, RAISED to 26
+  ALL GATES PASSED
+
+6.3 The gates of the three GPU levels with the new core (2 checker threads; the tests of
+    runs/gate/levels3_2026-12-24.txt):
+
+  == G1: leaves with known completions (the first 80 of each set; none may be refuted; limit 3 s a leaf)
+  class 595 [--levels 2]: UNSAT 0, SAT 53, ABORT 27; nodes 14793018
+  class 595 [--levels 3 --gpugauge]: UNSAT 0, SAT 53, ABORT 27; nodes 15856399
+  class 595 recorded csolve --pairsym --gauge (10 s a leaf), the same 80: SAT 55 ABORT 25 
+  class 605 [--levels 2]: UNSAT 0, SAT 68, ABORT 12; nodes 4546472
+  class 605 [--levels 3 --gpugauge]: UNSAT 0, SAT 69, ABORT 11; nodes 5052388
+  class 605 recorded csolve --pairsym --gauge (10 s a leaf), the same 80: SAT 68 ABORT 12 
+  class 610 [--levels 2]: UNSAT 0, SAT 41, ABORT 39; nodes 25040524
+  class 610 [--levels 3 --gpugauge]: UNSAT 0, SAT 45, ABORT 35; nodes 31757604
+  class 610 recorded csolve --pairsym --gauge (10 s a leaf), the same 80: SAT 49 ABORT 31 
+  == G2: the GPU's answers against the CPU's at three levels, with the gauge in the kernel (GPU dead but CPU not: must
+   be 0)
+  -- sat_c595.a
+  depth 1: nodes 21888: dead on the CPU 837, dead on the GPU 690, undecided on the GPU 0; GPU dead but CPU not 0 (must
+   be 0), CPU dead but GPU not 147
+  depth 2: nodes 5137422: dead on the CPU 3482703, dead on the GPU 3403737, undecided on the GPU 0; GPU dead but CPU n
+  ot 0 (must be 0), CPU dead but GPU not 78966
+  depth 3: nodes 50064420: dead on the CPU 47044467, dead on the GPU 46977449, undecided on the GPU 0; GPU dead but CP
+  U not 0 (must be 0), CPU dead but GPU not 67018
+     rc 0
+  -- sat_c605.a
+  depth 1: nodes 11692: dead on the CPU 2804, dead on the GPU 2804, undecided on the GPU 0; GPU dead but CPU not 0 (mu
+  st be 0), CPU dead but GPU not 0
+  depth 2: nodes 364413: dead on the CPU 209032, dead on the GPU 177022, undecided on the GPU 0; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 32010
+  depth 3: nodes 1577172: dead on the CPU 989166, dead on the GPU 953261, undecided on the GPU 0; GPU dead but CPU not
+   0 (must be 0), CPU dead but GPU not 35905
+     rc 0
+  -- sat60_610.a
+  depth 1: nodes 2678: dead on the CPU 0, dead on the GPU 0, undecided on the GPU 0; GPU dead but CPU not 0 (must be 0
+  ), CPU dead but GPU not 0
+  depth 2: nodes 496376: dead on the CPU 112896, dead on the GPU 106942, undecided on the GPU 0; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 5954
+  depth 3: nodes 33349813: dead on the CPU 17539705, dead on the GPU 14095866, undecided on the GPU 0; GPU dead but CP
+  U not 0 (must be 0), CPU dead but GPU not 3443839
+     rc 0
+  -- monster.a
+  depth 1: nodes 13729: dead on the CPU 4996, dead on the GPU 4996, undecided on the GPU 0; GPU dead but CPU not 0 (mu
+  st be 0), CPU dead but GPU not 0
+  depth 2: nodes 938780: dead on the CPU 889654, dead on the GPU 889654, undecided on the GPU 10; GPU dead but CPU not
+   0 (must be 0), CPU dead but GPU not 0
+  depth 3: nodes 546634: dead on the CPU 543852, dead on the GPU 543852, undecided on the GPU 0; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 0
+     rc 0
+  -- mix3k.a
+  depth 1: nodes 27138: dead on the CPU 20844, dead on the GPU 20844, undecided on the GPU 0; GPU dead but CPU not 0 (
+  must be 0), CPU dead but GPU not 0
+  depth 2: nodes 184813: dead on the CPU 157149, dead on the GPU 156725, undecided on the GPU 0; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 424
+  depth 3: nodes 150326: dead on the CPU 140427, dead on the GPU 140427, undecided on the GPU 1; GPU dead but CPU not 
+  0 (must be 0), CPU dead but GPU not 0
+     rc 0
+  -- s658.a
+  depth 1: nodes 64374: dead on the CPU 63799, dead on the GPU 63799, undecided on the GPU 0; GPU dead but CPU not 0 (
+  must be 0), CPU dead but GPU not 0
+  depth 2: nodes 9431: dead on the CPU 9431, dead on the GPU 9431, undecided on the GPU 0; GPU dead but CPU not 0 (mus
+  t be 0), CPU dead but GPU not 0
+  depth 3: nodes 0: dead on the CPU 0, dead on the GPU 0, undecided on the GPU 0; GPU dead but CPU not 0 (must be 0), 
+  CPU dead but GPU not 0
+     rc 0
+  == G3: node totals against csolve --pairsym --gauge on class 619 sets
+  -- inst6.a: recorded csolve: UNSAT 6000 nodes 81761
+     [--levels 2]: leaves 6000, hyperplane 0, root 4028, UNSAT 1972, SAT 0, ABORT 0; nodes 81761; user 0.51
+     [--levels 3 --gpugauge]: leaves 6000, hyperplane 0, root 4028, UNSAT 1972, SAT 0, ABORT 0; nodes 81761; user 0.47
+  -- inst_c619.a: recorded csolve: UNSAT 12000 nodes 1557153
+     [--levels 2]: leaves 12000, hyperplane 0, root 5164, UNSAT 6836, SAT 0, ABORT 0; nodes 1557153; user 5.73
+     [--levels 3 --gpugauge]: leaves 12000, hyperplane 0, root 5164, UNSAT 6836, SAT 0, ABORT 0; nodes 1557153; user 5
+  .14
+  == G4: 5,000 hard leaves of plane 658: two levels against three
+     [--levels 2]: UNSAT 5000, SAT 0, ABORT 0; nodes 78805; user 0.44
+     [--levels 3 --gpugauge]: UNSAT 5000, SAT 0, ABORT 0; nodes 78805; user 0.47
+  GATES DONE
+

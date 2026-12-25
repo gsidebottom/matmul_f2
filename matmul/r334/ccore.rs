@@ -12,6 +12,23 @@
 //     its depth reads, and tests that term (lastdead: most dead children of one node end at the same term, so the
 //     other half of the functionals and the other terms are not touched; the test is that of choose, so the tree is
 //     the same).
+// Since 2026-12-24, with the same tree and the same node counts (measured: 3 times as fast on point leaves, 5 times
+// on a large point leaf, 1.5 to 2 times on plane leaves; README, and runs/gate/ccore_fast_2026-12-24.txt):
+//   - a child's pair (b, c) does not go into the residuals before the child has children itself (child, expand);
+//   - the rank of a functional of the child comes from the node's information by the rank-one rule (update_lazy):
+//     no elimination;
+//   - for the functionals that the first test of a child reads (the term that ended its last sibling), the kernels
+//     and the solutions of M + b c^T come from those of M as well (VInfo, update_virtual, lker_of, rker_of,
+//     solve_of): a child that ends at this test, as most do, has no elimination at all;
+//   - the count of the candidates of a term below the root ends at once when no b or no c is left, and reduces the
+//     equations of the tight functionals as bilinear forms first: most dead nodes end there (count);
+//   - the pair symmetry is applied while the candidates are listed: a b that an element of the group lowers is
+//     dropped before its c are made (list);
+//   - a count reads the functionals with slack 1 per b for its first 16 b, and builds its table for them only in a
+//     longer run (count); the choice of the branching term makes one pass of counts, not two, at a depth where
+//     the last four nodes all lived on (choose).
+// Test switches (environment): CSOLVE_CHECK (every rank, information and virtual information against eliminations,
+// and his after-step rank check), CSOLVE_NOVIRT (no virtual information), CSOLVE_FULLMIN (expand).
 // Not the same tree: set_gauge (--gauge of the three programs), the reduced echelon form of the second factors of the
 // terms with one first factor.  It needs a premise (gauge_of below) and replaces his order of equal first factors.
 // Entry points: begin (a leaf; false on a hyperplane fail), solve (the whole search), and for a caller that sends the
@@ -26,7 +43,16 @@ pub static CHECK_FAILS: AtomicUsize = AtomicUsize::new(0);
 pub const NOCOL: u16 = 0xffff;
 
 #[derive(Clone, Copy, Default)]
-pub struct Info { pub rk: u32, pub cb: [u16; 16], pub cc: [u16; 16], pub ncb: usize, pub rker: [u16; 16], pub nrk: usize, pub lker: [u16; 16], pub nlk: usize }
+pub struct Info { pub rk: u32, pub cb: [u16; 16], pub cc: [u16; 16], pub ncb: usize, pub rker: [u16; 16], pub nrk: usize, pub lker: [u16; 16], pub nlk: usize,
+                  pub rb: [u16; 16], pub rc: [u16; 16], pub nrb: usize }   // a basis of the row space, each vector with the rows that sum to it
+
+// The information of M + b c^T from that of M without an elimination (the functionals of a child that the test of
+// one term reads; Solver::update_virtual).  case 1: b outside the column space and c outside the row space (rank + 1);
+// 2: b = M v inside, c outside (v chosen with c . v = 0); 3: b outside, c^T = w^T M inside (w chosen with w . b = 1);
+// 4: both inside and c . v = 0; 5: both inside and c . v = 1 (rank - 1).  y0: a vector of the left kernel of M with
+// y0 . b = 1 (cases 1 and 3); k0: one of the right kernel with c . k0 = 1 (cases 1 and 2).
+#[derive(Clone, Copy, Default)]
+pub struct VInfo { pub case: u8, pub v: u16, pub w: u16, pub k0: u16, pub y0: u16 }
 
 pub fn rank_rows(m: &[u16]) -> u32 {
     let mut bas = [0u16; 16]; let mut rk = 0;
@@ -60,7 +86,16 @@ pub fn info(res: &[u16; 16], rest: &[u16; 16]) -> Info {
             a ^= lv[h]; k ^= lc[h];
         }
     }
+    for h in (0..16).rev() { if lv[h] != 0 { i.rb[i.nrb] = lv[h]; i.rc[i.nrb] = lc[h]; i.nrb += 1; } }
     i
+}
+
+// w with w^T M = c^T, when c is in the row space
+#[inline]
+pub fn in_row(i: &Info, c: u16) -> Option<u16> {
+    let (mut a, mut w) = (c, 0u16);
+    for k in 0..i.nrb { let h = 15 - i.rb[k].leading_zeros(); if (a >> h) & 1 == 1 { a ^= i.rb[k]; w ^= i.rc[k]; } }
+    if a == 0 { Some(w) } else { None }
 }
 
 #[inline]
@@ -197,22 +232,34 @@ pub struct Solver<'a> {
     pub cl: &'a Class, pub r: usize, a: [usize; MAXR], pub xl: usize, grp: [usize; MAXR], gsz: [usize; MAXR],
     xs: [&'a [u16]; MAXR],               // the functionals X < XL with X(a_l) = 1
     res: Vec<[u16; 16]>, rest: Vec<[u16; 16]>, pub u: Vec<u32>, inf: Vec<Info>,
+    rkf: Vec<u16>,                       // per functional: its rank (low byte), bit 8: inf[x] describes its residual, bit 9:
+                                         // inf[x] describes the parent's residual and vinf[x] the step to the node's (only
+                                         // during the test of one term in child)
+    vinf: Vec<VInfo>, pb: u16, pc: u16,  // the pair of the child that the virtual information belongs to
+    novirt: bool,                        // CSOLVE_NOVIRT: no virtual information (the eliminations of update_lazy for all)
     assigned: u32, pub bb: [u16; MAXR], pub cc: [u16; MAXR],
     pub nodes: u64, pub maxnodes: u64, pub aborted: bool, pub found: bool, pub t0: std::time::Instant, pub tlim: f64,
     check: bool,                         // CSOLVE_CHECK: also run his after-step rank check (it never fails: Lemma 6.1)
     pairsym: bool,                       // --pairsym: the symmetry of the pairs (b, c) under GL4 beyond his root rule
     gauge: bool,                         // --gauge: the terms with one first factor have their b in reduced echelon form (set_gauge)
+    fullmin: usize,                      // expand: from this number of children on, the functionals of the branching term get their information
     lastdead: [std::cell::Cell<u8>; MAXR + 1], // per depth: the term without a candidate at the last dead node (255: none)
+    alive_run: [std::cell::Cell<u8>; MAXR + 1], // per depth: how many nodes in a row had a candidate for every term (choose)
     bl: Vec<u16>, cl_buf: Vec<u16>, bsys: Vec<(u32, Sys)>,
     saved: Vec<(u16, Info)>,             // the information that the nodes on the path replaced
+    saved_rk: Vec<u32>,                  // the entries of rkf that they replaced (x << 16 | old entry)
+    hf: Vec<usize>, hb: Vec<usize>,      // buffers of children and list
+    bcache: Vec<(u16, u16, u16)>,        // per depth of a node and functional x: for the b of its last child that read x,
+                                         // (b, a left kernel vector y0 with y0 . b = 1 or 0, v with M v = b when y0 = 0)
     cands: Vec<Vec<(u16, u16)>>,         // the candidate lists, by depth
 }
 
 impl<'a> Solver<'a> {
     pub fn new(cl: &'a Class, maxnodes: u64, tlim: f64, pairsym: bool) -> Solver<'a> {
-        Solver { cl, r: 0, a: [0; MAXR], xl: 0, grp: [0; MAXR], gsz: [0; MAXR], xs: [&[]; MAXR], res: vec![], rest: vec![], u: vec![], inf: vec![],
+        Solver { cl, r: 0, a: [0; MAXR], xl: 0, grp: [0; MAXR], gsz: [0; MAXR], xs: [&[]; MAXR], res: vec![], rest: vec![], u: vec![], inf: vec![], rkf: vec![], saved_rk: Vec::with_capacity(1 << 14),
+                 vinf: vec![], pb: 0, pc: 0, novirt: std::env::var("CSOLVE_NOVIRT").is_ok(), hf: Vec::new(), hb: Vec::new(), bcache: vec![],
                  assigned: 0, bb: [0; MAXR], cc: [0; MAXR], nodes: 0, maxnodes, aborted: false, found: false, t0: std::time::Instant::now(), tlim,
-                 check: std::env::var("CSOLVE_CHECK").is_ok(), pairsym, gauge: false, lastdead: std::array::from_fn(|_| std::cell::Cell::new(255u8)), bl: Vec::with_capacity(4096), cl_buf: Vec::with_capacity(4096), bsys: Vec::with_capacity(4096),
+                 check: std::env::var("CSOLVE_CHECK").is_ok(), pairsym, gauge: false, fullmin: std::env::var("CSOLVE_FULLMIN").ok().and_then(|s| s.parse().ok()).unwrap_or(4), lastdead: std::array::from_fn(|_| std::cell::Cell::new(255u8)), alive_run: std::array::from_fn(|_| std::cell::Cell::new(0u8)), bl: Vec::with_capacity(4096), cl_buf: Vec::with_capacity(4096), bsys: Vec::with_capacity(4096),
                  saved: Vec::with_capacity(4096), cands: (0..MAXR + 1).map(|_| Vec::new()).collect() }
     }
 
@@ -224,9 +271,13 @@ impl<'a> Solver<'a> {
         if xl != self.xl {
             self.res.clear(); self.res.extend_from_slice(&cl.tx[..xl]); self.rest.clear(); self.rest.extend_from_slice(&cl.txt[..xl]);
             self.inf.clear(); self.inf.extend_from_slice(&cl.inf[..xl]); self.u.clear(); self.u.resize(xl, 0); self.xl = xl;
+            self.rkf.clear(); self.rkf.extend(cl.inf[..xl].iter().map(|i| i.rk as u16 | 0x100));
+            self.vinf.clear(); self.vinf.resize(xl, VInfo::default());
+            self.bcache.clear(); self.bcache.resize((MAXR + 2) * xl, (0, 0, 0));
         } else if self.check {
             // every search leaves the residuals and the information as the class has them
-            for x in 0..xl { assert!(self.res[x] == cl.tx[x] && self.rest[x] == cl.txt[x] && self.inf[x].rk == cl.inf[x].rk && self.inf[x].lker == cl.inf[x].lker, "the state of the solver was not restored"); }
+            for x in 0..xl { assert!(self.res[x] == cl.tx[x] && self.rest[x] == cl.txt[x] && self.rkf[x] == cl.inf[x].rk as u16 | 0x100 && self.inf[x].rk == cl.inf[x].rk && self.inf[x].lker == cl.inf[x].lker
+                && self.inf[x].cb == cl.inf[x].cb && self.inf[x].cc == cl.inf[x].cc && self.inf[x].rker == cl.inf[x].rker, "the state of the solver was not restored"); }
         }
         self.r = r; self.a[..r].copy_from_slice(a);
         for l in 0..r { self.grp[l] = l; for l2 in 0..l { if a[l2] == a[l] { self.grp[l] = self.grp[l2]; break; } } }
@@ -236,8 +287,9 @@ impl<'a> Solver<'a> {
         for l in 0..r { self.xs[l] = &cl.xs[k][a[l]]; }
         for x in self.u.iter_mut() { *x = 0; }
         for l in 0..r { for &x in self.xs[l].iter() { self.u[x as usize] += 1; } }
-        self.assigned = 0; self.nodes = 0; self.aborted = false; self.found = false; self.saved.clear(); self.t0 = std::time::Instant::now();
+        self.assigned = 0; self.nodes = 0; self.aborted = false; self.found = false; self.saved.clear(); self.saved_rk.clear(); self.t0 = std::time::Instant::now();
         for c in self.lastdead.iter() { c.set(255); }
+        for c in self.alive_run.iter() { c.set(0); }
         (1..xl).all(|x| cl.rank[x] <= self.u[x])
     }
 
@@ -247,24 +299,20 @@ impl<'a> Solver<'a> {
         for z in 0..NC { q[z] = if (c >> z) & 1 == 1 { b } else { 0 }; }
         (r, q)
     }
-    #[inline] fn apply(&mut self, l: usize, b: u16, c: u16) {
+    // b c^T into the residuals of the functionals of term l (and out of them: the same XOR)
+    #[inline] fn apply_res(&mut self, l: usize, b: u16, c: u16) {
         let (r, q) = Self::outer(b, c);
         for &x in self.xs[l].iter() {
             let x = x as usize;
             let (rx, qx) = (&mut self.res[x], &mut self.rest[x]);
             for k in 0..16 { rx[k] ^= r[k]; qx[k] ^= q[k]; }
-            self.u[x] -= 1;
         }
     }
-    #[inline] fn unapply(&mut self, l: usize, b: u16, c: u16) {
-        let (r, q) = Self::outer(b, c);
-        for &x in self.xs[l].iter() {
-            let x = x as usize;
-            let (rx, qx) = (&mut self.res[x], &mut self.rest[x]);
-            for k in 0..16 { rx[k] ^= r[k]; qx[k] ^= q[k]; }
-            self.u[x] += 1;
-        }
-    }
+    // the unassigned terms of the functionals of term l, when l becomes assigned and when it is free again
+    #[inline] fn dec_u(&mut self, l: usize) { for &x in self.xs[l].iter() { self.u[x as usize] -= 1; } }
+    #[inline] fn inc_u(&mut self, l: usize) { for &x in self.xs[l].iter() { self.u[x as usize] += 1; } }
+    #[inline] fn apply(&mut self, l: usize, b: u16, c: u16) { self.apply_res(l, b, c); self.dec_u(l); }
+    #[inline] fn unapply(&mut self, l: usize, b: u16, c: u16) { self.apply_res(l, b, c); self.inc_u(l); }
     #[inline] fn check_after(&self, l: usize) -> bool { self.xs[l].iter().all(|&x| rank_rows(&self.res[x as usize][..NB]) <= self.u[x as usize]) }
 
     pub fn set_gauge(&mut self, on: bool) { self.gauge = on; }
@@ -299,15 +347,23 @@ impl<'a> Solver<'a> {
 
     // the tight functionals of term l (u_X = rank) and those with slack 1, and the two linear systems of the tight ones:
     // b is orthogonal to every left kernel, c to every right kernel
-    #[inline] fn systems(&self, l: usize, tight: &mut [u16; 512], s1: &mut [u16; 512]) -> (usize, usize, Sys, Sys) {
+    #[inline] fn systems(&self, l: usize, tight: &mut [u16; 256], s1: &mut [u16; 256]) -> (usize, usize, Sys, Sys) {
         let (mut nt, mut ns) = (0, 0);
-        for &x in self.xs[l].iter() { let s = self.u[x as usize] as i64 - self.inf[x as usize].rk as i64; if s == 0 { tight[nt] = x; nt += 1; } else if s == 1 { s1[ns] = x; ns += 1; } }
+        for &x in self.xs[l].iter() { let s = self.u[x as usize] as i64 - (self.rkf[x as usize] & 255) as i64; if s == 0 { tight[nt] = x; nt += 1; } else if s == 1 { s1[ns] = x; ns += 1; } }
         let mut bs = Sys::new(NB);
         for &x in &tight[..nt] { let i = &self.inf[x as usize]; for k in 0..i.nlk { bs.add(i.lker[k], 0); } }
         if self.gauge && self.gsz[self.grp[l]] > 1 { let (mut z, _) = self.gauge_of(l); while z != 0 { let h = z.trailing_zeros(); bs.add(1 << h, 0); z &= z - 1; } }
         let mut base = Sys::new(NC);
         for &x in &tight[..nt] { let i = &self.inf[x as usize]; for k in 0..i.nrk { base.add(i.rker[k], 0); } }
         (nt, ns, bs, base)
+    }
+
+    // the rank of the first of the two systems alone (choose orders the terms by it)
+    #[inline] fn bs_rank(&self, l: usize) -> usize {
+        let mut bs = Sys::new(NB);
+        for &x in self.xs[l].iter() { let x = x as usize; if self.u[x] == (self.rkf[x] & 255) as u32 { let i = &self.inf[x]; for k in 0..i.nlk { bs.add(i.lker[k], 0); } } }
+        if self.gauge && self.gsz[self.grp[l]] > 1 { let (mut z, _) = self.gauge_of(l); while z != 0 { let h = z.trailing_zeros(); bs.add(1 << h, 0); z &= z - 1; } }
+        bs.rank()
     }
 
     // the system of the c that go with b: for a tight X the combination x_X(b) has c . x = 1; for an X with slack 1 and
@@ -325,9 +381,9 @@ impl<'a> Solver<'a> {
     // of the system of the tight functionals by a Gray code; along it, the combination x_X(b) of each tight X and the
     // left-kernel products of each slack-1 X change by one XOR (both are linear in b).
     fn count(&self, l: usize, cap: u64, sym: bool) -> u64 {
-        let mut tight = [0u16; 512]; let mut s1 = [0u16; 512];
-        let (nt, ns, bs, base) = self.systems(l, &mut tight, &mut s1);
+        let mut tight = [0u16; 256]; let mut s1 = [0u16; 256];
         if sym {
+            let (nt, ns, bs, base) = self.systems(l, &mut tight, &mut s1);
             if bs.bad { return 0; }
             let mut tot = 0u64;
             for (bi, &b) in self.cl.omin.iter().enumerate() {
@@ -336,30 +392,107 @@ impl<'a> Solver<'a> {
             }
             return tot;
         }
+        // Below the root.  The same numbers as the first version of this routine (a Gray code over the b, and for each
+        // b the system of its c in the 12 coordinates), with less work:
+        //  - no b (the left kernels of the tight functionals span everything): 0, before anything else is built;
+        //  - the c live in the null space of the right kernels of the tight functionals: with coordinates in a basis
+        //    of it (cbas; nc of them) every system of a b is a system in nc unknowns; no such c and a tight
+        //    functional: 0;
+        //  - the equation of a tight functional X is bilinear: c . x_X(b) = 1 with x_X linear in b.  As forms on
+        //    (the b) x (the c) the equations are reduced by elimination once: a combination that gives the zero form
+        //    with right side 1 means 0 for every b (most dead nodes end here), and the dependent ones are dropped;
+        //  - the right kernel of a functional with slack 1 enters as its nonzero coordinates only, made at its first
+        //    use.
+        let (mut nt, mut ns) = (0usize, 0usize);
+        for &x in self.xs[l].iter() { let s = self.u[x as usize] as i64 - (self.rkf[x as usize] & 255) as i64; if s == 0 { tight[nt] = x; nt += 1; } else if s == 1 { s1[ns] = x; ns += 1; } }
+        let mut bs = Sys::new(NB); let mut kv = [0u16; 16];
+        for &x in &tight[..nt] { let lk = self.lker_ref(x as usize, &mut kv); for &y in lk { bs.add(y, 0); } if !lk.is_empty() && bs.rank() == NB { return 0; } }
+        let gz = self.gauge && self.gsz[self.grp[l]] > 1;
+        let (gzero, allowed) = if gz { self.gauge_of(l) } else { (0, 0) };
+        if gz { let mut z = gzero; while z != 0 { let h = z.trailing_zeros(); bs.add(1 << h, 0); z &= z - 1; } }
         let mut basis = [0u16; 16]; let nf = bs.null_basis(&mut basis);
-        // per basis vector: its combination for every tight X, and its left-kernel products for every slack-1 X
-        let mut xb = [[0u16; 16]; 64]; let mut mb = [[0u16; 16]; 64];
-        let nt = nt.min(64); let ns = ns.min(64);
-        for j in 0..nf {
-            for (q, &x) in tight[..nt].iter().enumerate() { xb[q][j] = in_col(&self.inf[x as usize], basis[j]).expect("a solution of bs lies in every tight column space"); }
-            for (q, &x) in s1[..ns].iter().enumerate() { let i = &self.inf[x as usize]; let mut m = 0u16; for k in 0..i.nlk { m |= (((basis[j] & i.lker[k]).count_ones() & 1) as u16) << k; } mb[q][j] = m; }
-        }
-        let mut xcur = [0u16; 64]; let mut mcur = [0u16; 64];
-        let mut tot = 0u64;
-        let gz = self.gauge && self.gsz[self.grp[l]] > 1; let allowed = if gz { self.gauge_of(l).1 } else { 0 }; let mut b = 0u16;
+        if nf == 0 { return 0; }
         if gz && allowed == 0 { return 0; }
-        for g in 1u32..(1u32 << nf) {
-            let j = g.trailing_zeros() as usize;
+        let mut base = Sys::new(NC);
+        for &x in &tight[..nt] { let rk = self.rker_ref(x as usize, &mut kv); for &z in rk { base.add(z, 0); } if !rk.is_empty() && base.rank() == NC { return 0; } }
+        let mut cbas = [0u16; 16]; let nc = base.null_basis(&mut cbas);
+        // as the first version: at most 64 tight functionals and 64 with slack 1 are read per b
+        let nt = nt.min(64); let ns = ns.min(64);
+        if nt > 0 && nc == 0 { return 0; }
+        // the forms: g[q][j] has, at bit i, cbas[i] . x_q(basis[j]); a row of the elimination is the nf pieces of nc
+        // bits in three words, with its right side
+        let mut g = [[0u16; 16]; 64]; let mut rho = [0u8; 64]; let mut m = 0usize;
+        {
+            let mut rows = [[0u64; 3]; 64]; let mut piv = [255u8; 192];
+            for q in 0..nt {
+                let xq = tight[q] as usize;
+                let mut gq = [0u16; 16]; let mut v = [0u64; 3];
+                for j in 0..nf {
+                    let xv = self.solve_of(xq, basis[j]);
+                    let mut w = 0u16; for k in 0..nc { w |= (((cbas[k] & xv).count_ones() & 1) as u16) << k; }
+                    gq[j] = w;
+                    let bit = j * nc; v[bit >> 6] |= (w as u64) << (bit & 63); if (bit & 63) + nc > 64 { v[(bit >> 6) + 1] |= (w as u64) >> (64 - (bit & 63)); }
+                }
+                let mut r = 1u8;
+                loop {
+                    let h = if v[2] != 0 { 191 - v[2].leading_zeros() as usize } else if v[1] != 0 { 127 - v[1].leading_zeros() as usize } else if v[0] != 0 { 63 - v[0].leading_zeros() as usize } else { 255 };
+                    if h == 255 { if r == 1 { return 0; } break; }
+                    let pq = piv[h] as usize;
+                    if pq == 255 { piv[h] = m as u8; rows[m] = v; g[m] = gq; rho[m] = r; m += 1; break; }
+                    for k in 0..3 { v[k] ^= rows[pq][k]; }
+                    for j in 0..nf { gq[j] ^= g[pq][j]; }
+                    r ^= rho[pq];
+                }
+            }
+        }
+        // the functionals with slack 1: b is outside the column space when it is not orthogonal to the left kernel; then
+        // c must be orthogonal to the right kernel (ks: its nonzero coordinates, made at the first use).  Most counts
+        // end after a few b: the first DIRECT of them read the left kernels themselves; a longer run makes the table
+        // mb (per basis vector of the b its products with the left kernels) and goes on by one XOR a functional
+        const DIRECT: u32 = 16;
+        let mut mb = [[0u16; 16]; 64]; let mut table = false;
+        let mut ks = [[0u16; 12]; 64]; let mut nks = [255u8; 64];
+        let mut wcur = [0u16; 64]; let mut mcur = [0u16; 64];
+        let mut tot = 0u64; let mut b = 0u16;
+        for gc in 1u32..(1u32 << nf) {
+            let j = gc.trailing_zeros() as usize;
             b ^= basis[j];
-            for q in 0..nt { xcur[q] ^= xb[q][j]; }
-            for q in 0..ns { mcur[q] ^= mb[q][j]; }
+            for q in 0..m { wcur[q] ^= g[q][j]; }
+            if table { for q in 0..ns { mcur[q] ^= mb[q][j]; } }
+            else if gc > DIRECT {
+                for q in 0..ns { let lk = self.lker_ref(s1[q] as usize, &mut kv);
+                    for jj in 0..nf { let mut w = 0u16; for (k, &y) in lk.iter().enumerate() { w |= (((basis[jj] & y).count_ones() & 1) as u16) << k; } mb[q][jj] = w; }
+                    let mut w = 0u16; for (k, &y) in lk.iter().enumerate() { w |= (((b & y).count_ones() & 1) as u16) << k; } mcur[q] = w; }
+                table = true;
+            }
             if gz && (allowed >> (15 - b.leading_zeros())) & 1 == 0 { continue; }
-            let mut s = base;
-            for q in 0..nt { s.add(xcur[q], 1); if s.bad { break; } }
-            if s.bad { continue; }
-            for q in 0..ns { if mcur[q] != 0 { let i = &self.inf[s1[q] as usize]; for k in 0..i.nrk { s.add(i.rker[k], 0); } if s.bad { break; } } }
-            if s.bad { continue; }
-            tot += 1u64 << (NC - s.rank());
+            // the system of the coordinates of c: echelon rows by leading bit, with their right sides
+            let mut sm = [0u16; 16]; let mut sr = 0u16; let mut rank = 0usize; let mut bad = false;
+            for q in 0..m {
+                let (mut w, mut r) = (wcur[q], rho[q] as u16);
+                while w != 0 { let h = 15 - w.leading_zeros() as usize; if sm[h] == 0 { sm[h] = w; sr |= r << h; rank += 1; break; } w ^= sm[h]; r ^= (sr >> h) & 1; }
+                if w == 0 && r != 0 { bad = true; break; }
+            }
+            if bad { continue; }
+            for q in 0..ns { if if table { mcur[q] != 0 } else { self.lker_ref(s1[q] as usize, &mut kv).iter().any(|&y| (b & y).count_ones() & 1 == 1) } {
+                if nks[q] == 255 {
+                    // the right kernel of this functional in the coordinates, as independent rows
+                    let nk = self.rker_of(s1[q] as usize, &mut kv); let mut e = [0u16; 16]; let mut n = 0usize;
+                    for k in 0..nk {
+                        let mut w = 0u16; for kk in 0..nc { w |= (((cbas[kk] & kv[k]).count_ones() & 1) as u16) << kk; }
+                        while w != 0 { let h = 15 - w.leading_zeros() as usize; if e[h] == 0 { e[h] = w; ks[q][n] = w; n += 1; break; } w ^= e[h]; }
+                    }
+                    nks[q] = n as u8;
+                }
+                for k in 0..nks[q] as usize {
+                    let (mut w, mut r) = (ks[q][k], 0u16);
+                    while w != 0 { let h = 15 - w.leading_zeros() as usize; if sm[h] == 0 { sm[h] = w; sr |= r << h; rank += 1; break; } w ^= sm[h]; r ^= (sr >> h) & 1; }
+                    if w == 0 && r != 0 { bad = true; break; }
+                }
+                if bad { break; }
+            } }
+            if bad { continue; }
+            tot += 1u64 << (nc - rank);
             if tot > cap { return tot; }
         }
         tot
@@ -367,8 +500,11 @@ impl<'a> Solver<'a> {
 
     // the candidate pairs of term l in his order (b in his solutions order, then c in his solutions order, c != 0);
     // rootsym: the pair symmetry at the root (b is orbit-minimal: keep the c that the stabilizer of b does not lower)
-    fn list(&mut self, l: usize, sym: bool, rootsym: bool, out: &mut Vec<(u16, u16)>) {
-        let mut tight = [0u16; 512]; let mut s1 = [0u16; 512];
+    // hf (below the root): the elements of GL4 that fix every assigned pair, when the pair symmetry holds for l and
+    // there is more than the identity: a pair is listed only when none of them lowers it (key b * 4096 + c).  An
+    // element that lowers b ends all pairs with this b before their c are made; one that raises b cannot lower a pair
+    fn list(&mut self, l: usize, sym: bool, rootsym: bool, hf: &[usize], out: &mut Vec<(u16, u16)>) {
+        let mut tight = [0u16; 256]; let mut s1 = [0u16; 256];
         let (nt, ns, bs, base) = self.systems(l, &mut tight, &mut s1);
         let mut bl = std::mem::take(&mut self.bl); let mut cl = std::mem::take(&mut self.cl_buf);
         bl.clear();
@@ -411,11 +547,21 @@ impl<'a> Solver<'a> {
                 bsys.push(((k << 12) | b as u32, s));
             }
             bsys.sort_unstable_by_key(|e| e.0);
+            let mut hb = std::mem::take(&mut self.hb);
             for &(k, s) in bsys.iter() {
                 let b = (k & 4095) as u16;
-                s.solutions(&mut cl);
-                for &c in cl.iter() { if c != 0 { out.push((b, c)); } }
+                if hf.is_empty() {
+                    s.solutions(&mut cl);
+                    for &c in cl.iter() { if c != 0 { out.push((b, c)); } }
+                } else {
+                    hb.clear(); let mut lower = false;
+                    for &g in hf.iter() { let b2 = self.cl.act_b(g, b); if b2 < b { lower = true; break; } if b2 == b { hb.push(g); } }
+                    if lower { continue; }
+                    s.solutions(&mut cl);
+                    for &c in cl.iter() { if c != 0 && hb.iter().all(|&g| self.cl.act_c(g, c) >= c) { out.push((b, c)); } }
+                }
             }
+            self.hb = hb;
             self.bsys = bsys; self.bl = bl; self.cl_buf = cl;
             return;
         }
@@ -438,11 +584,169 @@ impl<'a> Solver<'a> {
             na > 0 && na < n })
     }
 
+    // The information of a functional has two parts: its rank with the mark "inf[x] describes the residual" (rkf), and
+    // inf[x] itself (bases and kernels), which the counts read only at slack 0 or 1.  Every write keeps the old value
+    // on a stack of the node that writes (restore gives it back when the node ends).
+    #[inline] fn set_rk(&mut self, x: usize, v: u16) { self.saved_rk.push((x as u32) << 16 | self.rkf[x] as u32); self.rkf[x] = v; }
+    #[inline] fn set_full(&mut self, x: usize, i: Info) { self.saved.push((x as u16, self.inf[x])); self.set_rk(x, i.rk as u16 | 0x100); self.inf[x] = i; }
+    #[inline] fn frame(&self) -> (usize, usize) { (self.saved_rk.len(), self.saved.len()) }
+    #[inline] fn restore(&mut self, sb: (usize, usize)) {
+        while self.saved_rk.len() > sb.0 { let e = self.saved_rk.pop().unwrap(); self.rkf[(e >> 16) as usize] = e as u16; }
+        while self.saved.len() > sb.1 { let (x, i) = self.saved.pop().unwrap(); self.inf[x as usize] = i; }
+    }
+    // the residual of x is the state's
     #[inline] fn update_info(&mut self, x: usize) {
-        if self.u[x] == 0 { self.inf[x].rk = 0; return; }
+        if self.u[x] == 0 { self.set_rk(x, 0); return; }
         let rk = rank_rows(&self.res[x][..NB]);
-        if self.u[x] <= rk + 1 { self.inf[x] = info(&self.res[x], &self.rest[x]); debug_assert_eq!(self.inf[x].rk, rk); }
-        else { self.inf[x].rk = rk; }
+        if self.u[x] <= rk + 1 { let i = info(&self.res[x], &self.rest[x]); debug_assert_eq!(i.rk, rk); self.set_full(x, i); }
+        else { self.set_rk(x, rk as u16); }
+    }
+    // the residual of x is the state's plus b c^T (a child whose pair is not in the residuals yet).  When inf[x]
+    // describes M, the state's residual, the rank of M + b c^T follows without an elimination: with b = M v when b is
+    // in the column space, it is rank M + 1 when b is outside the column space and c outside the row space,
+    // rank M - 1 when both are inside and c . v = 1, and rank M otherwise.  (c is in the row space when it is
+    // orthogonal to the right kernel; c . v does not depend on the choice of v then.)
+    #[inline] fn update_lazy(&mut self, x: usize, b: u16, c: u16) {
+        if self.u[x] == 0 { self.set_rk(x, 0); return; }
+        let e = self.rkf[x];
+        let rk = if e & 0x100 != 0 {
+            let p = &self.inf[x];
+            let mut bin = true; for k in 0..p.nlk { if (b & p.lker[k]).count_ones() & 1 == 1 { bin = false; break; } }
+            let mut cin = true; for k in 0..p.nrk { if (c & p.rker[k]).count_ones() & 1 == 1 { cin = false; break; } }
+            let r0 = (e & 255) as u32;
+            if bin != cin { r0 } else if !bin { r0 + 1 } else if (c & in_col(p, b).expect("b is orthogonal to the left kernel")).count_ones() & 1 == 1 { r0 - 1 } else { r0 }
+        } else {
+            let mut row = self.res[x]; for y in 0..NB { if (b >> y) & 1 == 1 { row[y] ^= c; } }
+            rank_rows(&row[..NB])
+        };
+        if self.u[x] <= rk + 1 {
+            let (mut row, mut col) = (self.res[x], self.rest[x]);
+            for y in 0..NB { if (b >> y) & 1 == 1 { row[y] ^= c; } }
+            for z in 0..NC { if (c >> z) & 1 == 1 { col[z] ^= b; } }
+            let i = info(&row, &col); assert_eq!(i.rk, rk, "the rank-one rule and the elimination disagree");
+            self.set_full(x, i);
+        } else { self.set_rk(x, rk as u16); }
+    }
+    // As update_lazy, but at slack 0 or 1 no elimination: the information stays the parent's, and vinf[x] says how
+    // the kernels and the solutions of M + b c^T follow from it (lker_of, rker_of, solve_of read it).  Only for the
+    // functionals that the test of one term reads; materialize replaces it when the child lives on.
+    #[inline] fn update_virtual(&mut self, x: usize, b: u16, c: u16, pd: usize) {
+        if self.u[x] == 0 { self.set_rk(x, 0); return; }
+        let e = self.rkf[x];
+        if e & 0x100 == 0 || self.novirt { self.update_lazy(x, b, c); return; }
+        let p = &self.inf[x]; let r0 = (e & 255) as u32;
+        // what depends on b alone is kept: the children of a node come in runs of one b
+        let ce = &mut self.bcache[pd * self.xl + x];
+        if ce.0 != b {
+            let mut y0 = 0u16; for k in 0..p.nlk { if (b & p.lker[k]).count_ones() & 1 == 1 { y0 = p.lker[k]; break; } }
+            *ce = (b, y0, if y0 == 0 { in_col(p, b).expect("b is orthogonal to the left kernel") } else { 0 });
+        }
+        let (y0, mut v) = (ce.1, ce.2);
+        let mut k0 = 0u16; for k in 0..p.nrk { if (c & p.rker[k]).count_ones() & 1 == 1 { k0 = p.rker[k]; break; } }
+        let (bin, cin) = (y0 == 0, k0 == 0);
+        let (case, rk) = if !bin && !cin { (1u8, r0 + 1) } else if !bin { (3, r0) } else if !cin { (2, r0) } else if (c & v).count_ones() & 1 == 1 { (5, r0 - 1) } else { (4, r0) };
+        if self.u[x] > rk + 1 { self.set_rk(x, rk as u16); return; }
+        if case == 2 && (c & v).count_ones() & 1 == 1 { v ^= k0; }
+        let mut w = 0u16;
+        if case == 3 || case == 5 { w = in_row(p, c).expect("c is orthogonal to the right kernel"); if case == 3 && (w & b).count_ones() & 1 == 0 { w ^= y0; } }
+        self.vinf[x] = VInfo { case, v, w, k0, y0 };
+        self.set_rk(x, rk as u16 | 0x200);
+    }
+    // the virtual information of x becomes that of an elimination on the child's residual
+    #[inline] fn materialize(&mut self, x: usize, b: u16, c: u16) {
+        if self.rkf[x] & 0x200 == 0 { return; }
+        let (mut row, mut col) = (self.res[x], self.rest[x]);
+        for y in 0..NB { if (b >> y) & 1 == 1 { row[y] ^= c; } }
+        for z in 0..NC { if (c >> z) & 1 == 1 { col[z] ^= b; } }
+        let i = info(&row, &col); assert_eq!(i.rk as u16, self.rkf[x] & 255, "the rank-one rule and the elimination disagree");
+        self.set_full(x, i);
+    }
+    // a basis of the left kernel of the functional x at the node; of its right kernel; x with (residual) x = bq for
+    // a bq in its column space
+    #[inline] fn lker_of(&self, x: usize, out: &mut [u16; 16]) -> usize {
+        let p = &self.inf[x];
+        if self.rkf[x] & 0x200 == 0 { *out = p.lker; return p.nlk; }
+        let vi = &self.vinf[x];
+        match vi.case {
+            1 | 3 => {
+                let mut n = 0; let mut first = true;
+                for k in 0..p.nlk { let y = p.lker[k];
+                    if (y & self.pb).count_ones() & 1 == 0 { out[n] = y; n += 1; } else if first { first = false; } else { out[n] = y ^ vi.y0; n += 1; } }
+                if vi.case == 3 { out[n] = vi.w; n += 1; }
+                n }
+            5 => { *out = p.lker; out[p.nlk] = vi.w; p.nlk + 1 }
+            _ => { *out = p.lker; p.nlk }
+        }
+    }
+    #[inline] fn lker_ref<'b>(&'b self, x: usize, buf: &'b mut [u16; 16]) -> &'b [u16] {
+        if self.rkf[x] & 0x200 == 0 { let p = &self.inf[x]; &p.lker[..p.nlk] } else { let n = self.lker_of(x, buf); &buf[..n] }
+    }
+    #[inline] fn rker_ref<'b>(&'b self, x: usize, buf: &'b mut [u16; 16]) -> &'b [u16] {
+        if self.rkf[x] & 0x200 == 0 { let p = &self.inf[x]; &p.rker[..p.nrk] } else { let n = self.rker_of(x, buf); &buf[..n] }
+    }
+    #[inline] fn rker_of(&self, x: usize, out: &mut [u16; 16]) -> usize {
+        let p = &self.inf[x];
+        if self.rkf[x] & 0x200 == 0 { *out = p.rker; return p.nrk; }
+        let vi = &self.vinf[x];
+        match vi.case {
+            1 => {
+                let mut n = 0; let mut first = true;
+                for k in 0..p.nrk { let z = p.rker[k];
+                    if (z & self.pc).count_ones() & 1 == 0 { out[n] = z; n += 1; } else if first { first = false; } else { out[n] = z ^ vi.k0; n += 1; } }
+                n }
+            2 => { for k in 0..p.nrk { let z = p.rker[k]; out[k] = if (z & self.pc).count_ones() & 1 == 1 { z ^ vi.v } else { z }; } p.nrk }
+            5 => { *out = p.rker; out[p.nrk] = vi.v; p.nrk + 1 }
+            _ => { *out = p.rker; p.nrk }
+        }
+    }
+    #[inline] fn solve_of(&self, x: usize, bq: u16) -> u16 {
+        let p = &self.inf[x];
+        if self.rkf[x] & 0x200 == 0 { return in_col(p, bq).expect("a solution of bs lies in every tight column space"); }
+        let vi = &self.vinf[x];
+        match vi.case {
+            1 => { let beta = (vi.y0 & bq).count_ones() & 1;
+                   let x0 = in_col(p, if beta == 1 { bq ^ self.pb } else { bq }).expect("a solution of bs lies in every tight column space");
+                   if beta ^ ((self.pc & x0).count_ones() & 1) == 1 { x0 ^ vi.k0 } else { x0 } }
+            2 | 4 => { let x0 = in_col(p, bq).expect("a solution of bs lies in every tight column space"); if (self.pc & x0).count_ones() & 1 == 1 { x0 ^ vi.v } else { x0 } }
+            3 => match in_col(p, bq) { Some(x0) => x0, None => in_col(p, bq ^ self.pb).expect("a solution of bs lies in every tight column space") },
+            _ => in_col(p, bq).expect("a solution of bs lies in every tight column space"),
+        }
+    }
+    // CSOLVE_CHECK: the virtual information of the functionals of term l against eliminations on the child's residuals
+    fn check_virtual(&self, l: usize, b: u16, c: u16) {
+        for &x in self.xs[l].iter() { let x = x as usize;
+            if self.rkf[x] & 0x200 == 0 { continue; }
+            let (mut row, mut col) = (self.res[x], self.rest[x]);
+            for y in 0..NB { if (b >> y) & 1 == 1 { row[y] ^= c; } }
+            for z in 0..NC { if (c >> z) & 1 == 1 { col[z] ^= b; } }
+            let i = info(&row, &col);
+            assert_eq!((self.rkf[x] & 255) as u32, i.rk, "virtual: the rank is wrong (case {})", self.vinf[x].case);
+            let mut kv = [0u16; 16];
+            let n = self.lker_of(x, &mut kv);
+            assert_eq!(n, NB - i.rk as usize, "virtual: the size of the left kernel (case {})", self.vinf[x].case);
+            assert_eq!(rank_rows(&kv[..n]) as usize, n, "virtual: the left kernel is dependent (case {})", self.vinf[x].case);
+            for k in 0..n { let mut s = 0u16; for y in 0..NB { if (kv[k] >> y) & 1 == 1 { s ^= row[y]; } } assert_eq!(s, 0, "virtual: a left kernel vector is none (case {})", self.vinf[x].case); }
+            let n = self.rker_of(x, &mut kv);
+            assert_eq!(n, NC - i.rk as usize, "virtual: the size of the right kernel (case {})", self.vinf[x].case);
+            assert_eq!(rank_rows(&kv[..n]) as usize, n, "virtual: the right kernel is dependent (case {})", self.vinf[x].case);
+            for k in 0..n { let mut s = 0u16; for z in 0..NC { if (kv[k] >> z) & 1 == 1 { s ^= col[z]; } } assert_eq!(s, 0, "virtual: a right kernel vector is none (case {})", self.vinf[x].case); }
+            for k in 0..i.ncb { let xv = self.solve_of(x, i.cb[k]); let mut s = 0u16; for z in 0..NC { if (xv >> z) & 1 == 1 { s ^= col[z]; } } assert_eq!(s, i.cb[k], "virtual: a solution is none (case {})", self.vinf[x].case); }
+        }
+    }
+    // CSOLVE_CHECK: the ranks and the information of the functionals of term l against eliminations on the child's
+    // residuals (the state's plus b c^T)
+    fn check_lazy(&self, l: usize, b: u16, c: u16) {
+        for &x in self.xs[l].iter() { let x = x as usize;
+            if self.u[x] == 0 { assert_eq!(self.rkf[x], 0); continue; }
+            let (mut row, mut col) = (self.res[x], self.rest[x]);
+            for y in 0..NB { if (b >> y) & 1 == 1 { row[y] ^= c; } }
+            for z in 0..NC { if (c >> z) & 1 == 1 { col[z] ^= b; } }
+            let i = info(&row, &col);
+            assert_eq!((self.rkf[x] & 255) as u32, i.rk, "a rank of the rank-one rule is wrong");
+            assert!(self.u[x] > i.rk + 1 || self.rkf[x] & 0x100 != 0, "a functional of slack 0 or 1 without its information");
+            assert!(self.rkf[x] & 0x200 == 0, "a virtual information is left");
+            if self.rkf[x] & 0x100 != 0 { let j = &self.inf[x]; assert!(j.rk == i.rk && j.cb == i.cb && j.cc == i.cc && j.ncb == i.ncb && j.rker == i.rker && j.nrk == i.nrk && j.lker == i.lker && j.nlk == i.nlk && j.rb == i.rb && j.rc == i.rc && j.nrb == i.nrb, "an information is not that of the residual"); }
+        }
     }
 
     // changed: the term that the parent assigned (its functionals are the only ones whose residual changed); none at
@@ -459,7 +763,7 @@ impl<'a> Solver<'a> {
         }
         // the rank of every changed functional; the bases only when its slack u - rank is 0 or 1 (the counts read
         // them only then)
-        let sbase = self.saved.len();
+        let sbase = self.frame();
         if changed != usize::MAX {
             // most dead nodes of one parent have the same term without a candidate: its functionals first, then its
             // test (the same test as in choose, so the node is dead exactly when it was before), then the others
@@ -469,26 +773,66 @@ impl<'a> Solver<'a> {
                 let at = self.a[t];
                 for k in 0..self.xs[changed].len() {
                     let x = self.xs[changed][k] as usize;
-                    if (at & x).count_ones() & 1 == 1 { self.saved.push((x as u16, self.inf[x])); self.update_info(x); }
+                    if (at & x).count_ones() & 1 == 1 { self.update_info(x); }
                 }
-                if self.count(t, 0, false) == 0 {
-                    while self.saved.len() > sbase { let (x, i) = self.saved.pop().unwrap(); self.inf[x as usize] = i; }
-                    return;
-                }
+                if self.count(t, 0, false) == 0 { self.restore(sbase); return; }
                 for k in 0..self.xs[changed].len() {
                     let x = self.xs[changed][k] as usize;
-                    if (at & x).count_ones() & 1 == 0 { self.saved.push((x as u16, self.inf[x])); self.update_info(x); }
+                    if (at & x).count_ones() & 1 == 0 { self.update_info(x); }
                 }
             } else {
-            for k in 0..self.xs[changed].len() {
-                let x = self.xs[changed][k] as usize;
-                self.saved.push((x as u16, self.inf[x]));
-                self.update_info(x);
-            }
+            for k in 0..self.xs[changed].len() { let x = self.xs[changed][k] as usize; self.update_info(x); }
             }
         }
         self.node_body(depth);
-        while self.saved.len() > sbase { let (x, i) = self.saved.pop().unwrap(); self.inf[x as usize] = i; }
+        self.restore(sbase);
+    }
+
+    // A child of a node.  The pair (b, c) of the node's branching term l is in bb and cc, the term is marked as assigned
+    // and u counts it out (expand), but the residuals are still the node's: the ranks of the child's functionals come
+    // from the node's information (update_lazy), and b c^T goes into the residuals only when the child has children
+    // itself.  The tests and their order are those of dfs_from, so the tree is the same.
+    fn child(&mut self, depth: usize, l: usize, b: u16, c: u16) {
+        if self.aborted || self.found { return; }
+        self.nodes += 1;
+        if self.nodes > self.maxnodes { self.aborted = true; return; }
+        if self.nodes & 1023 == 0 && self.t0.elapsed().as_secs_f64() > self.tlim { self.aborted = true; return; }
+        let full: u32 = if self.r == 32 { u32::MAX } else { (1u32 << self.r) - 1 };
+        if self.assigned == full {
+            self.apply_res(l, b, c);
+            let mut zero = true;
+            'z: for x in 1..self.xl { for y in 0..NB { if self.res[x][y] != 0 { zero = false; break 'z; } } }
+            self.apply_res(l, b, c);
+            if zero { self.found = true; }
+            return;
+        }
+        let sbase = self.frame();
+        let t = self.lastdead[depth].get() as usize;
+        let pre = t < self.r && (self.assigned >> t) & 1 == 0;
+        if pre {
+            let at = self.a[t];
+            self.pb = b; self.pc = c;
+            // The test of t reads the functionals of slack 0 and 1.  A functional of slack 4 or more at the node
+            // (its u is one less here) has slack 2 or more at the child, since the rank moves by one at most: it
+            // waits (its entry keeps the node's rank, which shows a slack of 3 or more), and gets its rank when the
+            // child lives on
+            let mut later = [0u16; 256]; let mut nl = 0usize;
+            for k in 0..self.xs[l].len() { let x = self.xs[l][k] as usize; if (at & x).count_ones() & 1 == 1 {
+                if self.u[x] >= (self.rkf[x] & 255) as u32 + 3 { later[nl] = x as u16; nl += 1; } else { self.update_virtual(x, b, c, depth - 1); } } }
+            if self.check { self.check_virtual(l, b, c); }
+            if self.count(t, 0, false) == 0 { self.restore(sbase); return; }
+            for k in 0..self.xs[l].len() { let x = self.xs[l][k] as usize; if (at & x).count_ones() & 1 == 1 { self.materialize(x, b, c); } else { self.update_lazy(x, b, c); } }
+            for k in 0..nl { self.update_lazy(later[k] as usize, b, c); }
+        } else {
+            for k in 0..self.xs[l].len() { let x = self.xs[l][k] as usize; self.update_lazy(x, b, c); }
+        }
+        if self.check { self.check_lazy(l, b, c); }
+        if let Some((l2, sym_now)) = self.choose(depth, false) {
+            self.apply_res(l, b, c);
+            self.expand(depth, l2, sym_now);
+            self.apply_res(l, b, c);
+        }
+        self.restore(sbase);
     }
 
     // the branching term: his choice (the least count, ties to the lowest term; a term without candidates ends the
@@ -502,23 +846,26 @@ impl<'a> Solver<'a> {
             sym_now = n > 0;
         }
         if !sym_now { n = 0; for l in 0..self.r { if (self.assigned >> l) & 1 == 0 { ord[n] = l; n += 1; } } }
-        for i in 0..n { key[i] = self.xs[ord[i]].iter().filter(|&&x| self.u[x as usize] == self.inf[x as usize].rk).count(); }
+        for i in 0..n { key[i] = self.xs[ord[i]].iter().filter(|&&x| self.u[x as usize] == (self.rkf[x as usize] & 255) as u32).count(); }
         for i in 1..n { let (o, k) = (ord[i], key[i]); let mut j = i; while j > 0 && key[j - 1] < k { ord[j] = ord[j - 1]; key[j] = key[j - 1]; j -= 1; } ord[j] = o; key[j] = k; }
-        // most nodes end here: a term without any candidate (a count with cap 0 stops at the first candidate)
-        if !alive { for &l in &ord[..n] { if self.count(l, 0, sym_now) == 0 { self.lastdead[depth].set(l as u8); return None; } } }
+        // Most nodes end here: a term without any candidate (a count with cap 0 stops at the first candidate).  At a
+        // depth where the last nodes all lived on (four in a row), this pass is left out: it would make every count
+        // twice, and the pass below finds a term without a candidate as well.
+        let single = !sym_now && self.alive_run[depth].get() >= 4;
+        if !alive && !single { for &l in &ord[..n] { if self.count(l, 0, sym_now) == 0 { self.lastdead[depth].set(l as u8); self.alive_run[depth].set(0); return None; } } }
         if !sym_now {
             // the exact counts: the terms with the fewest b first (the first count is not capped, the later ones stop
             // at the least count so far); the choice does not depend on the order
-            let mut tight = [0u16; 512]; let mut s1 = [0u16; 512];
-            for i in 0..n { let (_, _, bs, _) = self.systems(ord[i], &mut tight, &mut s1); key[i] = bs.rank(); }
+            for i in 0..n { key[i] = self.bs_rank(ord[i]); }
             for i in 1..n { let (o, k) = (ord[i], key[i]); let mut j = i; while j > 0 && key[j - 1] < k { ord[j] = ord[j - 1]; key[j] = key[j - 1]; j -= 1; } ord[j] = o; key[j] = k; }
         }
         let mut best: i64 = -1; let mut bc = u64::MAX;
         for &l in &ord[..n] {
             let c = self.count(l, bc, sym_now);
-            if c == 0 { return None; }
+            if c == 0 { self.lastdead[depth].set(l as u8); self.alive_run[depth].set(0); return None; }
             if c < bc || (c == bc && (l as i64) < best) { bc = c; best = l as i64; }
         }
+        self.alive_run[depth].set(self.alive_run[depth].get().saturating_add(1));
         if best < 0 || bc == 0 { return None; }
         Some((best as usize, sym_now))
     }
@@ -533,21 +880,28 @@ impl<'a> Solver<'a> {
         let t0 = (0..self.r).find(|&t| (self.assigned >> t) & 1 == 1);
         // the root: b is already the smallest of its GL4 orbit, so only the stabilizer of b can lower the pair
         let rootsym = psym && t0.is_none() && sym_now;
-        self.list(l, sym_now, rootsym, cand);
+        let cl = self.cl;
+        let mut h = std::mem::take(&mut self.hf); h.clear();
+        if psym && !rootsym { if let Some(t0) = t0 {
+            h.extend(cl.stab_b[self.bb[t0] as usize].iter().map(|&g| g as usize).filter(|&g| {
+                (0..self.r).all(|t| (self.assigned >> t) & 1 == 0 || (cl.act_b(g, self.bb[t]) == self.bb[t] && cl.act_c(g, self.cc[t]) == self.cc[t])) }));
+            if h.len() <= 1 { h.clear(); }
+        } }
+        // below the root the listing applies h itself; a listing by the root rule (sym_now) does not
+        let inlist = !h.is_empty() && !sym_now;
+        self.list(l, sym_now, rootsym, if inlist { &h[..] } else { &[] }, cand);
         if psym && !rootsym {
-            let cl = self.cl;
             match t0 {
                 None => { cand.retain(|&(b, c)| cl.stab_b[b as usize].iter().all(|&g| cl.act_c(g as usize, c) >= c)); }
-                Some(t0) => {
-                    let h: Vec<usize> = cl.stab_b[self.bb[t0] as usize].iter().map(|&g| g as usize).filter(|&g| {
-                        (0..self.r).all(|t| (self.assigned >> t) & 1 == 0 || (cl.act_b(g, self.bb[t]) == self.bb[t] && cl.act_c(g, self.cc[t]) == self.cc[t])) }).collect();
-                    if h.len() > 1 {
+                Some(_) => {
+                    if !h.is_empty() && !inlist {
                         cand.retain(|&(b, c)| { let key = ((b as u32) << 12) | c as u32;
                             h.iter().all(|&g| ((cl.act_b(g, b) as u32) << 12 | cl.act_c(g, c) as u32) >= key) });
                     }
                 }
             }
         }
+        self.hf = h;
     }
 
     // his ordering of equal first factors: the pairs of the assigned terms with the coset of l are in increasing order
@@ -564,19 +918,30 @@ impl<'a> Solver<'a> {
     }
 
     fn node_body(&mut self, depth: usize) {
-        let (l, sym_now) = match self.choose(depth, false) { Some(x) => x, None => return };
+        if let Some((l, sym_now)) = self.choose(depth, false) { self.expand(depth, l, sym_now); }
+    }
+
+    // the children of the node (the residuals are the node's) for its branching term l.  With FULLMIN children or
+    // more, the functionals of l get their information first (a write of the node that calls: its restore undoes
+    // it), so that every child has its ranks by the rank-one rule.
+    fn expand(&mut self, depth: usize, l: usize, sym_now: bool) {
         let mut cand = std::mem::take(&mut self.cands[depth]);
         self.children(l, sym_now, &mut cand);
         self.assigned |= 1 << l;
+        self.dec_u(l);
+        { let base = depth * self.xl; for &x in self.xs[l].iter() { self.bcache[base + x as usize].0 = 0; } }
+        if cand.len() >= self.fullmin {
+            for k in 0..self.xs[l].len() { let x = self.xs[l][k] as usize;
+                if self.rkf[x] & 0x100 == 0 && self.u[x] > 0 { let i = info(&self.res[x], &self.rest[x]); assert_eq!(i.rk as u16, self.rkf[x] & 255, "a kept rank is not that of the residual"); self.set_full(x, i); } }
+        }
         for &(b, c) in cand.iter() {
             if self.gsz[self.grp[l]] > 1 && self.order_bad(l, b, c) { continue; }
-            self.apply(l, b, c);
-            let ok = !self.check || self.check_after(l);
+            let ok = !self.check || { self.apply_res(l, b, c); let k = self.check_after(l); self.apply_res(l, b, c); k };
             if !ok { CHECK_FAILS.fetch_add(1, Ordering::Relaxed); }
-            if ok { self.bb[l] = b; self.cc[l] = c; self.dfs_from(depth + 1, l); }
-            self.unapply(l, b, c);
+            if ok { self.bb[l] = b; self.cc[l] = c; self.child(depth + 1, l, b, c); }
             if self.found || self.aborted { break; }
         }
+        self.inc_u(l);
         self.assigned &= !(1 << l);
         self.cands[depth] = cand;
     }
@@ -594,15 +959,15 @@ impl<'a> Solver<'a> {
     }
 
     // a pair (b, c) for term l on top of the state; upd: also the information of its functionals.  pop_pair undoes it.
-    fn push_pair(&mut self, l: usize, b: u16, c: u16, upd: bool) -> usize {
+    fn push_pair(&mut self, l: usize, b: u16, c: u16, upd: bool) -> (usize, usize) {
         self.assigned |= 1 << l;
         self.apply(l, b, c); self.bb[l] = b; self.cc[l] = c;
-        let sbase = self.saved.len();
-        if upd { for k in 0..self.xs[l].len() { let x = self.xs[l][k] as usize; self.saved.push((x as u16, self.inf[x])); self.update_info(x); } }
+        let sbase = self.frame();
+        if upd { for k in 0..self.xs[l].len() { let x = self.xs[l][k] as usize; self.update_info(x); } }
         sbase
     }
-    fn pop_pair(&mut self, l: usize, sbase: usize) {
-        while self.saved.len() > sbase { let (x, i) = self.saved.pop().unwrap(); self.inf[x as usize] = i; }
+    fn pop_pair(&mut self, l: usize, sbase: (usize, usize)) {
+        self.restore(sbase);
         let (b, c) = (self.bb[l], self.cc[l]);
         self.unapply(l, b, c);
         self.assigned &= !(1 << l);
@@ -612,7 +977,7 @@ impl<'a> Solver<'a> {
     // one or two, exp/oneleaf.rs up to all but the last term):
     // dead_at: is it dead (some unassigned term without a candidate)?  The test of the GPU kernel of lcgpu.rs.
     pub fn dead_at(&mut self, path: &[(usize, u16, u16)]) -> bool {
-        let mut bases = [0usize; MAXR];
+        let mut bases = [(0usize, 0usize); MAXR];
         for (i, &(l, b, c)) in path.iter().enumerate() { bases[i] = self.push_pair(l, b, c, true); }
         let dead = (0..self.r).any(|t| (self.assigned >> t) & 1 == 0 && self.count(t, 0, false) == 0);
         for (i, &(l, _, _)) in path.iter().enumerate().rev() { self.pop_pair(l, bases[i]); }
@@ -622,7 +987,7 @@ impl<'a> Solver<'a> {
     // caller knows that the node is not dead.  (Not for a node with every term assigned: the callers keep r > 4.)
     pub fn expand_at(&mut self, path: &[(usize, u16, u16)], alive: bool, out: &mut Vec<(u16, u16)>) -> Option<usize> {
         self.nodes += 1;
-        let mut bases = [0usize; MAXR];
+        let mut bases = [(0usize, 0usize); MAXR];
         for (i, &(l, b, c)) in path.iter().enumerate() { bases[i] = self.push_pair(l, b, c, true); }
         let res = match self.choose(path.len(), alive) {
             None => None,
@@ -638,7 +1003,7 @@ impl<'a> Solver<'a> {
     // solve_at: the search below the node, the node included
     pub fn solve_at(&mut self, path: &[(usize, u16, u16)]) {
         let n = path.len(); assert!(n >= 1 && n <= MAXR);
-        let mut bases = [0usize; MAXR];
+        let mut bases = [(0usize, 0usize); MAXR];
         for (i, &(l, b, c)) in path[..n - 1].iter().enumerate() { bases[i] = self.push_pair(l, b, c, true); }
         let (l, b, c) = path[n - 1];
         bases[n - 1] = self.push_pair(l, b, c, false);
