@@ -212,7 +212,7 @@ impl Kern {
         }
         if self.assigned == full {
             // every term assigned: the search of the node says whether it is a completion
-            self.dfs(sy, rt, changed, depth);
+            self.dfs(sy, rt, changed, depth, false);
             proof {
                 if !self.found && !self.aborted {
                     assert forall|b2: Seq<u16>, c2: Seq<u16>| #[trigger] pre.inp(b2, c2) && matches(e, 0, b2, c2) implies exists|j: int, b4: Seq<u16>, c4: Seq<u16>|
@@ -231,7 +231,7 @@ impl Kern {
         }
         if changed != NOCH {
             let ghost none = |x: int| false;
-            self.update_sel(changed, sbase, 0, 2, Ghost(pre.inf@), Ghost(pre.saved@), Ghost(none));
+            self.update_sel(changed, sbase, 0, 2, Ghost(pre.inf@), Ghost(pre.saved@), Ghost(none), false);
         }
         let ghost node = *self;
         proof {
@@ -242,7 +242,7 @@ impl Kern {
             }
             assert forall|b2: Seq<u16>, c2: Seq<u16>| #[trigger] node.inp(b2, c2) == pre.inp(b2, c2) by {}
         }
-        let (chosen, _dead) = self.choose(sy, rt, changed == NOCH);
+        let (chosen, _dead) = self.choose(sy, rt, changed == NOCH, false);
         match chosen {
             None => {
                 proof {
@@ -351,7 +351,7 @@ impl Kern {
         }
         if pi == path.len() {
             if !expand {
-                self.dfs(sy, rt, changed, depth);
+                self.dfs(sy, rt, changed, depth, false);
                 proof {
                     if !self.found && !self.aborted {
                         assert forall|b2: Seq<u16>, c2: Seq<u16>| #[trigger] pre.inp(b2, c2) implies !matches(path@, pi as int, b2, c2) by {
@@ -385,7 +385,7 @@ impl Kern {
         }
         if changed != NOCH {
             let ghost none = |x: int| false;
-            self.update_sel(changed, sbase, 0, 2, Ghost(pre.inf@), Ghost(pre.saved@), Ghost(none));
+            self.update_sel(changed, sbase, 0, 2, Ghost(pre.inf@), Ghost(pre.saved@), Ghost(none), false);
         }
         let ghost node = *self;
         proof {
@@ -638,6 +638,7 @@ impl Kern {
         let ghost s0 = *self;
         let ghost s1 = *self;
         self.lastdead = [255u8; 40];
+        self.alive_run = [0u8; 40];
         proof {
             s1.lemma_hint(self, &s1);
         }

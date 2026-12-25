@@ -1,0 +1,16 @@
+S7 gate, 2026-12-25 14:03, 3 processes
+ok   mon: 64 leaves, nodes 1514678, every line as before the port (as csolve); cycles 23488304160
+ok   mon_nogauge: 6 leaves, nodes 458252, every line as before the port (not as csolve); cycles 6965719570
+ok   pt: 7839 leaves, nodes 16725592, every line as before the port (as csolve); cycles 445620158785
+ok   lf58: 1 leaves, nodes 2000000, every line as before the port (not as csolve); cycles 47295182923
+ok   ptab: 14 leaves, nodes 4200000, every line as before the port (not as csolve); cycles 184394972070
+ok   ptab_gauge: 14 leaves, nodes 4200000, every line as before the port (not as csolve); cycles 186978992336
+ok   s658_nops: 3000 leaves, nodes 1757257, every line as before the port (as csolve); cycles 20059529068
+ok   s658_gauge: 3000 leaves, nodes 48755, every line as before the port (as csolve); cycles 1461109835
+ok   sat595: 100 leaves, nodes 1357137, every line as before the port (not as csolve); cycles 18690418489
+ok   sat605: 100 leaves, nodes 813182, every line as before the port (not as csolve); cycles 14417289244
+ok   sat610: 100 leaves, nodes 1649635, every line as before the port (not as csolve); cycles 30818721665
+ok   sat690: 100 leaves, nodes 2361735, every line as before the port (not as csolve); cycles 63844220649
+ok   sat706: 100 leaves, nodes 1580780, every line as before the port (not as csolve); cycles 78522692064
+ok   sat605_gauge: 100 leaves, nodes 769402, every line as before the port (not as csolve); cycles 16867726399
+S7 GATE PASSED

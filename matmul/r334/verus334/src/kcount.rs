@@ -24,6 +24,7 @@ use crate::ksym::cbit_exec;
 #[cfg(verus_keep_ghost)]
 use crate::ksym::cbit;
 use crate::lsys::*;
+use crate::kcontra::*;
 #[cfg(verus_keep_ghost)]
 use vstd::std_specs::bits::{axiom_u16_trailing_zeros, u16_trailing_zeros};
 #[cfg(verus_keep_ghost)]
@@ -288,7 +289,6 @@ impl Kern {
         let mut s1 = [0u16; 512];
         let (nta, nsa) = self.classify(l, &mut tight, &mut s1);
         let mut bs = self.mk_sys(l, &tight, nta, true);
-        let base = self.mk_sys(l, &tight, nta, false);
         let (gz, zero, allowed) = self.gz_of(l);
         let ghost bs0 = bs;
         if gz {
@@ -308,12 +308,64 @@ impl Kern {
         }
         let mut basis = [0u16; 12];
         let (nf, Ghost(fr)) = bs.null_basis(&mut basis);
+        // no b at all: 0 before anything else is built (ccore of 2026-12-24)
+        if nf == 0 {
+            proof {
+                assert forall|b1: u16, c: u16| 1 <= b1 < 4096 implies !#[trigger] self.grules(l as int, b1, c) by {
+                    if self.grules(l as int, b1, c) {
+                        self.lemma_rules_b(l as int, tight@, nta as int, b1, c);
+                        assert(bs0.sat(b1));
+                        assert(bs.sat(b1));
+                        bs.lemma_hom_sat(b1);
+                        let sel = bs.lemma_null_complete(basis@, nf as int, fr, b1);
+                        lemma_comb_zero(basis@, nf as int);
+                    }
+                }
+            }
+            return 0;
+        }
+        let base = self.mk_sys(l, &tight, nta, false);
         let nt = if nta < 64 { nta } else { 64 };
         let ns = if nsa < 64 { nsa } else { 64 };
         let mut xb = [0u16; 768];
         let mut mb = [0u16; 768];
         let mut tok = [true; 64];
-        self.prep(l, &tight, nt, &s1, ns, &basis, nf, &mut xb, &mut mb, &mut tok);
+        self.prep_x(l, &tight, nt, &basis, nf, &mut xb, &mut tok);
+        // a contradiction among the equations of the tight functionals as bilinear forms (kcontra.rs): 0 for every b
+        if nt > 0 && nf >= 3 {
+            let mut cbas = [0u16; 12];
+            let (nc, Ghost(frc)) = base.null_basis(&mut cbas);
+            let sm = find_contra(&xb, &tok, nt, nf, &cbas, nc);
+            if sm != 0 && check_contra(&xb, &tok, nt, nf, &cbas, nc, sm) {
+                proof {
+                    assert forall|b1: u16, c: u16| 1 <= b1 < 4096 implies !#[trigger] self.grules(l as int, b1, c) by {
+                        if self.grules(l as int, b1, c) {
+                            self.lemma_rules_b(l as int, tight@, nta as int, b1, c);
+                            assert(bs0.sat(b1));
+                            assert(bs.sat(b1));
+                            bs.lemma_hom_sat(b1);
+                            let sel = bs.lemma_null_complete(basis@, nf as int, fr, b1);
+                            // c and its low 12 bits obey the same rules; the latter is a combination of cbas
+                            let c12 = c & 0xfffu16;
+                            assert((c & 0xfffu16) < 4096u16) by (bit_vector);
+                            self.lemma_rules_low12(l as int, b1, c);
+                            assert forall|i: int| 0 <= i < nta implies kern_ok(self.inf[#[trigger] tight@[i] as int], false, c12) by {
+                                assert(self.is_tight(l as int, tight[i] as int));
+                                assert(self.reach(l as int, tight[i] as int));
+                            }
+                            assert(self.tights_ok(tight@, nta as int, false, c12));
+                            assert(base.sat(c12));
+                            base.lemma_hom_sat(c12);
+                            let gamma = base.lemma_null_complete(cbas@, nc as int, frc, c12);
+                            assert forall|q: int| 0 <= q < nt implies self.is_tight(l as int, #[trigger] tight@[q] as int) by {}
+                            self.lemma_contra(l as int, tight@, nt as int, tok@, xb@, basis@, nf as int, sel, cbas@, nc as int, gamma, sm, b1, c12);
+                        }
+                    }
+                }
+                return 0;
+            }
+        }
+        self.prep_m(l, &s1, ns, &basis, nf, &mut mb);
         let mut xcur = [0u16; 64];
         let mut mcur = [0u16; 64];
         let mut b: u16 = 0;

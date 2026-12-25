@@ -485,11 +485,18 @@ impl Kern {
         Ghost(pinf): Ghost<Seq<Info>>,
         Ghost(psaved): Ghost<Seq<(u16, Info)>>,
         Ghost(done): Ghost<spec_fn(int) -> bool>,
+        pv: bool,
     )
         requires
             old(self).state_ok(),
             old(self).saved_ok(0),
             changed < old(self).r,
+            pv && mode == 1 ==> forall|x: int|
+                1 <= x < old(self).tb.xl && dot(old(self).a[changed as int], x as u16) ==> #[trigger] old(self).pinf_ok(
+                    x,
+                    old(self).bsel[changed as int],
+                    old(self).csel[changed as int],
+                ),
             sbase <= old(self).saved.len(),
             old(self).saved@.subrange(0, sbase as int) == psaved,
             undo(old(self).inf@, old(self).saved@, sbase as int) == pinf,
@@ -516,6 +523,18 @@ impl Kern {
         let n = self.tb.xs[v].len();
         let ghost xs = self.tb.xs[v as int]@;
         let ghost sel = |x: int| mode == 2 || (dot(at, x as u16) == (mode == 1));
+        proof {
+            if pv && mode == 1 {
+                assert forall|k2: int| 0 <= k2 < n implies #[trigger] self.pinf_ok(
+                    xs[k2] as int,
+                    pre.bsel[changed as int],
+                    pre.csel[changed as int],
+                ) by {
+                    assert(1 <= xs[k2] < self.tb.xl);
+                    assert(dot(v as u16, self.tb.xs[v as int][k2]));
+                }
+            }
+        }
         let mut k: usize = 0;
         while k < n
             invariant
@@ -526,6 +545,11 @@ impl Kern {
                 self.same_core(&pre),
                 forall|x: int| 1 <= x < self.tb.xl && (!dot(self.a[changed as int], x as u16) || done(x)) ==> #[trigger] self.inf_ok(x),
                 forall|k2: int| 0 <= k2 < k && sel(xs[k2] as int) ==> self.inf_ok(#[trigger] xs[k2] as int),
+                pv && mode == 1 ==> forall|k2: int| k <= k2 < n ==> #[trigger] self.pinf_ok(
+                    xs[k2] as int,
+                    pre.bsel[changed as int],
+                    pre.csel[changed as int],
+                ),
                 self.saved.len() >= sbase,
                 self.saved_ok(0),
                 self.saved@.subrange(0, sbase as int) == psaved,
@@ -536,10 +560,36 @@ impl Kern {
             proof {
                 assert(1 <= xs[k as int] < self.tb.xl);
             }
-            let take = mode == 2 || (dot9(at, x as u16) == (mode == 1));
+            let sel_x = mode == 2 || (dot9(at, x as u16) == (mode == 1));
+            // Stage S7 (ccore's child of 2026-12-24).  Mode 1 (the functionals that the first test reads): one with
+            // slack 5 or more at the parent has slack 3 or more here and waits (no rule reads it; ccore waits from
+            // slack 4 on, which the invariant could not cover, see inf_ok); one whose parent had its information
+            // (slack 0 or 1, or a full information at slack 2 or 3) gets the information derived from it (kvirt.rs).
+            // Mode 0 (the child lives on): also those that waited or got a derived information, by an elimination,
+            // so that the counts of choose and the children read informations of eliminations as before.
+            let ux = self.u[x] as i32;
+            let rkx = self.inf[x].rk as i32;
+            let wait = mode == 1 && sel_x && ux >= rkx + 4;
+            let virt = mode == 1 && sel_x && !wait && (ux <= rkx || (self.inf[x].kf != 0 && ux <= rkx + 2));
+            let catchup = mode == 0 && !sel_x && (ux >= rkx + 4 || self.inf[x].vcase != 0);
+            // a derived information becomes that of an elimination, with its families and kernels at any slack
+            // (ccore's materialize)
+            let full = catchup && self.inf[x].vcase != 0;
+            if wait {
+                proof {
+                    assert(self.inf_ok(x as int));
+                }
+            }
+            let take = (sel_x && !wait) || catchup;
             if take {
                 let ghost s0 = *self;
-                self.update_info(x);
+                if virt {
+                    let bb = self.bsel[changed];
+                    let cc = self.csel[changed];
+                    self.update_virtual(x, bb, cc, pv);
+                } else {
+                    self.update_info(x, full);
+                }
                 proof {
                     lemma_undo_push(s0.inf@, s0.saved@, sbase as int, x as int, self.inf[x as int]);
                     assert(self.saved@.subrange(0, sbase as int) =~= s0.saved@.subrange(0, sbase as int));
@@ -556,6 +606,17 @@ impl Kern {
                             assert(s0.inf_ok(xs[k2] as int));
                             assert(xs[k2] < xs[k as int]);
                             s0.lemma_inf_keep(self, xs[k2] as int);
+                        }
+                    }
+                    if pv && mode == 1 {
+                        assert forall|k2: int| k + 1 <= k2 < n implies #[trigger] self.pinf_ok(
+                            xs[k2] as int,
+                            pre.bsel[changed as int],
+                            pre.csel[changed as int],
+                        ) by {
+                            assert(s0.pinf_ok(xs[k2] as int, pre.bsel[changed as int], pre.csel[changed as int]));
+                            assert(xs[k as int] < xs[k2]);
+                            s0.lemma_pinf_keep(self, xs[k2] as int, pre.bsel[changed as int], pre.csel[changed as int]);
                         }
                     }
                 }
@@ -576,12 +637,78 @@ impl Kern {
         }
     }
 
+    /// ccore's expand: before the children of a node with term l (when there are 4 or more), every functional of l
+    /// that a child can still reach and whose information is not full gets its full information, so that the first
+    /// test of each child derives its own from it (stage S7).
+    #[verifier::loop_isolation(false)]
+    pub fn fill_info(&mut self, l: usize, sbase: usize, Ghost(pinf): Ghost<Seq<Info>>, Ghost(psaved): Ghost<Seq<(u16, Info)>>)
+        requires
+            old(self).state_ok(),
+            old(self).infs_ok(),
+            old(self).saved_ok(0),
+            l < old(self).r,
+            sbase <= old(self).saved.len(),
+            old(self).saved@.subrange(0, sbase as int) == psaved,
+            undo(old(self).inf@, old(self).saved@, sbase as int) == pinf,
+        ensures
+            final(self).state_ok(),
+            final(self).infs_ok(),
+            final(self).saved_ok(0),
+            final(self).same_core(old(self)),
+            final(self).saved.len() >= sbase,
+            final(self).saved@.subrange(0, sbase as int) == psaved,
+            undo(final(self).inf@, final(self).saved@, sbase as int) == pinf,
+    {
+        let ghost pre = *self;
+        let v = self.a[l] as usize;
+        proof {
+            assert(1 <= self.a[l as int] < self.tb.xl);
+        }
+        let n = self.tb.xs[v].len();
+        let ghost xs = self.tb.xs[v as int]@;
+        let mut k: usize = 0;
+        while k < n
+            invariant
+                k <= n,
+                n == xs.len(),
+                xs == self.tb.xs[v as int]@,
+                self.state_ok(),
+                self.same_core(&pre),
+                self.infs_ok(),
+                self.saved.len() >= sbase,
+                self.saved_ok(0),
+                self.saved@.subrange(0, sbase as int) == psaved,
+                undo(self.inf@, self.saved@, sbase as int) == pinf,
+            decreases n - k,
+        {
+            let x = self.tb.xs[v][k] as usize;
+            proof {
+                assert(1 <= xs[k as int] < self.tb.xl);
+            }
+            if self.inf[x].kf == 0 && self.u[x] > 1 {
+                let ghost s0 = *self;
+                self.update_info(x, true);
+                proof {
+                    lemma_undo_push(s0.inf@, s0.saved@, sbase as int, x as int, self.inf[x as int]);
+                    assert(self.saved@.subrange(0, sbase as int) =~= s0.saved@.subrange(0, sbase as int));
+                    assert forall|x2: int| 1 <= x2 < self.tb.xl implies #[trigger] self.inf_ok(x2) by {
+                        if x2 != x as int {
+                            assert(s0.inf_ok(x2));
+                            s0.lemma_inf_keep(self, x2);
+                        }
+                    }
+                }
+            }
+            k = k + 1;
+        }
+    }
+
     /// ccore's choose: the term with the fewest candidate pairs, ties to the lowest term; None when a term has no
     /// candidate pair, and then the node has nothing.  At the root with the root rule on, only the terms whose first
     /// factor no other term has are taken when there is one, and their candidate pairs have a second factor of
     /// `omin` (the second value says so).  The last value: the term without a candidate pair (255: none).
     #[verifier::loop_isolation(false)]
-    pub fn choose(&self, sy: &Gl4, rt: &KRoot, root: bool) -> (out: (Option<(usize, bool)>, usize))
+    pub fn choose(&self, sy: &Gl4, rt: &KRoot, root: bool, run4: bool) -> (out: (Option<(usize, bool)>, usize))
         requires
             self.state_ok(),
             self.infs_ok(),
@@ -677,8 +804,11 @@ impl Kern {
             i = i + 1;
         }
         sort_desc(&mut ord, &mut key, n, Ghost(p));
-        // most nodes end here: a term without any candidate
-        let mut i: usize = 0;
+        // most nodes end here: a term without any candidate.  At a depth where the last four nodes all lived on
+        // (run4), this pass is left out: the pass of the exact counts below finds a term without a candidate as well
+        // (ccore of 2026-12-24); which pass finds it changes the work only.
+        let single = run4 && !sym_now;
+        let mut i: usize = if single { n } else { 0 };
         while i < n
             invariant
                 i <= n,
@@ -1030,7 +1160,33 @@ impl Kern {
             assert(tl < 32 ==> ((asg0 | (1u32 << tl)) >> tl) & 1u32 == 1u32) by (bit_vector);
             assert(abit(mid.assigned, l as int));
         }
-        self.dfs(sy, rt, l, if depth < 1000 { depth + 1 } else { depth });
+        proof {
+            // the stored information of the functionals that l reaches is that of the residuals before the pair
+            let xs = pre.tb.xs[v]@;
+            assert forall|x: int| 1 <= x < mid.tb.xl && dot(mid.a[l as int], x as u16) implies #[trigger] mid.pinf_ok(
+                x,
+                mid.bsel[l as int],
+                mid.csel[l as int],
+            ) by {
+                assert(dot(v as u16, x as u16));
+                assert(among(xs, xs.len() as int, x));
+                assert(mid.bsel[l as int] == b && mid.csel[l as int] == c);
+                assert(mid.res[x]@ == add_outer(pre.res[x]@, b, c));
+                assert(mid.inf[x] == pre.inf[x]);
+                if mid.u[x] as int <= mid.inf[x].rk as int || (mid.inf[x].kf != 0 && mid.u[x] as int <= mid.inf[x].rk as int
+                    + 2) {
+                    pre.lemma_u_pos(l as int, x);
+                    assert(mid.u[x] == pre.u[x] - 1);
+                    assert(pre.inf_ok(x));
+                    lemma_add_outer_twice(pre.res[x]@, b, c);
+                    assert(add_outer(mid.res[x]@, b, c) =~= pre.res[x]@);
+                    let (bas, gk, gr) = choose|bas: Seq<u16>, gk: Seq<u16>, gr: Seq<u16>| #[trigger]
+                        rank_witness(pre.res[x]@, bas, gk, gr, pre.inf[x].rk as nat);
+                    assert(rank_witness(add_outer(mid.res[x]@, b, c), bas, gk, gr, mid.inf[x].rk as nat));
+                }
+            }
+        }
+        self.dfs(sy, rt, l, if depth < 1000 { depth + 1 } else { depth }, true);
         let ghost s_dfs = *self;
         proof {
             assert(abit(s_dfs.assigned, l as int));
@@ -1093,13 +1249,20 @@ impl Kern {
     /// the parent assigned (NOCH at the root): the information of its functionals is computed first.  The state is
     /// left as it was found.
     #[verifier::loop_isolation(false)]
-    pub fn dfs(&mut self, sy: &Gl4, rt: &KRoot, changed: usize, depth: usize)
+    #[verifier::rlimit(30)]
+    pub fn dfs(&mut self, sy: &Gl4, rt: &KRoot, changed: usize, depth: usize, pv: bool)
         requires
             old(self).state_ok(),
             old(self).saved_ok(0),
             old(self).syms(sy, rt),
             changed == NOCH ==> old(self).infs_ok() && old(self).at_rest(),
             changed != NOCH ==> changed < old(self).r && old(self).infs_ok_off(changed as int),
+            changed != NOCH && pv ==> forall|x: int|
+                1 <= x < old(self).tb.xl && dot(old(self).a[changed as int], x as u16) ==> #[trigger] old(self).pinf_ok(
+                    x,
+                    old(self).bsel[changed as int],
+                    old(self).csel[changed as int],
+                ),
             old(self).found ==> old(self).sol_valid(),
         ensures
             final(self).state_ok(),
@@ -1218,7 +1381,19 @@ impl Kern {
             let ghost none = |x: int| false;
             if t < r && (self.assigned >> (t as u32)) & 1 == 0 {
                 let at = self.a[t];
-                self.update_sel(changed, sbase, at, 1, Ghost(pre.inf@), Ghost(pre.saved@), Ghost(none));
+                proof {
+                    if pv {
+                        assert forall|x: int| 1 <= x < self.tb.xl && dot(self.a[changed as int], x as u16) implies #[trigger] self.pinf_ok(
+                            x,
+                            self.bsel[changed as int],
+                            self.csel[changed as int],
+                        ) by {
+                            assert(pre.pinf_ok(x, pre.bsel[changed as int], pre.csel[changed as int]));
+                            pre.lemma_pinf_keep(self, x, pre.bsel[changed as int], pre.csel[changed as int]);
+                        }
+                    }
+                }
+                self.update_sel(changed, sbase, at, 1, Ghost(pre.inf@), Ghost(pre.saved@), Ghost(none), pv);
                 if self.count(t, 0) == 0 {
                     proof {
                         self.lemma_gdead(t as int);
@@ -1235,18 +1410,27 @@ impl Kern {
                     return;
                 }
                 let ghost done1 = |x: int| dot(at, x as u16);
-                self.update_sel(changed, sbase, at, 0, Ghost(pre.inf@), Ghost(pre.saved@), Ghost(done1));
+                self.update_sel(changed, sbase, at, 0, Ghost(pre.inf@), Ghost(pre.saved@), Ghost(done1), false);
             } else {
-                self.update_sel(changed, sbase, 0, 2, Ghost(pre.inf@), Ghost(pre.saved@), Ghost(none));
+                self.update_sel(changed, sbase, 0, 2, Ghost(pre.inf@), Ghost(pre.saved@), Ghost(none), false);
             }
         }
         let ghost node = *self;
-        let (chosen, dead) = self.choose(sy, rt, changed == NOCH);
+        let run4 = depth < 40 && self.alive_run[depth] >= 4;
+        let (chosen, dead) = self.choose(sy, rt, changed == NOCH, run4);
+        let alive_now = chosen.is_some();
         match chosen {
             None => {},
             Some((l, sn)) => {
                 let mut cand: Vec<(u16, u16)> = Vec::new();
                 self.children(sy, rt, l, sn, &mut cand);
+                if cand.len() >= 4 {
+                    self.fill_info(l, sbase, Ghost(pre.inf@), Ghost(pre.saved@));
+                }
+                let ghost node1 = *self;
+                proof {
+                    assert(node1.frame(&node));
+                }
                 let mut i: usize = 0;
                 while i < cand.len() && !self.found && !self.aborted
                     invariant
@@ -1255,7 +1439,7 @@ impl Kern {
                         self.infs_ok(),
                         self.saved_ok(0),
                         self.frame(&node),
-                        self.restored(&node),
+                        self.restored(&node1),
                         self.found ==> self.sol_valid(),
                         forall|i2: int| 0 <= i2 < cand.len() ==> pair_rng(#[trigger] cand[i2]),
                         !self.found && !self.aborted ==> forall|b2: Seq<u16>, c2: Seq<u16>, i2: int|
@@ -1311,12 +1495,20 @@ impl Kern {
                 }
             }
         }
-        // the hint for the next node of this depth
+        // the hints for the next node of this depth
         if depth < 40 && dead < 255 {
             let ghost s2 = *self;
             self.lastdead[depth] = dead as u8;
             proof {
                 s2.lemma_hint(self, &pre);
+            }
+        }
+        if depth < 40 {
+            let ghost s3 = *self;
+            let ar = self.alive_run[depth];
+            self.alive_run[depth] = if !alive_now { 0 } else if ar < 255 { ar + 1 } else { 255 };
+            proof {
+                s3.lemma_hint(self, &pre);
             }
         }
     }
@@ -1416,10 +1608,11 @@ impl Kern {
         }
         let ghost s1 = *self;
         self.lastdead = [255u8; 40];
+        self.alive_run = [0u8; 40];
         proof {
             s1.lemma_hint(self, &s1);
         }
-        self.dfs(sy, rt, NOCH, 0);
+        self.dfs(sy, rt, NOCH, 0, false);
         proof {
             assert forall|x: int| 0 <= x < self.tb.xl implies #[trigger] self.res[x]@ == self.tb.tx[x]@ by {
                 assert(self.res[x]@ == s0.res[x]@);

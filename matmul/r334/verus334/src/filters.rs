@@ -49,7 +49,7 @@ pub open spec fn row_ok(inf: Info, v: u16) -> bool {
 /// A combination of the rows is orthogonal to the right kernel; a combination of the columns to the left kernel.
 proof fn lemma_in_masks(inf: Info, res: Seq<u16>, rest: Seq<u16>, w: u16)
     requires
-        info_ok(inf, res, rest),
+        info_kok(inf, res, rest),
         transposed(res, rest),
         forall|j: int| 0 <= j < 12 ==> #[trigger] res[j] < 4096,
         forall|j: int| 0 <= j < 12 ==> #[trigger] rest[j] < 4096,
@@ -155,15 +155,13 @@ pub proof fn lemma_filter_tight(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u
         completes32(b, c, asg, b2, c2, r),
         is_decomp32(ts, a, b2, c2, r),
         resid_ok(ts, a, b, c, asg, xx, r, res, rest),
-        info_ok(inf, res, rest),
+        info_kok(inf, res, rest),
         rank_witness(res, bas, gk, gr, ccount(reaches(a, asg, xx), r)),
         0 <= l < r,
         reaches(a, asg, xx)(l),
     ensures
         col_ok(inf, b2[l]),
         row_ok(inf, c2[l]),
-        in_span(inf.cb@, inf.ncb as int, b2[l]),
-        in_span(inf.rb@, inf.nrb as int, c2[l]),
         forall|x: u16| comb(rest, x, 12) == b2[l] ==> #[trigger] dotn(c2[l], x, 12),
         forall|y: u16| comb(res, y, 12) == c2[l] ==> #[trigger] dotn(b2[l], y, 12),
 {
@@ -180,10 +178,9 @@ pub proof fn lemma_filter_tight(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u
     lemma_clist_pos(p, cv, r, l);
     lemma_clist_pos(p, bv, r, l);
     let pos = ccount(p, l) as int;
-    // the column rank is u too
-    let (cbas, cgk, cgr) = choose|cbas: Seq<u16>, cgk: Seq<u16>, cgr: Seq<u16>| #[trigger] rank_witness(rest, cbas, cgk,
-        cgr, inf.rk as nat);
-    lemma_rank_theorem(res, rest, bas, gk, gr, u as nat, cbas, cgk, cgr, inf.rk as nat);
+    // the column rank is u too: the columns have a witness (rankex.rs), and its rank is that of the rows
+    let (cbas, cgk, cgr, crk) = crate::rankex::lemma_rank_exists(rest);
+    lemma_rank_theorem(res, rest, bas, gk, gr, u as nat, cbas, cgk, cgr, crk);
     // c_l in the row space, b_l in the column space
     lemma_tight_row(res, lc, u, mr, bas, gk, gr, pos);
     let wc = lemma_span_to_comb(res, bas, gk, gr, u as nat, c2[l]);
@@ -191,8 +188,6 @@ pub proof fn lemma_filter_tight(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u
     let wb = lemma_span_to_comb(rest, cbas, cgk, cgr, u as nat, b2[l]);
     lemma_in_masks(inf, res, rest, wb);
     lemma_in_masks(inf, res, rest, wc);
-    assert(in_span(inf.cb@, inf.ncb as int, comb(rest, wb, 12)));
-    assert(in_span(inf.rb@, inf.nrb as int, comb(res, wc, 12)));
     // the dot rules, from the independence of both lists
     assert forall|sel: u16| #[trigger] comb(lb, sel, u) == 0u16 implies forall|t: int| 0 <= t < u ==> !#[trigger] bit(
         sel,
@@ -226,7 +221,7 @@ pub proof fn lemma_filter_slack(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u
         completes32(b, c, asg, b2, c2, r),
         is_decomp32(ts, a, b2, c2, r),
         resid_ok(ts, a, b, c, asg, xx, r, res, rest),
-        info_ok(inf, res, rest),
+        info_kok(inf, res, rest),
         rank_witness(res, bas, gk, gr, (ccount(reaches(a, asg, xx), r) - 1) as nat),
         ccount(reaches(a, asg, xx), r) >= 1,
         0 <= l < r,
@@ -248,9 +243,8 @@ pub proof fn lemma_filter_slack(ts: Seq<u16>, a: Seq<u16>, b: Seq<u16>, c: Seq<u
     lemma_clist_pos(p, cv, r, l);
     lemma_clist_pos(p, bv, r, l);
     let pos = ccount(p, l) as int;
-    let (cbas, cgk, cgr) = choose|cbas: Seq<u16>, cgk: Seq<u16>, cgr: Seq<u16>| #[trigger] rank_witness(rest, cbas, cgk,
-        cgr, inf.rk as nat);
-    lemma_rank_theorem(res, rest, bas, gk, gr, (u - 1) as nat, cbas, cgk, cgr, inf.rk as nat);
+    let (cbas, cgk, cgr, crk) = crate::rankex::lemma_rank_exists(rest);
+    lemma_rank_theorem(res, rest, bas, gk, gr, (u - 1) as nat, cbas, cgk, cgr, crk);
     assert(b2[l] < 4096 && c2[l] < 4096);
     if !col_ok(inf, b2[l]) {
         let i = choose|i: int| 0 <= i < inf.nlk && #[trigger] dotn(b2[l], inf.lker[i], 12);

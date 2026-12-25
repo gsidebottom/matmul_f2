@@ -19,7 +19,7 @@ contract names only the table: when it returns true and every class of the table
   statement, decompositions modulo a subspace (`src/quot.rs`), the check of a symmetry (`src/ip_sym.rs`).
 - **S2, the completion search** (done): `src/ksearch.rs` and the modules it names. It has the three rules of
   `../ccore.rs`. On every leaf without a completion of the gate files it has the verdict and the node count of
-  `../csolve --pairsym --gauge`, and it takes 1.3% to 2.7% more CPU cycles.
+  `../csolve --pairsym --gauge`, and before stage S7 it took 1.3% to 2.7% more CPU cycles.
 - **S3, the profile search** (gate passed; 20 of 20 negative controls rejected): a small verified search
   (`src/ip_dfs.rs`) that takes every bound from an oracle without a contract and checks it (`src/ip_cert.rs`: weak
   duality in 64-bit integers). The oracle is a port of Tomar's LP search to safe Rust (`oracle/`). On the 60
@@ -39,6 +39,13 @@ contract names only the table: when it returns true and every class of the table
 - **S6, speed and the run** (in progress): the tuned settings and the point settings of the unverified search are
   ported; the pieces of a hard leaf; `runs/route/make_route.sh` writes the route of the whole run; both crates build
   and pass a test on Linux (`runs/linux/`); `RUNBOOK.md` here is a draft with an estimate of the time.
+- **S7, the speedups of `../ccore.rs` commit 30d90e0 in the completion search** (parts g, d, c and b; gate passed;
+  24 of 24 negative controls rejected): the count ends early or finds a contradiction among the tight equations
+  (`src/kcontra.rs`, checked); a child's first test reads information derived from the parent's, with every derived
+  vector and solution checked (`src/kvirt.rs`); the rank of M + b c^T from the rank of M by the rank-one rule, proved
+  (`src/rank1.rs`, `src/rankex.rs`). The same tree and every output line on the 14 leaf sets of that commit's gates;
+  1.6 times as fast on point leaves, 1.4 on the costly leaves of class 619, 1.6 on plane leaves; still 1.4 to 3.2
+  times the CPU cycles of the unverified search of that commit. Not ported: its parts a, e and f.
 
 ## Checking it
 
@@ -46,7 +53,7 @@ contract names only the table: when it returns true and every class of the table
 sh build.sh
 ```
 
-Expected: `verification results:: 1249 verified, 0 errors`. It needs Verus 0.2026.11.22.1ce6a59 (`VERUS` names the
+Expected: `verification results:: 1383 verified, 0 errors`. It needs Verus 0.2026.11.22.1ce6a59 (`VERUS` names the
 binary; default `~/tools/verus/verus-arm64-macos/verus`) and runs with `--no-cheating`. `NT` sets the threads
 (default 4).
 
@@ -70,6 +77,7 @@ cargo with the three Verus crates in its cache (`--offline`).
 | S3 | `bash runs/s3/bench60.sh`, `bash runs/s3/small.sh` | `bash runs/s3/controls.sh` (20 faults) | `runs/s3/bench60.txt`, `small.txt`, `controls.txt` |
 | S4, S5 | `bash runs/s4/gate.sh` (`FULL=1` adds the point search) | `python3 runs/s4/controls.py` (48 faults) | `runs/s4/gate.txt`, `runs/s4/controls.txt` |
 | S6 | `bash runs/s6/pieces.sh` (the pieces of a hard leaf), `bash runs/linux/test.sh` (in a Linux container) | `python3 runs/s6/controls.py` (17 faults) | `runs/s6/pieces.txt`, `runs/s6/controls.txt`, `runs/linux/test_2026-12-25.txt` |
+| S7 | `bash runs/s7/gate.sh` (14 leaf sets, every output line against `runs/s7/vbase`) | `python3 runs/s7/controls.py` (24 faults) | `runs/s7/gate.txt`, `runs/s7/controls.txt` |
 
 A control plants one fault in a copy of the crate and expects Verus to reject it.
 

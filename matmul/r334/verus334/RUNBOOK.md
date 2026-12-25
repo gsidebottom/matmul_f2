@@ -18,7 +18,7 @@ changed table; a run for the record has no `--set`, or only bounds that an earli
 
 ## 2. Setup
 
-- Verus 0.2026.11.22.1ce6a59 for the check of the crate (`sh build.sh`: `1249 verified, 0 errors`). The run itself
+- Verus 0.2026.11.22.1ce6a59 for the check of the crate (`sh build.sh`: `1383 verified, 0 errors`). The run itself
   needs only cargo: `cargo build --release --offline` in `oracle/`.
 - Tomar's archive with its built programs (`B334`, as in `../RUNBOOK.md`, section 3) and the programs of the folder
   above (`ip334`, `iptr.py`): they make the IP files. HiGHS is not needed: the verified run has no LP library.
@@ -29,7 +29,7 @@ changed table; a run for the record has no `--set`, or only bounds that an earli
 ## 3. Gates before a run
 
 ```bash
-sh build.sh                                # 1249 verified, 0 errors
+sh build.sh                                # 1383 verified, 0 errors
 bash runs/s3/bench60.sh                    # the search alone: 78,165 leaves on the 60 jobs of class 658
 TH=4 bash runs/s4/gate.sh                  # raises through the ladder and the one call (about 8 minutes)
 ```
@@ -99,15 +99,24 @@ the search was two thirds to four fifths of the CPU time, in the point searches 
 | In all | 30 h | 45 h | 25 to 100 h |
 
 At $11.31 an hour that is about $500 (about $280 to $1,100). Not in these numbers: the cost of the rounds on 192
-threads (each round ends when its slowest thread ends), and a raise that has to start again.
+threads (each round ends when its slowest thread ends), and a raise that has to start again. Since stage S7 of the
+plan (2026-12-25 14:40) the verified completion search is 1.4 to 1.6 times as fast as the `csolve` of that table on
+refuted leaves; that takes roughly a tenth off steps B to D (about 40 hours in all); the table keeps the numbers of
+before.
 
 ## 7. What is missing (2026-12-25)
 
+0. **The last step does not hold as planned.** The route needs the point classes 707 and 708 at 27 (step D). Commit
+   6c9a921 of the main session reports leaves of class 708 at L = 26 with a completion (T mod v3 has rank 26), so
+   step D stops with `NOT RAISED` at class 708 and the one call returns false. The main session's finer last step
+   (every completion of the leaves of class 708 and a test of every lift) has no verified counterpart yet. Do not
+   start the whole route before it has one.
 1. **Speed.** The profile search takes 1.72 times the CPU cycles of the unverified search with its tuned settings on
    the plane benchmark, and about 2 times on the point search of class 707 at L = 25 (the same tree, level by
-   level). The verified completion search mirrors `../ccore.rs` before commit 30d90e0, which made the unverified
-   one 3 times as fast on point leaves; on leaves of the size of step A it has the speed of the unverified tools of
-   2026-12-24.
+   level). The verified completion search has the parts g, d, c and b of `../ccore.rs` commit 30d90e0 (stage S7 of
+   the plan): 1.6 times as fast as before on point leaves, and still 2.1 to 3.2 times the CPU cycles of the
+   unverified search of that commit there (1.4 times on the costly leaves of class 619). Its parts a, e and f are not
+   ported.
 2. **The pieces of a hard leaf** (done on 2026-12-25) run round by round, and a piece over the limit is searched in
    vain up to the limit before it is cut: on a large leaf that can double the nodes. Not tested on a leaf of more
    than a few million nodes, nor with more than 3 threads.

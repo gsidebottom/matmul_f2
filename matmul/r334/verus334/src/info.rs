@@ -358,6 +358,17 @@ pub struct Info {
     pub rh: [u8; 12],
     pub lker: [u16; 12],
     pub rker: [u16; 12],
+    /// Stage S7 (kvirt.rs): 0 for the information of an elimination; 1 to 5 for one derived from the parent's, with
+    /// the data of its case for `solve_v` (v, k0, y0 and the pair (b, c) of the child).  No proof reads them.
+    pub vcase: u8,
+    pub vv: u16,
+    pub vk0: u16,
+    pub vy0: u16,
+    pub vpb: u16,
+    pub vpc: u16,
+    /// Stage S7: 1 when the families and kernels are those of an elimination of the residual that the information
+    /// was made for (then `Kern::inf_ok` asks them up to slack 3); 0 otherwise.
+    pub kf: u8,
 }
 
 /// An echelon family in decreasing order of leading bits whose entries are combinations of v, and whose span
@@ -383,6 +394,17 @@ pub open spec fn info_ok(inf: Info, res: Seq<u16>, rest: Seq<u16>) -> bool {
     &&& forall|i: int| 0 <= i < inf.nlk ==> comb(res, #[trigger] inf.lker[i], 12) == 0u16 && inf.lker[i] < 4096
     &&& forall|i: int| 0 <= i < inf.nrk ==> comb(rest, #[trigger] inf.rker[i], 12) == 0u16 && inf.rker[i] < 4096
     &&& exists|bv: Seq<u16>, bk: Seq<u16>, gr: Seq<u16>| #[trigger] rank_witness(rest, bv, bk, gr, inf.rk as nat)
+}
+
+/// The facts about the kernels that the search needs of an information (stage S7): every vector of the left kernel
+/// that it holds is in the left kernel of the residual, and every one of the right kernel in the right kernel.  The
+/// families and the rank of the columns are not asked for: a solution that the count reads is checked when it is
+/// made, and the rank of the columns follows from that of the rows (rankex.rs, rank2.rs).
+pub open spec fn info_kok(inf: Info, res: Seq<u16>, rest: Seq<u16>) -> bool {
+    &&& inf.nlk <= 12
+    &&& inf.nrk <= 12
+    &&& forall|i: int| 0 <= i < inf.nlk ==> comb(res, #[trigger] inf.lker[i], 12) == 0u16 && inf.lker[i] < 4096
+    &&& forall|i: int| 0 <= i < inf.nrk ==> comb(rest, #[trigger] inf.rker[i], 12) == 0u16 && inf.rker[i] < 4096
 }
 
 /// The echelon pass and the extraction give a family_ok family; the indexed family is a rank witness.
@@ -440,7 +462,7 @@ pub fn info_compute(res: &[u16; 12], rest: &[u16; 12]) -> (inf: Info)
     let (cb, cc, ch, ncb) = extract(&bv, &bc);
     let (lv, lc, lker, nlk) = echelon_pass(res);
     let (rb, rc, rh, nrb) = extract(&lv, &lc);
-    let inf = Info { rk: ncb, ncb, nrb, nlk, nrk, cb, cc, ch, rb, rc, rh, lker, rker };
+    let inf = Info { rk: ncb, ncb, nrb, nlk, nrk, cb, cc, ch, rb, rc, rh, lker, rker, vcase: 0, vv: 0, vk0: 0, vy0: 0, vpb: 0, vpc: 0, kf: 1 };
     proof {
         lemma_pass_family(rest@, bv@, bc@, cb@, cc@, ch@, ncb as int);
         lemma_pass_family(res@, lv@, lc@, rb@, rc@, rh@, nrb as int);
@@ -729,7 +751,7 @@ pub proof fn lemma_comb_lt4096(v: Seq<u16>, k: u16, n: int)
 /// right kernel.
 pub proof fn lemma_span_orth(inf: Info, res: Seq<u16>, rest: Seq<u16>, w: u16)
     requires
-        info_ok(inf, res, rest),
+        info_kok(inf, res, rest),
         transposed(res, rest),
     ensures
         forall|i: int| 0 <= i < inf.nlk ==> !crate::tensor::dotn(comb(rest, w, 12), #[trigger] inf.lker[i], 12),

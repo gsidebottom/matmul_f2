@@ -608,6 +608,9 @@ pub struct Kern {
     /// Per depth: the term without a candidate pair at the last node of that depth that ended so (255: none).  A
     /// hint for the order of the work at the next node of the depth (ccore's lastdead); no proof reads it.
     pub lastdead: [u8; 40],
+    /// Per depth: how many nodes in a row lived on after the choice of their branching term (ccore's alive_run of
+    /// 2026-12-24); from four on, `choose` leaves out its first pass of counts.  A hint; no proof reads it.
+    pub alive_run: [u8; 40],
 }
 
 impl Kern {
@@ -661,11 +664,24 @@ impl Kern {
     /// The information of X is that of its residual: its rank when a term can still reach X, and all of it when X
     /// is tight or has slack 1.
     pub open spec fn inf_ok(&self, x: int) -> bool {
-        self.u[x] >= 1 ==> {
+        // a functional whose stored rank leaves it a slack of 2 or more is read by no rule: then nothing is asked
+        // (stage S7: it may keep the information of an ancestor until its rank is needed), except for a full
+        // information (kf) up to slack 3, which a child derives its own from (a functional that waits has a
+        // stored slack of 4 or more)
+        self.u[x] >= 1 && (self.u[x] as int <= self.inf[x].rk + 1 || (self.inf[x].kf != 0 && self.u[x] as int
+            <= self.inf[x].rk + 3)) ==> {
             &&& exists|bas: Seq<u16>, gk: Seq<u16>, gr: Seq<u16>| #[trigger]
                 rank_witness(self.res[x]@, bas, gk, gr, self.inf[x].rk as nat)
-            &&& (self.u[x] as int <= self.inf[x].rk + 1 ==> info_ok(self.inf[x], self.res[x]@, self.rest[x]@))
+            &&& info_kok(self.inf[x], self.res[x]@, self.rest[x]@)
         }
+    }
+
+    /// Stage S7, part b: the stored information of X has the rank of the parent's residual R + b c^T (R the residual
+    /// now, (b, c) the pair that the parent's child assigned) when it leaves X a slack of 1 or less there.
+    pub open spec fn pinf_ok(&self, x: int, b: u16, c: u16) -> bool {
+        (self.u[x] as int <= self.inf[x].rk as int || (self.inf[x].kf != 0 && self.u[x] as int <= self.inf[x].rk as int
+            + 2)) ==> exists|bas: Seq<u16>, gk: Seq<u16>, gr: Seq<u16>| #[trigger]
+            rank_witness(add_outer(self.res[x]@, b, c), bas, gk, gr, self.inf[x].rk as nat)
     }
 
     pub open spec fn infs_ok(&self) -> bool {
@@ -764,6 +780,7 @@ impl Kern {
             sol_c: Vec::new(),
             opt: Opt { gauge: false, rsym: false, psym: false },
             lastdead: [255u8; 40],
+            alive_run: [0u8; 40],
         }
     }
 }

@@ -481,6 +481,118 @@ Each is mine and can be changed; the reasons are measurable.
 
 ## Status
 
+- 2026-12-25 14:40: **stage S7, parts c and b** (the crate verifies
+  with 1,383 items, 0 errors, `dfs` with `rlimit(30)`; Greg: "yes, go
+  on with c then b").
+  - c (`src/kvirt.rs`, `update_virtual` in `src/kinf.rs`, `update_sel`
+    and `fill_info` in `src/ksearch.rs`): a functional that the first
+    test of a child reads gets its information from the parent's,
+    without an elimination.  The case of the rank-one rule comes with
+    its certificates (y0, k0, v, w; `find_case`), each one checked
+    against the parent's residual M = R + b c^T.  The kernels of R come
+    from those of M by the case, and each vector is checked
+    (`push_checked`), so the information has its facts (`info_kok`) by
+    the checks alone.  The families stay the parent's: a solution of
+    R x = b is made from them by the case (`solve_v`) and checked where
+    the count reads it (`prep_x`).
+  - The invariant (`inf_ok`) asks nothing at a stored slack of 2 or
+    more, except for a full information (`kf`, the families and kernels
+    of an elimination) up to slack 3: a child derives its information
+    from it.  So the wait moved by one: a functional waits from parent
+    slack 5 on, where ccore waits from slack 4.  A functional that
+    waits keeps the parent's information with the old rank, and the
+    invariant cannot excuse it at a stored slack of 3.  A full
+    information is made for every functional of the branching term
+    before the children of a node with 4 or more (`fill_info`, ccore's
+    expand), and for a derived one when the child lives on (ccore's
+    materialize).
+  - b (`src/rank1.rs`, 67 items): rank(M + b c^T) is rank M + 1 in
+    case 1, rank M - 1 in case 5 and rank M in the others, from the
+    certificates; every matrix has a rank witness (`src/rankex.rs`, by
+    recursion, since Verus has no loops in proof code).  The rank of a
+    child's functional comes from the parent's stored rank when the
+    certificates pass, else from `rank12`.  The parent's rank is a fact
+    (`pinf_ok`) that `branch` proves after `apply` and that `dfs` and
+    `update_sel` carry with the flag pv; the first node of a piece has
+    no such fact and uses `rank12`.
+  - Why the full information at slack 2 and 3 (scratch copies with
+    counters, the first 300,000 nodes of the large point leaf): the
+    unverified search derives 11.8 million functionals there, 9.7
+    million of them with parent slack 2 or 3, and eliminates 5,774; the
+    verified search with the derivation at slack 0 and 1 only derived
+    2.2 million and eliminated 9.6 million.  Now it derives 11.8
+    million and eliminates 1.5 million (those with parent slack 4).
+  - Gate (`runs/s7/gate.txt`): the 14 sets, every output line as before
+    the port.  CPU cycles against the verified search before the port
+    (3 processes beside the machine's load): 7,839 point leaves 1.62
+    times as fast, the large point leaf 1.64, 64 costly leaves of class
+    619 1.43, the 14 leaves over the limit 1.40, 3,000 plane leaves
+    1.58 (1.25 with the gauge rule), 100 leaves with a completion of
+    each of five classes 1.07 to 1.22.  Part b alone gave 1% to 8%; the
+    full information at slack 2 and 3 a further 10% to 26% on refuted
+    leaves, and 2% to 7% more cycles on leaves with a completion.
+  - Against the unverified csolve of commit 30d90e0 (its record): the
+    7,839 point leaves 445.6e9 cycles for 209.0e9 (2.1 times), the
+    large leaf 47.3e9 for 14.9e9 (3.2), the costly leaves of class 619
+    23.5e9 for 16.9e9 (1.4), the leaves over the limit 184.4e9 for
+    132.0e9 (1.4).
+  - Profile now (`sample`, the large leaf): the list of candidate
+    pairs 18%, the case search and the update 21%, the counts about
+    25%, the copies of the information (190 bytes) on every update and
+    in the undo about 10%.  Not ported: a (the pair goes into the
+    residuals only for a child with children), e (the pair symmetry
+    while the candidates are listed), f (the functionals of slack 1 read
+    per b), the cache of y0 and v per b.
+  - Negative controls (`runs/s7/controls.py`): 24 of 24 rejected
+    (`runs/s7/controls.txt`): the checks of part d, the checked
+    solutions, the derived kernels, the wait, the invariant, the full
+    information, the five cases, the ranks and the flag pv.
+  - The route of the one call needs the point classes 707 and 708 at
+    27.  Commit 6c9a921 of the main session reports leaves of class 708
+    at L = 26 with a completion (T mod v3 has rank 26), so step D stops
+    at class 708 and `rank334_prove` cannot return true on that route.
+    The finer last step of that commit (every completion of the leaves
+    of class 708, and a test of every lift) has no verified counterpart
+    yet.
+- 2026-12-25 13:25: **stage S7, the port of ../ccore.rs commit
+  30d90e0 into the verified completion search, parts g and d** (the
+  crate verifies with 1,287 items, 0 errors; Greg: "port the 30d90e0
+  speedups into the verified completion search").
+  - Gate (`runs/s7/gate.sh`, record `runs/s7/gate.txt`): the leaf sets
+    of that commit's gates (copied from
+    `../runs/scratch_keep_2026-12-25/night2/set` into `runs/s7/set`),
+    every output line (verdict, node count, completion) equal to the
+    verified search before the port (`runs/s7/vbase`); on the sets
+    without a completion that is also csolve's line.  The 14 sets
+    pass after each step.
+  - Profile before the port (`sample`): on the large point leaf
+    `update_info` 57% and the counts about 20%; on 7,839 ordinary
+    point leaves `update_info` 51% and the counts 34%.
+  - g (ksearch.rs): a run counter per depth beside the dead-term hint;
+    after four nodes in a row that lived on, `choose` leaves out its
+    pass of capped counts.  No proof reads hints.  Cycles: 0 to 18%
+    fewer (8% on the 14 leaves of class 707 over the limit with the
+    gauge rule, 18% on 100 leaves of class 605).
+  - d (kcount.rs, kcontra.rs, kcand.rs): the count ends at once when no
+    b is left, and before the walk looks for an odd set of tight
+    equations whose bilinear forms add up to zero (then no pair obeys
+    the rules: `lemma_contra`).  The elimination that finds the set is
+    not proved; `check_contra` checks the set.  The table of the
+    functionals with slack 1 is made only before a walk
+    (`prep_x`, `prep_m`).  g and d together: 3% (costly leaves of class
+    619) to 15% (100 leaves of class 706) fewer cycles, 9% on the large
+    point leaf, 11% on plane leaves.
+  - Next, the large part: c (the information of the functionals that
+    the first test of a child reads, derived from the parent's without
+    an elimination) and b (the rank by the rank-one rule).  `update_info`
+    is half the time.  c needs two relaxations of the invariant: a
+    functional whose stored rank gives slack 2 or more needs no facts
+    (no rule reads it), and the information without the families of
+    the column and row spaces, with every solution of `prep_x` checked
+    at run time.  b needs a proof that rank(M + b c^T) is rank M + 1,
+    rank M or rank M - 1 in the five cases, from certificates found at
+    run time; the crate has no proof yet that every matrix has a rank
+    witness.
 - 2026-12-25 11:35: the pieces inside a raise: class 640 from 23 to
   24 with `--maxnodes 40 --hardmax 50` on 3 threads: 236,910 leaves
   refuted by the first search and 10,713 hard leaves, each refuted in

@@ -29,6 +29,8 @@
 //! - [`ksearch`]: the search of one instance and its theorem.
 
 pub mod linalg;
+pub mod rankex;
+pub mod rank1;
 pub mod resid;
 pub mod dim;
 pub mod tight;
@@ -47,8 +49,10 @@ pub mod filters;
 pub mod lsys;
 pub mod ktab;
 pub mod kstate;
+pub mod kvirt;
 pub mod kinf;
 pub mod kcand;
+pub mod kcontra;
 pub mod kcount;
 pub mod gauge;
 pub mod kgauge;

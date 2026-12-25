@@ -32,7 +32,7 @@ pub open spec fn bself(bas: Seq<u16>, z: int) -> spec_fn(int) -> bool {
     |h: int| bit(bas[h], z)
 }
 
-proof fn lemma_nbits_support(bas: Seq<u16>, m: int)
+pub proof fn lemma_nbits_support(bas: Seq<u16>, m: int)
     requires
         bas.len() == 12,
         0 <= m <= 16,

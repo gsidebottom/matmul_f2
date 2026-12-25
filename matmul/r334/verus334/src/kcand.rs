@@ -23,6 +23,8 @@ use crate::ktab::*;
 use crate::kstate::*;
 use crate::kinf::*;
 use crate::lsys::*;
+use crate::ksym::comb12;
+use crate::kvirt::solve_v;
 #[cfg(verus_keep_ghost)]
 use vstd::std_specs::bits::{axiom_u16_trailing_zeros, u16_trailing_zeros};
 #[cfg(verus_keep_ghost)]
@@ -335,7 +337,7 @@ impl Kern {
                     n <= 12,
                     s.wf(),
                     s.hom(),
-                    info_ok(*inf, self.res[x as int]@, self.rest[x as int]@),
+                    info_kok(*inf, self.res[x as int]@, self.rest[x as int]@),
                     forall|v: u16| sq.sat(v) && kern_upto(*inf, left, v, k as int) ==> #[trigger] s.sat(v),
                 decreases n - k,
             {
@@ -375,7 +377,6 @@ impl Kern {
     /// functionals (tok[q] false when the reduction of some basis vector leaves a rest: then q gives no equation),
     /// and its products with the left kernel of the first ns functionals with slack 1 (the tables xb and mb of
     /// ccore's count and list).
-    #[verifier::loop_isolation(false)]
     pub fn prep(
         &self,
         l: usize,
@@ -406,6 +407,26 @@ impl Kern {
             forall|q: int, j: int|
                 0 <= q < ns && 0 <= j < nf ==> mrel(self.inf[s1[q] as int], #[trigger] final(mb)[q * 12 + j], basis[j]),
     {
+        self.prep_x(l, tight, nt, basis, nf, xb, tok);
+        self.prep_m(l, s1, ns, basis, nf, mb);
+    }
+
+    /// The first part of `prep`: the table xb and tok of the tight functionals.
+    #[verifier::loop_isolation(false)]
+    pub fn prep_x(&self, l: usize, tight: &[u16; 512], nt: usize, basis: &[u16; 12], nf: usize, xb: &mut [u16; 768], tok: &mut [bool; 64])
+        requires
+            self.state_ok(),
+            self.infs_ok_for(l as int),
+            l < self.r,
+            !abit(self.assigned, l as int),
+            nt <= 64,
+            nf <= 12,
+            forall|i: int| 0 <= i < nt ==> self.is_tight(l as int, #[trigger] tight[i] as int),
+            forall|j: int| 0 <= j < nf ==> #[trigger] basis[j] < 4096,
+        ensures
+            forall|q: int, j: int|
+                0 <= q < nt && 0 <= j < nf ==> #[trigger] self.xb_ok(tight@, q, final(xb)@, j, final(tok)@, basis[j]),
+    {
         let mut q: usize = 0;
         while q < nt
             invariant
@@ -421,7 +442,7 @@ impl Kern {
                 assert(self.x_ok(x as int));
             }
             let inf = &self.inf[x];
-            let ghost cols = self.rest[x as int]@;
+            let colv = self.rest[x];
             let mut ok = true;
             let mut j: usize = 0;
             let ghost xb0 = xb@;
@@ -429,18 +450,17 @@ impl Kern {
             while j < nf
                 invariant
                     j <= nf,
-                    info_ok(*inf, self.res[x as int]@, cols),
+                    colv@ == self.rest[x as int]@,
                     forall|i: int| 0 <= i < 768 && !(q * 12 <= i < q * 12 + 12) ==> xb@[i] == xb0[i],
                     tok@ == tok0,
                     ok ==> forall|j2: int| 0 <= j2 < j ==> self.xrel(x as int, #[trigger] xb@[q * 12 + j2], basis[j2]),
                 decreases nf - j,
             {
                 let bj = basis[j];
-                let (xv, rem) = info_pre_xa(inf, bj, Ghost(self.res[x as int]@), Ghost(cols));
-                proof {
-                    assert(bj ^ 0u16 == bj) by (bit_vector);
-                }
-                if rem != 0 {
+                // the solution as ccore's in_col makes it from the family of the columns, checked here: the proof
+                // asks nothing of the family (stage S7)
+                let xv = solve_v(inf, bj);
+                if xv >= 4096 || comb12(&colv, xv) != bj {
                     ok = false;
                 }
                 xb[q * 12 + j] = xv;
@@ -471,6 +491,24 @@ impl Kern {
             }
             q = q + 1;
         }
+    }
+
+    /// The second part of `prep`: the table mb of the functionals with slack 1.
+    #[verifier::loop_isolation(false)]
+    pub fn prep_m(&self, l: usize, s1: &[u16; 512], ns: usize, basis: &[u16; 12], nf: usize, mb: &mut [u16; 768])
+        requires
+            self.state_ok(),
+            self.infs_ok_for(l as int),
+            l < self.r,
+            !abit(self.assigned, l as int),
+            ns <= 64,
+            nf <= 12,
+            forall|i: int| 0 <= i < ns ==> self.is_slack1(l as int, #[trigger] s1[i] as int),
+            forall|j: int| 0 <= j < nf ==> #[trigger] basis[j] < 4096,
+        ensures
+            forall|q: int, j: int|
+                0 <= q < ns && 0 <= j < nf ==> mrel(self.inf[s1[q] as int], #[trigger] final(mb)[q * 12 + j], basis[j]),
+    {
         let mut q: usize = 0;
         while q < ns
             invariant
@@ -490,7 +528,7 @@ impl Kern {
             while j < nf
                 invariant
                     j <= nf,
-                    info_ok(*inf, self.res[x as int]@, self.rest[x as int]@),
+                    info_kok(*inf, self.res[x as int]@, self.rest[x as int]@),
                     forall|i: int| 0 <= i < 768 && !(q * 12 <= i < q * 12 + 12) ==> mb@[i] == mb0[i],
                     forall|j2: int| 0 <= j2 < j ==> mrel(*inf, #[trigger] mb@[q * 12 + j2], basis[j2]),
                 decreases nf - j,
@@ -509,7 +547,7 @@ impl Kern {
                         k <= nlk,
                         nlk == inf.nlk,
                         nlk <= 12,
-                        info_ok(*inf, self.res[x as int]@, self.rest[x as int]@),
+                        info_kok(*inf, self.res[x as int]@, self.rest[x as int]@),
                         forall|k2: int| 0 <= k2 < 16 ==> #[trigger] bit(m, k2) == (k2 < k && dotn(bj, inf.lker[k2], 12)),
                     decreases nlk - k,
                 {
@@ -756,7 +794,7 @@ impl Kern {
                             n == inf.nrk,
                             n <= 12,
                             s.wf(),
-                            info_ok(*inf, self.res[x as int]@, self.rest[x as int]@),
+                            info_kok(*inf, self.res[x as int]@, self.rest[x as int]@),
                             forall|c: u16| sq.sat(c) && kern_upto(*inf, false, c, k as int) ==> #[trigger] s.sat(c),
                         decreases n - k,
                     {
