@@ -1,0 +1,9 @@
+speed of the completion search, 2026-12-24 22:07; load average 249.98 299.36 306.27
+file ../gate/monster_c619.a
+  pair 1: nodes csolve 1514678 verified 1514678; cycles csolve 33157826143 verified 34062427682 ratio 1.027; instructions csolve 85071366538 verified 84540665475 ratio .993
+  pair 2: nodes csolve 1514678 verified 1514678; cycles csolve 33264274967 verified 34135190237 ratio 1.026; instructions csolve 85072287096 verified 84541688789 ratio .993
+  pair 3: nodes csolve 1514678 verified 1514678; cycles csolve 33260081476 verified 34162804145 ratio 1.027; instructions csolve 85072279711 verified 84540459509 ratio .993
+file ../gate/inst126_c619.a
+  pair 1: nodes csolve 297683 verified 297683; cycles csolve 9428085774 verified 9586663447 ratio 1.016; instructions csolve 25847462968 verified 24035558812 ratio .929
+  pair 2: nodes csolve 297683 verified 297683; cycles csolve 9442874611 verified 9572415325 ratio 1.013; instructions csolve 25847700682 verified 24034406063 ratio .929
+  pair 3: nodes csolve 297683 verified 297683; cycles csolve 9452064660 verified 9584290404 ratio 1.013; instructions csolve 25849099510 verified 24035956778 ratio .929

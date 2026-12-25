@@ -1,0 +1,19 @@
+S4 and S5 gates, 2026-12-25 11:03, 4 threads
+ok   1 the seven steps ran to the end
+ok   1 RAISED class 132 from 18 to 19: 1 leaves, all refuted
+ok   1 RAISED class 221 from 21 to 22: 6 leaves, all refuted
+ok   1 RAISED class 640 from 22 to 23: 0 leaves, all refuted
+ok   1 RAISED class 640 from 23 to 24: 247623 leaves, all refuted
+ok   1 BOUND class 660 has the bound 24 of class 673 by the transposition
+ok   1 BOUND class 686 has the bound 24 of class 687 by the transposition
+ok   1 BOUND class 684 has the bound 24 of class 685 by the transposition
+ok   1 no cut of the oracle failed its check in the 4 searches
+search: nodes 16395439 leaves 247623 dropped 0 cuts used 53930146 cuts that failed their check 0; completion search: refuted 247623 with a completion 0 over the limit 0 not instances 0 nodes 2738918 hard 0; every job ran: true; 100.4 s on 4 threads
+ok   2 class 640 at L = 23 from the bound 22: refused before the search
+ok   2 the IP of class 132 for class 221: refused
+ok   2 a step by the transposition for class 640, whose transpose is in another class: refused
+ok   3 the one call with the bound 27 planted for the points 707 and 708: PROVED (a statement about the changed table)
+ok   3 the one call without the planted bound of point 708: NOT PROVED
+ok   3 the one call with the point of rank two given twice: NOT PROVED
+ok   4 point 707 at L = 25: RAISED class 707 from 25 to 26: 1 leaves, all refuted; premi; search: nodes 1199743 leaves 1 dropped 0 cuts used 44016384 cuts that failed their check 0; completion search: refuted 1 with a completion 0 over the limit 0 not instances 0 nodes 14 hard 0; every job
+S4 AND S5 GATES PASSED

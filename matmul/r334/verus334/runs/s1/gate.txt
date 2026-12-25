@@ -1,0 +1,25 @@
+gate of stage S1, 2026-12-24 20:21:11, Darwin arm64
+Verus (rc 0): verification results:: 422 verified, 0 errors
+ok   the target <3,3,4>: 108 rows, 36 entries
+ok   check_sym accepts a -> P a Q for 40 of 40 pairs (P, Q)
+ok   check_sym accepts b -> b R, c -> R^-1 c for 20 of 20 matrices R
+ok   check_sym accepts the transposition with the swap
+ok   check_sym rejects the maps of the transposition without the swap
+ok   check_sym rejects a -> a^T with b and c kept
+ok   check_sym accepts the transposition after a -> P a Q for 20 of 20 pairs
+ok   check_sym rejects b -> Q b in place of b -> Q^-1 b for 20 of 20 pairs
+ok   check_sym rejects a singular P
+ok   class 619: 6 functionals, the quotient of <3,3,4> has the 32 entries of leafq.py
+ok   class 619: the images of the 511 nonzero matrices are those of leafq.py (7 of them 0)
+ok   class 605: 6 functionals, the quotient of <3,3,4> has the 24 entries of leafq.py
+ok   class 605: the images of the 511 nonzero matrices are those of leafq.py (7 of them 0)
+ok   class 707: 8 functionals, the quotient of <3,3,4> has the 36 entries of leafq.py
+ok   class 707: the images of the 511 nonzero matrices are those of leafq.py (1 of them 0)
+ok   class 708: 8 functionals, the quotient of <3,3,4> has the 40 entries of leafq.py
+ok   class 708: the images of the 511 nonzero matrices are those of leafq.py (1 of them 0)
+ok   class 374: 5 functionals, the quotient of <3,3,4> has the 28 entries of leafq.py
+ok   class 374: the images of the 511 nonzero matrices are those of leafq.py (15 of them 0)
+ok   class 132: 4 functionals, the quotient of <3,3,4> has the 20 entries of leafq.py
+ok   class 132: the images of the 511 nonzero matrices are those of leafq.py (31 of them 0)
+S1 GATE PASSED
+rc of s1_gate: 0

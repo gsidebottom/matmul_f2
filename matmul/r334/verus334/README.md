@@ -1,0 +1,89 @@
+# verus334: the <3,3,4> search verified with Verus
+
+A Rust crate, verified with Verus, for one statement: **if every class of Tomar's table of <3,3,4> has the bound
+of that table, then <3,3,4> over F2 has no decomposition with 27 terms or fewer.** It is to replace the unverified
+tools of the folder above (`../RUNBOOK.md`) for the run on a large machine. `PLAN_334.md` has the theorem, the
+trusted base, the design, the stages with their gates, and the state under "Status".
+
+**The verified code for the whole statement is there. The statement itself is not proved yet**: that needs the long
+run of the route (58 raises, 4 steps by the transposition and the last step; class 619 and the two point searches
+take many hours on 192 cores).
+
+## State (2026-12-25, 11:00)
+
+The one call `rank334_prove` (`src/main_theorem.rs`) verifies with `--no-cheating`. It has no precondition, and its
+contract names only the table: when it returns true and every class of the table has its bound (`tomar_premise`),
+<3,3,4> has rank 28 at least (`rank_ge_28`, `src/top.rs`). The stages of the plan:
+
+- **S1, the base** (done): first factors of 9 bits, second and third factors of 12 bits, a target of 108 rows, the
+  statement, decompositions modulo a subspace (`src/quot.rs`), the check of a symmetry (`src/ip_sym.rs`).
+- **S2, the completion search** (done): `src/ksearch.rs` and the modules it names. It has the three rules of
+  `../ccore.rs`. On every leaf without a completion of the gate files it has the verdict and the node count of
+  `../csolve --pairsym --gauge`, and it takes 1.3% to 2.7% more CPU cycles.
+- **S3, the profile search** (gate passed; 20 of 20 negative controls rejected): a small verified search
+  (`src/ip_dfs.rs`) that takes every bound from an oracle without a contract and checks it (`src/ip_cert.rs`: weak
+  duality in 64-bit integers). The oracle is a port of Tomar's LP search to safe Rust (`oracle/`). On the 60
+  benchmark jobs of class 658 it lists the 78,165 leaves of the unverified search, with 1.72 times the CPU cycles of
+  that search in its tuned setting; on the point search of class 707 at L = 25 it has the same tree level by level,
+  with 2.0 times the CPU time.
+- **S4, the raise and the ladder** (verified; gates passed; 48 negative controls): jobs and threads in rounds with
+  the spill (`src/ip_run.rs`, `src/ip_par.rs`: a long job gives its unvisited children back as jobs of the next round
+  when another thread has no work), the leaf of a raise (`src/kleaf.rs`), one hard leaf on all threads in pieces
+  (`src/kpiece.rs`, `src/ip_hard.rs`), the map modulo a subspace with the way back from the quotient
+  (`src/qmap.rs`), the entry point of a search (`src/ip_entry.rs`), the raise (`src/raise.rs`), the ladder
+  (`src/ladder.rs`). Class 640 from 23 to 24 through the verified ladder: 247,623 leaves, the count of the
+  unverified raise, all refuted. Step A of the route (42 raises) through the one call: every leaf count as in the
+  unverified record, 79 minutes on 3 threads of this Mac.
+- **S5, the last step and the one call** (verified; the driver is written): `src/flat.rs`, `src/last.rs`,
+  `src/main_theorem.rs`.
+- **S6, speed and the run** (in progress): the tuned settings and the point settings of the unverified search are
+  ported; the pieces of a hard leaf; `runs/route/make_route.sh` writes the route of the whole run; both crates build
+  and pass a test on Linux (`runs/linux/`); `RUNBOOK.md` here is a draft with an estimate of the time.
+
+## Checking it
+
+```bash
+sh build.sh
+```
+
+Expected: `verification results:: 1249 verified, 0 errors`. It needs Verus 0.2026.11.22.1ce6a59 (`VERUS` names the
+binary; default `~/tools/verus/verus-arm64-macos/verus`) and runs with `--no-cheating`. `NT` sets the threads
+(default 4).
+
+The programs that are not verified are in the crate `oracle/` (safe Rust only): `cargo build --release --offline`
+there builds the drivers.
+
+| Program | What it does |
+|---|---|
+| `oracle/target/release/rank334 TABLE ROUTE` | the one call on a route file: a raise, a step by the transposition or the last step a line |
+| `oracle/target/release/raise_v TABLE STEP..` | steps of the verified ladder, each `IP_FILE:CLASS` or `tr:C:C2` |
+| `oracle/target/release/ipsearch IP FRONTIER JOBS` | the profile search alone on jobs of a frontier file |
+| `target/release/examples/ksolve_v` | the completion search alone on a file of leaves (`--pieces NT B`: as hard leaves, in pieces on NT threads) |
+
+The gates need Tomar's archive (`B334`, as the scripts of the folder above), the programs of the folder above, and
+cargo with the three Verus crates in its cache (`--offline`).
+
+| Stage | Gate | Negative controls | Records |
+|---|---|---|---|
+| S1 | `bash runs/s1/run.sh` | `bash runs/s1/controls.sh` (7 faults) | `runs/s1/gate.txt`, `runs/s1/controls.txt` |
+| S2 | `bash runs/s2/run.sh`, `bash runs/s2/sample658.sh`, `bash runs/s2/speed.sh` | `bash runs/s2/controls.sh` (24 faults) | `runs/s2/gate.txt`, `gate_c658.txt`, `speed.txt`, `controls.txt` |
+| S3 | `bash runs/s3/bench60.sh`, `bash runs/s3/small.sh` | `bash runs/s3/controls.sh` (20 faults) | `runs/s3/bench60.txt`, `small.txt`, `controls.txt` |
+| S4, S5 | `bash runs/s4/gate.sh` (`FULL=1` adds the point search) | `python3 runs/s4/controls.py` (48 faults) | `runs/s4/gate.txt`, `runs/s4/controls.txt` |
+| S6 | `bash runs/s6/pieces.sh` (the pieces of a hard leaf), `bash runs/linux/test.sh` (in a Linux container) | `python3 runs/s6/controls.py` (17 faults) | `runs/s6/pieces.txt`, `runs/s6/controls.txt`, `runs/linux/test_2026-12-25.txt` |
+
+A control plants one fault in a copy of the crate and expects Verus to reject it.
+
+## What is trusted
+
+The statement (`src/top.rs`, `tomar_premise` in `src/main_theorem.rs`, `lb_ok` in `src/quot.rs`: about 60 lines),
+Tomar's table as the driver reads it, Verus with the specifications of vstd, the Rust compiler and the machine.
+Not trusted: the IP files, the witnesses, the LP oracle, the job lists and the drivers. They are safe Rust
+(`#![forbid(unsafe_code)]`), and verified code checks everything it takes from them. A fault there can make a run
+slow or make it fail; it cannot make the call return true.
+
+## Where the code comes from
+
+The base, the canonicity test, the model of an IP, the orbit argument and the ladder are taken over from the
+verified proof of <3,3,3>, `../../r22/tomar_port_2026-12-08/verus_ckern`, with the dimensions changed. New here: the
+completion search (it mirrors `../ccore.rs`), the profile search with certificates, the way back from the quotient,
+the premise of the rule for equal first factors as a hypothesis, the case of rank one and the last step.

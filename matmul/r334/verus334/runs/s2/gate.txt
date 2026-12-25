@@ -1,0 +1,10 @@
+S2 gates, 2026-12-24 22:03, 14606 lines in src
+ok   1 costly leaves of class 619: leaves 64, in both 64, same verdict and node count 64; nodes verified 1514678, csolve 1514678; UNSAT 64, with one node 0
+     TOTAL class 619 leaves 64 UNSAT 64 (with at most one node 0) SAT 0 ABORT 0 BAD 0 nodes 1514678 seconds 16.6
+ok   2 leaves of class 619: leaves 2000, in both 2000, same verdict and node count 2000; nodes verified 297683, csolve 297683; UNSAT 2000, with one node 615
+     TOTAL class 619 leaves 2000 UNSAT 2000 (with at most one node 615) SAT 0 ABORT 0 BAD 0 nodes 297683 seconds 4.5
+ok   3 leaves with a completion: none refuted, 159 found and multiplied out; leaves 200, decided by both 159, of them same verdict 159; verified: SAT 159, UNSAT 0, ABORT 41; csolve: SAT 180, UNSAT 0, ABORT 20
+     TOTAL class 605 leaves 200 UNSAT 0 (with at most one node 0) SAT 159 ABORT 41 BAD 0 nodes 13857358 seconds 163.2
+ok   4 one leaf of class 628: UNSAT nodes 2309384
+     TOTAL class 628 leaves 1 UNSAT 1 (with at most one node 0) SAT 0 ABORT 0 BAD 0 nodes 2309384 seconds 23.2
+S2 GATES PASSED

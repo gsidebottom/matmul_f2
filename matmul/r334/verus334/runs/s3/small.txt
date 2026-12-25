@@ -1,0 +1,4 @@
+S3, two small classes, 2026-12-24 22:39
+ok   class 132 at L = 18: 1 leaves, the leaves of lineenum9m8; jobs 1 nodes 568 leaves 1 dropped 0 cuts used 1235 cuts that failed their check 0 seconds 0.0
+ok   class 221 at L = 21: 6 leaves, the leaves of lineenum9m8; jobs 1 nodes 2321 leaves 6 dropped 0 cuts used 3980 cuts that failed their check 0 seconds 0.0
+S3 SMALL CLASSES PASSED

@@ -1,0 +1,6 @@
+sample of class 658 at L = 24, 2026-12-24 22:12: every 15th leaf of 1732486, 115500 leaves
+ok   [--pairsym --gauge] leaves 115500, in both 115500, same verdict and node count 115500; nodes verified 362391, csolve 362391; UNSAT 115500, with one node 101694, SAT 0, ABORT 0
+     TOTAL class 658 leaves 115500 UNSAT 115500 (with at most one node 101694) SAT 0 ABORT 0 BAD 0 nodes 362391 seconds 6.0
+ok   [--gauge] leaves 115500, in both 115500, same verdict and node count 115500; nodes verified 11597628, csolve 11597628; UNSAT 115500, with one node 101694, SAT 0, ABORT 0
+     TOTAL class 658 leaves 115500 UNSAT 115500 (with at most one node 101694) SAT 0 ABORT 0 BAD 0 nodes 11597628 seconds 125.2
+SAMPLE OF CLASS 658 PASSED

@@ -1,0 +1,8 @@
+negative controls of stage S1, 2026-12-24 20:19:23; the crate without a fault: verification results:: 422 verified, 0 errors
+ok   check_sym that never compares the image with the target: rejected (verification results:: 421 verified, 1 errors)
+ok   nz_exec that leaves out the vector 4095: rejected (verification results:: 421 verified, 1 errors)
+ok   check_sym that takes 12 functionals for a first factor: rejected (verification results:: 421 verified, 1 errors)
+ok   the quotient target with slice 8 left out: rejected (verification results:: 421 verified, 1 errors)
+ok   the swap lemma for second factors of any size: rejected (verification results:: 421 verified, 1 errors)
+ok   a row of <3,3,4> with the wrong bit: rejected (verification results:: 421 verified, 1 errors)
+ok   padding with a third factor that may be zero: rejected (verification results:: 421 verified, 1 errors)

@@ -1,0 +1,10 @@
+S6 gate of the pieces, 2026-12-25 10:51, 3 threads, pieces of at most 2000 nodes (20000 for the leaves with a completion)
+ok   monster_c619: leaves 64, refuted 64, a completion found in 0
+     TOTAL class 619 leaves 64 UNSAT 64 (with at most one node 0) SAT 0 ABORT 0 BAD 0 nodes 1728507 seconds 6.7
+ok   inst126_c619: leaves 2000, refuted 2000, a completion found in 0
+     TOTAL class 619 leaves 2000 UNSAT 2000 (with at most one node 0) SAT 0 ABORT 0 BAD 0 nodes 329666 seconds 40.1
+ok   sat_c605: leaves 200, refuted 0, a completion found in 176
+     TOTAL class 605 leaves 200 UNSAT 0 (with at most one node 0) SAT 176 ABORT 24 BAD 0 nodes 134300984 seconds 436.2
+ok   open_c628: leaves 1, refuted 1, a completion found in 0
+     TOTAL class 628 leaves 1 UNSAT 1 (with at most one node 0) SAT 0 ABORT 0 BAD 0 nodes 2627224 seconds 8.4
+S6 PIECES GATE PASSED

@@ -1,0 +1,13 @@
+[package]
+name = "mm334_oracle"
+version = "0.1.0"
+edition = "2021"
+description = "The parts of the <3,3,4> proof run that are not verified: the reader of the IP files, the LP oracle of the profile search, and the drivers.  Safe Rust only."
+
+[dependencies]
+mm334_verified = { path = ".." }
+vstd = "=0.0.0-2026-11-22-0344"
+
+[profile.release]
+opt-level = 3
+debug = false

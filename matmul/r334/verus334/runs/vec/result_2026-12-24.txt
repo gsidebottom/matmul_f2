@@ -1,0 +1,30 @@
+runs/vec: can safe Rust in a shape that Verus verifies be as fast as hand-written NEON?  (2026-12-24, Greg's question)
+
+The loop: add() and undo() of ../../../lp/lineenum9vrf.cc, the counts of all rows of a plane IP plus (minus) the 0/1
+vector of a label, where a row of the label that reaches its cap takes a label out of `allowed` (1 row in 100 has
+the cap 2, the others 4 to 7, so a full row is rare).  2,816 rows, 63 labels, 60,000 times three adds and three
+undos, five rounds.  vec_test.rs has five forms; all give the check value c9db5c502ce8c360.
+
+  rustc --edition 2021 -O vec_test.rs -o vec_test       (rustc 1.94.0, Apple M4 Pro, beside the unverified search)
+  /usr/bin/time -l ./vec_test N                          N = 0, 2, 3, 4: safe Rust; 1: hand-written NEON
+
+Instructions and cycles of the whole run, three runs each (wall time is not usable: the machine is busy):
+
+  form                                                                   instructions   cycles (three runs)
+  1  hand-written NEON, 16 rows a step, as the C++                        3.44e9         0.539e9  0.532e9  0.564e9
+  4  rows as the bytes of u64 words, blocks of 8 words, no branch in
+     the loop over a block, the rare rows after it                        2.42e9         0.528e9  0.478e9  0.537e9
+  3  the same words, one word a step with its test                        4.71e9         0.804e9  0.809e9  0.767e9
+  0  rows as bytes in arrays of 16, one loop a block                     12.05e9         1.624e9  1.686e9  1.629e9
+  2  the same arrays, three simple loops a block (measured before form 4
+     was added, 2,768 rows)                                              12.84e9         1.71e9 to 1.75e9
+
+Reading: form 4 is as fast as the hand-written NEON (0.89 to 1.0 times its cycles), and the compiler makes NEON code
+of it (30 instructions on .2d and .16b registers in add_swar_blk).  The forms with one byte a row in arrays are 3
+times slower: the compiler finds only pieces of the NEON form.  So the answer is yes, but the form decides, and each
+hot loop must be measured by its cycles.  Form 4 uses wrapping_add, xor, and, shifts on u64 and arrays of a fixed
+length: nothing that Verus cannot take (the facts about the bytes of a word are proofs by bit_vector; the counts and
+caps stay below 64, so a byte never carries into the next).
+
+A first comparison by wall time (best of five) gave 0.88, 0.87 and 1.59 for form 0 against form 1 in three runs: noise
+of the busy machine.  The cycle counts above replaced it.

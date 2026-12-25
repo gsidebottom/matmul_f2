@@ -1,0 +1,23 @@
+negative controls of the stages S4 and S5, 2026-12-25 10:46:26; the crate without a fault: verification results:: 1249 verified, 0 errors
+ok   a step of the path taken on a term that is assigned already: rejected (verification results:: 1248 verified, 1 errors)
+ok   the search at the end of the path left out: rejected (verification results:: 1248 verified, 1 errors)
+ok   an expansion that lists one child less: rejected (verification results:: 1248 verified, 1 errors)
+ok   an expansion that lists the children of another term: rejected (verification results:: 1248 verified, 1 errors)
+ok   a step whose pair is not the pair of the path: rejected (verification results:: 1248 verified, 1 errors)
+ok   a step that skips the step after it: rejected (verification results:: 1248 verified, 1 errors)
+ok   a piece over the node limit, answered as refuted: rejected (verification results:: 1248 verified, 1 errors)
+ok   a path that cannot be taken, answered as refuted: rejected (verification results:: 1248 verified, 1 errors)
+FAIL a piece over the limit that is not expanded: Verus did not reject it (verification results:: 1249 verified, 0 errors)
+ok   the children of a piece, given back without the path of the piece: rejected (verification results:: 1248 verified, 1 errors)
+ok   the pieces given back by a thread, not taken into the next round: rejected (verification results:: 1248 verified, 1 errors)
+ok   a round without the check that every piece ran: rejected (verification results:: 1248 verified, 1 errors)
+ok   the rounds ended by their limit with pieces left: rejected (verification results:: 1248 verified, 1 errors)
+ok   the root expanded, and a child left out: rejected (verification results:: 1248 verified, 1 errors)
+ok   a hard leaf that is not searched: rejected (verification results:: 1248 verified, 1 errors)
+ok   a hard leaf whose instance has one value wrong: rejected (verification results:: 1248 verified, 1 errors)
+ok   the hard leaves searched without the first: rejected (verification results:: 1248 verified, 1 errors)
+17 controls, 16 rejected, 1 FAILED
+note (2026-12-25 11:30): the one control that Verus accepted, "a piece over the limit that is not expanded", is no
+fault: the change sends a piece over the limit to the failure branch, so the thread fails and claims nothing.  It is
+replaced in controls.py by "a piece over the limit, counted as refuted", which Verus rejected when run alone on the
+same code (verification results:: 1248 verified, 1 errors).
