@@ -18,7 +18,7 @@ changed table; a run for the record has no `--set`, or only bounds that an earli
 
 ## 2. Setup
 
-- Verus 0.2026.11.22.1ce6a59 for the check of the crate (`sh build.sh`: `1383 verified, 0 errors`). The run itself
+- Verus 0.2026.11.22.1ce6a59 for the check of the crate (`sh build.sh`: `1428 verified, 0 errors`). The run itself
   needs only cargo: `cargo build --release --offline` in `oracle/`.
 - Tomar's archive with its built programs (`B334`, as in `../RUNBOOK.md`, section 3) and the programs of the folder
   above (`ip334`, `iptr.py`): they make the IP files. HiGHS is not needed: the verified run has no LP library.
@@ -29,7 +29,7 @@ changed table; a run for the record has no `--set`, or only bounds that an earli
 ## 3. Gates before a run
 
 ```bash
-sh build.sh                                # 1383 verified, 0 errors
+sh build.sh                                # 1428 verified, 0 errors
 bash runs/s3/bench60.sh                    # the search alone: 78,165 leaves on the 60 jobs of class 658
 TH=4 bash runs/s4/gate.sh                  # raises through the ladder and the one call (about 8 minutes)
 ```
@@ -109,8 +109,9 @@ before.
 0. **The last step does not hold as planned.** The route needs the point classes 707 and 708 at 27 (step D). Commit
    6c9a921 of the main session reports leaves of class 708 at L = 26 with a completion (T mod v3 has rank 26), so
    step D stops with `NOT RAISED` at class 708 and the one call returns false. The main session's finer last step
-   (every completion of the leaves of class 708 and a test of every lift) has no verified counterpart yet. Do not
-   start the whole route before it has one.
+   (every completion of the leaves of class 708 and a test of every lift) is being built as stage S9 of the plan:
+   the lift test and the search in lift mode are verified (S9a, S9b); the point raise in lift mode and the last step
+   (S9c, S9d) are not. Do not start the whole route before they are done.
 1. **Speed.** The profile search takes 1.72 times the CPU cycles of the unverified search with its tuned settings on
    the plane benchmark, and about 2 times on the point search of class 707 at L = 25 (the same tree, level by
    level). The verified completion search has the parts g, d, c and b of `../ccore.rs` commit 30d90e0 (stage S7 of

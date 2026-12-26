@@ -78,6 +78,7 @@ pub struct KernSink {
 impl KernSink {
     pub open spec fn wf(&self) -> bool {
         &&& self.kern.at_rest()
+        &&& !self.kern.lift.on
         &&& self.kern.syms(&self.sy, &self.rt)
         &&& self.hkind.len() == self.hard.len()
     }

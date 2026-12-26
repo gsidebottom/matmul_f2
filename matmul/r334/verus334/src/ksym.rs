@@ -957,6 +957,33 @@ pub fn lk_products(inf: &Info, b: u16, Ghost(res): Ghost<Seq<u16>>, Ghost(rest):
 pub const NOCOL: u16 = 0xffff;
 
 /// The tables of the root for the target of a class.
+/// Every element of the tables keeps the target full (the full target of the lift mode, stage S9b).
+pub fn keeps_full(sy: &Gl4, full: &Vec<u16>) -> (ok: bool)
+    requires
+        full.len() == 108,
+        sy.wf(),
+    ensures
+        ok ==> sy.inv_for(full@),
+{
+    let n = sy.gb.len();
+    let mut g: usize = 0;
+    while g < n
+        invariant
+            g <= n,
+            n == sy.gb.len(),
+            n == sy.gc.len(),
+            full.len() == 108,
+            forall|g2: int| 0 <= g2 < g ==> #[trigger] inv_ok(full@, sy.gb[g2]@, sy.gc[g2]@),
+        decreases n - g,
+    {
+        if !inv_check(full, &sy.gb[g], &sy.gc[g], Ghost(full@)) {
+            return false;
+        }
+        g = g + 1;
+    }
+    true
+}
+
 pub struct KRoot {
     /// Per functional X and place i in omin: the vector x with T(X) x = omin[i], or NOCOL.
     pub xcol: Vec<[u16; 16]>,

@@ -16,6 +16,11 @@
 //! line says whether it gives T(X) for every functional when multiplied out here), ABORT (the node limit), BAD (not
 //! an instance of the target).  The last line of the output has the totals.
 //!
+//! --lift: the lift mode of stage S9b (a point class only): what the search looks for is a completion with a small lift
+//! (src/lift.rs) in the full target (<3,3,4>, or the 108 numbers of --liftfull FILE) by the point v of the class, with
+//! the first factors of each leaf mapped back to 9-bit representatives of their cosets.  The rule for equal first
+//! factors is off.  The symmetry rules stay on only when every element of GL4 keeps the full target (checked by
+//! verified code).  "lifts N" on a line: the completions that passed the lift test.
 //! --pieces NT BUDGET: each leaf through `refute_leaf_par` (src/ip_hard.rs), as a hard leaf of a raise: its search cut
 //! into pieces of at most BUDGET nodes on NT threads.  Verdicts: UNSAT (refuted) or NOTREFUTED (with sat 1 when a
 //! piece found a completion); the node count is that of all pieces, a piece over the budget counted too.  With
@@ -23,8 +28,9 @@
 #![forbid(unsafe_code)]
 
 use mm334_verified::ip_hard::refute_leaf_par;
-use mm334_verified::kstate::Kern;
-use mm334_verified::ksym::{Gl4, KRoot};
+use mm334_verified::kstate::{Kern, LiftData};
+use mm334_verified::ksym::{keeps_full, Gl4, KRoot};
+use mm334_verified::top::mm334_rows;
 use mm334_verified::ktab::KTab;
 use mm334_verified::quo::{quot_functionals, quot_rows, qval_exec};
 use std::io::{BufRead, Write};
@@ -39,6 +45,8 @@ fn main() {
     let mut pairsym = false;
     let mut rootsym = true;
     let mut raw = false;
+    let mut lift = false;
+    let mut liftfull: Option<String> = None;
     let mut pieces: Option<(usize, u64)> = None;
     let mut i = 1;
     while i < args.len() {
@@ -68,6 +76,13 @@ fn main() {
             }
             "--raw" => {
                 raw = true;
+            }
+            "--lift" => {
+                lift = true;
+            }
+            "--liftfull" => {
+                i += 1;
+                liftfull = Some(args[i].clone());
             }
             _ => pos.push(args[i].clone()),
         }
@@ -102,6 +117,21 @@ fn main() {
     kern.opt.gauge = gauge;
     kern.opt.rsym = rootsym && has_sym;
     kern.opt.psym = pairsym && rootsym && has_sym;
+    if lift {
+        assert!(basis.len() == 1, "the lift mode is for a point class");
+        assert!(!gauge, "the lift mode has the rule for equal first factors off");
+        let full: Vec<u16> = match &liftfull {
+            Some(f) => std::fs::read_to_string(f).expect("the full target").split_whitespace().map(|x| x.parse().unwrap()).collect(),
+            None => mm334_rows(),
+        };
+        assert!(full.len() == 108);
+        if (kern.opt.rsym || kern.opt.psym) && !keeps_full(sy, &full) {
+            eprintln!("an element of GL4 does not keep the full target: the symmetry rules are off");
+            kern.opt.rsym = false;
+            kern.opt.psym = false;
+        }
+        kern.lift = LiftData { on: true, full, v: basis[0], reps: Vec::new() };
+    }
     eprintln!("class {} xl {} symmetry tables {} gauge {} rootsym {} pairsym {}", class, xl, has_sym, kern.opt.gauge, kern.opt.rsym, kern.opt.psym);
     let t0 = std::time::Instant::now();
     let out = std::io::stdout();
@@ -156,6 +186,16 @@ fn main() {
             w.flush().unwrap();
             continue;
         }
+        if lift {
+            // a 9-bit representative of each coset (the first one in increasing order)
+            let mut reps: Vec<u16> = Vec::new();
+            for &q in inst.iter() {
+                let a = (1u16..512).find(|&a| qval_exec(&fx, k, a) == q).expect("a coset of the quotient");
+                reps.push(a);
+            }
+            kern.lift.reps = reps;
+            kern.lift_n = 0;
+        }
         let v = kern.solve(sy, &rt, &inst);
         nodes += kern.nodes;
         let mut line = match v {
@@ -164,11 +204,19 @@ fn main() {
                 if kern.nodes <= 1 {
                     root += 1;
                 }
-                format!("UNSAT {}| nodes {}", s, kern.nodes)
+                if lift {
+                    format!("UNSAT {}| nodes {} lifts {}", s, kern.nodes, kern.lift_n)
+                } else {
+                    format!("UNSAT {}| nodes {}", s, kern.nodes)
+                }
             }
             1 => {
                 sat += 1;
-                format!("SAT {}| nodes {}", s, kern.nodes)
+                if lift {
+                    format!("SAT {}| nodes {} lifts {}", s, kern.nodes, kern.lift_n)
+                } else {
+                    format!("SAT {}| nodes {}", s, kern.nodes)
+                }
             }
             2 => {
                 abort += 1;

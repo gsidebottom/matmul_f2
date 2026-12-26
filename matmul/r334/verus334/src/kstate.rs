@@ -576,6 +576,16 @@ pub struct Opt {
     pub psym: bool,
 }
 
+/// Stage S9b, the lift mode of the search: when `on`, what the search looks for must also have a small lift
+/// (lift.rs) in the full target `full` (108 rows, the coordinates of <3,3,4>) by the vector v, with the first factors
+/// `reps` (the labels of the leaf: representatives of the cosets of the instance).
+pub struct LiftData {
+    pub on: bool,
+    pub full: Vec<u16>,
+    pub v: u16,
+    pub reps: Vec<u16>,
+}
+
 /// The state of the completion search (ccore's Solver).
 pub struct Kern {
     pub tb: KTab,
@@ -605,6 +615,10 @@ pub struct Kern {
     pub sol_c: Vec<u16>,
     /// The switches.
     pub opt: Opt,
+    /// The lift mode (stage S9b).
+    pub lift: LiftData,
+    /// The completions that passed the lift test (a count for the record; no proof reads it).
+    pub lift_n: u64,
     /// Per depth: the term without a candidate pair at the last node of that depth that ended so (255: none).  A
     /// hint for the order of the work at the next node of the depth (ccore's lastdead); no proof reads it.
     pub lastdead: [u8; 40],
@@ -648,6 +662,7 @@ impl Kern {
         &&& self.tb == other.tb
         &&& self.r == other.r
         &&& self.a@ == other.a@
+        &&& self.lift == other.lift
         &&& self.grp@ == other.grp@
         &&& self.gsz@ == other.gsz@
         &&& self.inf@ == other.inf@
@@ -732,6 +747,7 @@ impl Kern {
             k.at_rest(),
             k.tb == tb,
             k.maxnodes == maxnodes,
+            !k.lift.on,
     {
         let xl = tb.xl;
         let mut res: Vec<[u16; 12]> = Vec::new();
@@ -779,6 +795,8 @@ impl Kern {
             sol_b: Vec::new(),
             sol_c: Vec::new(),
             opt: Opt { gauge: false, rsym: false, psym: false },
+            lift: LiftData { on: false, full: Vec::new(), v: 0, reps: Vec::new() },
+            lift_n: 0,
             lastdead: [255u8; 40],
             alive_run: [0u8; 40],
         }
@@ -1015,6 +1033,7 @@ impl Kern {
             final(self).nodes == 0,
             final(self).maxnodes == old(self).maxnodes,
             final(self).opt == old(self).opt,
+            final(self).lift == old(self).lift,
             final(self).saved@ == old(self).saved@,
             !ok ==> final(self).no_completion(),
     {

@@ -1,0 +1,11 @@
+negative controls of stage S9b (the completion search in lift mode), 2026-12-25 15:37:54; the crate without a fault: verification results:: 1428 verified, 0 errors
+ok   every completion taken as passed, the lift test ignored: rejected (verification results:: 1427 verified, 1 errors)
+ok   the lift test on the quotient first factors instead of their representatives: rejected (verification results:: 1427 verified, 1 errors)
+ok   the lift test by another vector: rejected (verification results:: 1427 verified, 1 errors)
+ok   the lift mode with the rule for equal first factors: rejected (verification results:: 1427 verified, 1 errors)
+ok   the lift mode with 32 terms: rejected (verification results:: 1427 verified, 1 errors)
+ok   the claim of a leaf in lift mode as no completion at all: rejected (verification results:: 1427 verified, 1 errors)
+ok   the symmetry tables not asked to keep the full target: rejected (verification results:: 1426 verified, 2 errors)
+ok   the check that the tables keep the full target left out: rejected (verification results:: 1427 verified, 1 errors)
+ok   what the search looks for without the small lift: rejected (verification results:: 1425 verified, 3 errors)
+9 controls, 9 rejected, 0 FAILED

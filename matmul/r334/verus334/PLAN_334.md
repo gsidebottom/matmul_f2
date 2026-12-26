@@ -353,10 +353,74 @@ while the unverified search has its cores (at most 4 threads here).
 | S6 | Speed against the unverified tools on the same jobs (search alone, leaf checks alone, a whole raise, a point search), on the Mac and in the Linux container; the build on Linux; the runbook section. | Times of the 60 jobs, of class 640, of point 707 at L = 25, beside `run_plane4.sh` with GPU=0; all nine gates of `gate/run_gates.sh` that have a verified counterpart. | 1 to 2 days |
 | S7 | Optional: (a) the jobs of a raise in the record, so that a stop inside class 619 or a point search loses minutes; (b) one leaf on all threads (the place of `exp/oneleaf.rs`).  Without (b) a leaf of 3e8 nodes holds one thread for about an hour and a half while the other threads go on; (b) is needed only if leaves of 1e10 nodes turn up. | (a) A raise stopped by SIGKILL and continued gives the leaf count of the run without a stop.  (b) The node count of `gate/open_c628.txt` from all threads. | 1 to 2 days |
 | S8 | Optional: premise T in Tomar's words (every decomposition has at least l terms with a first factor outside S). | Verus. | 1 day |
+| S7 as done (2026-12-25) | The port of `../ccore.rs` commit 30d90e0 into the completion search (parts g, d, c, b); (a) above stays open, (b) was done in S6 as the pieces of a hard leaf. | Every output line on the 14 leaf sets of that commit's gates. | done |
+| S9 | The finer last step (see below): the lift test, the completion search and the point raise in lift mode, the last step from the bound 27 of class 707, the bound 26 of class 708 and its lift fact. | The completions of the four leaves of class 708 pass the verified lift test; planted lifts of rank 0 and 1 fail; random cases against a Gray code over all lifts; the four leaves in lift mode as `../exp/allcomp`. | 4 to 5 days |
 
 In all 8 to 12 working days for S1 to S6, and about 30,000 lines of
 verified code (the <3,3,3> crate: 31,371 lines, 1,182 items, Verus 12 s
 a build).  About 17,000 of them are taken over with small changes.
+
+## Stage S9: the finer last step (2026-12-25)
+
+Why: commit 6c9a921 of the main session found four leaves of class
+708 at L = 26 with a completion, so T mod v3 has rank 26 (v3 = 84, the
+anti-diagonal 3 x 3 matrix) and the last step with both point classes
+at 27 cannot hold: step D of the route stops at class 708.  Greg
+(2026-12-25 15:00): "yes, commit it and start the finer last step".
+
+The argument (the main session's `../runs/gate/allcomp_708_2026-12-25.txt`):
+
+- A decomposition of <3,3,4> with r <= 27 nonzero terms has a first
+  factor of rank 2 or 3 (`lemma_rank_one_36`), and a checked symmetry
+  maps it to v2 or v3 (`check_matrices`, `lemma_transport`).
+- v2: the bound 27 of class 707 excludes it (`lemma_cap`), as now.
+- v3: with Tomar's bound 26 for class 708, `lemma_cap` gives r = 27
+  and exactly one term with the first factor v3.  The other 26 terms
+  decompose T modulo v3 with first factors outside {0, v3}, and with
+  their own first factors as the lift, T minus the 26 terms is the one
+  term v3 (x) x (x) y.
+- So rank >= 28 follows from `lb_ok(v2, 27)`, `lb_ok(v3, 26)` and a
+  new fact `no_lift(v3, 26)`: no decomposition of T modulo v3 with 26
+  terms whose first factors avoid v3 has a lift (first factor a_t or
+  a_t + v3 for each term) that leaves a remainder v3 (x) x (x) y.  The
+  raise of class 619 stays a premise of both point searches.
+
+The parts:
+
+- **S9a, the lift test** (`src/lift.rs`).  `small_lift(ts, v, a, b,
+  c, r)`: the lifted terms and one more term v (x) x (x) y (x or y may
+  be 0) decompose T exactly.  With p the highest bit of v and M_0 =
+  T(e_p) + sum over t of bit p of a_t times b_t c_t^T, such a lift
+  gives M_0 = sum of lambda_t b_t c_t^T + x y^T.  A certificate for
+  x != 0 is a 12 x 12 matrix W with x^T W = 0, b_t^T W c_t = 0 for
+  every t, and <W, M_0> = 1: then no lambda and no y fit, and rank 0
+  is the case y = 0.  An unproved elimination finds the 4,095
+  certificates; verified code checks each one.  Gate: the 8
+  completions of the four leaves pass (their least rank is 3);
+  planted lifts of rank 0 and 1 fail; random affine spaces against
+  the least rank by a Gray code over all lifts.
+- **S9b, the completion search in lift mode.**  At a completion the
+  search runs the lift test on the terms in the coordinates of T (the
+  representatives of the cosets, by the map back of `src/qmap.rs`) and
+  goes on when it passes; what it looks for becomes a completion with
+  a small lift.  Its symmetry rules must keep that: the root rule and
+  the pair symmetry use elements of GL4 that act on b and c only, and
+  when they fix the full target (checked at run time) they keep the
+  rank of every remainder; the order of equal first factors permutes
+  terms with one coset, whose two lifts are the same; the rule for
+  equal first factors (`--gauge`) stays off.  Gate: the four leaves
+  give the 8 completions of `../exp/allcomp`, all passed; leaves
+  without a completion as before; a planted leaf with a small lift is
+  found.
+- **S9c, the point raise in lift mode**: the raise of class 708 at
+  L = 26 proves `no_lift(v3, 26)` (a spec beside `lb_ok` in
+  `src/quot.rs`).  The group of the point IP (symmetries of T that fix
+  v3, with the swap) keeps small lifts: a symmetry maps the remainder
+  v3 (x) M to v3 (x) M' with rank M' = rank M.
+- **S9d, the last step and the one call**: `theorem_last_fine`; the
+  ladder keeps `no_lift` facts beside the bounds; the route's step D
+  raises class 707 to 27 and searches class 708 at 26 in lift mode;
+  the contract of `rank334_prove` does not change.
 
 ## Stage S6: what is known to be needed (2026-12-25)
 
@@ -481,6 +545,97 @@ Each is mine and can be changed; the reasons are measurable.
 
 ## Status
 
+- 2026-12-25 15:46: **stage S9b, the completion search in lift mode**
+  (the crate verifies with 1,428 items, 0 errors; `dfs` with
+  `rlimit(60)`).
+  - The search state has `lift: LiftData` (on, the full target, v, and
+    the representatives of the first factors of the leaf), in every
+    frame beside the instance.  What the search looks for (`inp`) gets
+    the conjunct: in lift mode, no rule for equal first factors, at
+    most 31 terms, a full target of 108 rows, and a small lift of the
+    pairs (`src/kgauge.rs`).  At a completion `dfs` runs the verified
+    lift test; when it passes, the node has nothing to look for
+    (`lemma_leaf_nolift`, by `lemma_lift_agree`: the only completion of
+    a full node is its own pairs).  The root rule and the pair symmetry
+    keep their proofs: in lift mode `syms` asks every element of GL4 to
+    keep the full target too (`keeps_full`, checked at run time), and
+    `lemma_sym_min` carries the small lift through the element
+    (`lemma_lift_sym`).  `solve` in lift mode refuses the gauge rule and
+    more than 31 terms, and its answer 0 says `!has_lift_completion`
+    (`lemma_root_nc_lift`).  The pieces of a hard leaf stay in the
+    normal mode for now (`solve_piece` asks for it).
+  - Gate (`runs/s9/gate_search.sh`, `gate_search.txt`, through
+    `examples/ksolve_v.rs --lift`): the four leaves of class 708 are
+    refuted in lift mode with the node counts and completion counts of
+    `../exp/allcomp`: with the pair symmetry 269, 2,459, 370 and 336
+    nodes and 2 completions each, with the root rule only 58,081,
+    567,953, 45,097 and 36,365 nodes (those of Tomar's own search) and
+    1,440, 104, 104 and 192 completions; 600 point leaves of class 707
+    (no completion) give every line of the normal mode (98,755 nodes);
+    leaf 1 with a planted full target where its first completion has a
+    lift of rank 1, and one of rank 0, is not refuted (SAT, after 1,344
+    completions that passed, with the symmetry rules off because GL4
+    does not keep such a target).
+  - Negative controls (`runs/s9/controls_search.py`): 9 of 9
+    rejected (`runs/s9/controls_search.txt`): the lift test ignored,
+    run on the quotient first factors or by another vector, the lift
+    mode with the gauge rule or with 32 terms, the claim of a leaf as
+    no completion at all, the tables not asked or not checked to keep
+    the full target, and what the search looks for without the lift.
+  - Next, S9c, the point raise in lift mode.  The orbit argument of the
+    raise (`theorem_ip_sel`) moves a solution to the canonical one of
+    its orbit by an element of the group of the IP, which is checked as
+    a symmetry of the quotient only (`g_good_sel`: `sym_wit` with k = 8
+    for a point).  A small lift lives in the full target, so in lift
+    mode every element needs a witness as a symmetry of <3,3,4> with
+    P(v) = v (k = 9) whose image on the quotient is the element's action
+    on the values; then a lift moves with it (`lemma_transport` on the
+    decomposition with the extra term; the swap turns M into M^T).
+    Also needed: a small lift does not depend on the order of the terms
+    (`lemma_inst_perm`) nor on the representative of a coset (a and
+    a + v give the same two lifts).  The leaf sink in lift mode sets
+    the representatives from the labels of the solution's elements.
+- 2026-12-25 15:35: **stage S9a, the verified lift test** (the crate
+  verifies with 1,418 items, 0 errors; Greg: "yes, commit it and start
+  the finer last step"; stage S7 committed as 520b4e0, not pushed).
+  - `src/lift.rs`: `small_lift(ts, v, a, b, c, r)` says that some lift
+    of the first factors (a_t or a_t + v) and one more term v (x) x (x)
+    y decompose the target exactly.  `check_no_lift` computes M_0 (the
+    rows of T(e_p) plus b_t c_t^T for the terms with bit p of a_t, p
+    the lowest bit of v), and for each of the 4,095 vectors x != 0 a
+    certificate W from an unproved elimination (`find_cert`: the dual
+    system in rows of 144 bits, back substitution), which it checks:
+    x^T W = 0, b_t^T W c_t = 0 for every term, <W, M_0> = 1.
+    `lemma_no_lift`: the certificates exclude every small lift, rank 0
+    included (y = 0).  The proof reads the slice p only, so it holds
+    for any first factors with these pairs, not only for lifts.
+  - Gate (`runs/s9/gate_lift.sh`, `runs/s9/gate_lift.txt`, through
+    `examples/lift_v.rs`): the 8 completions of the four leaves of
+    class 708 that `../exp/allcomp` lists with the pair symmetry and the
+    1,840 without it all pass (1.8 ms a completion); 12 planted targets
+    (each of the four completions with a lift that leaves rank 0, 1 or
+    2): every answer agrees with the least rank over all 2^26 lifts by
+    a Gray code, and the 8 of rank 0 and 1 are rejected; 600 random
+    cases with 16 terms and 240 with 20 agree with the Gray code (least
+    rank 0, 1: rejected; 2, 3 or more: passed).
+  - Negative controls (`runs/s9/controls_lift.py`): 9 of 9
+    rejected (`runs/s9/controls_lift.txt`): each check of a certificate
+    left out, the last x left out, a wrong M_0 (no terms, the wrong
+    bit, a row short), rows of more than 12 bits, and the statement of
+    a certificate without x^T W = 0.
+  - Also verified (for S9b): a lift as r + 1 terms slice by slice and
+    back (`lemma_lift_slices`, `lemma_slices_lift`), a lift reads only
+    the first r pairs (`lemma_lift_agree`), and an element of GL4 that
+    keeps the target keeps small lifts (`lemma_lift_sym`).
+  - Next, S9b: the completion search in lift mode.  What it looks for
+    gets the conjunct "a small lift on the full target, with the
+    labels of the leaf as first factors"; a completion that passes the
+    lift test ends its node like a dead one; the gauge rule stays off;
+    in lift mode the tables of GL4 are checked to keep the full target
+    too.  Without the gauge rule the verified search has no order of
+    equal first factors either (Tomar's search has one), so its trees
+    on point leaves can be larger: to be measured on leaves of class
+    708 before the run.
 - 2026-12-25 14:40: **stage S7, parts c and b** (the crate verifies
   with 1,383 items, 0 errors, `dfs` with `rlimit(30)`; Greg: "yes, go
   on with c then b").

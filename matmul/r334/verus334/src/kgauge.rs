@@ -33,6 +33,9 @@ use vstd::std_specs::bits::{axiom_u16_leading_zeros, u16_leading_zeros};
 #[cfg(verus_keep_ghost)]
 use crate::sym::lemma_bit_xor;
 
+#[cfg(verus_keep_ghost)]
+use crate::lift::small_lift;
+
 verus! {
 
 /// The terms with the first factor v.
@@ -323,6 +326,12 @@ impl Kern {
         &&& is_decomp32(self.tb.ts@, self.a@, b2, c2, self.r as int)
         &&& (self.opt.gauge ==> normal_all(self.a@, b2, self.r as int))
         &&& self.prem()
+        &&& (self.lift.on ==> {
+            &&& !self.opt.gauge
+            &&& self.r <= 31
+            &&& self.lift.full@.len() == 108
+            &&& small_lift(self.lift.full@, self.lift.v, self.lift.reps@, b2, c2, self.r as int)
+        })
     }
 
     /// **The statement of a node**: nothing that the search looks for completes the assigned terms.

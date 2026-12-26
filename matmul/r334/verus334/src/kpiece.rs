@@ -137,6 +137,7 @@ impl Kern {
         requires
             self.assigned == 0,
             self.r == self.a.len(),
+            !self.lift.on,
         ensures
             (self.inp(b2, c2) && matches(path, 0, b2, c2)) == piece_inp(
                 self.tb.ts@,
@@ -586,7 +587,9 @@ impl Kern {
         requires
             old(self).at_rest(),
             old(self).syms(sy, rt),
+            !old(self).lift.on,
         ensures
+            final(self).lift == old(self).lift,
             final(self).at_rest(),
             final(self).tb == old(self).tb,
             final(self).maxnodes == old(self).maxnodes,

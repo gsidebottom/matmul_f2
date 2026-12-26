@@ -71,6 +71,7 @@ impl Kern {
         &&& self.tb == other.tb
         &&& self.r == other.r
         &&& self.a@ == other.a@
+        &&& self.lift == other.lift
         &&& self.grp@ == other.grp@
         &&& self.gsz@ == other.gsz@
         &&& self.res@ == other.res@

@@ -39,6 +39,10 @@ use crate::tensor::{dot, tx};
 #[cfg(verus_keep_ghost)]
 use crate::top::{completion_of, has_completion};
 
+use crate::lift::check_no_lift;
+#[cfg(verus_keep_ghost)]
+use crate::lift::{small_lift, lemma_lift_agree, has_lift_completion, lemma_lift_comp_comp};
+
 verus! {
 
 /// The unassigned terms.
@@ -220,6 +224,7 @@ impl Kern {
         &&& self.tb == other.tb
         &&& self.r == other.r
         &&& self.a@ == other.a@
+        &&& self.lift == other.lift
         &&& self.grp@ == other.grp@
         &&& self.gsz@ == other.gsz@
         &&& self.maxnodes == other.maxnodes
@@ -298,6 +303,28 @@ impl Kern {
         }
         assert forall|t: int| 0 <= t < r implies 1 <= #[trigger] self.bsel@[t] < 4096 && 1 <= self.csel@[t] < 4096 by {
             assert(abit(self.assigned, t));
+        }
+    }
+
+    /// Lift mode: when every term is assigned and the assigned pairs have no small lift, the search has nothing to
+    /// look for (the only completion of the node is its own pairs).
+    proof fn lemma_leaf_nolift(&self)
+        requires
+            self.state_ok(),
+            self.lift.on,
+            forall|t: int| 0 <= t < self.r ==> #[trigger] abit(self.assigned, t),
+            !small_lift(self.lift.full@, self.lift.v, self.lift.reps@, self.bsel@, self.csel@, self.r as int),
+        ensures
+            self.nc(),
+    {
+        let r = self.r as int;
+        assert forall|b2: Seq<u16>, c2: Seq<u16>| !#[trigger] self.inp(b2, c2) by {
+            if self.inp(b2, c2) {
+                assert forall|t: int| 0 <= t < r implies #[trigger] b2[t] == self.bsel@[t] && c2[t] == self.csel@[t] by {
+                    assert(abit(self.assigned, t));
+                }
+                lemma_lift_agree(self.lift.full@, self.lift.v, self.lift.reps@, b2, c2, self.bsel@, self.csel@, r);
+            }
         }
     }
 
@@ -1108,6 +1135,7 @@ impl Kern {
                         let g = h@[j] as int;
                         assert(nz_ok(sy.gb[g]@) && nz_ok(sy.gc[g]@));
                         assert(inv_ok(self.tb.ts@, sy.gb[g]@, sy.gc[g]@));
+                        assert(self.lift.on ==> inv_ok(self.lift.full@, sy.gb[g]@, sy.gc[g]@));
                         self.lemma_sym_min(l as int, b2, c2, sy.gb[g]@, sy.gc[g]@);
                         assert(1 <= comb(sy.gc[g]@, pc, 12) < 4096);
                     }
@@ -1249,7 +1277,7 @@ impl Kern {
     /// the parent assigned (NOCH at the root): the information of its functionals is computed first.  The state is
     /// left as it was found.
     #[verifier::loop_isolation(false)]
-    #[verifier::rlimit(30)]
+    #[verifier::rlimit(60)]
     pub fn dfs(&mut self, sy: &Gl4, rt: &KRoot, changed: usize, depth: usize, pv: bool)
         requires
             old(self).state_ok(),
@@ -1337,6 +1365,26 @@ impl Kern {
                     y = y + 1;
                 }
                 x = x + 1;
+            }
+            // lift mode (stage S9b): a completion that has no small lift is not what the search looks for
+            if self.lift.on {
+                let nolift = check_no_lift(&self.lift.full, self.lift.v, &self.lift.reps, &self.bsel, &self.csel, self.r);
+                if nolift {
+                    proof {
+                        self.lemma_leaf_nolift();
+                    }
+                    let ghost s1 = *self;
+                    if self.lift_n < 0xffff_ffff_ffff_ffffu64 {
+                        self.lift_n = self.lift_n + 1;
+                    }
+                    proof {
+                        s1.lemma_hint(self, &pre);
+                        assert forall|b2: Seq<u16>, c2: Seq<u16>| !#[trigger] self.inp(b2, c2) by {
+                            assert(self.inp(b2, c2) == s1.inp(b2, c2));
+                        }
+                    }
+                    return;
+                }
             }
             proof {
                 self.lemma_leaf_found();
@@ -1519,6 +1567,7 @@ impl Kern {
             other.tb == self.tb,
             other.r == self.r,
             other.a == self.a,
+            other.lift == self.lift,
             other.grp == self.grp,
             other.gsz == self.gsz,
             other.res == self.res,
@@ -1578,11 +1627,23 @@ impl Kern {
             final(self).tb == old(self).tb,
             final(self).maxnodes == old(self).maxnodes,
             final(self).opt == old(self).opt,
-            v == 0 && (old(self).opt.gauge ==> short_free(old(self).tb.ts@, old(self).tb.xl as int, inst.len() as int))
+            final(self).lift == old(self).lift,
+            v == 0 && !old(self).lift.on && (old(self).opt.gauge ==> short_free(old(self).tb.ts@, old(self).tb.xl as int, inst.len() as int))
                 ==> !has_completion(old(self).tb.ts@, inst@),
+            v == 0 && old(self).lift.on ==> !has_lift_completion(
+                old(self).tb.ts@,
+                inst@,
+                old(self).lift.full@,
+                old(self).lift.v,
+                old(self).lift.reps@,
+            ),
             v == 1 ==> final(self).a@ == inst@ && final(self).sol_valid(),
     {
         if inst.len() > 32 {
+            return 3;
+        }
+        // lift mode (stage S9b): without the rule for equal first factors, at most 31 terms, a full target of 108 rows
+        if self.lift.on && (self.opt.gauge || inst.len() > 31 || self.lift.full.len() != 108) {
             return 3;
         }
         let mut l: usize = 0;
@@ -1603,6 +1664,7 @@ impl Kern {
         if !ok {
             proof {
                 self.lemma_root_theorem(inst@);
+                lemma_lift_comp_comp(self.tb.ts@, inst@, self.lift.full@, self.lift.v, self.lift.reps@);
             }
             return 0;
         }
@@ -1627,7 +1689,9 @@ impl Kern {
             2
         } else {
             proof {
-                if self.prem() {
+                if self.lift.on {
+                    self.lemma_root_nc_lift(inst@);
+                } else if self.prem() {
                     self.lemma_root_nc(inst@);
                 }
             }
@@ -1643,6 +1707,7 @@ impl Kern {
             self.assigned == 0,
             self.a@ == inst,
             self.nc(),
+            !self.lift.on,
             self.opt.gauge ==> short_free(self.tb.ts@, self.tb.xl as int, self.r as int),
         ensures
             !has_completion(self.tb.ts@, inst),
@@ -1670,6 +1735,42 @@ impl Kern {
                 }
                 assert(self.inp(b, c));
             }
+        }
+    }
+
+    /// Lift mode: with no term assigned, a search that has nothing to look for says that the instance has no
+    /// completion with a small lift.
+    proof fn lemma_root_nc_lift(&self, inst: Seq<u16>)
+        requires
+            self.state_ok(),
+            self.assigned == 0,
+            self.a@ == inst,
+            self.nc(),
+            self.lift.on,
+            !self.opt.gauge,
+            self.r <= 31,
+            self.lift.full@.len() == 108,
+        ensures
+            !has_lift_completion(self.tb.ts@, inst, self.lift.full@, self.lift.v, self.lift.reps@),
+    {
+        let r = self.r as int;
+        if has_lift_completion(self.tb.ts@, inst, self.lift.full@, self.lift.v, self.lift.reps@) {
+            let (b, c) = choose|b: Seq<u16>, c: Seq<u16>| #[trigger] completion_of(self.tb.ts@, inst, b, c) && small_lift(
+                self.lift.full@,
+                self.lift.v,
+                self.lift.reps@,
+                b,
+                c,
+                inst.len() as int,
+            );
+            assert forall|t: int| 0 <= t < r implies !#[trigger] abit(self.assigned, t) by {
+                let tt = t as u32;
+                assert((0u32 >> tt) & 1u32 == 0u32) by (bit_vector);
+            }
+            assert forall|t: int| 0 <= t < r implies 1 <= #[trigger] c[t] < 4096 by {
+                assert(1 <= b[t] < 4096);
+            }
+            assert(self.inp(b, c));
         }
     }
 

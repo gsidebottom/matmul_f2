@@ -1,0 +1,11 @@
+negative controls of stage S9a (the verified lift test), 2026-12-25 15:21:06; the crate without a fault: verification results:: 1418 verified, 0 errors
+ok   a certificate without the check that the rows of W with the bits of x sum to 0: rejected (verification results:: 1417 verified, 1 errors)
+ok   a certificate checked against all terms but the last: rejected (verification results:: 1417 verified, 1 errors)
+ok   a certificate without the check <W, M_0> = 1: rejected (verification results:: 1417 verified, 1 errors)
+ok   the last x (4095) left without a certificate: rejected (verification results:: 1417 verified, 1 errors)
+ok   M_0 without the terms: rejected (verification results:: 1417 verified, 1 errors)
+ok   M_0 at a bit next to the bit of v: rejected (verification results:: 1417 verified, 1 errors)
+ok   the target rows not checked to be of 12 bits: rejected (verification results:: 1417 verified, 1 errors)
+ok   M_0 without its last row of the target: rejected (verification results:: 1417 verified, 1 errors)
+ok   a certificate that need not vanish on x (the statement): rejected (verification results:: 1417 verified, 1 errors)
+9 controls, 9 rejected, 0 FAILED

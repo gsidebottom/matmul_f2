@@ -1,0 +1,20 @@
+S9a gate (the verified lift test), 2026-12-25 15:17
+ok   run2: TOTAL comps 8 nolift 8 not-completions 0 (of 8 COMP lines); 0.01 s user
+ok   run3: TOTAL comps 1840 nolift 1840 not-completions 0 (of 1840 COMP lines); 3.39 s user
+PLANTED leaf1 rank 0 | planted rank 0 least 0 | nolift 0 | ok | 0.0000s
+PLANTED leaf1 rank 1 | planted rank 1 least 1 | nolift 0 | ok | 0.0008s
+PLANTED leaf1 rank 2 | planted rank 2 least 2 | nolift 1 | ok | 0.0013s
+PLANTED leaf2 rank 0 | planted rank 0 least 0 | nolift 0 | ok | 0.0000s
+PLANTED leaf2 rank 1 | planted rank 1 least 1 | nolift 0 | ok | 0.0003s
+PLANTED leaf2 rank 2 | planted rank 2 least 2 | nolift 1 | ok | 0.0012s
+PLANTED leaf3 rank 0 | planted rank 0 least 0 | nolift 0 | ok | 0.0000s
+PLANTED leaf3 rank 1 | planted rank 1 least 1 | nolift 0 | ok | 0.0002s
+PLANTED leaf3 rank 2 | planted rank 2 least 2 | nolift 1 | ok | 0.0012s
+PLANTED leaf4 rank 0 | planted rank 0 least 0 | nolift 0 | ok | 0.0000s
+PLANTED leaf4 rank 1 | planted rank 1 least 1 | nolift 0 | ok | 0.0007s
+PLANTED leaf4 rank 2 | planted rank 2 least 2 | nolift 1 | ok | 0.0025s
+TOTAL planted 12 agree 12
+ok   planted: TOTAL planted 12 agree 12, the 8 lifts of rank 0 and 1 rejected
+ok   random 16 terms: TOTAL random 600 agree 600 | least 0: [124, 0] | least 1: [122, 0] | least 2: [0, 112] | least >= 3: [0, 242] (each: [nolift 0, nolift 1])
+ok   random 20 terms: TOTAL random 240 agree 240 | least 0: [48, 0] | least 1: [38, 0] | least 2: [0, 52] | least >= 3: [0, 102] (each: [nolift 0, nolift 1])
+S9a GATE PASSED

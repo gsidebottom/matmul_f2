@@ -32,6 +32,8 @@ use crate::ksym::*;
 use crate::lsys::*;
 #[cfg(verus_keep_ghost)]
 use crate::top::completion_of;
+#[cfg(verus_keep_ghost)]
+use crate::lift::lemma_lift_sym;
 
 verus! {
 
@@ -93,7 +95,7 @@ impl Kern {
 
     /// The tables of the symmetry are those of this target.
     pub open spec fn syms(&self, sy: &Gl4, rt: &KRoot) -> bool {
-        (self.opt.rsym || self.opt.psym) ==> sy.wf() && rt.ok(&self.tb, sy)
+        (self.opt.rsym || self.opt.psym) ==> sy.wf() && rt.ok(&self.tb, sy) && (self.lift.on ==> sy.inv_for(self.lift.full@))
     }
 
     /// When the search looks for something, it looks for something with the least pair at term l.
@@ -164,6 +166,7 @@ impl Kern {
             self.unmixed(),
             self.least(l, b2, c2),
             sym_pair(self.tb.ts@, gbs, gcs),
+            self.lift.on ==> sym_pair(self.lift.full@, gbs, gcs),
             fixes(gbs, gcs, self.bsel@, self.csel@, self.assigned, self.r as int),
         ensures
             pkey(comb(gbs, b2[l], 12), comb(gcs, c2[l], 12)) >= pkey(b2[l], c2[l]),
@@ -188,6 +191,9 @@ impl Kern {
         assert(completes32(self.bsel@, self.csel@, asg, b3, c3, r));
         assert(b3[l] == comb(gbs, b2[l], 12) && c3[l] == comb(gcs, c2[l], 12));
         if !self.opt.gauge {
+            if self.lift.on {
+                lemma_lift_sym(self.lift.full@, self.lift.v, self.lift.reps@, b2, c2, r, gbs, gcs);
+            }
             assert(self.inp(b3, c3));
         } else {
             let fr = |t: int| !abit(asg, t);
@@ -238,6 +244,7 @@ impl Kern {
             self.least(l, b2, c2),
             sy.wf(),
             sy.inv_for(self.tb.ts@),
+            self.lift.on ==> sy.inv_for(self.lift.full@),
         ensures
             1 <= b2[l] < 4096,
             1 <= c2[l] < 4096,
@@ -263,6 +270,7 @@ impl Kern {
             let g = choose|g: int| 0 <= g < sy.gb.len() && comb(#[trigger] sy.gb@[g]@, b, 12) < b;
             assert(nz_ok(sy.gb[g]@) && nz_ok(sy.gc[g]@));
             assert(inv_ok(self.tb.ts@, sy.gb[g]@, sy.gc[g]@));
+            assert(self.lift.on ==> inv_ok(self.lift.full@, sy.gb[g]@, sy.gc[g]@));
             self.lemma_sym_min(l, b2, c2, sy.gb[g]@, sy.gc[g]@);
             assert(1 <= comb(sy.gc[g]@, c, 12) < 4096);
         }
@@ -272,6 +280,7 @@ impl Kern {
             let g = choose|g: int| 0 <= g < sy.gb.len() && comb(#[trigger] sy.gb@[g]@, b, 12) == b && comb(sy.gc@[g]@, c, 12) < c;
             assert(nz_ok(sy.gb[g]@) && nz_ok(sy.gc[g]@));
             assert(inv_ok(self.tb.ts@, sy.gb[g]@, sy.gc[g]@));
+            assert(self.lift.on ==> inv_ok(self.lift.full@, sy.gb[g]@, sy.gc[g]@));
             self.lemma_sym_min(l, b2, c2, sy.gb[g]@, sy.gc[g]@);
         }
     }
@@ -287,6 +296,7 @@ impl Kern {
             self.assigned == 0,
             sy.wf(),
             sy.inv_for(self.tb.ts@),
+            self.lift.on ==> sy.inv_for(self.lift.full@),
             forall|i: int, c: u16| 0 <= i < sy.omin.len() ==> !#[trigger] self.rules(l, sy.omin[i], c),
         ensures
             self.nc(),

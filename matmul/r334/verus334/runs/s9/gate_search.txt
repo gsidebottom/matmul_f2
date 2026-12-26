@@ -1,0 +1,7 @@
+S9b gate (the completion search in lift mode), 2026-12-25 15:36
+ok   four leaves, pair symmetry: UNSAT leaf1 nodes 269 lifts 2;UNSAT leaf2 nodes 2459 lifts 2;UNSAT leaf3 nodes 370 lifts 2;UNSAT leaf4 nodes 336 lifts 2;
+ok   four leaves, root rule only: UNSAT leaf1 nodes 58081 lifts 1440;UNSAT leaf2 nodes 567953 lifts 104;UNSAT leaf3 nodes 45097 lifts 104;UNSAT leaf4 nodes 36365 lifts 192;
+ok   pt600 (class 707): every line as in the normal mode, 600 refuted, nodes 98755
+ok   planted rank 1: SAT leaf1 nodes 179895 lifts 1344 (symmetry rules off)
+ok   planted rank 0: SAT leaf1 nodes 179895 lifts 1344 (symmetry rules off)
+S9b GATE PASSED
