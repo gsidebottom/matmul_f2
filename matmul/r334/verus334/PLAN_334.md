@@ -566,6 +566,35 @@ Each is mine and can be changed; the reasons are measurable.
 
 ## Status
 
+- 2026-12-26 11:25: **checks before the run on the AWS machine** (Greg:
+  "I'd like to try what we have on the AWS machine if it is ready.
+  Please commit and push the latest"; the lift-limit work committed and
+  pushed as 89e880b).
+  - `runs/route/make_route.sh` made the whole route on the Mac in 81 s:
+    57 raises, 1 raise in lift mode, 4 steps by the transposition and
+    the finer last step; 58 IP files.  Its log shows that `../iptr.py`
+    adds the transposition t(a) = P a^T Q to the group of 12 of the
+    IPs: 9 of the 13 planes of step B (for four of them P and Q are not
+    the identity, e.g. class 680: P = (1, 6, 4), Q = (1, 2, 6)), class
+    619 and both points.  No verified raise had run such an IP: the
+    gates made their IPs with mkipS9 and `../ip334` alone.
+  - Gate (`runs/route/gate_tr.sh`, `gate_tr.txt`), 5 of 5, on IPs made
+    as the route makes them, through `raise_v`; in each the verified
+    group check covered every group element, the transposition too:
+    point 707 at L = 25 (P = Q = 1; 191 of 191): RAISED 25 to 26 with
+    its 1 leaf, and NO LIFT in lift mode; plane 688 at L = 22 (P = (1,
+    3, 7), Q = (1, 2, 5); 293 of 293): RAISED 22 to 23; plane 621 at
+    L = 22 (P = Q = (2, 1, 4); 15 of 15): NOT RAISED at stage 5 (7
+    leaves with a completion: Tomar's bound 22 is its rank); point 708
+    at L = 25 in lift mode (335 of 335): NO LIFT, 0 leaves, in 1,204 s
+    on 4 threads against 1,849 s without the transposition.  A point
+    IP at L = 24 has no element, so it checks no group element (a first
+    version of the gate used one).
+  - Linux (`runs/linux/test.sh` in the container `rust:1.94-bookworm`,
+    aarch64 like the Graviton cores, no network, the dependencies
+    vendored): the code of 89e880b builds in 29 s and gives the lines of
+    the test of 2026-12-25 (`runs/linux/test_2026-12-26.txt`).
+  - Still not done: a run on more than 4 threads, and the whole route.
 - 2026-12-26 09:45: **the node limits of lift mode, and a measurement
   of lift mode on class 708 at L = 26** (unverified drivers only; Greg:
   "yes, fix the limit, add the gate and measure"; S9d committed as

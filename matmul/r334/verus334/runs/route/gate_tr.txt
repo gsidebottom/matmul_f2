@@ -1,0 +1,7 @@
+gate of the transposition in the group of an IP, 2026-12-26 10:54, 4 threads
+ok   1 point 707 at L = 25 (P = (1, 2, 4), Q = (1, 2, 4), group 96 -> 192): stage 5, group elements checked 191 of 191; RAISED class 707 from 25 to 26: 1 leaves, all refuted; premise: Tomar'
+ok   2 point 707 at L = 25 in lift mode: stage 5, group elements checked 191 of 191; NO LIFT class 707 at R = 25: no 25 terms modulo its point have a small lift; 1 l
+ok   3 plane 688 at L = 22 (P = (1, 3, 7), Q = (1, 2, 5), group 147 -> 294): stage 5, group elements checked 293 of 293; RAISED class 688 from 22 to 23: 0 leaves, all refuted
+ok   4 plane 621 at L = 22 (P = (2, 1, 4), Q = (2, 1, 4), group 8 -> 16): stage 5, group elements checked 15 of 15; NOT RAISED class 621 at R = 22 (stage 5)
+ok   5 point 708 at L = 25 in lift mode (P = (1, 2, 4), Q = (1, 2, 4), group 168 -> 336): stage 5, group elements checked 335 of 335; NO LIFT class 708 at R = 25: no 25 terms modulo its point have a small lift; 0 l
+TRANSPOSITION GATE PASSED

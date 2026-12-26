@@ -92,6 +92,7 @@ cargo with the three Verus crates in its cache (`--offline`).
 | S9a, S9b | `bash runs/s9/gate_lift.sh` (the lift test), `bash runs/s9/gate_search.sh` (the search in lift mode) | `python3 runs/s9/controls_lift.py` (9 faults), `python3 runs/s9/controls_search.py` (9 faults) | `runs/s9/gate_lift.txt`, `gate_search.txt`, `controls_lift.txt`, `controls_search.txt` |
 | S9c | `bash runs/s9/gate_raise.sh` (point raises in lift mode, about 12 minutes; `FULL=1` adds class 708, about 62), `bash runs/s9/gate_liftjobs.sh` (the threads on the four leaves of class 708 at L = 26 with a completion) | `python3 runs/s9/controls_raise.py` (14 faults) | `runs/s9/gate_raise.txt`, `gate_raise_708.txt`, `gate_liftjobs.txt`, `controls_raise.txt` |
 | S9d | `bash runs/s9/gate_last.sh` (the one call through the finer last step on a planted table, minutes), `bash runs/s9/gate_hardlift.sh` (hard leaves in lift mode and the limit `--liftmax`, about 15 minutes) | `python3 runs/s9/controls_last.py` (10 faults) | `runs/s9/gate_last.txt`, `controls_last.txt`, `gate_hardlift.txt` |
+| Route | `bash runs/route/gate_tr.sh` (the transposition that `../iptr.py` adds to the group of 12 IPs of the route, through the verified raises, about 30 minutes), `bash runs/linux/test.sh` in the container `rust:1.94-bookworm` | | `runs/route/gate_tr.txt`, `runs/linux/test_2026-12-26.txt` |
 
 A control plants one fault in a copy of the crate and expects Verus to reject it.
 

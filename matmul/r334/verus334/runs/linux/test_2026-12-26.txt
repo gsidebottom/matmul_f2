@@ -1,0 +1,14 @@
+Linux test of the verified crate and its drivers at commit 89e880b (runs/linux/test.sh in the container rust:1.94-bookworm, aarch64, no network, the dependencies vendored), 2026-12-26 11:22
+Linux 7742dc2b5e6a 6.12.76-linuxkit #1 SMP Mon Jul 27 16:56:11 UTC 2026 aarch64 GNU/Linux
+rustc 1.94.1 (e408947bf 2026-03-25)
+warning: `mm334_oracle` (lib) generated 4 warnings (run `cargo fix --lib -p mm334_oracle` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 29.42s
+ok   ipsearch j1: jobs 1 nodes 7238 leaves 66 dropped 0 cuts used 20664 cuts that failed their check 0 seconds 0.1
+ok   ipsearch j5a: jobs 1 nodes 61689 leaves 1819 dropped 0 cuts used 217485 cuts that failed their check 0 seconds 0.7
+RAISED class 132 from 18 to 19: 1 leaves, all refuted
+RAISED class 221 from 21 to 22: 6 leaves, all refuted
+ok   raise_v 132 and 221
+ok   rank334 with planted bounds: PROVED
+ok   rank334 without the planted bound of 708: NOT PROVED
+LINUX TEST PASSED
+docker rc 0

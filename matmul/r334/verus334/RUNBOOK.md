@@ -1,4 +1,4 @@
-# The verified run of <3,3,4>: runbook (draft of 2026-12-25)
+# The verified run of <3,3,4>: runbook (draft of 2026-12-26)
 
 This is the section for the verified program that `../RUNBOOK.md` does not have yet. It is a draft: the verified
 code is complete and its gates pass, but the whole route has not run anywhere (section 6 says what is missing). Read
@@ -23,7 +23,8 @@ changed table; a run for the record has no `--set`, or only bounds that an earli
 - Tomar's archive with its built programs (`B334`, as in `../RUNBOOK.md`, section 3) and the programs of the folder
   above (`ip334`, `iptr.py`): they make the IP files. HiGHS is not needed: the verified run has no LP library.
 - Tested on Linux in the container `rust:1.94-bookworm` (aarch64, no network, the dependencies vendored with
-  `cargo vendor`): `runs/linux/test.sh`, record `runs/linux/test_2026-12-25.txt`. On a machine with network,
+  `cargo vendor`): `runs/linux/test.sh`, records `runs/linux/test_2026-12-25.txt` and, for the code of commit 89e880b,
+  `runs/linux/test_2026-12-26.txt`. On a machine with network,
   `cargo build --release` in `oracle/` fetches the dependencies itself. Not tested: more than 4 threads.
 
 ## 3. Gates before a run
@@ -32,15 +33,20 @@ changed table; a run for the record has no `--set`, or only bounds that an earli
 sh build.sh                                # 1468 verified, 0 errors
 bash runs/s3/bench60.sh                    # the search alone: 78,165 leaves on the 60 jobs of class 658
 TH=4 bash runs/s4/gate.sh                  # raises through the ladder and the one call (about 8 minutes)
+TH=4 bash runs/s9/gate_last.sh             # the finer last step on a planted table (minutes)
+TH=4 bash runs/route/gate_tr.sh            # the transposition in the group of an IP (about 30 minutes)
 ```
 
-Expected last lines: `S3 BENCHMARK PASSED`, `S4 AND S5 GATES PASSED`. The leaf counts do not depend on the machine
-or on the number of threads.
+Expected last lines: `S3 BENCHMARK PASSED`, `S4 AND S5 GATES PASSED`, `S9d GATE PASSED`, `TRANSPOSITION GATE
+PASSED`. The leaf counts do not depend on the machine or on the number of threads. `runs/route/gate_tr.sh` matters
+for the route: `../iptr.py` adds the transposition t(a) = P a^T Q to the group of 12 of its IPs (9 planes of step
+B, class 619, both points), and the gate runs the verified group check on such IPs, with P and Q the identity, a
+permutation and neither, in the normal mode and in lift mode.
 
 ## 4. The run
 
 ```bash
-bash runs/route/make_route.sh ~/work/route          # the IP files and route.txt (no search; about 2 minutes)
+bash runs/route/make_route.sh ~/work/route          # the IP files and route.txt (no search; 81 s on the Mac)
 oracle/target/release/rank334 $B334/src/search/inputs/table_v2.tsv ~/work/route/route.txt \
     --threads 192 --record ~/work/rank334.record > ~/work/rank334.log 2>&1
 ```
@@ -122,7 +128,7 @@ every leaf (`runs/s9/measure_lift708.txt`, `measure_lift708_big.txt`). The work 
 its 128,174 jobs took about 10 hours of one thread each and hold 93% of its leaves, so on 192 cores the time of
 step D depends on how well the spill splits them.
 
-## 7. What is missing (2026-12-25)
+## 7. What is missing (2026-12-26)
 
 0. **The finer last step is new and has run only on a planted table.** Commit 6c9a921 of the main session found
    leaves of class 708 at L = 26 with a completion (T mod v3 has rank 26), so class 708 cannot be raised to 27.
@@ -142,4 +148,6 @@ step D depends on how well the spill splits them.
    vain up to the limit before it is cut: on a large leaf that can double the nodes. Not tested on a leaf of more
    than a few million nodes, nor with more than 3 threads.
 3. **A restart inside a raise** (stage S7 (a) of the plan).
-4. No test with more than 4 threads, no run of the whole route.
+4. No test with more than 4 threads, no run of the whole route. On 2026-12-26 `make_route.sh` made the route on the
+   Mac (57 raises, 1 raise in lift mode, 4 steps by the transposition, the finer last step; 58 IP files), and the
+   transposition in the groups of its IPs passed the verified group check (`runs/route/gate_tr.txt`).
