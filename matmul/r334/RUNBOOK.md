@@ -12,13 +12,13 @@ The route is Tomar's [1], one level higher. T is the tensor <3,3,4> over F2, A t
 factors (3x3 matrices, a label is a 9-bit number: bit 3i+j is entry (i,j)). His table gives every class S of
 subspaces of A (710 classes under G0 = {a -> P a Q}) a proved lower bound lb(S) for the rank of T mod S.
 
-| Step | Statement | State on 2026-12-24 |
+| Step | Statement | State on 2026-12-25 |
 |---|---|---|
 | A | 38 classes of dimension 4 and 5 above plane class 619 have bounds 1 or 2 above his table (list in 6.1) | proved on the Mac, minutes of search |
 | B | 13 plane classes (dimension 3) have rank >= 25, his table has 24: 658, 677, 683, 679, 659, 682, 680, 673, 668, 657, 687, 678, 685; with their transpose classes these are 17 planes | proved on the Mac, about 50 hours |
-| C | plane class 619 has rank >= 25 (uses A) | **not finished**: about a tenth done, no completion found |
-| D | the point classes 707 and 708 have rank >= 27, his table has 26 (uses B and C: 18 planes at 25) | **not finished**: on the Mac class 707 runs since 09:00 on 2026-12-24, no completion found (state in 6.4); class 708 has not started |
-| E | rank(<3,3,4>) >= 28 | follows from D by his split flattening (his Lemma 3.1: the ranks of the first factors of a decomposition sum to at least 36, so a decomposition with at most 27 terms has a first factor of rank 2 or 3) and the argument of his Proposition 3.2 with 27 in place of 26 |
+| C | plane class 619 has rank >= 25 (uses A) | **not finished**: on the Mac 1,378 of 2,598 jobs done by 2026-12-24 (198 million leaves checked, none with a completion); it goes on since 2026-12-25 22:56 (6.3) |
+| D | the point class 707 has rank >= 27 (his table has 26), and no completion of a leaf of the point class 708 at L = 26 lifts with a remainder of rank 1 or 0 (uses B and C: 18 planes at 25) | **done on the Mac, IF C** (2026-12-25): class 707 has no completion (21,877,161 leaves); class 708 has four leaves with a completion, so T mod v3 has rank 26, and none of their 8 classes of completions lifts with a remainder of rank 2 or less (11,872,558 leaves; 6.4) |
+| E | rank(<3,3,4>) >= 28 | follows from D by the finer last step (README, 2026-12-25): a decomposition with 27 terms has a first factor of rank 2 or 3 (his Lemma 3.1: the ranks of the first factors of a decomposition sum to at least 36); class 707 excludes rank 2; for rank 3 a symmetry makes the first factor v3 = 84, and the other 26 terms are a completion of a leaf of class 708 whose lift leaves a remainder of rank 1, which D excludes. (The argument of his Proposition 3.2 with 27 for 26 needs class 708 at 27 too, which is false.) |
 
 "Proved" here means: an exhaustive search by programs that are **not formally verified** ended with every case
 refuted. Tomar's own results are checked in Lean; ours are not. Say so whenever you report a result.
@@ -225,6 +225,9 @@ B334=~/projects/rank444-f2-search RAISEX=$RX CTH=144 GPU=0 LEAFSECS=900 nohup ba
 - With the 38 bounds its IP has 2,598 jobs. Sampled estimates of its size: 0.8, 1.9 and 5.4 billion leaves.
 - On the Mac (4.1 hours, then paused): 1,378 jobs done; 198 million leaves checked, **none with a completion**;
   three leaves over the one-hour limit, not decided when this was written.
+- On the Mac it goes on since 2026-12-25 22:56 from these 1,378 jobs (queue `q7`; README, "Class 619 again"):
+  `SPLIT=2` cut the 1,220 open jobs into 39,288 sub-jobs, and the checker has the third level on the GPU
+  (`LEVELS3=1`, Apple's Metal only). The paused run left five `ABORT` lines; the leaf script decides them.
 - Its cost is in rare, very large leaves (of 8,220 sampled leaves the 100 costliest held 76% of the nodes), and
   they come in pockets: the jobs with the labels 2, 4, 6, 16, 18 (prefixes such as `2,2,2`, `2,4,6`, `2,2,16`).
 - Expect leaves over the limit. Decide them as in 7.2.
@@ -240,18 +243,35 @@ B334=~/projects/rank444-f2-search RAISEX=$RX CTH=144 GPU=0 LEAFSECS=900 nohup ba
 
 ```bash
 A=658,677,683,679,659,682,680,673,668,619,657,687,678,685        # the 14 raises; the script adds the transposes
-B334=~/projects/rank444-f2-search QL=26 GPU=0 GAUGE=0 ASSUME=$A CTH=96 LEAFSECS=300 nohup bash raise_queue.sh pt 64 \
-  707 708 > runs/pt.out 2>&1 &
+B334=~/projects/rank444-f2-search QL=26 GPU=0 GAUGE=0 NOSTOP=1 ASSUME=$A CTH=96 LEAFSECS=300 nohup bash \
+  raise_queue.sh pt 64 707 708 > runs/pt.out 2>&1 &
 # when runs/raise4/c707_L26/qS_c707.t is there (a minute after the start), and later the same for class 708:
 WATCH=1 nohup bash mopup_open.sh runs/raise4/c707_L26 707 48 --gauge > runs/mop707.out 2>&1 &
+# when a point search and its leaf script have ended: every completion of every leaf, and every lift
+bash exp/allcomp_run.sh runs/raise4/c707_L26 707 10 96
+bash exp/allcomp_run.sh runs/raise4/c708_L26 708 84 96
 ```
+
+- **`NOSTOP=1`**: a completion does not stop the search. Class 708 has completions (the Mac found four), and the
+  finer last step needs every leaf of the class. Without the switch the first completion stops the search, and it
+  must be resumed (with `SPLIT`) by hand.
+- **The lift test** (`exp/allcomp_run.sh`, seconds a leaf): `allcomp_result.txt` must start with `NONE` (no leaf
+  with a completion: class 707 on the Mac) or `OK` (class 708 on the Mac: 8 classes of completions, every lift with
+  a remainder of rank 3 or more). `RANK2` is a decomposition of <3,3,4> with 28 terms: the route still holds, and
+  with it the rank is exactly 28; report it. `RANK1` is a decomposition with 27 terms, so the rank is 27 (Tomar's
+  lower bound): stop and report at once. `ERROR` means a leaf over the limit that 7.2 has not decided, or a leaf
+  whose enumeration did not end. The program checks every decomposition it reports and multiplies it out.
 
 - The result line ends with `IF the bounds of the classes ... are one higher than in Tomar's table`: the result of
   a point search holds only when every class of that list is raised (steps B and C).
 - A point IP has 255 labels and 417,198 rows; its leaf checks are slow (about 15 to 30 microseconds a node on a Mac
   core, 255 functionals) and are the limit.
-- Class 708 started on the Mac on 2026-12-25 at 03:24 (1,349 jobs under its group of order 336). The estimate of
-  2026-12-22 puts it at 1.8 times class 707.
+- **Class 708 on the Mac, the whole search** (2026-12-25 03:24 to 22:55, 19.5 hours with a stop at its first
+  completion, 211 CPU-hours; `runs/gate/point708_L26_2026-12-25.txt`): 1,349 jobs under its group of order 336, cut
+  into 128,174 pieces, **11,872,558 leaves** (this count must come out on any machine with the same `ASSUME`), 4 with
+  a completion (`runs/gate/point708_completions_2026-12-25.txt`), none over the limit of 300 s. The lift test gave
+  `OK`: 2 classes of completions under GL4 in each of the four leaves, no lift with a remainder of rank 2 or less.
+  Of its sub-jobs the largest held 30% of the nodes and the largest 10 held 81%.
 - Optional, a slightly stronger problem: `ASSUME` also takes `class=bound`. Our survey of 2026-12-22 raised 40 low
   plane classes above Tomar's table (`gate/low_planes.txt`). `STH=96 CTH=96 GPU=0 bash exp/ladder_low.sh runs/low`
   proves them again (42 steps of `run_plane4.sh`, seconds to minutes each on the Mac; the last line must say that
@@ -316,12 +336,14 @@ of its 12 checker threads on leaves that were then given up.
 
 ### 7.3 A leaf with a completion (`SAT`, `NOT RAISED`)
 
-Stop. Do not start the next step. The checker has already multiplied the completion out (`verified 1`).
+Stop. Do not start the next step (for a point search see below). The checker has already multiplied the
+completion out (`verified 1`).
 Check it once more by an independent program (`exp/check_ub.py`, see README), keep the line, and report:
 the class has rank exactly L. For class 619: the point searches lose a plane (README, "If the raise of class 619
-fails"). For a point at L = 26: T mod the point has 26 terms, the route to 28 ends, and the completion may lift to a
-decomposition of <3,3,4> with 27 terms (T minus the lifted terms is the point matrix times a 12x12 matrix M; rank
-M = 1 gives 27 terms, which with Tomar's 27 would be the exact rank). Report that at once.
+fails"). For a point at L = 26 a completion does not end the route: class 708 has four, so T mod v3 has rank 26.
+Run the point searches with `NOSTOP=1` and test every completion with `exp/allcomp_run.sh` (6.4). T minus a lift
+of a completion is the point matrix times a 12x12 matrix M. The route ends only if some lift has rank M <= 1: a
+decomposition of <3,3,4> with 27 terms, which with Tomar's 27 is the exact rank. Report that at once.
 
 ### 7.4 Stopping and cost
 
@@ -350,6 +372,8 @@ stop, end raises cleanly (`touch STOP`), copy `runs/` to durable storage, and co
 - **More than 12 threads.** Nothing here has run on 192 threads. Watch the first raise: CPU use, whether the
   search or the checker waits, memory (12 threads of a point search use 0.6 GB).
 - **`mopup_open.sh` with a raise** (`WATCH=1`) ran on the Mac for point 707 with 5 threads; not with 160.
+- **`NOSTOP=1` and `exp/allcomp_run.sh`** ran only on the Mac: the switch for the last 79,023 sub-jobs of class 708,
+  the lift test on its four leaves with a completion. The lift test has not met a leaf of class 707.
 - **`SPLIT` at full size.** It passed the pipeline test (the 60 benchmark jobs of class 658, cut twice) and, for the
   cutting itself, two jobs of the real point search of class 707 (`runs/gate/handoff_2026-12-24.txt`, 17); it has
   not cut the open jobs of a raise that had run for hours. Look at `split<n>.txt` after a cut: the count of
@@ -370,8 +394,9 @@ stop, end raises cleanly (`touch STOP`), copy `runs/` to durable storage, and co
 
 Basis: the Mac's measured CPU and GPU hours, a GPU node counted as 8 microseconds of a Mac core, 1.9 Graviton cores
 for one Mac core, perfect scaling. Class 619's size is known only to a factor of 3. For the point searches: what
-took the Mac 9.7 hours on class 707 is about an hour and a quarter at these rates, but neither class has ended
-anywhere, so the upper end is open.
+took the Mac 9.7 hours on class 707 is about an hour and a quarter at these rates. Both classes have now ended on
+the Mac: 167 (class 707) and 211 (class 708) CPU-hours of search and leaf checks, about 3.7 hours on 192 cores at
+these rates, plus the leaves over the limit of class 707 (14 on the Mac, none in class 708).
 
 The table is from measurements before the night of 2026-12-24. Since then the completion search of `ccore.rs` has
 the same tree with less work (README, the last section): a third of the CPU time on the leaves of a point search,

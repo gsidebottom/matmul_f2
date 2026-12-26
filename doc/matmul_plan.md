@@ -15,6 +15,31 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4> CLASS 708 ENDED: ITS FOUR LEAVES WITH A COMPLETION HAVE NO LIFT WITH A REMAINDER OF RANK 2 OR LESS, SO
+  RANK >= 28 NOW RESTS ONLY ON THE RAISE OF CLASS 619; A FIX OF exp/allcomp_run.sh; THE RUNBOOK'S NEW LAST STEP
+  (2026-12-25 13:16 to 2026-12-26 07:32; committed on Greg's words of 2026-12-25 23:31: "yes, commit these records to
+  the main branch and push them to GitHub, together with the Verus session's two local commits", and of 2026-12-26
+  07:30, with the fix of the script: "yes, commit and push"; the Verus session pushed its own commits before, the last
+  63c3677).** **Class 708** (`matmul/r334/runs/gate/point708_L26_2026-12-25.txt`): the point search at L = 26 ended at
+  22:55 after 19.5 hours (211 CPU-hours): 1,349 jobs cut into 128,174 pieces, 11,872,558 leaves; only the four leaves of
+  10:33 have a completion, none ran over the time limit; the lift test (`exp/allcomp_run.sh`): 2 classes of completions
+  under GL4 in each leaf, 8 in all, no lift with a remainder of rank 2 or less. So the second condition of the finer
+  last step holds, and rank(<3,3,4>) >= 28 over F2 follows IF the raise of class 619 ends with every leaf refuted
+  (programs not formally verified). A local chain ran it: the started jobs of the stopped run took 7.4 hours, `SPLIT=1`
+  cut the 9,318 jobs that had not started (31 minutes on one thread), they ran with `NOSTOP=1` (4.4 hours), then the
+  lift test, then the restart of class 619 (22:56, queue q7: `SPLIT=2` made 39,288 sub-jobs of its 1,220 open jobs, the
+  third level of the checker on the GPU). **The fix**: a test of the runbook's command on class 707's results gave ERROR
+  where NONE was due: the script of 6c9a921 took a leaf over the limit decided UNSAT as undecided, and had no cosets for
+  one decided SAT (an ABORT line has only the labels); now the cosets come from the labels (checked so on every SAT
+  line), and a failure of its awk program is an ERROR, not NONE; 14 cases pass with the awk of macOS and with GNU awk;
+  class 708's result does not change (no leaf over the limit). **RUNBOOK.md**: the table of steps (D is now class 707 at
+  27 and the lift test of class 708), the point searches with `NOSTOP=1` and `exp/allcomp_run.sh`, the Mac's numbers of
+  class 708 (its leaf count must come out on any machine), the special case of a completion. **At the commit**
+  (2026-12-26 07:25): class 619 has 4,875 of its 39,288 sub-jobs done and 148 million leaves checked in this run, none
+  with a completion; its 39 leaves over the time limit (5 from the paused run) are all decided by `exp/oneleaf`, none
+  with a completion; its end is expected between the evening of 2026-12-28 and the morning of 2026-12-30 (about 60 hours
+  more by the sub-jobs done so far, about 100 by the sampled estimate of 2026-12-24).
+
 - **<3,3,4> CLASS 708 HAS LEAVES WITH A COMPLETION, SO THE PLANNED LAST STEP FAILS; A FINER LAST STEP, THE PROGRAM
   THAT LISTS EVERY COMPLETION AND TESTS EVERY LIFT, AND CLASS 708 TO ITS END (2026-12-25 10:33 to 13:40;
   committed on Greg's word of 13:11: "yes to both", to my question whether to commit the new programs and the record

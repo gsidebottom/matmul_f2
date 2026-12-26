@@ -1,0 +1,143 @@
+The point search of class 708 of <3,3,4> at L = 26 (2026-12-25 03:24 to 22:55): four leaves with a completion,
+and no lift of their completions with a remainder of rank 2 or less, under one condition
+
+1. What the run shows
+
+Class 708 is the span of the rank-3 point v3 = 84, the anti-diagonal 3 x 3 matrix (Tomar's table: bound 26).  The
+search lists every profile of 26 first factors that the IP of the class allows, up to the group of the IP (order
+336).  The IP is Tomar's with the bounds of the same 18 plane classes taken one higher (25 for 24) as for class 707
+(runs/gate/point707_L26_2026-12-25.txt): the classes 619, 657, 658, 659, 660, 668, 672, 673, 677, 678, 679, 680,
+682, 683, 684, 685, 686 and 687.  Seventeen of them are raised by our plane raises.  The raise of class 619 is not
+finished: it goes on since 2026-12-25 22:56 (section 5).
+
+Results:
+- Of the 11,872,558 leaves, 4 have a completion (found at 10:33; runs/gate/point708_completions_2026-12-25.txt) and
+  every other leaf is refuted.  No leaf ran over the time limit of 300 s.
+- The four leaves have 2 classes of completions each under GL4, 8 classes in all (each class has 20,160 members).
+- No lift of any of these completions leaves a remainder of rank 2 or less.  So none of them gives a decomposition
+  of <3,3,4> with 26, 27 or 28 terms.
+
+What this means for the finer last step (README, "The finer last step"): a decomposition of <3,3,4> with 27 terms
+whose first factors include one of rank 3 gives, after a symmetry, a completion of a leaf of class 708 at L = 26
+whose lift leaves a remainder of rank 1.  This run shows that no such completion exists, IF class 619 has bound 25.
+With the result of class 707 (no completion at L = 26, under the same condition), rank(<3,3,4>) >= 28 over F2
+follows IF the raise of class 619 ends with every leaf refuted.  The programs are not formally verified.
+
+2. The numbers
+
+  jobs at depth 3 (under the group of order 336)        1,349; 820 done in the first run, the other 529 cut into
+                                                         sub-jobs: 128,174 jobs in all, each once in state.txt
+  nodes of the profile search                            7,443,121,556 (summed over the pieces; a run without the
+                                                         cuts has other node counts, so compare only the leaves)
+  leaves                                                 11,872,558
+    refuted at the root of the completion search         3,051,959 (and an unknown part of the 10 leaves of the
+                                                         first run, whose checker was stopped by hand)
+    refuted by the completion search of leafcheck        8,820,585
+    over the time limit of 300 s                         0
+    with a completion                                    4
+  nodes of the completion search in leafcheck            2,055,172,948 (without the first run)
+  wall time                                              19.5 hours (70,228 s) on the M4 Pro, 12 search threads and
+                                                         12 checker threads on the CPU, beside other jobs
+  CPU time, search and leafcheck                         760,756 s (211.3 hours), of which leafcheck 24,584 s
+                                                         (without the first run)
+
+The four parts of the run (times.txt):
+- 03:24 to 03:39, the first run: 820 of the 1,349 jobs done (10 leaves).  It was stopped to cut its open jobs, and
+  its checker was stopped by hand (runs/gate/leafcheck_limit_2026-12-25.txt).  The checker appends the state line
+  of a job only when every leaf of the job has its verdict, and that run wrote no SAT or ABORT line.
+- 03:44 to 17:57, the queue pt4: SPLIT=2 cut the 529 open jobs into 57,649 sub-jobs (58,469 jobs; 412 cut jobs had
+  none).  At 10:33 the first completion made the checker write the stop file, after 49,140 jobs.  The search then
+  started no job, and the started jobs ended at 17:57 with 49,151 jobs done.  Leaves 11,553,188: refuted at the
+  root 2,926,909, passed on 8,626,279 (UNSAT 8,626,275, SAT 4, ABORT 0); 2,041,022,319 nodes of the completion
+  search; 51,160 s; CPU 581,423 s, of which leafcheck 24,349 s.  The last 11 started jobs took 7.4 hours.
+- 17:57 to 18:28, the cut: SPLIT=1 cut the 9,318 jobs that had not started into 79,023 sub-jobs (128,174 jobs;
+  7,495 cut jobs had none).  The cut ran on one thread for 31 minutes.
+- 18:28 to 22:55, the queue pt5 with NOSTOP=1 (a completion does not stop the search): leaves 319,360, refuted at
+  the root 125,050, passed on 194,310 (UNSAT 194,310, SAT 0, ABORT 0); 14,150,629 nodes of the completion search;
+  15,995 s; CPU 173,734 s, of which leafcheck 235 s.
+
+The result line of run_plane4.sh:
+  c708 L=26 NOT RAISED: 4 leaves have a completion, IF the bounds of the classes 619,657,658,659,660,668,672,673,677,
+  678,679,680,682,683,684,685,686,687 are one higher than in Tomar's table; search: FINAL t=15994s done 128174/128174
+  (100.000%) nodes 7.443e+09 mean 5.807e+04 EST 7.443e+09 rate 1.11e+05 n/s ETA 0 h leaves 319360 heavy 0; state:
+  128174 jobs, 7443121556 nodes, 11872558 leaves; leaves checked 11872548 (refuted at the root 3051959, passed on
+  8820589), nodes of the completion search 2055172948; 17858 s
+("leaves checked" counts the checkers of pt4 and pt5; the other 10 leaves are those of the first run.)
+
+The size of the jobs: of the 48,331 sub-jobs done in pt4, the largest holds 30.1% of their nodes, the largest 5 hold
+65.5% and the largest 10 hold 80.8%.  A bootstrap over them gave 0.5 to 6.5 hours (median 2.0) for the 9,318 jobs
+that had not started; they took 4.4 hours.
+
+3. Every completion and every lift (exp/allcomp_run.sh; the method: runs/gate/allcomp_708_2026-12-25.txt)
+
+allcomp_result.txt:
+  OK 4 leaves with a completion (of 4), 8 completions, 8 classes under GL4; lifts of rank <= 1: 0, of rank 2: 0;
+  schemes 0; leaves not ended 0, errors 0 (2026-12-25 22:56:37, exp/allcomp --point 84 --rank2 --canon)
+
+  leaf   completions   nodes    classes under GL4   least rank of a remainder
+  s1     2             269      2 (40,320 in all)   3 or more
+  s2     2             2,459    2 (40,320 in all)   3 or more
+  s3     2             370      2 (40,320 in all)   3 or more
+  s4     2             336      2 (40,320 in all)   3 or more
+
+Each leaf took about 1 s with the test for rank 2.  The leaf script of the run (mopup_open.sh) had no leaf over the
+time limit to decide.
+
+4. The chain (a local script, on Greg's word of 2026-12-25 13:11)
+
+  13:16 started; it waited for the started jobs of pt4
+  17:57 pt4 ended (search stopped cleanly, 49,151 of 58,469 jobs done); its leaf script ended
+  17:57 class 708 goes on in the queue pt5 (NOSTOP=1, SPLIT=1, LEAFSECS=300, 12 + 12 threads, GAUGE=0)
+  22:55 pt5 ended: NOT RAISED, 4 leaves with a completion (the same four)
+  22:56 exp/allcomp_run.sh: OK (rc 0)
+  22:56 the paused run of class 619 ended (1,378 of 2,598 jobs done) and class 619 goes on in the queue q7
+
+5. Class 619 (the condition)
+
+The raise of class 619 from 24 to 25 was paused on 2026-12-24 at 08:59 with 1,378 of its 2,598 jobs done and
+198,223,792 leaves checked: hyperplane fail 1, refuted at the root 99,925,807, passed on 98,297,984 (UNSAT
+98,297,979, SAT 0, ABORT 5).  The one hyperplane fail is a leaf that fails the count test of the first factors, so
+it is refuted; it is most likely the last line of the killed search, cut in two, and its job was not done, so the job
+runs again.  Three ABORT lines were there at the pause; the other two came when the paused checker ran again at
+22:56, from leaves whose time limit (clock time) passed during the pause.
+
+It goes on since 22:56 in the queue q7: SPLIT=2 cut the 1,220 open jobs into 39,288 sub-jobs (40,666 jobs; 798 cut
+jobs had none), the checker has the third level on the GPU (LEVELS3=1, leafcheck --gpu --gauge --levels 3
+--gpugauge, LEAFSECS=900), and the leaf script decides the ABORT lines with exp/oneleaf --gauge on 5 threads.  At
+23:32: 3,788 of 40,666 jobs done, 24,937,422 leaves written, none with a completion; 6 ABORT lines, 2 of them
+decided (UNSAT, 317,426,478 and 598,380,118 nodes).
+
+6. Files (local, in runs/raise4/c708_L26/; not committed: the run folders are large)
+
+  state.txt, completions.txt, times.txt, result.txt (and result.stop1.txt, result.stop2.txt of the stops),
+  search.log, leafcheck.log, allcomp_result.txt, allcomp/allcomp.out, open_leaves/
+
+7. A fix of exp/allcomp_run.sh (2026-12-25 23:35)
+
+A test of the runbook's new command for class 707, on a copy of its results, gave ERROR where NONE was due.  The
+exp/allcomp_run.sh of commit 6c9a921 took an ABORT line as undecided unless exp/oneleaf had decided it SAT, so a
+leaf over the limit decided UNSAT counted as undecided.  And an ABORT line has only the labels of the leaf, no
+cosets, so a leaf over the limit decided SAT would have reached exp/allcomp without its cosets.  The tests of 13:00
+had ABORT lines copied from SAT lines, with the cosets.  Class 708 had no leaf over the limit, so its result above
+does not change.  The fix:
+- an ABORT line decided UNSAT has no completion; one without a verdict is an ERROR, as before;
+- the cosets of an ABORT line come from its labels: a label of a point search is the least element of its coset,
+  so the pivot bit of v (its highest bit) is 0, and the coset coordinates are the other 8 bits in order; the cosets
+  of every SAT line are checked against its labels in the same way;
+- a failure of the awk program that lists the leaves is an ERROR (before, it read as NONE, "no leaf with a
+  completion");
+- the outputs of an earlier run are removed first.
+
+Tests, with the awk of macOS and with GNU awk 5.4.1 (the awk of Amazon Linux), the same results with both:
+  class 707's results (14 ABORT lines, all decided UNSAT)                       NONE (rc 0)
+  class 708's results (4 SAT lines)                                             OK, 8 completions in 8 classes
+  the four cases of 13:00                                                       OK, ERROR, OK, NONE
+  a real ABORT line decided SAT, and no SAT line for its leaf                   OK, 1 leaf, 2 completions in 2
+                                                                                classes; its cosets are those of
+                                                                                the SAT line of that leaf
+  an ABORT line decided UNSAT beside a SAT line                                 OK, 1 leaf
+  a SAT line whose cosets are not those of its labels                           ERROR (rc 1)
+  an ABORT line decided SAT with a label that has the pivot bit                 ERROR (rc 1)
+  stand-ins for the verdicts of exp/allcomp                                     RANK1 (rc 4), RANK2 (rc 0),
+                                                                                ERROR (rc 1)
+  a folder without completions.txt (macOS awk only)                             ERROR (rc 1)

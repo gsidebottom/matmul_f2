@@ -1862,6 +1862,29 @@ the verdict to `allcomp_result.txt`. A local chain script runs three steps one a
 2. When it ends, `exp/allcomp_run.sh` checks every leaf with a completion.
 3. If no lift has rank 1 or 0, the raise of class 619 goes on in the queue `q7` (`LEVELS3=1`, `SPLIT=2`).
 
+**The end of class 708** (22:55; `runs/gate/point708_L26_2026-12-25.txt`). The point search of class 708 at L = 26
+ended after 19.5 hours (211 CPU-hours) with 128,174 jobs and 11,872,558 leaves. Only the four leaves of 10:33 have a
+completion. Every other leaf is refuted, and none ran over the time limit. The lift test of `exp/allcomp_run.sh`
+found 2 classes of completions under GL4 in each of the four leaves, 8 in all. No lift of any of them leaves a
+remainder of rank 2 or less. So the second condition of the finer last step holds, and rank(<3,3,4>) >= 28 over F2
+follows IF the raise of class 619 ends with every leaf refuted. Both point results rest on that raise, and the
+programs are not formally verified. Two lessons for the run on a larger machine:
+- The 11 jobs that had started before the stop at 10:33 took 7.4 hours more. Of the 48,331 sub-jobs of that run,
+  the largest held 30% of the nodes and the largest 10 held 81%.
+- `SPLIT=1` cut the 9,318 jobs that had not started on one thread, in 31 minutes, while the other cores waited.
+
+**A fix of `exp/allcomp_run.sh`** (23:35; the record above, section 7). A test of the runbook's command on the
+results of class 707 gave ERROR where NONE was due: the script took a leaf over the time limit as undecided unless
+`exp/oneleaf` had decided it SAT. It also had no cosets for such a leaf when it was SAT, because an `ABORT` line
+has only the labels. Now an `ABORT` line decided UNSAT has no completion, the cosets come from the labels (and are
+checked so on every SAT line), and a failure of its awk program is an ERROR, not NONE. Class 708 had no leaf over
+the time limit, so its result does not change.
+
+**Class 619 again** (from 22:56). The chain ended the paused run of class 619 (1,378 of 2,598 jobs done, 198,223,792
+leaves checked, none with a completion) and started it again in the queue `q7`. `SPLIT=2` cut its 1,220 open jobs
+into 39,288 sub-jobs. The checker has the third level on the GPU (`LEVELS3=1`), and the leaf script decides the
+leaves over the time limit with `exp/oneleaf --gauge` on 5 threads.
+
 ## References
 
 1. T. S. Tomar. "The rank of 4x4 matrix multiplication over F2 is at least 35." 2026.
