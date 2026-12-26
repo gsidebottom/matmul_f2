@@ -1,0 +1,23 @@
+Measurement of lift mode on class 708 at L = 26, the three largest leaf jobs (runs/s9/measure_lift708_big.sh;
+work folder m708c)
+run: 09:35:54 to 09:51:20; start: NB 16 BS 60 TB 240 CAP 500
+
+1. the batches (unverified profile search, one thread each; rc 124: over the time limit, some leaves only):
+   job 5794: 16 batches of 60 sub-jobs, 13 ended, 3 over the limit; leaves 46160 (in the ended ones 6630); CPU 867 s
+     the job in state.txt: 6304773 leaves, 38028 s; the ended batches scaled up: 168243 leaves, 9849 s
+   job 6204: 16 batches of 60 sub-jobs, 11 ended, 5 over the limit; leaves 16657 (in the ended ones 138); CPU 1102 s
+     the job in state.txt: 3503238 leaves, 43523 s; the ended batches scaled up: 6970 leaves, 15226 s
+   job 5795: 16 batches of 60 sub-jobs, 15 ended, 1 over the limit; leaves 7131 (in the ended ones 1052); CPU 357 s
+     the job in state.txt: 1240257 leaves, 34459 s; the ended batches scaled up: 52475 leaves, 9572 s
+
+2. the completion searches on 6445 leaves (at most 500 of a batch, at random); lines missing: 0
+   the unverified leaf checker: leaves 6445: hyperplane fail 0, refuted at the root 2105, passed on 4340 (UNSAT 4340, SAT 0, ABORT 0); nodes 214972; 4.27s on 4 threads; CPU 3 s
+   verified, normal, without the rule: UNSAT 6445; nodes 214972; CPU 4 s, 6.34e+07 cycles
+   verified, lift mode: UNSAT 6445; nodes 214972; CPU 5 s, 6.59e+07 cycles
+   lift mode / normal: CPU 1.083, cycles 1.040; lift mode / the unverified leaf checker: CPU 1.34
+   leaves with another node count in lift mode than in the normal mode: 0
+
+3. the node counts in lift mode by job:
+   job 5794: 3601 leaves from 14 batches; nodes median 7, 99% 232, 99.9% 2887, largest 5552; over 2000000 nodes: 0 (estimated in the job: 0)
+   job 6204: 1639 leaves from 9 batches; nodes median 5, 99% 246, 99.9% 1765, largest 19344; over 2000000 nodes: 0 (estimated in the job: 0)
+   job 5795: 1205 leaves from 12 batches; nodes median 12, 99% 436, 99.9% 5803, largest 11381; over 2000000 nodes: 0 (estimated in the job: 0)

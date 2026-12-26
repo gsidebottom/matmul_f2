@@ -566,6 +566,72 @@ Each is mine and can be changed; the reasons are measurable.
 
 ## Status
 
+- 2026-12-26 09:45: **the node limits of lift mode, and a measurement
+  of lift mode on class 708 at L = 26** (unverified drivers only; Greg:
+  "yes, fix the limit, add the gate and measure"; S9d committed as
+  63c3677 and pushed with 520b4e0, 5a65720 and ed1a717 on his "commit
+  the S9d work ... and push if there is no reason not to").
+  - The fault: in lift mode `src/ip_par.rs` searches every hard leaf
+    again after the rounds, one after another, on one thread, with the
+    node limit `hardmax` (lift mode cannot cut a leaf into pieces).  The
+    drivers gave a lift step `--maxnodes` (2,000,000) for the first
+    search and `--hardmax` (1,000,000, the size of a piece in a normal
+    raise) for the second, so no hard leaf of a lift step could be
+    refuted: the real run would have ended with NOT PROVED at class 708
+    on its first hard leaf.  Sound, but no gate had a hard leaf in lift
+    mode.
+  - The fix (`oracle/src/bin/rank334.rs`, `raise_v.rs`): a lift step
+    takes `--liftmax` (default: none) for both limits, so every leaf of
+    a lift step is searched to its end in its job, in the rounds, and
+    no leaf waits for the phase of one thread; a leaf over `--liftmax`
+    ends the step with NOT PROVED.  `liftjobs_v` keeps `--maxnodes` for
+    the first search and takes `--liftmax` for the second, so that the
+    path of the hard leaves can run.  The verified code is unchanged:
+    the limits are arguments of `Ladder::raise_lift`.
+  - Gate (`runs/s9/gate_hardlift.sh`, `gate_hardlift.txt`), 5 of 5:
+    the four leaves of class 708 at L = 26 with a completion in lift
+    mode with `--maxnodes 10`: 4 hard leaves, all refuted on one thread,
+    3,474 nodes (the 3,434 of the whole searches and 10 for each first
+    search); with `--liftmax 100`: an open leaf at the node limit;
+    `rank334` on the route `lift 707 P` (class 707 at L = 25) with
+    `--maxnodes 1`: NO LIFT, no hard leaf, the leaf refuted in its job
+    with its 14 nodes; with `--liftmax 5`: NOT PROVED, an open leaf at
+    the limit; `raise_v` with `--liftmax 5`: NOT PROVED.
+  - Measurement, first part (`runs/s9/measure_lift708.sh`, `.py`,
+    `.txt`; not a gate), on the main session's run of class 708 at
+    L = 26 (read only): only 225 of its 128,174 jobs have a leaf, and
+    the three largest (5794, 6204, 5795) hold 93% of the 11.87 million
+    leaves and took about 10 hours of one thread each; its leaf checks
+    ran without the rule for equal first factors, as lift mode does,
+    and took 6.8 of its about 210 CPU-hours.  On 1,310 leaves (50 small
+    jobs with a leaf; 90 random sub-jobs three levels below the three
+    largest jobs held 1 leaf): lift mode gives the node count of the
+    normal mode on every leaf, the verified total equals that of the
+    unverified leaf checker (74,445 nodes), lift mode takes 1.03 times
+    the CPU of the normal mode (1.20 times its cycles), and no leaf
+    passes 2,000,000 nodes (the largest 21,910).  A first try drew 600
+    jobs at random: 5 leaves; and the search program wants the jobs of
+    its job file numbered from 0.
+  - Measurement, second part (`runs/s9/measure_lift708_big.sh`, `.py`,
+    `.txt`): 2,880 random sub-jobs of the three largest jobs in 48
+    batches of 60, each on one thread with 240 s (9 batches over the
+    limit, with the first of their leaves only): 69,948 leaves, of them
+    6,445 at random (at most 500 a batch) in the completion searches:
+    again the node count of the normal mode on every leaf in lift mode,
+    the verified total equal to that of the unverified leaf checker
+    (214,972 nodes), lift mode 1.08 times the CPU of the normal mode
+    (1.04 times its cycles) and 1.34 times that of the unverified leaf
+    checker; in lift mode the median leaf needs 5 to 12 nodes and the
+    largest 19,344; none passes 2,000,000.  The batches over the limit
+    hold most leaves, so these leaves are no uniform sample of the jobs'
+    leaves (the ended batches scaled up give far fewer leaves than the
+    jobs have).  The profile searches were compared only on 24 sub-jobs
+    of about 1 s each, mostly start-up: no ratio from them, so the
+    estimate of step D keeps the ratio 2.0 of class 707 at L = 25.
+  - What the run's own data bound: its leaf checker's limit of one hour
+    a leaf was never reached, and the most its node total grew in one
+    interval (32 s on 12 threads) was 108.9 million nodes.
+
 - 2026-12-25 23:45: **stage S9d, the finer last step and the one call**
   (the crate verifies with 1,468 items, 0 errors; Greg: "yes, commit
   it and go on with S9d"; S9c committed as ed1a717, not pushed).

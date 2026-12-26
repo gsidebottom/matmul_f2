@@ -1,6 +1,6 @@
 //! liftjobs_v: a test of the lift mode of the threads of a raise (stage S9c of PLAN_334.md) on given leaves.
 //!
-//!   liftjobs_v IP_FILE SAT_LINES V [--lift] [--threads N] [--maxnodes N] [--hardmax N]
+//!   liftjobs_v IP_FILE SAT_LINES V [--lift] [--threads N] [--maxnodes N] [--hardmax N] [--liftmax N]
 //!
 //! SAT_LINES holds lines `SAT a_1 .. a_R | ...` (the leaves with a completion of the main session's leaf checker:
 //! the first factors as 9-bit vectors).  Each line becomes a job of full length: the elements of the model whose
@@ -9,6 +9,10 @@
 //! point V, the vector of the label of each element as its representative), else in the normal mode without the rule
 //! for equal first factors.  It prints what `run_threads` reports: in lift mode a leaf whose completions all pass
 //! the lift test is refuted; in the normal mode a leaf with a completion is not.
+//!
+//! --maxnodes N: the node limit of the first completion search of a leaf (default 10,000,000); a leaf over it is a
+//! hard leaf.  --hardmax N: in the normal mode, the size of a piece of a hard leaf (default 100,000,000).
+//! --liftmax N: in lift mode, the node limit of a hard leaf, searched again on one thread (default: none).
 //!
 //! Not a proof of anything about the IP: the jobs cover only the given leaves.
 #![forbid(unsafe_code)]
@@ -37,6 +41,7 @@ fn main() {
     let mut nt: usize = 1;
     let mut maxnodes: u64 = 10_000_000;
     let mut hardmax: u64 = 100_000_000;
+    let mut liftmax: u64 = u64::MAX;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
@@ -53,12 +58,16 @@ fn main() {
                 i += 1;
                 hardmax = args[i].parse().unwrap();
             }
+            "--liftmax" => {
+                i += 1;
+                liftmax = args[i].parse().unwrap();
+            }
             _ => pos.push(args[i].clone()),
         }
         i += 1;
     }
     if pos.len() != 3 {
-        eprintln!("usage: liftjobs_v IP_FILE SAT_LINES V [--lift] [--threads N] [--maxnodes N] [--hardmax N]");
+        eprintln!("usage: liftjobs_v IP_FILE SAT_LINES V [--lift] [--threads N] [--maxnodes N] [--hardmax N] [--liftmax N]");
         std::process::exit(2);
     }
     let t0 = Instant::now();
@@ -117,7 +126,7 @@ fn main() {
     } else {
         LiftIn { on: false, full: Vec::new(), v: 0, rvec: Vec::new() }
     };
-    let sh = KShared { md: b.md, trows, xl: qm.lift.len(), ival, opt: Opt { gauge: false, rsym: true, psym: true }, maxnodes, hardmax, lift: li };
+    let sh = KShared { md: b.md, trows, xl: qm.lift.len(), ival, opt: Opt { gauge: false, rsym: true, psym: true }, maxnodes, hardmax: if lift { liftmax } else { hardmax }, lift: li };
     let t1 = Instant::now();
     let (ok, out) = run_threads(sh, jobs, sy, orcs);
     let st = &out.st;

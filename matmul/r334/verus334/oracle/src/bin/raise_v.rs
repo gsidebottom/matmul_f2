@@ -1,6 +1,6 @@
 //! raise_v: steps of the verified ladder, in the order given (stage S4 of PLAN_334.md).
 //!
-//!   raise_v TABLE_V2_TSV STEP.. [--threads N] [--split D] [--maxnodes N] [--hardmax N] [--set C=B,..]
+//!   raise_v TABLE_V2_TSV STEP.. [--threads N] [--split D] [--maxnodes N] [--hardmax N] [--liftmax N] [--set C=B,..]
 //!           [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K] [--noinherit]
 //!
 //! A STEP is `IP_FILE:CLASS` (the raise of the class by its IP, from R to R + 1), `tr:C:C2` (class C gets the
@@ -8,6 +8,12 @@
 //! class C2), or `lift:IP_FILE:CLASS` (stage S9c: the raise of the point class in lift mode, which proves that no
 //! R terms modulo the point have a small lift; the rule for equal first factors is off there).  The steps run
 //! through one ladder, so a later step can use the bound of an earlier one.
+//!
+//! A leaf that its first completion search does not refute within --maxnodes nodes (default 2,000,000) is a hard
+//! leaf.  In a raise every hard leaf is searched on all threads, cut into pieces of at most --hardmax nodes (default
+//! 1,000,000).  Lift mode cannot cut a leaf into pieces, so a lift step takes --liftmax (default: none) in the place
+//! of both limits: every leaf is searched to its end in its job, and a leaf over --liftmax ends the step with NOT
+//! PROVED.
 //!
 //! TABLE_V2_TSV is Tomar's table_v2.tsv: the basis of each class (column 3) and its bound (column cert_lb; a class
 //! without a value there gets the bound 0).  --set changes bounds of the table before the ladder starts: the
@@ -71,6 +77,8 @@ fn main() {
     let mut maxnodes: u64 = 2_000_000;
     // the size of a piece of a hard leaf (ip_hard.rs)
     let mut hardmax: u64 = 1_000_000;
+    // the node limit of a hard leaf in a lift step (none: such a leaf is searched to its end)
+    let mut liftmax: u64 = u64::MAX;
     let mut sets: Vec<(usize, u8)> = Vec::new();
     let mut opt = Opt { gauge: true, rsym: true, psym: true };
     let mut lpopt = LpOpt { lpmin: 1, lpmax: 20, lpadd: 10, look: 7, inherit: true, warm: false, sibk: 4, freex: true, warmx: true, wxi: 1e-8, wtau: 0.5, inhtau: 0.5, skipx: true, hotx: 0, sepw: false, sepstop: 0, devex: false };
@@ -98,6 +106,10 @@ fn main() {
             "--hardmax" => {
                 i += 1;
                 hardmax = args[i].parse().unwrap();
+            }
+            "--liftmax" => {
+                i += 1;
+                liftmax = args[i].parse().unwrap();
             }
             "--set" => {
                 i += 1;
@@ -187,7 +199,7 @@ fn main() {
         i += 1;
     }
     if pos.len() < 2 {
-        eprintln!("usage: raise_v TABLE_V2_TSV STEP.. [--threads N] [--split D] [--maxnodes N] [--hardmax N] [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K] [--noinherit]\n  STEP: IP_FILE:CLASS, tr:C:C2 or lift:IP_FILE:CLASS");
+        eprintln!("usage: raise_v TABLE_V2_TSV STEP.. [--threads N] [--split D] [--maxnodes N] [--hardmax N] [--liftmax N] [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K] [--noinherit]\n  STEP: IP_FILE:CLASS, tr:C:C2 or lift:IP_FILE:CLASS");
         std::process::exit(2);
     }
     let t0 = Instant::now();
@@ -324,7 +336,7 @@ fn main() {
                 let (ok, rep) = if lift {
                     let mut lopt = opt;
                     lopt.gauge = lift_gauge;
-                    ld.raise_lift(class, &ip, &order, &vecs, &e, syms, &rowc, &rowg, &wits, orcs, &mut NoPlan, split, 0, lopt, maxnodes, hardmax)
+                    ld.raise_lift(class, &ip, &order, &vecs, &e, syms, &rowc, &rowg, &wits, orcs, &mut NoPlan, split, 0, lopt, liftmax, liftmax)
                 } else {
                     ld.raise(class, &ip, &order, &vecs, &e, syms, &rowc, &rowg, &wits, orcs, &mut NoPlan, split, 0, opt, maxnodes, hardmax)
                 };

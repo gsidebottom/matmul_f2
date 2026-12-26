@@ -55,7 +55,8 @@ contract names only the table: when it returns true and every class of the table
   the point IP is checked as a symmetry of <3,3,4> that fixes the point, and the raise proves `no_lift(v, R)`: no R
   terms modulo v have a small lift. S9d: the finer last step (`theorem_last_fine` in `src/last.rs`: v2 at 27, v3 at
   26 and no small lift of 26 terms at v3) as a step of the one call; the route ends with `lift 708` and `lastfine
-  707 708`.
+  707 708`. Since 2026-12-26 a lift step searches every leaf to its end in its job, with the node limit `--liftmax`
+  (default: none), as lift mode cannot cut a hard leaf into pieces (`runs/s9/gate_hardlift.sh`).
 
 ## Checking it
 
@@ -90,7 +91,7 @@ cargo with the three Verus crates in its cache (`--offline`).
 | S7 | `bash runs/s7/gate.sh` (14 leaf sets, every output line against `runs/s7/vbase`) | `python3 runs/s7/controls.py` (24 faults) | `runs/s7/gate.txt`, `runs/s7/controls.txt` |
 | S9a, S9b | `bash runs/s9/gate_lift.sh` (the lift test), `bash runs/s9/gate_search.sh` (the search in lift mode) | `python3 runs/s9/controls_lift.py` (9 faults), `python3 runs/s9/controls_search.py` (9 faults) | `runs/s9/gate_lift.txt`, `gate_search.txt`, `controls_lift.txt`, `controls_search.txt` |
 | S9c | `bash runs/s9/gate_raise.sh` (point raises in lift mode, about 12 minutes; `FULL=1` adds class 708, about 62), `bash runs/s9/gate_liftjobs.sh` (the threads on the four leaves of class 708 at L = 26 with a completion) | `python3 runs/s9/controls_raise.py` (14 faults) | `runs/s9/gate_raise.txt`, `gate_raise_708.txt`, `gate_liftjobs.txt`, `controls_raise.txt` |
-| S9d | `bash runs/s9/gate_last.sh` (the one call through the finer last step on a planted table, minutes) | `python3 runs/s9/controls_last.py` (10 faults) | `runs/s9/gate_last.txt`, `controls_last.txt` |
+| S9d | `bash runs/s9/gate_last.sh` (the one call through the finer last step on a planted table, minutes), `bash runs/s9/gate_hardlift.sh` (hard leaves in lift mode and the limit `--liftmax`, about 15 minutes) | `python3 runs/s9/controls_last.py` (10 faults) | `runs/s9/gate_last.txt`, `controls_last.txt`, `gate_hardlift.txt` |
 
 A control plants one fault in a copy of the crate and expects Verus to reject it.
 

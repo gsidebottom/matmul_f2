@@ -1,4 +1,4 @@
-S9d gate (the finer last step and the one call, on a planted table), 2026-12-25 23:31, 4 threads
+S9d gate (the finer last step and the one call, on a planted table), 2026-12-26 09:51, 4 threads
 ok   1 lift 708 then lastfine 707 708 with the planes and 707 planted: step 0: NO LIFT class 708 (no small lift of 26 now); stage 5; R 26 elements 0 rows 0 group; PROVED (a statement about the changed table)
 ok   2 lastfine without the raise in lift mode: NOT PROVED
 ok   3 the old last step after the raise in lift mode: NOT PROVED

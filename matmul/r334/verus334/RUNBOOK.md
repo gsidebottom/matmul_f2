@@ -80,7 +80,11 @@ Options for a raise: `--threads N`; `--spill N` (a job of more than N nodes give
 of the next round when another thread has no work; default 20,000; `--nospill`); `--maxnodes N` (the node limit of
 the first completion search of a leaf, default 2,000,000; a leaf over it is a hard leaf); `--hardmax N` (after the
 ordinary rounds every hard leaf is searched on all threads, cut into pieces of at most N nodes; a piece over N is
-cut into its children; default 1,000,000). An IP of more than 64 labels (a point) gets the
+cut into its children; default 1,000,000); `--liftmax N` (the node limit of every leaf of a lift step, in the
+place of `--maxnodes` and `--hardmax`; default: none. Lift mode cannot cut a leaf into pieces, so a hard leaf there
+would be searched again after the rounds on one thread while the other threads wait; with `--liftmax` every leaf of
+a lift step is searched to its end in its job, and a leaf over N ends the step with NOT PROVED. Before 2026-12-26 a
+lift step took `--maxnodes` and then `--hardmax`, below it, so no hard leaf of a lift step could be refuted). An IP of more than 64 labels (a point) gets the
 settings of `../run_plane4.sh` for points by itself (the LP to depth R - 1, the hot rows, the Devex rule, the pass
 that stops early); `--plain` switches all tuned settings off.
 
@@ -111,7 +115,12 @@ CPU-hours for its search and leaf checker (`../runs/gate/point707_L26_2026-12-25
 the nodes) and about 45 thread-hours of `exp/oneleaf` for its 14 hardest leaves; that of class 708 took about 211
 CPU-hours and ended on 2026-12-25 at 22:55 with 11.9 million leaves, 4 of them with a completion
 (`../runs/raise4/c708_L26/times.txt`). The verified searches take about twice that: step D is about 850 CPU-hours,
-4.5 hours on 192 cores if the work spreads well.
+4.5 hours on 192 cores if the work spreads well. Lift mode does not change this: the leaf checks of that run ran
+without the rule for equal first factors, as lift mode does, and took 6.8 of its about 210 CPU-hours, and on 7,755
+sampled leaves lift mode took 1.03 to 1.08 times the CPU of the verified normal mode, with the same node count on
+every leaf (`runs/s9/measure_lift708.txt`, `measure_lift708_big.txt`). The work of class 708 is very uneven: 3 of
+its 128,174 jobs took about 10 hours of one thread each and hold 93% of its leaves, so on 192 cores the time of
+step D depends on how well the spill splits them.
 
 ## 7. What is missing (2026-12-25)
 
@@ -120,8 +129,9 @@ CPU-hours and ended on 2026-12-25 at 22:55 with 11.9 million leaves, 4 of them w
    The route now ends with the finer last step of stage S9 of the plan (all verified): class 708 at L = 26 in lift
    mode (no 26 terms modulo v3 have a small lift) and `lastfine 707 708`. The raise of class 708 in lift mode has
    run only at L = 25 (no leaf), and the whole way of the finer last step only on a table with the 17 planes planted
-   at 26 (`runs/s9/gate_last.sh`), where the point IP has no solution. In lift mode a hard leaf runs on one thread
-   (not in pieces); `--hardmax` bounds it.
+   at 26 (`runs/s9/gate_last.sh`), where the point IP has no solution. Lift mode cannot cut a hard leaf into
+   pieces, so a lift step searches every leaf to its end in its job, with the node limit `--liftmax` (default:
+   none; `runs/s9/gate_hardlift.sh`); a very large leaf holds one thread for its time.
 1. **Speed.** The profile search takes 1.72 times the CPU cycles of the unverified search with its tuned settings on
    the plane benchmark, and about 2 times on the point search of class 707 at L = 25 (the same tree, level by
    level). The verified completion search has the parts g, d, c and b of `../ccore.rs` commit 30d90e0 (stage S7 of

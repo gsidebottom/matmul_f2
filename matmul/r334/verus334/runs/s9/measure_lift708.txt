@@ -1,0 +1,33 @@
+Measurement of lift mode on class 708 at L = 26 (runs/s9/measure_lift708.sh; work folder m708b)
+run: 09:26:56 to 09:33:40; start: NSUB 30 NVER 8 KSUB 3 TSUB 150 TVER 400 CAP 2000
+
+1. the units and the unverified profile search (one thread each; a unit over the time limit ends with rc 124 and
+   only some of its leaves):
+   job 5794: 30 sub-jobs, 30 ended, 0 over the time limit; 1 leaves (1 in the ended ones); CPU 27 s
+     of 24361 sub-jobs; the job in state.txt: 6304773 leaves, 38028 s; the ended sub-jobs scaled up: 812 leaves, 21698 s
+   job 6204: 30 sub-jobs, 30 ended, 0 over the time limit; 0 leaves (0 in the ended ones); CPU 25 s
+     of 48485 sub-jobs; the job in state.txt: 3503238 leaves, 43523 s; the ended sub-jobs scaled up: 0 leaves, 40986 s
+   job 5795: 30 sub-jobs, 30 ended, 0 over the time limit; 0 leaves (0 in the ended ones); CPU 25 s
+     of 47886 sub-jobs; the job in state.txt: 1240257 leaves, 34459 s; the ended sub-jobs scaled up: 0 leaves, 40224 s
+   small jobs: 50 jobs, 50 ended, 0 over the time limit; 1309 leaves (1309 in the ended ones); CPU 784 s
+
+2. the completion searches on 1310 leaves (at most 2000 of a unit, at random); lines missing in the outputs: 0
+   the unverified leaf checker (the run's settings): leaves 1310: hyperplane fail 0, refuted at the root 461, passed on 849 (UNSAT 849, SAT 0, ABORT 0); nodes 74445; 0.85s on 4 threads; CPU 1 s
+   verified, normal, without the rule: UNSAT 1310; nodes 74445; CPU 1 s, 5.57e+07 cycles
+   verified, lift mode: UNSAT 1310; nodes 74445; CPU 1 s, 6.66e+07 cycles
+   verified, normal, with the rule: UNSAT 1310; nodes 74445; CPU 1 s, 5.84e+07 cycles
+   lift mode / normal without the rule: CPU 1.026, cycles 1.196; with the rule / without: CPU 0.957, cycles 1.050
+   verified lift mode / the unverified leaf checker: CPU 1.49
+   leaves with another node count in lift mode than in the normal mode without the rule: 0
+
+3. the node counts in lift mode by stratum (weight of a leaf: the leaves its unit stands for / the leaves of the
+   unit taken; estimates count only the units that ended):
+   job 5794: 1 leaves; nodes median 1, 99% 1, 99.9% 1, largest 1; over 2000000 nodes: 0 (estimated in the whole job: 0)
+   job 6204: 0 leaves; nodes median 0, 99% 0, 99.9% 0, largest 0; over 2000000 nodes: 0 (estimated in the whole job: 0)
+   job 5795: 0 leaves; nodes median 0, 99% 0, 99.9% 0, largest 0; over 2000000 nodes: 0 (estimated in the whole job: 0)
+   small jobs: 1309 leaves; nodes median 6, 99% 220, 99.9% 20309, largest 21910; over 2000000 nodes: 0 (estimated in the whole sample: 0)
+
+4. the profile searches on 24 sub-jobs (one thread each): both ended on 24; the same leaves on 24 of them
+   on those: unverified CPU 20 s, verified 8 s: verified / unverified 0.38 (cycles 0.94)
+   by sub-job (unverified s, verified s, leaves): 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0, 1/0/0
+   ended in one search only: none

@@ -1,0 +1,7 @@
+gate of the node limits of lift mode, 2026-12-26 09:11, 4 threads
+ok   1 liftjobs_v, lift mode, every leaf hard: lift mode: every job ran true; leaves 4 refuted 0 with a completion 0 over the limit 4 not instances 0; nodes of the completion search 3474; hard leaves 4; 0.3 s on 4 threads
+ok   2 liftjobs_v, lift mode with --liftmax 100: NOT ALL REFUTED, 1 open leaf at the node limit
+ok   3 rank334, lift 707 with --maxnodes 1: step 0: NO LIFT class 707 (no small lift of 25 now); stage 5; jobs given back 2429, hard leaves 0, pieces 0); nodes 1200453 leaves 1 dropped 0 cuts 44034830 failed cuts 0; refuted 1 with a completion 0 over the limit 0 not instances 0 completion nodes 14 hard 
+ok   4 rank334, lift 707 with --liftmax 5: step 0: NOT PROVED no lift of class 707 (no small lift of 0 now); stage 5; R 25 elements 2; 1 open leaf at the node limit
+ok   5 raise_v, lift:P:707 with --liftmax 5: NOT PROVED no lift of class 707 at R = 25 (stage 5)
+LIFT LIMIT GATE PASSED

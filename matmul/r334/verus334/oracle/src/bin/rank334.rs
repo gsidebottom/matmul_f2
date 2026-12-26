@@ -1,7 +1,8 @@
 //! rank334: the one call `rank334_prove` (src/main_theorem.rs) on a route (stage S5 of PLAN_334.md).
 //!
 //!   rank334 TABLE_V2_TSV ROUTE_FILE [--record FILE] [--threads N] [--split D] [--maxnodes N] [--hardmax N]
-//!           [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K]
+//!           [--liftmax N] [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N]
+//!           [--look K] [--sibk K]
 //!
 //! TABLE_V2_TSV is Tomar's table_v2.tsv: the basis of each class and its bound (the column cert_lb; no value: 0).
 //! The route has one step a line, in the order of the run (`#` starts a comment):
@@ -20,6 +21,13 @@
 //! table of the statement is the changed table (for tests: a statement about Tomar's table needs a run without it).
 //!
 //! Every step ends with a line in the log and, with --record, in the record file.
+//!
+//! The node limits of the completion search: a leaf that its first search does not refute within --maxnodes nodes
+//! (default 2,000,000) is a hard leaf.  After the rounds of a raise every hard leaf is searched on all threads, cut
+//! into pieces of at most --hardmax nodes (default 1,000,000).  Lift mode cannot cut a leaf into pieces: there a
+//! hard leaf would be searched again after the rounds, one after another, each on one thread while the other
+//! threads wait.  So a lift step takes --liftmax (default: none) in the place of both limits: every leaf is searched
+//! to its end in its job, in the rounds, and a leaf over --liftmax ends the step with NOT PROVED.
 #![forbid(unsafe_code)]
 
 use mm334_oracle::lpo::{LpOpt, LpOracle};
@@ -48,6 +56,8 @@ struct Route {
     cl: Classes,
     gl: Gl3,
     ro: RunOpt,
+    /// The node limit of a hard leaf in a lift step (searched again on one thread; u64::MAX: none).
+    liftmax: u64,
     record: Option<std::fs::File>,
     t_step: Instant,
 }
@@ -95,9 +105,14 @@ impl Script<LpOracle> for Route {
                 let (c, path) = (*c, path.clone());
                 let mut ro = self.ro;
                 ro.opt.gauge = false;
+                // lift mode cannot cut a hard leaf into pieces: every leaf is searched to its end in its job, with
+                // the node limit --liftmax (a leaf over it would fail again on one thread after the rounds)
+                ro.maxnodes = self.liftmax;
+                ro.hardmax = self.liftmax;
                 match raise_in(&path, c, &self.bases, &self.cl, &self.gl, &ro) {
                     Ok((x, line)) => {
-                        self.say(&format!("step {}: raise of class {} in lift mode (bound {} in the ladder); {}", i, c, lb[c], line));
+                        let lim = if self.liftmax == u64::MAX { "none".to_string() } else { self.liftmax.to_string() };
+                        self.say(&format!("step {}: raise of class {} in lift mode (bound {} in the ladder; node limit of a leaf: {}); {}", i, c, lb[c], lim, line));
                         StepIn::RaiseLift(x)
                     }
                     Err(e) => {
@@ -184,6 +199,8 @@ fn main() {
     let mut pos: Vec<String> = Vec::new();
     let mut record: Option<String> = None;
     let mut sets: Vec<(usize, u8)> = Vec::new();
+    // the node limit of a hard leaf in a lift step (none: such a leaf is searched to its end)
+    let mut liftmax: u64 = u64::MAX;
     let mut ro = RunOpt {
         nt: 1,
         split: 3,
@@ -218,6 +235,10 @@ fn main() {
             "--hardmax" => {
                 i += 1;
                 ro.hardmax = args[i].parse().unwrap();
+            }
+            "--liftmax" => {
+                i += 1;
+                liftmax = args[i].parse().unwrap();
             }
             "--set" => {
                 i += 1;
@@ -305,7 +326,7 @@ fn main() {
         i += 1;
     }
     if pos.len() != 2 {
-        eprintln!("usage: rank334 TABLE_V2_TSV ROUTE_FILE [--record FILE] [--threads N] [--split D] [--maxnodes N] [--hardmax N] [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K]");
+        eprintln!("usage: rank334 TABLE_V2_TSV ROUTE_FILE [--record FILE] [--threads N] [--split D] [--maxnodes N] [--hardmax N] [--liftmax N] [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K]");
         std::process::exit(2);
     }
     let t0 = Instant::now();
@@ -357,7 +378,7 @@ fn main() {
     let cl = Classes::new(&bases, &dims, &gl);
     let nsteps = steps.len();
     let rec = record.map(|p| std::fs::OpenOptions::new().create(true).append(true).open(p).expect("the record file"));
-    let mut route = Route { steps, pos: 0, failed: false, bases: bases.clone(), cl, gl, ro, record: rec, t_step: Instant::now() };
+    let mut route = Route { steps, pos: 0, failed: false, bases: bases.clone(), cl, gl, ro, liftmax, record: rec, t_step: Instant::now() };
     let table_words = if sets.is_empty() {
         "Tomar's table (table_v2.tsv, the column cert_lb)".to_string()
     } else {
