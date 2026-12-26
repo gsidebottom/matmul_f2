@@ -7,8 +7,11 @@
 //! The route has one step a line, in the order of the run (`#` starts a comment):
 //!
 //!   raise CLASS IP_FILE     the raise of the class by its IP, from R to R + 1
+//!   lift CLASS IP_FILE      the raise of a point class by its IP at the size R in lift mode: no R terms modulo the
+//!                           point have a small lift (stage S9c; the rule for equal first factors is off there)
 //!   tr C C2                 class C gets the bound of class C2 by the transposition
-//!   last C2 C3              the last step, with the classes of the two points of rank two and three
+//!   last C2 C3              the last step, with the classes of the two points of rank two and three (both at 27)
+//!   lastfine C2 C3          the finer last step (stage S9d): C2 at 27, C3 at 26 and no small lift of 26 terms
 //!
 //! What this program does is not verified: it reads the files, finds the witnesses, makes the LP oracles, and hands
 //! each step to the verified call when the call asks for it (`Script::next`).  The call checks everything that it
@@ -31,8 +34,10 @@ use std::time::Instant;
 
 enum Step {
     Raise(usize, String),
+    Lift(usize, String),
     Tr(usize, usize),
     Last(usize, usize),
+    LastFine(usize, usize),
 }
 
 struct Route {
@@ -86,6 +91,21 @@ impl Script<LpOracle> for Route {
                     }
                 }
             }
+            Step::Lift(c, path) => {
+                let (c, path) = (*c, path.clone());
+                let mut ro = self.ro;
+                ro.opt.gauge = false;
+                match raise_in(&path, c, &self.bases, &self.cl, &self.gl, &ro) {
+                    Ok((x, line)) => {
+                        self.say(&format!("step {}: raise of class {} in lift mode (bound {} in the ladder); {}", i, c, lb[c], line));
+                        StepIn::RaiseLift(x)
+                    }
+                    Err(e) => {
+                        self.say(&format!("step {}: raise of class {} in lift mode: {}", i, c, e));
+                        StepIn::Stop
+                    }
+                }
+            }
             Step::Tr(c, c2) => match tr_sym(*c, *c2, &self.bases, &self.cl, &self.gl) {
                 Some(w) => StepIn::Mono { c: *c, c2: *c2, w },
                 None => {
@@ -98,6 +118,10 @@ impl Script<LpOracle> for Route {
                 let (syms, kind, wa, wb) = last_wits(&self.cl, &self.gl);
                 StepIn::Last { syms, kind, wa, wb, c2: *c2, c3: *c3 }
             }
+            Step::LastFine(c2, c3) => {
+                let (syms, kind, wa, wb) = last_wits(&self.cl, &self.gl);
+                StepIn::LastFine { syms, kind, wa, wb, c2: *c2, c3: *c3 }
+            }
         }
     }
 
@@ -105,11 +129,17 @@ impl Script<LpOracle> for Route {
         let secs = self.t_step.elapsed().as_secs_f64();
         let st = &rep.st;
         let line = match kind {
-            0 => format!(
-                "step {}: {} class {} (bound {} now); stage {}; R {} elements {} rows {} group {} (checked {}); jobs {} (rounds {}, jobs given back {}, hard leaves {}, pieces {}); nodes {} leaves {} dropped {} cuts {} failed cuts {}; refuted {} with a completion {} over the limit {} not instances {} completion nodes {} hard {}; open leaves {}; {:.1} s",
+            0 | 3 => format!(
+                "step {}: {} class {} ({} {} now); stage {}; R {} elements {} rows {} group {} (checked {}); jobs {} (rounds {}, jobs given back {}, hard leaves {}, pieces {}); nodes {} leaves {} dropped {} cuts {} failed cuts {}; refuted {} with a completion {} over the limit {} not instances {} completion nodes {} hard {}; open leaves {}; {:.1} s",
                 step,
-                if ok { "RAISED" } else { "NOT RAISED" },
+                match (kind, ok) {
+                    (0, true) => "RAISED",
+                    (0, false) => "NOT RAISED",
+                    (_, true) => "NO LIFT",
+                    (_, false) => "NOT PROVED no lift of",
+                },
                 c,
+                if kind == 3 { "no small lift of" } else { "bound" },
                 bound,
                 rep.stage,
                 rep.r,
@@ -306,9 +336,19 @@ fn main() {
                 dims[bases[c].len()] = true;
                 steps.push(Step::Tr(c, f[2].parse().unwrap()));
             }
+            "lift" => {
+                let c: usize = f[1].parse().unwrap();
+                let path = rdir.join(f[2]).to_string_lossy().to_string();
+                row_dims(&path, &bases[c], &mut dims);
+                steps.push(Step::Lift(c, path));
+            }
             "last" => {
                 dims[1] = true;
                 steps.push(Step::Last(f[1].parse().unwrap(), f[2].parse().unwrap()));
+            }
+            "lastfine" => {
+                dims[1] = true;
+                steps.push(Step::LastFine(f[1].parse().unwrap(), f[2].parse().unwrap()));
             }
             _ => panic!("a line of the route that is not a step: {}", ln),
         }

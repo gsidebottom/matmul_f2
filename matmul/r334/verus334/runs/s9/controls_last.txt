@@ -1,0 +1,12 @@
+negative controls of stage S9d (the finer last step and the one call), 2026-12-25 23:33:41; the crate without a fault: verification results:: 1468 verified, 0 errors
+ok   the finer last step without the fact no_lift: rejected (verification results:: 1467 verified, 1 errors)
+ok   the finer last step with the bound 25 of v3: rejected (verification results:: 1467 verified, 1 errors)
+ok   the ladder step without the check of the fact no_lift: rejected (verification results:: 1467 verified, 1 errors)
+ok   the ladder step with a fact no_lift of 25 terms: rejected (verification results:: 1467 verified, 1 errors)
+ok   the ladder step with the bound 25 of the class of v3: rejected (verification results:: 1467 verified, 1 errors)
+ok   the ladder step with the bound 26 of the class of v2: rejected (verification results:: 1467 verified, 1 errors)
+ok   the term of v dropped without the premise that it is the only one: rejected (verification results:: 1467 verified, 1 errors)
+ok   the entries without term t one off: rejected (verification results:: 1467 verified, 1 errors)
+ok   a sum without its term t taken as the sum of the other terms: rejected (verification results:: 1466 verified, 2 errors)
+ok   the one call takes the finer last step as passed: rejected (verification results:: 1467 verified, 1 errors)
+10 controls, 10 rejected, 0 FAILED

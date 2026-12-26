@@ -8,8 +8,10 @@
 #   B  the 13 plane raises at L = 24 (`mkipS9`, then ../iptr.py, which adds the transposition to the group of a
 #      class that is equal to its transpose), and the four planes that get their bound by the transposition;
 #   C  class 619 at L = 24, with the bounds of step A;
-#   D  the points 707 and 708 at L = 26 (`../ip334`), with the 18 planes at 25;
-#   E  the last step.
+#   D  the points 707 and 708 at L = 26 (`../ip334`), with the 18 planes at 25: the raise of point 707 from 26 to 27,
+#      and point 708 at 26 in lift mode (stage S9c of ../PLAN_334.md: no 26 terms modulo v3 have a small lift; the
+#      main session found decompositions of T modulo v3 with 26 terms, commit 6c9a921, so 708 cannot be raised);
+#   E  the finer last step (stage S9d): 707 at 27, 708 at 26 (Tomar's table) and no small lift of 26 terms at 708.
 #
 # Nothing here is trusted: the verified call checks every row of every IP against the bounds that its ladder has at
 # that step, so a wrong order or a wrong bound makes a step fail.  The script only writes files; it runs no search.
@@ -108,9 +110,9 @@ for c in 707 708; do
   "$R/ip334" "$I/seeded334.tsv" "$I/table_v2.tsv" "$c" 26 "d_c${c}_L26.txt" --assume-classes "$(with_tp "$ASSUME")" >> "$LOG" 2>&1 || { echo "ip334 failed for class $c (see $LOG)"; exit 1; }
   python3 -I "$R/iptr.py" "d_c${c}_L26.txt" "$I/seeded334.tsv" "$c" "d_c${c}_L26.txt.tr" >> "$LOG" 2>&1; rc=$?
   if [ $rc -eq 0 ]; then mv "d_c${c}_L26.txt.tr" "d_c${c}_L26.txt"; elif [ $rc -ne 3 ]; then echo "iptr.py failed for class $c (see $LOG)"; exit 1; fi
-  echo "raise $c d_c${c}_L26.txt" >> route.txt
+  if [ "$c" = 707 ]; then echo "raise $c d_c${c}_L26.txt" >> route.txt; else echo "lift $c d_c${c}_L26.txt" >> route.txt; fi
 done
 # --- E
-echo "# step E: the last step" >> route.txt
-echo "last 707 708" >> route.txt
-echo "route.txt: $(grep -c '^raise' route.txt) raises, $(grep -c '^tr' route.txt) steps by the transposition, the last step; $(ls | grep -c '_L[0-9]*.txt$') IP files in $D"
+echo "# step E: the finer last step" >> route.txt
+echo "lastfine 707 708" >> route.txt
+echo "route.txt: $(grep -c '^raise' route.txt) raises, $(grep -c '^lift' route.txt) raise in lift mode, $(grep -c '^tr' route.txt) steps by the transposition, the finer last step; $(ls | grep -c '_L[0-9]*.txt$') IP files in $D"

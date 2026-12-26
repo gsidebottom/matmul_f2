@@ -18,7 +18,7 @@ changed table; a run for the record has no `--set`, or only bounds that an earli
 
 ## 2. Setup
 
-- Verus 0.2026.11.22.1ce6a59 for the check of the crate (`sh build.sh`: `1461 verified, 0 errors`). The run itself
+- Verus 0.2026.11.22.1ce6a59 for the check of the crate (`sh build.sh`: `1468 verified, 0 errors`). The run itself
   needs only cargo: `cargo build --release --offline` in `oracle/`.
 - Tomar's archive with its built programs (`B334`, as in `../RUNBOOK.md`, section 3) and the programs of the folder
   above (`ip334`, `iptr.py`): they make the IP files. HiGHS is not needed: the verified run has no LP library.
@@ -29,7 +29,7 @@ changed table; a run for the record has no `--set`, or only bounds that an earli
 ## 3. Gates before a run
 
 ```bash
-sh build.sh                                # 1461 verified, 0 errors
+sh build.sh                                # 1468 verified, 0 errors
 bash runs/s3/bench60.sh                    # the search alone: 78,165 leaves on the 60 jobs of class 658
 TH=4 bash runs/s4/gate.sh                  # raises through the ladder and the one call (about 8 minutes)
 ```
@@ -47,12 +47,14 @@ oracle/target/release/rank334 $B334/src/search/inputs/table_v2.tsv ~/work/route/
 
 The route has, in this order: step A (the 38 classes above class 619, one raise a step, and the steps by the
 transposition that the IP of class 619 needs), step B (the 13 plane raises at L = 24 and four planes by the
-transposition), step C (class 619), step D (the points 707 and 708 at L = 26), step E (the last step). The ladder
+transposition), step C (class 619), step D (the point 707 at L = 26, raised to 27, and the point 708 at L = 26 in
+lift mode), step E (the finer last step: 707 at 27, 708 at 26 and no small lift of 26 terms at 708). The ladder
 checks every row of every IP against the bounds that it has at that step, so the order matters and a wrong order
 fails at once.
 
-Every step ends with one line in the log and in the record: `RAISED class C (bound B now)` with its counts, `BOUND
-class C by the transposition`, or `NOT RAISED` with the stage that failed. A leaf count of a plane raise must be the
+Every step ends with one line in the log and in the record: `RAISED class C (bound B now)` with its counts, `NO
+LIFT class C (no small lift of N now)` for the raise in lift mode, `BOUND class C by the transposition`, or `NOT
+RAISED` (`NOT PROVED no lift of` in lift mode) with the stage that failed. A leaf count of a plane raise must be the
 count of `../RUNBOOK.md`, section 6.2. The count `failed cuts` should be 0; a number above 0 is a fault of the
 oracle (it costs time, not soundness) and should be reported.
 
@@ -95,7 +97,7 @@ the search was two thirds to four fifths of the CPU time, in the point searches 
 | Step A, the 42 small raises | under 1 h | 1.5 h | |
 | Step B, the 13 plane raises | 10 h | 15 h | 12 to 19 h |
 | Step C, class 619 | 12 h | 19 h | 8 to 47 h |
-| Step D, the two point searches | 4 h | 6 h | 1.5 to 30 h |
+| Step D, the two point searches | 4 h | 6 h | 1.5 to 30 h (see below) |
 | In all | 30 h | 45 h | 25 to 100 h |
 
 At $11.31 an hour that is about $500 (about $280 to $1,100). Not in these numbers: the cost of the rounds on 192
@@ -104,15 +106,22 @@ plan (2026-12-25 14:40) the verified completion search is 1.4 to 1.6 times as fa
 refuted leaves; that takes roughly a tenth off steps B to D (about 40 hours in all); the table keeps the numbers of
 before.
 
+Step D is larger than the table says. On the Mac the unverified search of class 707 at L = 26 took 166.6
+CPU-hours for its search and leaf checker (`../runs/gate/point707_L26_2026-12-25.txt`; two of its jobs held 70% of
+the nodes) and about 45 thread-hours of `exp/oneleaf` for its 14 hardest leaves; that of class 708 took about 211
+CPU-hours and ended on 2026-12-25 at 22:55 with 11.9 million leaves, 4 of them with a completion
+(`../runs/raise4/c708_L26/times.txt`). The verified searches take about twice that: step D is about 850 CPU-hours,
+4.5 hours on 192 cores if the work spreads well.
+
 ## 7. What is missing (2026-12-25)
 
-0. **The last step does not hold as planned.** The route needs the point classes 707 and 708 at 27 (step D). Commit
-   6c9a921 of the main session reports leaves of class 708 at L = 26 with a completion (T mod v3 has rank 26), so
-   step D stops with `NOT RAISED` at class 708 and the one call returns false. The main session's finer last step
-   (every completion of the leaves of class 708 and a test of every lift) is being built as stage S9 of the plan:
-   the lift test, the search in lift mode and the raise of a point in lift mode are verified (S9a, S9b, S9c:
-   `raise_v TABLE lift:IP:708` proves that no 26 terms modulo v3 have a small lift); the last step and the one call
-   (S9d) are not. Do not start the whole route before they are done.
+0. **The finer last step is new and has run only on a planted table.** Commit 6c9a921 of the main session found
+   leaves of class 708 at L = 26 with a completion (T mod v3 has rank 26), so class 708 cannot be raised to 27.
+   The route now ends with the finer last step of stage S9 of the plan (all verified): class 708 at L = 26 in lift
+   mode (no 26 terms modulo v3 have a small lift) and `lastfine 707 708`. The raise of class 708 in lift mode has
+   run only at L = 25 (no leaf), and the whole way of the finer last step only on a table with the 17 planes planted
+   at 26 (`runs/s9/gate_last.sh`), where the point IP has no solution. In lift mode a hard leaf runs on one thread
+   (not in pieces); `--hardmax` bounds it.
 1. **Speed.** The profile search takes 1.72 times the CPU cycles of the unverified search with its tuned settings on
    the plane benchmark, and about 2 times on the point search of class 707 at L = 25 (the same tree, level by
    level). The verified completion search has the parts g, d, c and b of `../ccore.rs` commit 30d90e0 (stage S7 of

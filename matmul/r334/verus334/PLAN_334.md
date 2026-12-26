@@ -431,10 +431,17 @@ The parts:
   instance has a small lift.  The rule for equal first factors is off,
   so the bound of v itself is not needed.  The ladder keeps the facts
   (`Ladder::nl`, `Ladder::raise_lift`).
-- **S9d, the last step and the one call**: `theorem_last_fine`; the
-  ladder keeps `no_lift` facts beside the bounds; the route's step D
-  raises class 707 to 27 and searches class 708 at 26 in lift mode;
-  the contract of `rank334_prove` does not change.
+- **S9d, the last step and the one call** (`src/last.rs`,
+  `src/main_theorem.rs`): `theorem_last_fine` takes the bound 27 of
+  v2, the bound 26 of v3 and `no_lift(v3, 26)`.  For v3, `lemma_cap`
+  with the bound 26 leaves r = 27 and exactly one term with the first
+  factor v3 (`lemma_ccount_ge2`), and the other 26 terms with that term
+  as the last term v3 (x) x (x) y are a small lift (`lemma_drop_lift`,
+  by `lemma_tsum_drop`).  `Ladder::last_step_fine` asks the ladder for
+  the two bounds and the fact; the one call has the steps `RaiseLift`
+  and `LastFine`, and its contract does not change.  The route
+  (`runs/route/make_route.sh`): step D raises class 707 from 26 to 27
+  and class 708 at 26 in lift mode, step E is `lastfine 707 708`.
 
 ## Stage S6: what is known to be needed (2026-12-25)
 
@@ -559,6 +566,51 @@ Each is mine and can be changed; the reasons are measurable.
 
 ## Status
 
+- 2026-12-25 23:45: **stage S9d, the finer last step and the one call**
+  (the crate verifies with 1,468 items, 0 errors; Greg: "yes, commit
+  it and go on with S9d"; S9c committed as ed1a717, not pushed).
+  - `src/last.rs`: `theorem_last_fine`: with the bound 27 of v2, the
+    bound 26 of v3 and `no_lift(v3, 26)`, no decomposition of <3,3,4>
+    has 27 terms or fewer.  For v3, `lemma_cap` with the bound 26 leaves
+    r = 27 and exactly one term with the first factor v3
+    (`lemma_ccount_ge2`); without it the other 26 terms avoid v3, and
+    with it as the last term v3 (x) x (x) y they are a small lift
+    (`lemma_drop_lift`, by `lemma_tsum_drop`), which `no_lift`
+    excludes.  `Ladder::last_step_fine` asks for the bound 27 of the
+    class of v2, the bound 26 and the fact `no_lift` of 26 terms of the
+    class of v3.
+  - `src/main_theorem.rs`: the steps `RaiseLift` (`Ladder::raise_lift`)
+    and `LastFine`; the contract of `rank334_prove` does not change.
+    `oracle/src/bin/rank334.rs`: the route lines `lift CLASS IP_FILE`
+    and `lastfine C2 C3`; `runs/route/make_route.sh`: step D raises
+    class 707 and searches class 708 in lift mode, step E is
+    `lastfine 707 708`.
+  - Gate (`runs/s9/gate_last.sh`, `gate_last.txt`) on a planted table,
+    Tomar's with the 17 plane classes 689 to 705 at 26 and class 707
+    at 27 (every statement there is about that table): the planes at 26
+    give every label of the point IP of class 708 at L = 26 the cap 0
+    (`../ip334 --assume-classes`), so the model is empty and the raise
+    in lift mode takes 6 s.  The route `lift 708; lastfine 707 708`:
+    NO LIFT, then PROVED; the finer last step without the raise in lift
+    mode, the old last step after it, and the finer last step with 707
+    at its bound 26: NOT PROVED; the old last step with both points
+    planted at 27: PROVED.  The first run of the script failed before
+    any search: macOS `seq -s,` ends its list with a comma, which made
+    an empty class in the planted list.
+  - Negative controls (`runs/s9/controls_last.py`, `controls_last.txt`):
+    10 of 10 rejected: the finer last step without `no_lift` or with
+    the bound 25 of v3; the ladder step without the check of the fact,
+    with a fact of 25 terms, with the bound 25 of the class of v3 or 26
+    of the class of v2; the term of v dropped without the premise that
+    it is the only one; the entries without term t one off; a sum
+    without its term t taken as the sum of the others; the one call
+    taking the finer last step as passed.
+  - Not run: the finer last step on Tomar's table.  It needs class 707
+    raised from 26 to 27 (its search at L = 26 is done unverified, under
+    the condition on class 619) and class 708 at L = 26 in lift mode,
+    each about twice the CPU of the unverified search (RUNBOOK.md,
+    section 6: step D about 850 CPU-hours), and the raise of class 619
+    before them.
 - 2026-12-25 23:15: **stage S9c, the raise of a point in lift mode**
   (the crate verifies with 1,461 items, 0 errors; Greg: "yes, commit
   it and go on with S9c"; S9a and S9b committed as 5a65720, not

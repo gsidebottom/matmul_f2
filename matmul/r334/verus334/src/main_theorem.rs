@@ -15,9 +15,11 @@
 //! together, on paper, and what is trusted in between is only that the second run read what the first one wrote.
 //!
 //! The function builds the ladder from the table (the elements of each class from its basis, by verified code),
-//! runs the steps of the script through `Ladder::raise` and `Ladder::mono`, and ends with `Ladder::last_step`.  The
-//! script decides the order and the content of the steps; the ladder accepts a step only when its checks pass, so a
-//! wrong script can make the call return false, never true.
+//! runs the steps of the script through `Ladder::raise`, `Ladder::raise_lift` (a point in lift mode, stage S9c) and
+//! `Ladder::mono`, and ends with `Ladder::last_step` or `Ladder::last_step_fine` (stage S9d: the bound 27 of the
+//! point of rank two, the bound 26 of the point of rank three and no small lift of 26 terms there).  The script
+//! decides the order and the content of the steps; the ladder accepts a step only when its checks pass, so a wrong
+//! script can make the call return false, never true.
 
 use vstd::prelude::*;
 use crate::quot::*;
@@ -65,10 +67,15 @@ pub struct RaiseIn<O> {
 pub enum StepIn<O> {
     /// The raise of a class by its IP.
     Raise(RaiseIn<O>),
+    /// The raise of a point class by its IP in lift mode (no small lift of R terms; the rule for equal first
+    /// factors must be off).
+    RaiseLift(RaiseIn<O>),
     /// Class c gets the bound of class c2 by the symmetry w.
     Mono { c: usize, c2: usize, w: SymW },
     /// The last step, with the classes c2 and c3 of the two points.
     Last { syms: Vec<SymW>, kind: Vec<u8>, wa: Vec<u16>, wb: Vec<u16>, c2: usize, c3: usize },
+    /// The finer last step, with the classes c2 and c3 of the two points.
+    LastFine { syms: Vec<SymW>, kind: Vec<u8>, wa: Vec<u16>, wb: Vec<u16>, c2: usize, c3: usize },
     /// The script gives up.
     Stop,
 }
@@ -78,8 +85,9 @@ pub enum StepIn<O> {
 pub trait Script<O>: JobPlan {
     fn next(&mut self, lb: &Vec<u8>) -> StepIn<O>;
 
-    /// Step number `step` ended: kind 0 a raise, 1 a step by a symmetry, 2 the last step; the class, whether the
-    /// ladder accepted the step, the bound of the class now, and the report of a raise.
+    /// Step number `step` ended: kind 0 a raise, 1 a step by a symmetry, 2 the last step (either one), 3 a raise in
+    /// lift mode; the class, whether the ladder accepted the step, the bound of the class now (for kind 3 the size
+    /// of its fact no_lift), and the report of a raise.
     fn done(&mut self, step: usize, kind: u8, c: usize, ok: bool, bound: u8, rep: &IpReport);
 }
 
@@ -212,6 +220,16 @@ pub fn rank334_prove<O: IpOracle + Send + 'static, S: Script<O>>(bases: &Vec<Vec
                 };
                 script.done(step, 0, cc, ok, b, &rep);
             },
+            StepIn::RaiseLift(x) => {
+                let cc = x.c;
+                let (ok, rep) = ld.raise_lift(cc, &x.ip, &x.order, &x.vecs, &x.e, x.syms, &x.rowc, &x.rowg, &x.wits, x.orcs, script, x.split, x.rounds, x.opt, x.maxnodes, x.hardmax);
+                let b = if cc < ld.nl.len() {
+                    ld.nl[cc]
+                } else {
+                    0
+                };
+                script.done(step, 3, cc, ok, b, &rep);
+            },
             StepIn::Mono { c, c2, w } => {
                 let ok = ld.mono(c, c2, &w);
                 let b = if c < ld.lb.len() {
@@ -224,6 +242,23 @@ pub fn rank334_prove<O: IpOracle + Send + 'static, S: Script<O>>(bases: &Vec<Vec
             },
             StepIn::Last { syms, kind, wa, wb, c2, c3 } => {
                 let ok = ld.last_step(syms, &kind, &wa, &wb, c2, c3);
+                let rep = crate::ip_entry::empty_report();
+                script.done(step, 2, c2, ok, 0, &rep);
+                if ok {
+                    proof {
+                        if tomar_premise(bases@, bounds@) {
+                            assert(ld.premise());
+                            assert forall|ts: Seq<u16>, r: int| is_mm334(ts) && 0 <= r <= 27 implies !#[trigger] rank_le(ts, r) by {
+                                lemma_mm334_unique(ts, ld.trows@);
+                            }
+                        }
+                    }
+                    proved = true;
+                }
+                break;
+            },
+            StepIn::LastFine { syms, kind, wa, wb, c2, c3 } => {
+                let ok = ld.last_step_fine(syms, &kind, &wa, &wb, c2, c3);
                 let rep = crate::ip_entry::empty_report();
                 script.done(step, 2, c2, ok, 0, &rep);
                 if ok {
