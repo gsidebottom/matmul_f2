@@ -32,15 +32,23 @@ use crate::ip_par::*;
 use crate::kstate::Opt;
 use crate::ksym::Gl4;
 use crate::quo::{quot_rows, qval_exec};
+use crate::raise_lift::{GroupCheckLift, element_reps};
+use crate::top::mm334_rows;
 #[cfg(verus_keep_ghost)]
 use crate::quo::{qval, is_quot};
 #[cfg(verus_keep_ghost)]
-use crate::top::is_mm334;
+use crate::top::{is_mm334, lemma_mm334_unique};
+#[cfg(verus_keep_ghost)]
+use crate::raise_lift::{ip_proved_lift, ip_lift_with, g_lift};
+#[cfg(verus_keep_ghost)]
+use crate::lift::has_lift_completion;
 
 verus! {
 
 /// The witnesses of one group element of the model, as `GroupCheckSel::check` takes them: the permutation p of the
-/// file with its inverse pinv, and the symmetry (k, prow, bs, cs, sw) of the quotient target.
+/// file with its inverse pinv, and the symmetry (k, prow, bs, cs, sw) of the quotient target.  In lift mode
+/// (`GroupCheckLift::check`, raise_lift.rs) the symmetry of the full target is (fprow, bs, cs, sw): fprow has the
+/// nine functionals of P.
 pub struct GroupWit {
     pub p: usize,
     pub pinv: Vec<u16>,
@@ -49,6 +57,7 @@ pub struct GroupWit {
     pub bs: Vec<u16>,
     pub cs: Vec<u16>,
     pub sw: bool,
+    pub fprow: Vec<u16>,
 }
 
 /// What `ip_prove` did, for the driver's output.  It carries no proof.
@@ -182,9 +191,10 @@ pub fn element_values(b: &IpBuilt, vecs: &Vec<u32>, qm: &QMap) -> (res: Option<V
     Some(ival)
 }
 
-/// **The entry point.**  Returns true only when `ip_proved` holds.  The oracles (one for each thread; the first
-/// one also serves the searches that make the jobs) and the plan of the jobs are not trusted.  `split` is the depth
-/// of the first cut of the search into jobs, and the plan may cut jobs again, `rounds` times at most.
+/// **The entry point.**  Returns true only when `ip_proved` holds (with `lift`: `ip_proved_lift`, the raise of the
+/// point e[0] in lift mode, raise_lift.rs).  The oracles (one for each thread; the first one also serves the
+/// searches that make the jobs) and the plan of the jobs are not trusted.  `split` is the depth of the first cut of
+/// the search into jobs, and the plan may cut jobs again, `rounds` times at most.
 #[verifier::loop_isolation(false)]
 pub fn ip_prove<O: IpOracle + Send + 'static, P: JobPlan>(
     ip: &IpFile,
@@ -200,11 +210,13 @@ pub fn ip_prove<O: IpOracle + Send + 'static, P: JobPlan>(
     opt: Opt,
     maxnodes: u64,
     hardmax: u64,
+    lift: bool,
 ) -> (res: (bool, IpReport))
     requires
         sy.wf(),
     ensures
-        res.0 ==> ip_proved(ip, vecs@, e@, opt.gauge),
+        res.0 && !lift ==> ip_proved(ip, vecs@, e@, opt.gauge),
+        res.0 && lift ==> ip_proved_lift(ip, vecs@, e@),
 {
     let mut rep = empty_report();
     // the model
@@ -237,11 +249,33 @@ pub fn ip_prove<O: IpOracle + Send + 'static, P: JobPlan>(
             return (false, rep);
         },
     };
+    // lift mode: a point, no rule for equal first factors, at most 31 terms; the full target and the representative
+    // of each element
+    let full = mm334_rows();
+    let rvec = if lift {
+        if e.len() != 1 || e[0] == 0 || opt.gauge || b.md.r > 31 {
+            return (false, rep);
+        }
+        match element_reps(&b, vecs) {
+            Some(rv) => rv,
+            None => {
+                return (false, rep);
+            },
+        }
+    } else {
+        Vec::new()
+    };
+    let v = if lift {
+        e[0]
+    } else {
+        0u16
+    };
     rep.stage = 3;
     // the group
     let sel: Vec<usize> = Vec::new();
     let nowit: Vec<usize> = Vec::new();
     let mut gc = GroupCheckSel::new(b.md.ng);
+    let mut gl = GroupCheckLift::new(b.md.ng);
     let mut g: usize = 0;
     let mut n_wit: usize = 0;
     let mut n_ok: usize = 0;
@@ -249,6 +283,9 @@ pub fn ip_prove<O: IpOracle + Send + 'static, P: JobPlan>(
         invariant
             build_ok(ip, &b),
             gc.good(ip, &b, trows@, ival@, sel@),
+            gl.good(ip, &b, full@, v, rvec@),
+            lift ==> rvec.len() == b.md.nx,
+            full.len() == 108,
             trows.len() == 108,
             ival.len() == b.md.nx,
             sel.len() == 0,
@@ -261,7 +298,11 @@ pub fn ip_prove<O: IpOracle + Send + 'static, P: JobPlan>(
         match &wits[g] {
             Some(w) => {
                 n_wit = n_wit + 1;
-                if gc.check(ip, &b, &trows, &ival, &sel, g, w.p, &w.pinv, &nowit, w.k, &w.prow, &w.bs, &w.cs, w.sw) {
+                if lift {
+                    if gl.check(ip, &b, &full, v, &rvec, g, w.p, &w.pinv, &w.fprow, &w.bs, &w.cs, w.sw) {
+                        n_ok = n_ok + 1;
+                    }
+                } else if gc.check(ip, &b, &trows, &ival, &sel, g, w.p, &w.pinv, &nowit, w.k, &w.prow, &w.bs, &w.cs, w.sw) {
                     n_ok = n_ok + 1;
                 }
             },
@@ -271,7 +312,11 @@ pub fn ip_prove<O: IpOracle + Send + 'static, P: JobPlan>(
     }
     rep.n_wit = n_wit;
     rep.n_ok = n_ok;
-    if !gc.all() {
+    if lift {
+        if !gl.all() {
+            return (false, rep);
+        }
+    } else if !gc.all() {
         return (false, rep);
     }
     rep.stage = 4;
@@ -316,7 +361,10 @@ pub fn ip_prove<O: IpOracle + Send + 'static, P: JobPlan>(
     let ghost jg = jobs@;
     let ghost tq = trows@;
     let ghost iv = ival@;
-    let sh = KShared { md, trows, xl, ival, opt, maxnodes, hardmax };
+    let ghost rv = rvec@;
+    let ghost fl = full@;
+    let li = LiftIn { on: lift, full, v, rvec };
+    let sh = KShared { md, trows, xl, ival, opt, maxnodes, hardmax, lift: li };
     let ghost shg = sh;
     let (ok, out) = run_threads(sh, jobs, sy, orcs);
     rep.stage = 5;
@@ -329,7 +377,7 @@ pub fn ip_prove<O: IpOracle + Send + 'static, P: JobPlan>(
     rep.nhard = out.nhard;
     rep.npieces = out.npieces;
     proof {
-        if ok {
+        if ok && !lift {
             assert forall|f: Seq<int>| #[trigger] bg.md.feasible(f) && canonical(&bg.md, f) implies leaf_claim(
                 tq,
                 qm.lift.len() as int,
@@ -346,6 +394,22 @@ pub fn ip_prove<O: IpOracle + Send + 'static, P: JobPlan>(
                 assert(sel@ =~= Seq::<usize>::empty());
             }
             assert(ip_proved_with(ip, vecs@, e@, opt.gauge, bg, qm, tq, iv));
+        }
+        if ok && lift {
+            assert forall|f: Seq<int>| #[trigger] bg.md.feasible(f) && canonical(&bg.md, f) implies !has_lift_completion(
+                tq,
+                inst_of(iv, f),
+                fl,
+                e@[0],
+                inst_of(rv, f),
+            ) by {
+                assert(in_jobs(jg, f));
+                assert(shg.claim(f));
+            }
+            assert forall|g2: int| 0 <= g2 < bg.md.ng implies #[trigger] g_lift(ip, &bg, fl, e@[0], rv, g2) by {
+                assert(gl.ok[g2]);
+            }
+            assert(ip_lift_with(ip, vecs@, e@, bg, qm, tq, iv, rv, fl));
         }
     }
     (ok, rep)

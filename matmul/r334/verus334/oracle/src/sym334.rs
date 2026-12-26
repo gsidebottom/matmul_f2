@@ -374,7 +374,7 @@ pub fn group_wits(ip: &IpFile, vecs: &[u32], e: &[u16], md: &IpModel, lay: &IpLa
         let prow: Vec<u16> = (0..9)
             .map(|i2| if i2 < k { (0..k).filter(|&i| (cols[i] >> i2) & 1 == 1).fold(0u16, |acc, i| acc | (1 << i)) } else { 0 })
             .collect();
-        out.push(Some(GroupWit { p, pinv, k, prow, bs: w.bs, cs: w.cs, sw: w.sw }));
+        out.push(Some(GroupWit { p, pinv, k, prow, bs: w.bs, cs: w.cs, sw: w.sw, fprow: w.prow }));
     }
     out
 }

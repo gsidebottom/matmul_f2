@@ -37,7 +37,7 @@ impl LeafSink for JobSink {
     }
 
     open spec fn key(&self) -> SinkKey {
-        SinkKey { a: Seq::empty(), b: Seq::empty(), n: seq![self.d as int] }
+        SinkKey { a: Seq::empty(), b: Seq::empty(), c: Seq::empty(), d: Seq::empty(), n: seq![self.d as int] }
     }
 
     open spec fn depth(&self, md: &IpModel) -> int {

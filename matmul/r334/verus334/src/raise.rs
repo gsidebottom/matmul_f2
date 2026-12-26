@@ -335,40 +335,27 @@ pub proof fn lemma_selq_mem(q: spec_fn(int) -> bool, n: int, x: int)
     }
 }
 
-/// **The instance of the solution of the counts is a rearrangement of the images of the first factors**: when the
-/// terms t < rr have labels lab(t), their images qa[t] are the images of the vectors of their labels, and cnt
-/// counts the labels, the instance of the elements of cnt has a completion when qa has one.
-pub proof fn lemma_inst_perm(
-    ip: &IpFile,
-    b: &IpBuilt,
-    ival: Seq<u16>,
-    fx: Seq<u16>,
-    k: int,
-    vecs: Seq<u32>,
-    lab: spec_fn(int) -> int,
-    qa: Seq<u16>,
-    rr: int,
-    cnt: Seq<int>,
-    tq: Seq<u16>,
-)
+/// **The terms in the order of the elements of the solution of their labels**: when the terms t < rr have the labels
+/// lab(t) and cnt counts the labels, a permutation s of [0, rr) with the inverse si gives each element u of the
+/// solution of cnt the term s(u), which has the label of the element.
+pub proof fn lemma_inst_sigma(ip: &IpFile, b: &IpBuilt, lab: spec_fn(int) -> int, rr: int, cnt: Seq<int>) -> (out: (
+    spec_fn(int) -> int,
+    spec_fn(int) -> int,
+))
     requires
         build_ok(ip, b),
         rr == ip.r,
         ip.lfeasible(cnt),
         forall|t: int| 0 <= t < rr ==> 0 <= #[trigger] lab(t) < ip.nl,
         forall|l: int| 0 <= l < ip.nl ==> #[trigger] cnt[l] == lcount(lab, rr, l) as int,
-        ival.len() == b.md.nx,
-        forall|x: int|
-            0 <= x < b.md.nx ==> (#[trigger] b.lay.elab[x] as int) < vecs.len() && ival[x] == qval(
-                fx,
-                k,
-                vecs[b.lay.elab[x] as int] as u16,
-            ),
-        qa.len() == rr,
-        forall|t: int| 0 <= t < rr ==> #[trigger] qa[t] == qval(fx, k, vecs[lab(t)] as u16),
-        has_completion(tq, qa),
     ensures
-        has_completion(tq, inst_of(ival, eseq(&b.md, &b.lay, cnt))),
+        eseq(&b.md, &b.lay, cnt).len() == rr,
+        b.md.feasible(eseq(&b.md, &b.lay, cnt)),
+        forall|u: int|
+            0 <= u < rr ==> 0 <= #[trigger] (out.0)(u) < rr && lab((out.0)(u)) == b.lay.lab(eseq(&b.md, &b.lay, cnt)[u]) && (out.1)(
+                (out.0)(u),
+            ) == u,
+        forall|t: int| 0 <= t < rr ==> 0 <= #[trigger] (out.1)(t) < rr && (out.0)((out.1)(t)) == t,
 {
     let md = &b.md;
     let lay = &b.lay;
@@ -380,7 +367,6 @@ pub proof fn lemma_inst_perm(
     assert(es == selq(q, nx));
     lemma_selq(q, nx);
     assert(es.len() == rr);
-    let inst = inst_of(ival, es);
     // the term of element es[u]: copy off(es[u]) of its label, the term of that rank with that label
     let s = |u: int| selq(|t: int| lab(t) == lay.lab(es[u]), rr)[lay.off(es[u])];
     assert forall|u: int| 0 <= u < rr implies 0 <= #[trigger] s(u) < rr && lab(s(u)) == lay.lab(es[u]) && 0 <= lay.off(
@@ -396,12 +382,6 @@ pub proof fn lemma_inst_perm(
         lemma_lcount_is(lab, rr, l, p);
         assert(selq(p, rr).len() == cnt[l]);
         assert(lay.off(x) < cnt[l]);
-    }
-    assert forall|u: int| 0 <= u < rr implies #[trigger] inst[u] == qa[s(u)] by {
-        let x = es[u];
-        assert(inst[u] == ival[x]);
-        assert(lab(s(u)) == lay.lab(x));
-        assert(qa[s(u)] == qval(fx, k, vecs[lab(s(u))] as u16));
     }
     // one to one
     assert forall|u1: int, u2: int| 0 <= u1 < rr && 0 <= u2 < rr && #[trigger] s(u1) == #[trigger] s(u2) implies u1
@@ -473,6 +453,55 @@ pub proof fn lemma_inst_perm(
     }
     assert forall|u: int| 0 <= u < rr implies 0 <= #[trigger] si(u) < rr && s(si(u)) == u by {
         assert(hit(s, rr, u));
+    }
+    (s, si)
+}
+
+/// **The instance of the solution of the counts is a rearrangement of the images of the first factors**: when the
+/// terms t < rr have labels lab(t), their images qa[t] are the images of the vectors of their labels, and cnt
+/// counts the labels, the instance of the elements of cnt has a completion when qa has one.
+pub proof fn lemma_inst_perm(
+    ip: &IpFile,
+    b: &IpBuilt,
+    ival: Seq<u16>,
+    fx: Seq<u16>,
+    k: int,
+    vecs: Seq<u32>,
+    lab: spec_fn(int) -> int,
+    qa: Seq<u16>,
+    rr: int,
+    cnt: Seq<int>,
+    tq: Seq<u16>,
+)
+    requires
+        build_ok(ip, b),
+        rr == ip.r,
+        ip.lfeasible(cnt),
+        forall|t: int| 0 <= t < rr ==> 0 <= #[trigger] lab(t) < ip.nl,
+        forall|l: int| 0 <= l < ip.nl ==> #[trigger] cnt[l] == lcount(lab, rr, l) as int,
+        ival.len() == b.md.nx,
+        forall|x: int|
+            0 <= x < b.md.nx ==> (#[trigger] b.lay.elab[x] as int) < vecs.len() && ival[x] == qval(
+                fx,
+                k,
+                vecs[b.lay.elab[x] as int] as u16,
+            ),
+        qa.len() == rr,
+        forall|t: int| 0 <= t < rr ==> #[trigger] qa[t] == qval(fx, k, vecs[lab(t)] as u16),
+        has_completion(tq, qa),
+    ensures
+        has_completion(tq, inst_of(ival, eseq(&b.md, &b.lay, cnt))),
+{
+    let (s, si) = lemma_inst_sigma(ip, b, lab, rr, cnt);
+    let es = eseq(&b.md, &b.lay, cnt);
+    let inst = inst_of(ival, es);
+    assert forall|u: int| 0 <= u < rr implies #[trigger] inst[u] == qa[s(u)] by {
+        let x = es[u];
+        assert(b.md.elems_ok(es));
+        assert(0 <= x < b.md.nx);
+        assert(inst[u] == ival[x]);
+        assert(lab(s(u)) == b.lay.lab(x));
+        assert(qa[s(u)] == qval(fx, k, vecs[lab(s(u))] as u16));
     }
     lemma_completion_perm(tq, qa, inst, s, si);
 }

@@ -36,6 +36,7 @@ use crate::ip_sym::*;
 use crate::kstate::Opt;
 use crate::ksym::Gl4;
 use crate::top::mm334_rows;
+use crate::raise_lift::*;
 #[cfg(verus_keep_ghost)]
 use crate::top::is_mm334;
 
@@ -782,6 +783,9 @@ pub struct Ladder {
     pub tab: Vec<u8>,
     /// The bound of each class proved so far.
     pub lb: Vec<u8>,
+    /// For a class whose representative is a point v: the size l of the fact `no_lift(v, l)` proved so far by a
+    /// raise in lift mode (raise_lift.rs), or 0.
+    pub nl: Vec<u8>,
     /// The symmetry tables of the completion search, shared by the raises.
     pub sy: Arc<Gl4>,
 }
@@ -797,21 +801,33 @@ impl Ladder {
         forall|c: int| 0 <= c < self.reps.len() ==> lb_ok(self.trows@, #[trigger] self.reps[c]@, self.lb[c] as int)
     }
 
+    /// The facts of the raises in lift mode: a class with nl > 0 is a point v, and no nl terms modulo v have a
+    /// small lift.
+    pub open spec fn nl_all(&self) -> bool {
+        forall|c: int|
+            0 <= c < self.reps.len() && #[trigger] self.nl[c] > 0 ==> self.reps[c].len() == 1 && no_lift(
+                self.trows@,
+                self.reps[c]@[0],
+                self.nl[c] as int,
+            )
+    }
+
     pub open spec fn wf(&self) -> bool {
         &&& self.trows.len() == 108
         &&& is_mm334(self.trows@)
         &&& self.rmask.len() == self.reps.len()
         &&& self.tab.len() == self.reps.len()
         &&& self.lb.len() == self.reps.len()
+        &&& self.nl.len() == self.reps.len()
         &&& forall|c: int| 0 <= c < self.reps.len() ==> mask_is(#[trigger] self.rmask[c]@, self.reps[c]@)
         &&& forall|c: int, j: int| 0 <= c < self.reps.len() && 0 <= j < self.reps[c].len() ==> #[trigger] self.reps[c]@[j] < 512
         &&& self.sy.wf()
     }
 
-    /// With the premise T, every class has the bound proved so far.
+    /// With the premise T, every class has the bound proved so far, and the facts of the raises in lift mode hold.
     pub open spec fn inv(&self) -> bool {
         &&& self.wf()
-        &&& self.premise() ==> self.lb_all()
+        &&& self.premise() ==> self.lb_all() && self.nl_all()
     }
 
     /// The ladder at its start: the bounds are those of the table.  None when a representative has an entry that is
@@ -820,7 +836,8 @@ impl Ladder {
     #[verifier::loop_isolation(false)]
     pub fn new(reps: Vec<Vec<u16>>, tab: Vec<u8>) -> (res: Option<Ladder>)
         ensures
-            res matches Some(ld) ==> ld.inv() && ld.reps@ == reps@ && ld.tab@ == tab@ && ld.lb@ == tab@,
+            res matches Some(ld) ==> ld.inv() && ld.reps@ == reps@ && ld.tab@ == tab@ && ld.lb@ == tab@ && forall|c: int|
+                0 <= c < ld.nl.len() ==> #[trigger] ld.nl[c] == 0,
     {
         if reps.len() != tab.len() {
             return None;
@@ -865,7 +882,28 @@ impl Ladder {
             c3 = c3 + 1;
         }
         assert(lb@ =~= tab@);
-        let ld = Ladder { trows, reps, rmask, tab, lb, sy };
+        let mut nl: Vec<u8> = Vec::new();
+        let mut c4: usize = 0;
+        while c4 < tab.len()
+            invariant
+                c4 <= tab.len(),
+                nl.len() == c4,
+                forall|c2: int| 0 <= c2 < c4 ==> #[trigger] nl@[c2] == 0,
+            decreases tab.len() - c4,
+        {
+            nl.push(0);
+            c4 = c4 + 1;
+        }
+        let ld = Ladder { trows, reps, rmask, tab, lb, nl, sy };
+        proof {
+            assert forall|c: int| 0 <= c < ld.reps.len() && #[trigger] ld.nl[c] > 0 implies ld.reps[c].len() == 1 && no_lift(
+                ld.trows@,
+                ld.reps[c]@[0],
+                ld.nl[c] as int,
+            ) by {
+                assert(ld.nl[c] == 0);
+            }
+        }
         Some(ld)
     }
 
@@ -963,6 +1001,7 @@ impl Ladder {
             final(self).trows@ == old(self).trows@,
             final(self).reps@ == old(self).reps@,
             final(self).tab@ == old(self).tab@,
+            final(self).nl@ == old(self).nl@,
             forall|c3: int| 0 <= c3 < old(self).lb.len() ==> #[trigger] final(self).lb[c3] >= old(self).lb[c3],
             ok ==> c < final(self).lb.len() && c2 < old(self).lb.len() && final(self).lb[c as int] >= old(self).lb[c2 as int],
     {
@@ -1135,6 +1174,7 @@ impl Ladder {
             final(self).trows@ == old(self).trows@,
             final(self).reps@ == old(self).reps@,
             final(self).tab@ == old(self).tab@,
+            final(self).nl@ == old(self).nl@,
             forall|c2: int| 0 <= c2 < old(self).lb.len() ==> #[trigger] final(self).lb[c2] >= old(self).lb[c2],
             res.0 ==> c < final(self).lb.len() && final(self).lb[c as int] as int >= ip.r + 1,
     {
@@ -1179,7 +1219,7 @@ impl Ladder {
             v = v + 1;
         }
         let sy2 = self.sy.clone();
-        let (ok, rep) = ip_prove(ip, order, vecs, e, wits, orcs, plan, split, rounds, sy2, opt, maxnodes, hardmax);
+        let (ok, rep) = ip_prove(ip, order, vecs, e, wits, orcs, plan, split, rounds, sy2, opt, maxnodes, hardmax, false);
         if !ok {
             return (false, rep);
         }
@@ -1232,6 +1272,138 @@ impl Ladder {
             proof {
                 if self.premise() {
                     lemma_lb_mono(self.trows@, self.reps[c as int]@, self.lb[c as int] as int, ip.r as int + 1);
+                }
+            }
+        }
+        (true, rep)
+    }
+
+    /// **A raise in lift mode** (stage S9c of PLAN_334.md): the class c, whose representative is a point v, by its IP
+    /// at the size R, with the search in lift mode.  When it returns true: under the premise T, no R terms modulo v
+    /// have a small lift (`no_lift`, raise_lift.rs).  The rule for equal first factors must be off.
+    #[verifier::loop_isolation(false)]
+    pub fn raise_lift<O: IpOracle + Send + 'static, P: JobPlan>(
+        &mut self,
+        c: usize,
+        ip: &IpFile,
+        order: &Vec<usize>,
+        vecs: &Vec<u32>,
+        e: &Vec<u16>,
+        syms: Vec<SymW>,
+        rowc: &Vec<usize>,
+        rowg: &Vec<usize>,
+        wits: &Vec<Option<GroupWit>>,
+        orcs: Vec<O>,
+        plan: &mut P,
+        split: usize,
+        rounds: usize,
+        opt: Opt,
+        maxnodes: u64,
+        hardmax: u64,
+    ) -> (res: (bool, IpReport))
+        requires
+            old(self).inv(),
+        ensures
+            final(self).inv(),
+            final(self).trows@ == old(self).trows@,
+            final(self).reps@ == old(self).reps@,
+            final(self).tab@ == old(self).tab@,
+            final(self).lb@ == old(self).lb@,
+            final(self).nl.len() == old(self).nl.len(),
+            forall|c2: int| 0 <= c2 < old(self).nl.len() && c2 != c ==> #[trigger] final(self).nl[c2] == old(self).nl[c2],
+            res.0 ==> c < final(self).nl.len() && final(self).nl[c as int] as int == ip.r,
+    {
+        if c >= self.reps.len() || ip.r == 0 || ip.r > 31 || self.reps[c].len() != 1 {
+            return (false, empty_report());
+        }
+        let st = match SymTab::new(&self.trows, syms) {
+            Some(t) => t,
+            None => {
+                return (false, empty_report());
+            },
+        };
+        let elist = match self.rows_bounded(ip, vecs, e, &st, rowc, rowg) {
+            Some(l) => l,
+            None => {
+                return (false, empty_report());
+            },
+        };
+        // E is the representative of c
+        let me = match list_mask(&elist) {
+            Some(m) => m,
+            None => {
+                return (false, empty_report());
+            },
+        };
+        let mut v: usize = 0;
+        while v < 512
+            invariant
+                v <= 512,
+                me.len() == 512,
+                self.rmask[c as int].len() == 512,
+                forall|v2: int| 0 <= v2 < v ==> #[trigger] me@[v2] == self.rmask[c as int]@[v2],
+            decreases 512 - v,
+        {
+            if me[v] != self.rmask[c][v] {
+                return (false, empty_report());
+            }
+            v = v + 1;
+        }
+        let sy2 = self.sy.clone();
+        let (ok, rep) = ip_prove(ip, order, vecs, e, wits, orcs, plan, split, rounds, sy2, opt, maxnodes, hardmax, true);
+        if !ok {
+            return (false, rep);
+        }
+        let nr = ip.r as u8;
+        proof {
+            let k = self.reps[c as int]@;
+            assert forall|j: int| 0 <= j < elist.len() implies k.contains(#[trigger] elist@[j]) by {
+                let x = elist@[j] as int;
+                assert(elist@.contains(x as u16));
+                assert(me@[x]);
+                assert(self.rmask[c as int]@[x]);
+            }
+            assert forall|j: int| 0 <= j < k.len() implies elist@.contains(#[trigger] k[j]) by {
+                assert(self.reps[c as int]@[j] < 512);
+                let x = k[j] as int;
+                assert(k.contains(x as u16));
+                assert(self.rmask[c as int]@[x]);
+                assert(me@[x]);
+            }
+            // the point of the class is e[0]
+            let (b0, qm0, tq0, iv0, rv0, fl0) = choose|b0: IpBuilt, qm0: QMap, tq0: Seq<u16>, iv0: Seq<u16>, rv0: Seq<u16>, fl0: Seq<u16>| #[trigger]
+                ip_lift_with(ip, vecs@, e@, b0, qm0, tq0, iv0, rv0, fl0);
+            assert(e@.len() == 1 && e@[0] != 0);
+            lemma_point_list(e@, elist@);
+            assert(elist@.contains(k[0]));
+            let j0 = choose|j0: int| 0 <= j0 < elist@.len() && elist@[j0] == k[0];
+            assert(seq![e@[0]].contains(elist@[j0]));
+            assert(k[0] == e@[0]);
+            if self.premise() {
+                theorem_raise_lift(self.trows@, ip, vecs@, e@, elist@);
+            }
+        }
+        let ghost g0 = *self;
+        self.nl.set(c, nr);
+        proof {
+            assert(self.reps@ == g0.reps@ && self.tab@ == g0.tab@ && self.trows@ == g0.trows@ && self.lb@ == g0.lb@);
+            if self.premise() {
+                assert(g0.premise());
+                assert(g0.lb_all());
+                assert(g0.nl_all());
+                assert forall|c3: int| 0 <= c3 < self.reps.len() implies lb_ok(
+                    self.trows@,
+                    #[trigger] self.reps[c3]@,
+                    self.lb[c3] as int,
+                ) by {
+                    assert(lb_ok(g0.trows@, g0.reps[c3]@, g0.lb[c3] as int));
+                }
+                assert forall|c3: int| 0 <= c3 < self.reps.len() && #[trigger] self.nl[c3] > 0 implies self.reps[c3].len() == 1
+                    && no_lift(self.trows@, self.reps[c3]@[0], self.nl[c3] as int) by {
+                    assert(self.reps[c3] == g0.reps[c3]);
+                    if c3 != c as int {
+                        assert(self.nl[c3] == g0.nl[c3]);
+                    }
                 }
             }
         }

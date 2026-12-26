@@ -412,11 +412,25 @@ The parts:
   give the 8 completions of `../exp/allcomp`, all passed; leaves
   without a completion as before; a planted leaf with a small lift is
   found.
-- **S9c, the point raise in lift mode**: the raise of class 708 at
-  L = 26 proves `no_lift(v3, 26)` (a spec beside `lb_ok` in
-  `src/quot.rs`).  The group of the point IP (symmetries of T that fix
-  v3, with the swap) keeps small lifts: a symmetry maps the remainder
-  v3 (x) M to v3 (x) M' with rank M' = rank M.
+- **S9c, the point raise in lift mode** (`src/raise_lift.rs`): the
+  raise of class 708 at L = 26 proves `no_lift(v3, 26)`: no 26 terms
+  modulo v3, with first factors outside {0, v3} and nonzero pairs, have
+  a small lift.  The leaves are searched in lift mode, with the vector
+  of the label of each element as the representative of its first
+  factor (`mode_claim` of `src/kleaf.rs`).  Each group element of the
+  IP has a witness as a symmetry of <3,3,4> itself (k = 9) that fixes
+  v and maps the representative of each element into the coset of the
+  representative of its image (`g_lift_with`, checked by
+  `GroupCheckLift`).  Such a symmetry maps a small lift to a small lift
+  (`lemma_lift_transport`), and the image instance is the instance of
+  the image solution after a permutation of its terms
+  (`lemma_lift_perm`) and other representatives of the same cosets
+  (`lemma_lift_rep`): the descent `theorem_ip_lift`.  `theorem_raise_lift`
+  then follows `theorem_raise`: R terms modulo v with a small lift give
+  a solution of the IP by the labels of their first factors, and its
+  instance has a small lift.  The rule for equal first factors is off,
+  so the bound of v itself is not needed.  The ladder keeps the facts
+  (`Ladder::nl`, `Ladder::raise_lift`).
 - **S9d, the last step and the one call**: `theorem_last_fine`; the
   ladder keeps `no_lift` facts beside the bounds; the route's step D
   raises class 707 to 27 and searches class 708 at 26 in lift mode;
@@ -545,6 +559,81 @@ Each is mine and can be changed; the reasons are measurable.
 
 ## Status
 
+- 2026-12-25 23:15: **stage S9c, the raise of a point in lift mode**
+  (the crate verifies with 1,461 items, 0 errors; Greg: "yes, commit
+  it and go on with S9c"; S9a and S9b committed as 5a65720, not
+  pushed).
+  - `src/raise_lift.rs` (new): `no_lift(ts, v, l)`: no l terms modulo
+    v, with first factors outside {0, v} and nonzero pairs, have a
+    small lift.  `g_lift_with`: a group element of the IP with a
+    witness as a symmetry of <3,3,4> (k = 9) that fixes v and maps the
+    representative of each element (the vector of its label) into the
+    coset of the representative of its image.  `theorem_ip_lift`: the
+    descent of `theorem_ip_sel` with small lifts in the place of
+    completions.  `theorem_raise_lift`: with the bounds of the spaces of
+    the rows, `ip_proved_lift` gives `no_lift(ts, v, R)`; the bound of
+    v itself is not needed, since the rule for equal first factors is
+    off.  `GroupCheckLift` and `element_reps` are the checks at run
+    time.
+  - `src/lift.rs`: y < 4096 in `lift_dec`; a small lift as r + 1 terms
+    modulo the empty list and back (`lemma_lift_mod`, `lemma_mod_lift`,
+    and with the last term zero `lemma_lift_mod0`, `lemma_mod0_lift`);
+    P is linear (`lemma_qval_xor9`); a symmetry with P(v) = v keeps
+    small lifts (`lemma_lift_transport`, by `lemma_transport`); other
+    representatives of the cosets (`lemma_lift_rep`), the terms in
+    another order (`lemma_lift_perm`), a small lift is a decomposition
+    modulo v (`lemma_lift_decmod`) and gives a decomposition of the
+    quotient (`lemma_lift_quot`).
+  - `src/raise.rs`: the permutation of `lemma_inst_perm` is its own
+    lemma (`lemma_inst_sigma`), used by both raises.
+  - The search: `KernSink` and `KShared` have the lift mode
+    (`LiftIn`, `mode_claim`; the key of the threads has the full target
+    and the representatives); a hard leaf in lift mode is searched again
+    on one thread with the node limit hardmax (the pieces stay in the
+    normal mode); `ip_prove(.., lift)` checks a point, no rule for equal
+    first factors and at most 31 terms, and its contract in lift mode
+    is `ip_proved_lift`; `GroupWit` has the full P (`fprow`), which
+    `group_wits` of the oracle crate fills.
+  - The ladder: `Ladder::nl` (the facts `no_lift` by class, in the
+    invariant under the premise) and `Ladder::raise_lift`;
+    `raise_v` has the step `lift:IP_FILE:CLASS`.
+  - Gate (`runs/s9/gate_raise.sh`, `gate_raise.txt`, in a clean copy
+    of the commit): class 707 at L = 25 RAISED from 25 to 26 in the
+    normal mode without the rule for equal first factors and NO LIFT at
+    R = 25 in lift mode, with the same leaf and the same counts of the
+    completion search (1 leaf, 14 nodes); a wrong full witness for one
+    group element: NOT PROVED at stage 3 (the group check); lift mode
+    with the rule for equal first factors: NOT PROVED at stage 2.
+    Class 708 at L = 25 (`gate_raise_708.txt`, 31 minutes a run on 4
+    threads): RAISED and NO LIFT, no leaf in either mode.  The first
+    version of the script compared the nodes of the profile search too,
+    and failed on 8,525,445 against 8,534,319: the spill gives jobs back
+    by timing, so the nodes differ from run to run of one IP; the
+    script now compares the leaves, the failed cuts and the completion
+    search.
+  - Gate of the threads (`runs/s9/gate_liftjobs.sh`,
+    `gate_liftjobs.txt`, through `oracle/src/bin/liftjobs_v.rs` and the
+    verified `run_threads`): the four leaves of class 708 at L = 26 with
+    a completion, as jobs of full length: in lift mode all 4 refuted,
+    3,434 nodes, the sum of the counts of the S9b gate; in the normal
+    mode all 4 have a completion and the run fails.
+  - Negative controls (`runs/s9/controls_raise.py`,
+    `controls_raise.txt`): 14 of 14 rejected: the group check without
+    P(v) = v, without the cosets of the images, without the symmetry of
+    the full target, or with a symmetry of the quotient by eight
+    functionals; the representatives one bit off; the statement without
+    first factors outside the point; the witness of a group element
+    without P(v) = v; the transport of a small lift by a symmetry that
+    need not fix v; the lift mode of ip_prove for a zero vector; the
+    representatives of a leaf taken from the values; the claim in lift
+    mode with the values as representatives; the key of the threads
+    without the representatives; a hard leaf in lift mode searched in
+    the normal mode; the ladder records a lift fact for a class that is
+    not a point.
+  - Not done: the pieces of a hard leaf in lift mode (a hard leaf runs
+    on one thread with the node limit hardmax); the raise of class 708
+    at L = 26 itself (the unverified search took about 160 CPU-hours
+    for 49,000 of its 58,469 jobs, `../runs/raise4/c708_L26/times.txt`).
 - 2026-12-25 15:46: **stage S9b, the completion search in lift mode**
   (the crate verifies with 1,428 items, 0 errors; `dfs` with
   `rlimit(60)`).

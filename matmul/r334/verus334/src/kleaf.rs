@@ -12,6 +12,10 @@
 //!
 //! A leaf that the search does not refute within the node limit, or for which it finds a completion, goes to the
 //! hard list.  `refute_hard` searches those again with another node limit.
+//!
+//! **Lift mode** (stage S9c, the raise of a point for the finer last step): with `LiftIn::on` the claim of a leaf is
+//! that its instance has no completion with a small lift in the full target (lift.rs), the representative of each
+//! element being `rvec` (the vector of its label).  The completion search runs in its lift mode (stage S9b).
 
 use vstd::prelude::*;
 use std::sync::Arc;
@@ -20,10 +24,12 @@ use crate::ip_canon::*;
 use crate::ip_dfs::*;
 use crate::ip_inst::*;
 use crate::ktab::KTab;
-use crate::kstate::{Kern, Opt};
-use crate::ksym::{Gl4, KRoot};
+use crate::kstate::{Kern, Opt, LiftData};
+use crate::ksym::{Gl4, KRoot, keeps_full};
 #[cfg(verus_keep_ghost)]
 use crate::top::has_completion;
+#[cfg(verus_keep_ghost)]
+use crate::lift::has_lift_completion;
 #[cfg(verus_keep_ghost)]
 use crate::gauge::short_free;
 
@@ -52,6 +58,46 @@ pub open spec fn leaf_claim(tq: Seq<u16>, xl: int, gauge: bool, r: int, ival: Se
     (gauge ==> short_free(tq, xl, r)) ==> !has_completion(tq, inst_of(ival, f))
 }
 
+/// The lift mode of a raise: when `on`, the full target, the point v, and the representative of each element.
+pub struct LiftIn {
+    pub on: bool,
+    pub full: Vec<u16>,
+    pub v: u16,
+    pub rvec: Vec<u16>,
+}
+
+/// **What a refuted leaf says, in either mode**: in lift mode, the instance of f has no completion on tq with a
+/// small lift in the full target by v, with the representatives of the elements of f; otherwise `leaf_claim`.
+pub open spec fn mode_claim(
+    tq: Seq<u16>,
+    xl: int,
+    gauge: bool,
+    r: int,
+    ival: Seq<u16>,
+    on: bool,
+    full: Seq<u16>,
+    v: u16,
+    rvec: Seq<u16>,
+    f: Seq<int>,
+) -> bool {
+    if on {
+        !has_lift_completion(tq, inst_of(ival, f), full, v, inst_of(rvec, f))
+    } else {
+        leaf_claim(tq, xl, gauge, r, ival, f)
+    }
+}
+
+/// No lift mode.
+pub fn no_lift_in() -> (li: LiftIn)
+    ensures
+        !li.on,
+        li.full@.len() == 0,
+        li.rvec@.len() == 0,
+        li.v == 0,
+{
+    LiftIn { on: false, full: Vec::new(), v: 0, rvec: Vec::new() }
+}
+
 /// The sink of a raise.
 pub struct KernSink {
     /// The completion search on the quotient target, with its symmetry tables.
@@ -61,6 +107,8 @@ pub struct KernSink {
     /// The value of each element, and the size of a solution.
     pub ival: Vec<u16>,
     pub r: usize,
+    /// In lift mode: the representative of each element (the full target and the point are in the search's state).
+    pub rvec: Vec<u16>,
     /// The instance of the present leaf.
     pub inst: Vec<u16>,
     /// The leaves that were not refuted, as their elements, each with the answer of the search (1: a completion
@@ -78,28 +126,50 @@ pub struct KernSink {
 impl KernSink {
     pub open spec fn wf(&self) -> bool {
         &&& self.kern.at_rest()
-        &&& !self.kern.lift.on
         &&& self.kern.syms(&self.sy, &self.rt)
         &&& self.hkind.len() == self.hard.len()
     }
 
     /// The claim of this sink for the solution f.
     pub open spec fn claim(&self, f: Seq<int>) -> bool {
-        leaf_claim(self.kern.tb.ts@, self.kern.tb.xl as int, self.kern.opt.gauge, self.r as int, self.ival@, f)
+        mode_claim(
+            self.kern.tb.ts@,
+            self.kern.tb.xl as int,
+            self.kern.opt.gauge,
+            self.r as int,
+            self.ival@,
+            self.kern.lift.on,
+            self.kern.lift.full@,
+            self.kern.lift.v,
+            self.rvec@,
+            f,
+        )
     }
 
-    /// What the claim reads: the target, the values, and the numbers xl, gauge and r.
+    /// What the claim reads: the target, the values, the full target, the representatives, and the numbers xl,
+    /// gauge, r, the mode and the point.
     pub open spec fn ckey(&self) -> SinkKey {
         SinkKey {
             a: self.kern.tb.ts@,
             b: self.ival@,
-            n: seq![self.kern.tb.xl as int, if self.kern.opt.gauge { 1int } else { 0int }, self.r as int],
+            c: self.kern.lift.full@,
+            d: self.rvec@,
+            n: seq![
+                self.kern.tb.xl as int,
+                if self.kern.opt.gauge { 1int } else { 0int },
+                self.r as int,
+                if self.kern.lift.on { 1int } else { 0int },
+                self.kern.lift.v as int,
+            ],
         }
     }
 
-    /// A sink for the target with the rows trows and the functionals below xl.  None when a symmetry table is
-    /// asked for and an element of the group does not keep the target.
-    pub fn new(trows: &Vec<u16>, xl: usize, ival: &Vec<u16>, sy: Arc<Gl4>, opt: Opt, maxnodes: u64, r: usize) -> (res: Option<KernSink>)
+    /// A sink for the target with the rows trows and the functionals below xl, in the mode of lift.  None when a
+    /// symmetry table is asked for and an element of the group does not keep the target (in lift mode: or the full
+    /// target).
+    pub fn new(trows: &Vec<u16>, xl: usize, ival: &Vec<u16>, sy: Arc<Gl4>, opt: Opt, maxnodes: u64, r: usize, lift: &LiftIn) -> (res: Option<
+        KernSink,
+    >)
         requires
             trows.len() == 108,
             forall|i: int| 0 <= i < 108 ==> #[trigger] trows[i] < 4096,
@@ -115,6 +185,10 @@ impl KernSink {
                 &&& ks.ival@ == ival@
                 &&& ks.r == r
                 &&& ks.hard.len() == 0
+                &&& ks.kern.lift.on == lift.on
+                &&& ks.kern.lift.full@ == lift.full@
+                &&& ks.kern.lift.v == lift.v
+                &&& ks.rvec@ == lift.rvec@
             },
     {
         let ts = copy_set(trows);
@@ -132,6 +206,17 @@ impl KernSink {
         };
         let mut kern = Kern::new(tb, maxnodes);
         kern.opt = opt;
+        let fl = copy_set(&lift.full);
+        let rv = copy_set(&lift.rvec);
+        if lift.on {
+            if fl.len() != 108 {
+                return None;
+            }
+            if (opt.rsym || opt.psym) && !keeps_full(&sy, &fl) {
+                return None;
+            }
+        }
+        kern.lift = LiftData { on: lift.on, full: fl, v: lift.v, reps: Vec::new() };
         Some(
             KernSink {
                 kern,
@@ -139,6 +224,7 @@ impl KernSink {
                 rt,
                 ival: iv,
                 r,
+                rvec: rv,
                 inst: Vec::new(),
                 hard: Vec::new(),
                 hkind: Vec::new(),
@@ -166,10 +252,17 @@ impl KernSink {
             final(self).hard == old(self).hard,
             final(self).hkind == old(self).hkind,
             final(self).sy == old(self).sy,
+            final(self).kern.lift.on == old(self).kern.lift.on,
+            final(self).kern.lift.full == old(self).kern.lift.full,
+            final(self).kern.lift.v == old(self).kern.lift.v,
+            final(self).rvec == old(self).rvec,
+            final(self).ckey() == old(self).ckey(),
             v == 0 && set.len() == old(self).r ==> final(self).claim(as_ints(set@)),
     {
-        // the instance: the value of each element
+        // the instance: the value of each element, and in lift mode its representative
         self.inst.clear();
+        let mut reps: Vec<u16> = Vec::new();
+        let lon = self.kern.lift.on;
         let n = set.len();
         let mut t: usize = 0;
         while t < n
@@ -178,6 +271,9 @@ impl KernSink {
                 n == set.len(),
                 self.inst.len() == t,
                 forall|j: int| 0 <= j < t ==> (#[trigger] set[j] as int) < self.ival.len() && self.inst[j] == self.ival[set[j] as int],
+                lon == self.kern.lift.on,
+                lon ==> reps.len() == t,
+                lon ==> forall|j: int| 0 <= j < t ==> (#[trigger] set[j] as int) < self.rvec.len() && reps[j] == self.rvec[set[j] as int],
                 self.wf(),
                 self.kern == old(self).kern,
                 self.ival == old(self).ival,
@@ -189,15 +285,28 @@ impl KernSink {
             decreases n - t,
         {
             let x = set[t] as usize;
-            if x >= self.ival.len() {
+            if x >= self.ival.len() || (lon && x >= self.rvec.len()) {
                 self.n_bad = self.n_bad.wrapping_add(1);
                 return 3;
             }
             self.inst.push(self.ival[x]);
+            if lon {
+                reps.push(self.rvec[x]);
+            }
             t = t + 1;
         }
         proof {
             assert(self.inst@ =~= inst_of(self.ival@, as_ints(set@)));
+            if lon {
+                assert(reps@ =~= inst_of(self.rvec@, as_ints(set@)));
+            }
+        }
+        let ghost k0 = self.kern;
+        self.kern.lift.reps = reps;
+        proof {
+            assert(self.kern.at_rest());
+            assert(self.kern.syms(&self.sy, &self.rt));
+            assert(self.kern.lift.on == k0.lift.on && self.kern.lift.full == k0.lift.full && self.kern.lift.v == k0.lift.v);
         }
         let v = self.kern.solve(&self.sy, &self.rt, &self.inst);
         self.kn_nodes = self.kn_nodes.wrapping_add(self.kern.nodes);
@@ -303,6 +412,10 @@ pub fn refute_hard(ks: &mut KernSink, hardmax: u64) -> (ok: bool)
             ks.kern.opt == k0.kern.opt,
             ks.ival == k0.ival,
             ks.r == k0.r,
+            ks.kern.lift.on == k0.kern.lift.on,
+            ks.kern.lift.full == k0.kern.lift.full,
+            ks.kern.lift.v == k0.kern.lift.v,
+            ks.rvec == k0.rvec,
             left.len() == lkind.len(),
             left.len() == 0 ==> forall|i2: int| 0 <= i2 < i ==> ks.claim(as_ints(#[trigger] h0[i2]@)),
         decreases hard.len() - i,

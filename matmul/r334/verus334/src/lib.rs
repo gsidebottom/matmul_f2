@@ -32,6 +32,7 @@ pub mod linalg;
 pub mod rankex;
 pub mod rank1;
 pub mod lift;
+pub mod raise_lift;
 pub mod resid;
 pub mod dim;
 pub mod tight;

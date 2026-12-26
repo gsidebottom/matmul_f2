@@ -1,0 +1,15 @@
+S9c gate (the raise of a point in lift mode), 2026-12-25 21:51, 4 threads
+ok   1 class 708 at L = 25, normal mode without the rule: RAISED class 708 from 25 to 26: 0 leaves, all refuted
+ok   1 class 708 at L = 25, lift mode: NO LIFT class 708 at R = 25: no 25 terms modulo its point have a small lift; 0 leaves, all refuted in lift mode
+FAIL 1 the counts differ: normal [nodes 8525445 leaves 0 dropped 0 cuts used 335853072 cuts that failed their check 0; completion search: refuted 0 with a completion 0 over the limit 0 not instances 0 nodes 0 hard 0] lift [nodes 8534319 leaves 0 dropped 0 cuts used 336140346 cuts that failed their check 0; completion search: refuted 0 with a completion 0 over the limit 0 not instances 0 nodes 0 hard 0]
+ok   2 class 707 at L = 25, lift mode: NO LIFT class 707 at R = 25: no 25 terms modulo its point have a small lift; 1 leaves, all refuted in lift mode; nodes 1198761 leaves 1 dropped 0 cuts used 43979212 cuts that failed their check 0; completion search: refuted 1 with a completion 0 over the limit 0 not instances 0 nodes 14 hard 0
+ok   3 a wrong full witness: NOT PROVED no lift of class 707 at R = 25 (stage 3)
+ok   3 lift mode with the rule for equal first factors: NOT PROVED no lift of class 707 at R = 25 (stage 2)
+S9c GATE: 1 FAILED
+note (2026-12-25 23:00): this is the record of the first version of runs/s9/gate_raise.sh, which compared the whole
+  line of the profile search.  Its "FAIL 1" is that comparison, not the program: the nodes (8,525,445 and 8,534,319)
+  and the cuts used differ because the spill gives jobs back by timing (the normal mode had 8,527,837 nodes in an
+  earlier run of the same IP); the leaves (0), the failed cuts (0) and every count of the completion search (0) are
+  equal, and both verdicts are right (RAISED in the normal mode, NO LIFT in lift mode).  The script now compares only
+  the leaves, the failed cuts and the completion search, on class 707 by default and on class 708 with FULL=1.
+  The searches of class 708: 1,868.3 s in the normal mode and 1,848.7 s in lift mode, on 4 threads.

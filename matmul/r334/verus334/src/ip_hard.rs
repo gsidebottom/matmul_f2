@@ -143,7 +143,8 @@ pub fn piece_worker(ps: &PShared, sy: Arc<Gl4>, next: &AtomicUsize<(), (), AnyId
         ),
 {
     let empty: Vec<u16> = Vec::new();
-    let mut ks = match KernSink::new(&ps.trows, ps.xl, &empty, sy, ps.opt, ps.budget, 0) {
+    let nl = no_lift_in();
+    let mut ks = match KernSink::new(&ps.trows, ps.xl, &empty, sy, ps.opt, ps.budget, 0, &nl) {
         Some(k) => k,
         None => {
             return piece_fail(false, 0, 0, 0);
@@ -167,6 +168,7 @@ pub fn piece_worker(ps: &PShared, sy: Arc<Gl4>, next: &AtomicUsize<(), (), AnyId
             next.well_formed(),
             n == ps.pieces.len(),
             ks.wf(),
+            !ks.kern.lift.on,
             ks.kern.tb.ts@ == ts,
             ks.kern.tb.xl as int == xl,
             ks.kern.opt == ps.opt,
@@ -312,7 +314,8 @@ pub fn refute_leaf_par(trows: &Vec<u16>, xl: usize, opt: Opt, budget: u64, inst:
     }
     // the root piece, expanded to depth D0 on this thread
     let empty: Vec<u16> = Vec::new();
-    let mut ks = match KernSink::new(trows, xl, &empty, sy.clone(), opt, budget, 0) {
+    let nl = no_lift_in();
+    let mut ks = match KernSink::new(trows, xl, &empty, sy.clone(), opt, budget, 0, &nl) {
         Some(k) => k,
         None => {
             return (false, st);
@@ -331,6 +334,7 @@ pub fn refute_leaf_par(trows: &Vec<u16>, xl: usize, opt: Opt, budget: u64, inst:
     while lev < D0
         invariant
             ks.wf(),
+            !ks.kern.lift.on,
             ks.kern.tb.ts@ == ts,
             ks.kern.tb.xl as int == gx,
             ks.kern.opt == opt,
@@ -343,6 +347,7 @@ pub fn refute_leaf_par(trows: &Vec<u16>, xl: usize, opt: Opt, budget: u64, inst:
             invariant
                 i <= cur.len(),
                 ks.wf(),
+                !ks.kern.lift.on,
                 ks.kern.tb.ts@ == ts,
                 ks.kern.tb.xl as int == gx,
                 ks.kern.opt == opt,

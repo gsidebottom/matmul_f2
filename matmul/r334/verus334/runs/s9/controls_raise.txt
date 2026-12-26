@@ -1,0 +1,16 @@
+negative controls of stage S9c (the raise of a point in lift mode), 2026-12-25 23:13:19; the crate without a fault: verification results:: 1461 verified, 0 errors
+ok   the group check in lift mode without P(v) = v: rejected (verification results:: 1460 verified, 1 errors)
+ok   the group check in lift mode without the cosets of the images: rejected (verification results:: 1460 verified, 1 errors)
+ok   the group check in lift mode without the symmetry of the full target: rejected (verification results:: 1460 verified, 1 errors)
+ok   the group check in lift mode with a symmetry of the quotient by eight functionals: rejected (verification results:: 1460 verified, 1 errors)
+ok   the representatives one bit off: rejected (verification results:: 1460 verified, 1 errors)
+ok   the statement without first factors outside the point: rejected (verification results:: 1460 verified, 1 errors)
+ok   the witness of a group element in lift mode without P(v) = v: rejected (verification results:: 1460 verified, 1 errors)
+ok   the transport of a small lift by a symmetry that need not fix v: rejected (verification results:: 1460 verified, 1 errors)
+ok   the lift mode of ip_prove for a zero vector: rejected (verification results:: 1460 verified, 1 errors)
+ok   the representatives of a leaf taken from the values: rejected (verification results:: 1460 verified, 1 errors)
+ok   the claim in lift mode with the values as representatives: rejected (verification results:: 1459 verified, 2 errors)
+ok   the key of the threads without the representatives: rejected (verification results:: 1458 verified, 3 errors)
+ok   a hard leaf in lift mode searched in the normal mode: rejected (verification results:: 1460 verified, 1 errors)
+ok   the ladder records a lift fact for a class that is not a point: rejected (verification results:: 1460 verified, 1 errors)
+14 controls, 14 rejected, 0 FAILED

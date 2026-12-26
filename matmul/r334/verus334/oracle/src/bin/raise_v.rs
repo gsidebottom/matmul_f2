@@ -3,9 +3,11 @@
 //!   raise_v TABLE_V2_TSV STEP.. [--threads N] [--split D] [--maxnodes N] [--hardmax N] [--set C=B,..]
 //!           [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K] [--noinherit]
 //!
-//! A STEP is `IP_FILE:CLASS` (the raise of the class by its IP, from R to R + 1) or `tr:C:C2` (class C gets the
+//! A STEP is `IP_FILE:CLASS` (the raise of the class by its IP, from R to R + 1), `tr:C:C2` (class C gets the
 //! bound that the ladder has for class C2: the transposition maps the representative of C onto a subspace of the
-//! class C2).  The steps run through one ladder, so a later step can use the bound of an earlier one.
+//! class C2), or `lift:IP_FILE:CLASS` (stage S9c: the raise of the point class in lift mode, which proves that no
+//! R terms modulo the point have a small lift; the rule for equal first factors is off there).  The steps run
+//! through one ladder, so a later step can use the bound of an earlier one.
 //!
 //! TABLE_V2_TSV is Tomar's table_v2.tsv: the basis of each class (column 3) and its bound (column cert_lb; a class
 //! without a value there gets the bound 0).  --set changes bounds of the table before the ladder starts: the
@@ -75,6 +77,9 @@ fn main() {
     let mut lpmax_set = false;
     let mut spill_min: u64 = 20_000;
     let mut auto_point = true;
+    // negative tests of the lift mode (runs/s9/gate_raise.sh): a wrong full witness, the rule for equal first factors
+    let mut bad_fwit = false;
+    let mut lift_gauge = false;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
@@ -106,6 +111,8 @@ fn main() {
                 spill_min = args[i].parse().unwrap();
             }
             "--nospill" => spill_min = u64::MAX,
+            "--badfwit" => bad_fwit = true,
+            "--liftgauge" => lift_gauge = true,
             "--nogauge" => opt.gauge = false,
             "--norootsym" => opt.rsym = false,
             "--nopairsym" => opt.psym = false,
@@ -180,7 +187,7 @@ fn main() {
         i += 1;
     }
     if pos.len() < 2 {
-        eprintln!("usage: raise_v TABLE_V2_TSV STEP.. [--threads N] [--split D] [--maxnodes N] [--hardmax N] [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K] [--noinherit]\n  STEP: IP_FILE:CLASS or tr:C:C2");
+        eprintln!("usage: raise_v TABLE_V2_TSV STEP.. [--threads N] [--split D] [--maxnodes N] [--hardmax N] [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K] [--noinherit]\n  STEP: IP_FILE:CLASS, tr:C:C2 or lift:IP_FILE:CLASS");
         std::process::exit(2);
     }
     let t0 = Instant::now();
@@ -195,7 +202,7 @@ fn main() {
     let gl = Gl3::new();
     // the steps, and the dimensions of the subspaces whose classes they need
     enum Step {
-        Raise(String, usize),
+        Raise(String, usize, bool),
         Tr(usize, usize),
     }
     let mut steps: Vec<Step> = Vec::new();
@@ -207,6 +214,10 @@ fn main() {
             dims[bases[c].len()] = true;
             steps.push(Step::Tr(c, c2));
         } else {
+            let (lift, st) = match st.strip_prefix("lift:") {
+                Some(rest) => (true, rest),
+                None => (false, st.as_str()),
+            };
             let (path, c) = st.rsplit_once(':').expect("IP_FILE:CLASS");
             let class: usize = c.parse().unwrap();
             let (ip, vecs, _) = read_ipfile(path);
@@ -217,7 +228,7 @@ fn main() {
                     dims[rref(&basis).len()] = true;
                 }
             }
-            steps.push(Step::Raise(path.to_string(), class));
+            steps.push(Step::Raise(path.to_string(), class, lift));
         }
     }
     let cl = Classes::new(&bases, &dims, &gl);
@@ -240,15 +251,16 @@ fn main() {
                     std::process::exit(1);
                 }
             }
-            Step::Raise(path, class) => {
+            Step::Raise(path, class, lift) => {
                 let class = *class;
+                let lift = *lift;
                 let t1 = Instant::now();
                 let (ip, vecs, ks) = read_ipfile(path);
                 let e = bases[class].clone();
                 let order: Vec<usize> = (0..ip.nl).collect();
                 let r = ip.r;
                 println!(
-                    "class {} (dimension {}, bound {} in the ladder), IP {}: R {} labels {} rows {} permutations {}",
+                    "class {} (dimension {}, bound {} in the ladder), IP {}: R {} labels {} rows {} permutations {}{}",
                     class,
                     e.len(),
                     ld.lb[class],
@@ -256,14 +268,21 @@ fn main() {
                     r,
                     ip.nl,
                     ip.rows.len(),
-                    ip.perms.len()
+                    ip.perms.len(),
+                    if lift { "; lift mode" } else { "" }
                 );
                 // the model, as the verified raise will build it again: for the witnesses of the group and the oracles
                 let b = build(&ip, &order).expect("the build refuses the IP");
                 let qm = QMap::new(&e).expect("the map modulo E fails a check");
                 let (syms, rowc, rowg) = row_wits(&ip, &vecs, &e, &cl, &gl).expect("a row without a class");
                 let nsym = syms.len();
-                let wits = group_wits(&ip, &vecs, &e, &b.md, &b.lay, &qm, &gl);
+                let mut wits = group_wits(&ip, &vecs, &e, &b.md, &b.lay, &qm, &gl);
+                if bad_fwit {
+                    // a wrong P for the first group element with a witness: the verified check must refuse it
+                    if let Some(Some(w)) = wits.iter_mut().find(|w| w.is_some()) {
+                        w.fprow[0] ^= 1;
+                    }
+                }
                 let n_wit = wits.iter().filter(|w| w.is_some()).count();
                 println!(
                     "model: {} elements, {} rows, {} group elements ({} with a symmetry); {} symmetries for the rows; witnesses {:.1} s",
@@ -302,7 +321,13 @@ fn main() {
                 drop(b);
                 // the raise
                 let t2 = Instant::now();
-                let (ok, rep) = ld.raise(class, &ip, &order, &vecs, &e, syms, &rowc, &rowg, &wits, orcs, &mut NoPlan, split, 0, opt, maxnodes, hardmax);
+                let (ok, rep) = if lift {
+                    let mut lopt = opt;
+                    lopt.gauge = lift_gauge;
+                    ld.raise_lift(class, &ip, &order, &vecs, &e, syms, &rowc, &rowg, &wits, orcs, &mut NoPlan, split, 0, lopt, maxnodes, hardmax)
+                } else {
+                    ld.raise(class, &ip, &order, &vecs, &e, syms, &rowc, &rowg, &wits, orcs, &mut NoPlan, split, 0, opt, maxnodes, hardmax)
+                };
                 let secs = t2.elapsed().as_secs_f64();
                 let st = &rep.st;
                 println!(
@@ -325,8 +350,13 @@ fn main() {
                         h
                     );
                 }
-                if ok {
+                if ok && lift {
+                    println!("NO LIFT class {} at R = {}: no {} terms modulo its point have a small lift; {} leaves, all refuted in lift mode{}", class, ld.nl[class], r, st.leaves, premise);
+                } else if ok {
                     println!("RAISED class {} from {} to {}: {} leaves, all refuted{}", class, r, ld.lb[class], st.leaves, premise);
+                } else if lift {
+                    println!("NOT PROVED no lift of class {} at R = {} (stage {})", class, r, rep.stage);
+                    std::process::exit(1);
                 } else {
                     println!("NOT RAISED class {} at R = {} (stage {})", class, r, rep.stage);
                     std::process::exit(1);

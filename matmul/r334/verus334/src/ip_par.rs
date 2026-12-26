@@ -47,6 +47,8 @@ pub struct KShared {
     pub opt: Opt,
     pub maxnodes: u64,
     pub hardmax: u64,
+    /// The lift mode (stage S9c): the full target, the point and the representative of each element.
+    pub lift: LiftIn,
 }
 
 impl KShared {
@@ -60,7 +62,18 @@ impl KShared {
 
     /// The claim of the raise for the solution f.
     pub open spec fn claim(&self, f: Seq<int>) -> bool {
-        leaf_claim(self.trows@, self.xl as int, self.opt.gauge, self.md.r as int, self.ival@, f)
+        mode_claim(
+            self.trows@,
+            self.xl as int,
+            self.opt.gauge,
+            self.md.r as int,
+            self.ival@,
+            self.lift.on,
+            self.lift.full@,
+            self.lift.v,
+            self.lift.rvec@,
+            f,
+        )
     }
 }
 
@@ -190,7 +203,15 @@ pub open spec fn shared_key(sh: &KShared) -> SinkKey {
     SinkKey {
         a: sh.trows@,
         b: sh.ival@,
-        n: seq![sh.xl as int, if sh.opt.gauge { 1int } else { 0int }, sh.md.r as int],
+        c: sh.lift.full@,
+        d: sh.lift.rvec@,
+        n: seq![
+            sh.xl as int,
+            if sh.opt.gauge { 1int } else { 0int },
+            sh.md.r as int,
+            if sh.lift.on { 1int } else { 0int },
+            sh.lift.v as int,
+        ],
     }
 }
 
@@ -206,6 +227,9 @@ pub proof fn lemma_key_claim(sh: &KShared, ks: &KernSink, f: Seq<int>)
     assert(a.n[0] == b.n[0]);
     assert(a.n[1] == b.n[1]);
     assert(a.n[2] == b.n[2]);
+    assert(a.n[3] == b.n[3]);
+    assert(a.n[4] == b.n[4]);
+    assert(ks.kern.lift.v as int == sh.lift.v as int);
 }
 
 /// **The work of a thread in a round**: it takes the next job from the shared counter until none is left.  Its
@@ -232,7 +256,7 @@ pub fn worker<O: IpOracle>(
     let md = &sh.md;
     let mut orc = orc;
     orc.begin(round);
-    let mut ks = match KernSink::new(&sh.trows, sh.xl, &sh.ival, sy, sh.opt, maxnodes, md.r) {
+    let mut ks = match KernSink::new(&sh.trows, sh.xl, &sh.ival, sy, sh.opt, maxnodes, md.r, &sh.lift) {
         Some(k) => k,
         None => {
             return no_out(orc);
@@ -628,44 +652,80 @@ pub fn run_threads<O: IpOracle + Send + 'static>(sh: KShared, jobs: Vec<Vec<u16>
         if h.len() != sh_a.md.r {
             return (false, out);
         }
-        let mut inst: Vec<u16> = Vec::new();
-        let mut t: usize = 0;
-        while t < h.len()
-            invariant
-                t <= h.len(),
-                inst.len() == t,
-                *sh_a == g_sh,
-                forall|j: int| 0 <= j < t ==> (#[trigger] h[j] as int) < g_sh.ival.len() && inst[j] == g_sh.ival[h[j] as int],
-            decreases h.len() - t,
-        {
-            let x = h[t] as usize;
-            if x >= sh_a.ival.len() {
+        if sh_a.lift.on {
+            // lift mode: the leaf on this thread alone, with the node limit hardmax
+            let mut ks = match KernSink::new(&sh_a.trows, sh_a.xl, &sh_a.ival, sy.clone(), sh_a.opt, hardmax, sh_a.md.r, &sh_a.lift) {
+                Some(kk) => kk,
+                None => {
+                    return (false, out);
+                },
+            };
+            proof {
+                assert(ks.ckey().n =~= shared_key(&g_sh).n);
+                assert(ks.ckey() == shared_key(&g_sh));
+            }
+            let v = ks.check(h);
+            out.st.kn_nodes = out.st.kn_nodes.wrapping_add(ks.kn_nodes);
+            if v != 0 {
+                out.open.push(copy_set(h));
+                out.okind.push(v);
                 return (false, out);
             }
-            inst.push(sh_a.ival[x]);
-            t = t + 1;
-        }
-        proof {
-            assert(inst@ =~= inst_of(g_sh.ival@, as_ints(gh)));
-        }
-        let (ok, pst) = refute_leaf_par(&sh_a.trows, sh_a.xl, sh_a.opt, hardmax, &inst, sy.clone(), nt, u64::MAX);
-        out.st.kn_nodes = out.st.kn_nodes.wrapping_add(pst.nodes);
-        out.npieces = out.npieces.wrapping_add(pst.nsearch);
-        if !ok {
-            out.open.push(copy_set(h));
-            out.okind.push(if pst.sat { 1u8 } else { 2u8 });
-            return (false, out);
-        }
-        proof {
-            assert forall|k2: int, f: Seq<int>|
-                0 <= k2 < k + 1 && #[trigger] extends(f, as_ints(hh[k2]@)) && g_sh.md.feasible(f) implies g_sh.claim(f) by {
-                if k2 == k {
-                    // f is the leaf itself
-                    assert(f.len() == g_sh.md.r);
-                    assert(as_ints(gh).len() == f.len());
-                    assert(f =~= f.subrange(0, as_ints(gh).len() as int));
-                    assert(f =~= as_ints(gh));
-                    assert(inst_of(g_sh.ival@, f) =~= inst@);
+            proof {
+                assert(ks.claim(as_ints(gh)));
+                lemma_key_claim(&g_sh, &ks, as_ints(gh));
+                assert(g_sh.claim(as_ints(gh)));
+                assert forall|k2: int, f: Seq<int>|
+                    0 <= k2 < k + 1 && #[trigger] extends(f, as_ints(hh[k2]@)) && g_sh.md.feasible(f) implies g_sh.claim(f) by {
+                    if k2 == k {
+                        // f is the leaf itself
+                        assert(f.len() == g_sh.md.r);
+                        assert(as_ints(gh).len() == f.len());
+                        assert(f =~= f.subrange(0, as_ints(gh).len() as int));
+                        assert(f =~= as_ints(gh));
+                    }
+                }
+            }
+        } else {
+            let mut inst: Vec<u16> = Vec::new();
+            let mut t: usize = 0;
+            while t < h.len()
+                invariant
+                    t <= h.len(),
+                    inst.len() == t,
+                    *sh_a == g_sh,
+                    forall|j: int| 0 <= j < t ==> (#[trigger] h[j] as int) < g_sh.ival.len() && inst[j] == g_sh.ival[h[j] as int],
+                decreases h.len() - t,
+            {
+                let x = h[t] as usize;
+                if x >= sh_a.ival.len() {
+                    return (false, out);
+                }
+                inst.push(sh_a.ival[x]);
+                t = t + 1;
+            }
+            proof {
+                assert(inst@ =~= inst_of(g_sh.ival@, as_ints(gh)));
+            }
+            let (ok, pst) = refute_leaf_par(&sh_a.trows, sh_a.xl, sh_a.opt, hardmax, &inst, sy.clone(), nt, u64::MAX);
+            out.st.kn_nodes = out.st.kn_nodes.wrapping_add(pst.nodes);
+            out.npieces = out.npieces.wrapping_add(pst.nsearch);
+            if !ok {
+                out.open.push(copy_set(h));
+                out.okind.push(if pst.sat { 1u8 } else { 2u8 });
+                return (false, out);
+            }
+            proof {
+                assert forall|k2: int, f: Seq<int>|
+                    0 <= k2 < k + 1 && #[trigger] extends(f, as_ints(hh[k2]@)) && g_sh.md.feasible(f) implies g_sh.claim(f) by {
+                    if k2 == k {
+                        // f is the leaf itself
+                        assert(f.len() == g_sh.md.r);
+                        assert(as_ints(gh).len() == f.len());
+                        assert(f =~= f.subrange(0, as_ints(gh).len() as int));
+                        assert(f =~= as_ints(gh));
+                        assert(inst_of(g_sh.ival@, f) =~= inst@);
+                    }
                 }
             }
         }

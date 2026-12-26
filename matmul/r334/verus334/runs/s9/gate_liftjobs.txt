@@ -1,0 +1,4 @@
+S9c gate of the threads in lift mode on the four leaves of class 708 at L = 26 with a completion, 2026-12-25 21:51, 4 threads
+ok   1 lift mode: lift mode: every job ran true; leaves 4 refuted 4 with a completion 0 over the limit 0 not instances 0; nodes of the completion search 3434; hard leaves 0; 0.1 s on 4 threads
+ok   2 normal mode: normal mode: every job ran false; leaves 4 refuted 0 with a completion 4 over the limit 0 not instances 0; nodes of the completion search 2156; hard leaves 4; 0.1 s on 4 threads; 1 open leaf with a completion
+S9c LEAF GATE PASSED

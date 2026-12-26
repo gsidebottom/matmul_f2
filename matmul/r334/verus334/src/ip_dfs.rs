@@ -136,6 +136,8 @@ pub fn copy_set(set: &Vec<u16>) -> (c: Vec<u16>)
 pub struct SinkKey {
     pub a: Seq<u16>,
     pub b: Seq<u16>,
+    pub c: Seq<u16>,
+    pub d: Seq<u16>,
     pub n: Seq<int>,
 }
 
@@ -1117,7 +1119,7 @@ impl<W: LeafOut> LeafSink for OutSink<W> {
     }
 
     open spec fn key(&self) -> SinkKey {
-        SinkKey { a: Seq::empty(), b: Seq::empty(), n: Seq::empty() }
+        SinkKey { a: Seq::empty(), b: Seq::empty(), c: Seq::empty(), d: Seq::empty(), n: Seq::empty() }
     }
 
     open spec fn depth(&self, md: &IpModel) -> int {

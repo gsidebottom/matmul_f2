@@ -46,12 +46,14 @@ contract names only the table: when it returns true and every class of the table
   (`src/rank1.rs`, `src/rankex.rs`). The same tree and every output line on the 14 leaf sets of that commit's gates;
   1.6 times as fast on point leaves, 1.4 on the costly leaves of class 619, 1.6 on plane leaves; still 1.4 to 3.2
   times the CPU cycles of the unverified search of that commit. Not ported: its parts a, e and f.
-- **S9, the finer last step** (in progress; S9a and S9b verified, gates passed): the main session found completions
+- **S9, the finer last step** (in progress; S9a, S9b and S9c verified, gates passed): the main session found completions
   of class 708 at L = 26 (commit 6c9a921), so the last step needs, for class 708, that no completion of a leaf has a
   lift with a remainder of rank 1 or 0. S9a: the lift test with a proof (`src/lift.rs`; 4,095 certificates found by an
   unproved elimination, each checked). S9b: the completion search in lift mode (a completion that passes the test
   ends its node), with the node and completion counts of the unverified `../exp/allcomp` on the four leaves of class
-  708. Open: S9c (the point raise in lift mode) and S9d (the last step and the one call). Until then the route of
+  708. S9c: the raise of a point in lift mode (`src/raise_lift.rs`, `Ladder::raise_lift`): every group element of
+  the point IP is checked as a symmetry of <3,3,4> that fixes the point, and the raise proves `no_lift(v, R)`: no R
+  terms modulo v have a small lift. Open: S9d (the last step and the one call). Until then the route of
   `rank334_prove` stops at class 708.
 
 ## Checking it
@@ -60,7 +62,7 @@ contract names only the table: when it returns true and every class of the table
 sh build.sh
 ```
 
-Expected: `verification results:: 1428 verified, 0 errors`. It needs Verus 0.2026.11.22.1ce6a59 (`VERUS` names the
+Expected: `verification results:: 1461 verified, 0 errors`. It needs Verus 0.2026.11.22.1ce6a59 (`VERUS` names the
 binary; default `~/tools/verus/verus-arm64-macos/verus`) and runs with `--no-cheating`. `NT` sets the threads
 (default 4).
 
@@ -86,6 +88,7 @@ cargo with the three Verus crates in its cache (`--offline`).
 | S6 | `bash runs/s6/pieces.sh` (the pieces of a hard leaf), `bash runs/linux/test.sh` (in a Linux container) | `python3 runs/s6/controls.py` (17 faults) | `runs/s6/pieces.txt`, `runs/s6/controls.txt`, `runs/linux/test_2026-12-25.txt` |
 | S7 | `bash runs/s7/gate.sh` (14 leaf sets, every output line against `runs/s7/vbase`) | `python3 runs/s7/controls.py` (24 faults) | `runs/s7/gate.txt`, `runs/s7/controls.txt` |
 | S9a, S9b | `bash runs/s9/gate_lift.sh` (the lift test), `bash runs/s9/gate_search.sh` (the search in lift mode) | `python3 runs/s9/controls_lift.py` (9 faults), `python3 runs/s9/controls_search.py` (9 faults) | `runs/s9/gate_lift.txt`, `gate_search.txt`, `controls_lift.txt`, `controls_search.txt` |
+| S9c | `bash runs/s9/gate_raise.sh` (point raises in lift mode, about 70 minutes), `bash runs/s9/gate_liftjobs.sh` (the threads on the four leaves of class 708 at L = 26 with a completion) | `python3 runs/s9/controls_raise.py` (14 faults) | `runs/s9/gate_raise.txt`, `gate_liftjobs.txt`, `controls_raise.txt` |
 
 A control plants one fault in a copy of the crate and expects Verus to reject it.
 

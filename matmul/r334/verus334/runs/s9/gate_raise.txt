@@ -1,0 +1,7 @@
+S9c gate (the raise of a point in lift mode), 2026-12-25 22:59, 4 threads
+ok   class 707 at L = 25, normal mode without the rule: RAISED class 707 from 25 to 26: 1 leaves, all refuted
+ok   class 707 at L = 25, lift mode: NO LIFT class 707 at R = 25: no 25 terms modulo its point have a small lift; 1 leaves, all refuted in lift mode
+ok   class 707, the same counts in both modes: leaves 1, failed cuts 0, completion search: refuted 1 with a completion 0 over the limit 0 not instances 0 nodes 14 hard 0
+ok   3 a wrong full witness: NOT PROVED no lift of class 707 at R = 25 (stage 3)
+ok   3 lift mode with the rule for equal first factors: NOT PROVED no lift of class 707 at R = 25 (stage 2)
+S9c GATE PASSED
