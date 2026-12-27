@@ -1,0 +1,20 @@
+The verified hard-leaf path (src/ip_hard.rs refute_leaf_par, through examples/ksolve_v.rs --pieces) on real large leaves,
+2026-12-26 22:28 to 22:35 on the M4 Pro beside the main session's raise of class 619 (load average 90 to 300),
+4 threads at nice 15, the binary of commit 9771917.  Not a gate.
+
+1. The class 628 test leaf (../gate/open_c628.txt, 2,309,384 nodes in one search), pieces of at most 100,000
+   and 1,000,000 nodes:
+   UNSAT 2 2 4 4 6 6 8 32 34 40 64 66 72 106 128 130 130 132 164 194 196 200 236| nodes 2609380 pieces 103472 expanded 4 rounds 2 sat 0 seconds 4.58
+   TOTAL class 628 leaves 1 UNSAT 1 (with at most one node 0) SAT 0 ABORT 0 BAD 0 nodes 2609380 seconds 4.6
+   rc 0
+   UNSAT 2 2 4 4 6 6 8 32 34 40 64 66 72 106 128 130 130 132 164 194 196 200 236| nodes 2309383 pieces 648 expanded 1 rounds 1 sat 0 seconds 3.68
+   TOTAL class 628 leaves 1 UNSAT 1 (with at most one node 0) SAT 0 ABORT 0 BAD 0 nodes 2309383 seconds 3.7
+   rc 0
+
+2. A leaf of class 619 at L = 24 that the main session's leaf checker did not finish in 900 s
+   (../runs/raise4/c619_L24/open_leaves/leaf34.txt; exp/oneleaf refuted it with 143,558,114 nodes), pieces of at
+   most 1,000,000 nodes (the default --hardmax of a raise):
+   UNSAT 2 2 4 6 6 16 16 18 20 32 34 48 52 54 64 66 80 84 144 160 194 208 210 214| nodes 157558099 pieces 3670184 expanded 15 rounds 2 sat 0 seconds 440.53
+   TOTAL class 619 leaves 1 UNSAT 1 (with at most one node 0) SAT 0 ABORT 0 BAD 0 nodes 157558099 seconds 440.5
+   rc 0
+    440.66 real 1138.03 user 1.84 sys

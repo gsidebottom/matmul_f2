@@ -1,0 +1,10 @@
+negative controls of the second pass over the hard leaves, 2026-12-27 07:54:20; the crate without a fault: verification results:: 1471 verified, 0 errors
+ok   a pass that ends with jobs left taken as done: rejected (verification results:: 1470 verified, 1 errors)
+ok   a round that failed taken as done: rejected (verification results:: 1470 verified, 1 errors)
+ok   the hard leaves of a round dropped: rejected (verification results:: 1470 verified, 1 errors)
+ok   the jobs given back in a round dropped: rejected (verification results:: 1470 verified, 1 errors)
+ok   the first pass taken as done when it failed: rejected (verification results:: 1470 verified, 1 errors)
+ok   a hard leaf of the first pass dropped before the second pass: rejected (verification results:: 1470 verified, 1 errors)
+ok   the second pass taken as done when it failed: rejected (verification results:: 1470 verified, 1 errors)
+ok   the leaves that the second pass left dropped: rejected (verification results:: 1470 verified, 1 errors)
+8 controls, 8 rejected, 0 FAILED

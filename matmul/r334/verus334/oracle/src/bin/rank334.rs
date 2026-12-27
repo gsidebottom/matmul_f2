@@ -1,7 +1,7 @@
 //! rank334: the one call `rank334_prove` (src/main_theorem.rs) on a route (stage S5 of PLAN_334.md).
 //!
-//!   rank334 TABLE_V2_TSV ROUTE_FILE [--record FILE] [--threads N] [--split D] [--maxnodes N] [--hardmax N]
-//!           [--liftmax N] [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N]
+//!   rank334 TABLE_V2_TSV ROUTE_FILE [--record FILE] [--threads N] [--split D] [--maxnodes N] [--secondmax N]
+//!           [--hardmax N] [--liftmax N] [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N]
 //!           [--look K] [--sibk K]
 //!
 //! TABLE_V2_TSV is Tomar's table_v2.tsv: the basis of each class and its bound (the column cert_lb; no value: 0).
@@ -23,8 +23,10 @@
 //! Every step ends with a line in the log and, with --record, in the record file.
 //!
 //! The node limits of the completion search: a leaf that its first search does not refute within --maxnodes nodes
-//! (default 2,000,000) is a hard leaf.  After the rounds of a raise every hard leaf is searched on all threads, cut
-//! into pieces of at most --hardmax nodes (default 1,000,000).  Lift mode cannot cut a leaf into pieces: there a
+//! (default 2,000,000) is a hard leaf.  After the rounds of a raise the second pass searches the hard leaves again,
+//! each on one thread, all threads at once, with the node limit --secondmax (default 300,000,000; 0: no second
+//! pass).  Every hard leaf that is left is searched on all threads, one after the other, cut into pieces of at most
+//! --hardmax nodes (default 1,000,000).  Lift mode cannot cut a leaf into pieces: there a
 //! hard leaf would be searched again after the rounds, one after another, each on one thread while the other
 //! threads wait.  So a lift step takes --liftmax (default: none) in the place of both limits: every leaf is searched
 //! to its end in its job, in the rounds, and a leaf over --liftmax ends the step with NOT PROVED.
@@ -109,6 +111,8 @@ impl Script<LpOracle> for Route {
                 // the node limit --liftmax (a leaf over it would fail again on one thread after the rounds)
                 ro.maxnodes = self.liftmax;
                 ro.hardmax = self.liftmax;
+                // and no second pass (it would search a leaf over --liftmax again)
+                ro.secondmax = 0;
                 match raise_in(&path, c, &self.bases, &self.cl, &self.gl, &ro) {
                     Ok((x, line)) => {
                         let lim = if self.liftmax == u64::MAX { "none".to_string() } else { self.liftmax.to_string() };
@@ -145,7 +149,7 @@ impl Script<LpOracle> for Route {
         let st = &rep.st;
         let line = match kind {
             0 | 3 => format!(
-                "step {}: {} class {} ({} {} now); stage {}; R {} elements {} rows {} group {} (checked {}); jobs {} (rounds {}, jobs given back {}, hard leaves {}, pieces {}); nodes {} leaves {} dropped {} cuts {} failed cuts {}; refuted {} with a completion {} over the limit {} not instances {} completion nodes {} hard {}; open leaves {}; {:.1} s",
+                "step {}: {} class {} ({} {} now); stage {}; R {} elements {} rows {} group {} (checked {}); jobs {} (rounds {}, jobs given back {}, hard leaves {}, after the second pass {}, pieces {}); nodes {} leaves {} dropped {} cuts {} failed cuts {}; refuted {} with a completion {} over the limit {} not instances {} completion nodes {} hard {}; second pass: leaves {} refuted {} with a completion {} over the limit {} completion nodes {}; open leaves {}; {:.1} s",
                 step,
                 match (kind, ok) {
                     (0, true) => "RAISED",
@@ -166,6 +170,7 @@ impl Script<LpOracle> for Route {
                 rep.rounds,
                 rep.nspill,
                 rep.nhard,
+                rep.nhard2,
                 rep.npieces,
                 st.nodes,
                 st.leaves,
@@ -178,6 +183,11 @@ impl Script<LpOracle> for Route {
                 st.n_bad,
                 st.kn_nodes,
                 st.n_hard,
+                rep.st2.leaves,
+                rep.st2.n_unsat,
+                rep.st2.n_sat,
+                rep.st2.n_abort,
+                rep.st2.kn_nodes,
                 rep.open.len(),
                 secs
             ),
@@ -207,6 +217,8 @@ fn main() {
         maxnodes: 2_000_000,
         // the size of a piece of a hard leaf (ip_hard.rs)
         hardmax: 1_000_000,
+        // the node limit of the second pass over the hard leaves (ip_par.rs)
+        secondmax: 300_000_000,
         opt: Opt { gauge: true, rsym: true, psym: true },
         lp: LpOpt { lpmin: 1, lpmax: 20, lpadd: 10, look: 7, inherit: true, warm: false, sibk: 4, freex: true, warmx: true, wxi: 1e-8, wtau: 0.5, inhtau: 0.5, skipx: true, hotx: 0, sepw: false, sepstop: 0, devex: false },
         lpmax_set: false,
@@ -235,6 +247,10 @@ fn main() {
             "--hardmax" => {
                 i += 1;
                 ro.hardmax = args[i].parse().unwrap();
+            }
+            "--secondmax" => {
+                i += 1;
+                ro.secondmax = args[i].parse().unwrap();
             }
             "--liftmax" => {
                 i += 1;
@@ -326,7 +342,7 @@ fn main() {
         i += 1;
     }
     if pos.len() != 2 {
-        eprintln!("usage: rank334 TABLE_V2_TSV ROUTE_FILE [--record FILE] [--threads N] [--split D] [--maxnodes N] [--hardmax N] [--liftmax N] [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K]");
+        eprintln!("usage: rank334 TABLE_V2_TSV ROUTE_FILE [--record FILE] [--threads N] [--split D] [--maxnodes N] [--secondmax N] [--hardmax N] [--liftmax N] [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K]");
         std::process::exit(2);
     }
     let t0 = Instant::now();
@@ -382,7 +398,10 @@ fn main() {
     let table_words = if sets.is_empty() {
         "Tomar's table (table_v2.tsv, the column cert_lb)".to_string()
     } else {
-        format!("Tomar's table with the bounds {:?} changed (a test: not a statement about his table)", sets)
+        format!(
+            "Tomar's table with the bounds {:?} changed (a statement about the changed table, not about his; with the records of earlier runs that proved those bounds on his table it gives the statement about his table)",
+            sets
+        )
     };
     route.say(&format!("rank334: {} classes, {} steps, {} threads; the table: {}; setup {:.1} s", bases.len(), nsteps, ro.nt, table_words, t0.elapsed().as_secs_f64()));
     let (ok, lb) = rank334_prove(&bases, &tab, &mut route, nsteps + 1);

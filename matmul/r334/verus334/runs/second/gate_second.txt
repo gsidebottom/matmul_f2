@@ -1,0 +1,10 @@
+gate of the second pass over the hard leaves, 2026-12-27 07:42, 4 threads
+ok   1 --maxnodes 40 --secondmax 300000000: the four leaf counts; class 640 at 23: 10713 hard leaves, all refuted by the second pass, none left, no piece; 117.3 s
+ok   2 --maxnodes 40 --secondmax 2000 --hardmax 50: the four leaf counts; class 640 at 23: 10713 hard leaves, 10667 refuted by the second pass, 46 left for the pieces, 207283 pieces; 120.3 s
+ok   3 --maxnodes 40 --secondmax 0 --hardmax 50: the four leaf counts; class 640 at 23: 10713 hard leaves, no second pass, all in 1010950 pieces; 383.2 s
+ok   4 class 221 with --maxnodes 1 --secondmax 1: no second pass, 6 leaves, all in pieces: hard leaves 6 (after the second pass 6, pieces 411)
+ok   5 rank334, raise 132 and 221 with --maxnodes 1 --secondmax 1000000: RAISED both, every leaf refuted by the second pass, no piece
+ok   6 liftjobs_v, lift mode, --maxnodes 10 --secondmax 1000000: ALL REFUTED; second pass: leaves 4 refuted 4 with a completion 0 over the limit 0 not instances 0; nodes of its completion search 3434; hard leaves left for the pieces 0; rounds of both passes 2
+ok   7 liftjobs_v, normal mode, --maxnodes 10 --secondmax 1000000: NOT ALL REFUTED, 4 open leaves with a completion (answer 1); second pass: leaves 4 refuted 0 with a completion 4 over the limit 0 not instances 0; nodes of its completion search 188
+ok   8 liftjobs_v, lift mode, --secondmax 100: 4 leaves over the limit of the second pass, each refuted on one thread; ALL REFUTED
+SECOND PASS GATE PASSED

@@ -57,6 +57,13 @@ contract names only the table: when it returns true and every class of the table
   26 and no small lift of 26 terms at v3) as a step of the one call; the route ends with `lift 708` and `lastfine
   707 708`. Since 2026-12-26 a lift step searches every leaf to its end in its job, with the node limit `--liftmax`
   (default: none), as lift mode cannot cut a hard leaf into pieces (`runs/s9/gate_hardlift.sh`).
+- **The second pass over the hard leaves** (2026-12-27; verified; for step C, class 619): a leaf over `--maxnodes`
+  nodes in its first completion search is a hard leaf. Before, all hard leaves waited for the end of the rounds and
+  were then searched one after the other, each on all threads in pieces; class 619 has an estimated 20,000 to 50,000
+  of them, so that took days with most cores idle. Now the second pass runs them as jobs, each on one thread, all
+  threads at once, with the node limit `--secondmax` (default 300,000,000), and only the leaves above it go to the
+  pieces (`run_pass` and `run_threads` in `src/ip_par.rs`). `RUNBOOK.md`, section 5, has the way to run step C again
+  with it.
 
 ## Checking it
 
@@ -92,6 +99,7 @@ cargo with the three Verus crates in its cache (`--offline`).
 | S9a, S9b | `bash runs/s9/gate_lift.sh` (the lift test), `bash runs/s9/gate_search.sh` (the search in lift mode) | `python3 runs/s9/controls_lift.py` (9 faults), `python3 runs/s9/controls_search.py` (9 faults) | `runs/s9/gate_lift.txt`, `gate_search.txt`, `controls_lift.txt`, `controls_search.txt` |
 | S9c | `bash runs/s9/gate_raise.sh` (point raises in lift mode, about 12 minutes; `FULL=1` adds class 708, about 62), `bash runs/s9/gate_liftjobs.sh` (the threads on the four leaves of class 708 at L = 26 with a completion) | `python3 runs/s9/controls_raise.py` (14 faults) | `runs/s9/gate_raise.txt`, `gate_raise_708.txt`, `gate_liftjobs.txt`, `controls_raise.txt` |
 | S9d | `bash runs/s9/gate_last.sh` (the one call through the finer last step on a planted table, minutes), `bash runs/s9/gate_hardlift.sh` (hard leaves in lift mode and the limit `--liftmax`, about 15 minutes) | `python3 runs/s9/controls_last.py` (10 faults) | `runs/s9/gate_last.txt`, `controls_last.txt`, `gate_hardlift.txt` |
+| Second pass | `bash runs/second/gate_second.sh` (raises with forced hard leaves, every leaf count as before; the four leaves of class 708) | `python3 runs/second/controls_second.py` (8 faults) | `runs/second/gate_second.txt`, `controls_second.txt` |
 | Route | `bash runs/route/gate_tr.sh` (the transposition that `../iptr.py` adds to the group of 12 IPs of the route, through the verified raises, about 30 minutes), `bash runs/linux/test.sh` in the container `rust:1.94-bookworm` | | `runs/route/gate_tr.txt`, `runs/linux/test_2026-12-26.txt` |
 
 A control plants one fault in a copy of the crate and expects Verus to reject it.

@@ -1166,6 +1166,7 @@ impl Ladder {
         opt: Opt,
         maxnodes: u64,
         hardmax: u64,
+        secondmax: u64,
     ) -> (res: (bool, IpReport))
         requires
             old(self).inv(),
@@ -1219,7 +1220,7 @@ impl Ladder {
             v = v + 1;
         }
         let sy2 = self.sy.clone();
-        let (ok, rep) = ip_prove(ip, order, vecs, e, wits, orcs, plan, split, rounds, sy2, opt, maxnodes, hardmax, false);
+        let (ok, rep) = ip_prove(ip, order, vecs, e, wits, orcs, plan, split, rounds, sy2, opt, maxnodes, hardmax, secondmax, false);
         if !ok {
             return (false, rep);
         }
@@ -1300,6 +1301,7 @@ impl Ladder {
         opt: Opt,
         maxnodes: u64,
         hardmax: u64,
+        secondmax: u64,
     ) -> (res: (bool, IpReport))
         requires
             old(self).inv(),
@@ -1350,7 +1352,7 @@ impl Ladder {
             v = v + 1;
         }
         let sy2 = self.sy.clone();
-        let (ok, rep) = ip_prove(ip, order, vecs, e, wits, orcs, plan, split, rounds, sy2, opt, maxnodes, hardmax, true);
+        let (ok, rep) = ip_prove(ip, order, vecs, e, wits, orcs, plan, split, rounds, sy2, opt, maxnodes, hardmax, secondmax, true);
         if !ok {
             return (false, rep);
         }

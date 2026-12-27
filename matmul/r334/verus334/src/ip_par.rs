@@ -15,10 +15,14 @@
 //!
 //! **The hard leaves.**  A leaf that the completion search does not refute within the node limit `maxnodes` is a
 //! hard leaf.  A thread gives its hard leaves back as well, as jobs of full length (a sequence extends itself), and
-//! keeps working.  When the rounds have no job left, the hard leaves are searched one after the other, each on all
-//! threads, cut into pieces of at most `hardmax` nodes (ip_hard.rs).  A leaf that is not refuted there (a completion
-//! was found) makes the run fail, and goes to the driver as data (a leaf with a completion shows that the class has
-//! no higher bound).  So a large leaf holds neither the end of a round nor one thread for hours.
+//! keeps working.  The rounds until no job is left are the first pass.  A leaf for which the completion search found
+//! a completion (or that is not an instance) ends the run there, and goes to the driver as data (a leaf with a
+//! completion shows that the class has no higher bound).  The second pass (2026-12-27; when `secondmax` is greater
+//! than `maxnodes`) runs the hard leaves of the first pass as jobs, in rounds as before: each leaf on one thread, all
+//! threads at once, with the node limit `secondmax`.  The hard leaves that are left are searched one after the other,
+//! each on all threads, cut into pieces of at most `hardmax` nodes (ip_hard.rs).  A leaf that is not refuted there
+//! makes the run fail.  So a large leaf holds neither the end of a round nor one thread for hours, and the many
+//! leaves of a few million nodes do not each wait for a search on all threads.
 
 use vstd::prelude::*;
 use vstd::thread::*;
@@ -43,10 +47,12 @@ pub struct KShared {
     pub trows: Vec<u16>,
     pub xl: usize,
     pub ival: Vec<u16>,
-    /// The switches and the two node limits of the completion search.
+    /// The switches and the node limits of the completion search: of the first pass, of a piece of a hard leaf, and
+    /// of the second pass (no second pass when it is not greater than maxnodes).
     pub opt: Opt,
     pub maxnodes: u64,
     pub hardmax: u64,
+    pub secondmax: u64,
     /// The lift mode (stage S9c): the full target, the point and the representative of each element.
     pub lift: LiftIn,
 }
@@ -369,16 +375,30 @@ pub struct ParOut {
     /// The leaves that stayed open in the last round, with the answer of the completion search there.
     pub open: Vec<Vec<u16>>,
     pub okind: Vec<u8>,
-    /// The rounds, the jobs that the threads gave back in all rounds, and the hard leaves.
+    /// The rounds of both passes, the jobs that the threads gave back in the first pass, and its hard leaves.
     pub rounds: usize,
     pub nspill: u64,
     pub nhard: u64,
     /// The pieces of the hard leaves that were searched.
     pub npieces: u64,
+    /// The hard leaves that the second pass left for the pieces, and the counts of the second pass.
+    pub nhard2: u64,
+    pub st2: RunStats,
 }
 
 pub fn empty_par() -> ParOut {
-    ParOut { ran_all: false, st: zero_stats(), open: Vec::new(), okind: Vec::new(), rounds: 0, nspill: 0, nhard: 0, npieces: 0 }
+    ParOut {
+        ran_all: false,
+        st: zero_stats(),
+        open: Vec::new(),
+        okind: Vec::new(),
+        rounds: 0,
+        nspill: 0,
+        nhard: 0,
+        npieces: 0,
+        nhard2: 0,
+        st2: zero_stats(),
+    }
 }
 
 /// **One round**: the jobs on one thread for each oracle, with the node limit maxnodes in the completion search.  It
@@ -563,56 +583,87 @@ pub fn run_round<O: IpOracle + Send + 'static>(
     (true, nxt, nhard, nkind, back, st)
 }
 
-/// The most rounds of a raise.
+/// The most rounds of a pass.
 pub const MAXROUNDS: usize = 0x10_0000;
 
-/// **The jobs on threads, in rounds.**  One thread for each oracle; the jobs that a round gives back are the jobs of
-/// the next, and the hard leaves wait for the last round, which searches them with the node limit hardmax.  True:
-/// every canonical solution that extends one of the jobs has the claim of the raise.
+/// What a pass gives back: whether a round gave no job back, the hard leaves with the answers of the completion
+/// search, the oracles, the number of the next round, the counts, and the jobs that the threads gave back.
+pub struct PassOut<O> {
+    pub ok: bool,
+    pub hard: Vec<Vec<u16>>,
+    pub hkind: Vec<u8>,
+    pub orcs: Vec<O>,
+    pub round: usize,
+    pub st: RunStats,
+    pub nspill: u64,
+}
+
+/// **A pass**: the jobs in rounds, with the node limit lim in the completion search, until a round gives no job
+/// back; the jobs that a round gives back are the jobs of the next, and the rounds are numbered from round0.  True:
+/// every canonical solution that extends one of the jobs has the claim of the raise, or extends a hard leaf of the
+/// pass.
 #[verifier::loop_isolation(false)]
-pub fn run_threads<O: IpOracle + Send + 'static>(sh: KShared, jobs: Vec<Vec<u16>>, sy: Arc<Gl4>, orcs: Vec<O>) -> (res: (bool, ParOut))
+pub fn run_pass<O: IpOracle + Send + 'static>(
+    sh_a: Arc<KShared>,
+    Ghost(g_sh): Ghost<KShared>,
+    jobs: Vec<Vec<u16>>,
+    sy: Arc<Gl4>,
+    orcs: Vec<O>,
+    round0: usize,
+    lim: u64,
+) -> (res: PassOut<O>)
     requires
-        sh.ok(),
+        *sh_a == g_sh,
+        g_sh.ok(),
         sy.wf(),
-        jobs_short(&sh.md, jobs@),
+        jobs_short(&g_sh.md, jobs@),
     ensures
-        res.0 ==> forall|f: Seq<int>| #[trigger] in_jobs(jobs@, f) && sh.md.feasible(f) && canonical(&sh.md, f) ==> sh.claim(f),
+        jobs_short(&g_sh.md, res.hard@),
+        res.ok ==> forall|f: Seq<int>| #[trigger] in_jobs(jobs@, f) && g_sh.md.feasible(f) && canonical(&g_sh.md, f) ==> g_sh.claim(f) || in_jobs(
+            res.hard@,
+            f,
+        ),
 {
-    let ghost g_sh = sh;
     let ghost j0 = jobs@;
-    let maxnodes = sh.maxnodes;
-    let hardmax = sh.hardmax;
-    let sh_a = Arc::new(sh);
     let mut cur = jobs;
     let mut hard: Vec<Vec<u16>> = Vec::new();
+    let mut hkind: Vec<u8> = Vec::new();
     let mut orcs = orcs;
-    let mut out = empty_par();
-    let mut round: usize = 0;
-    while cur.len() > 0 && round < MAXROUNDS
+    let mut st = zero_stats();
+    let mut nspill: u64 = 0;
+    let mut round = round0;
+    let mut n: usize = 0;
+    while cur.len() > 0 && n < MAXROUNDS
         invariant
             *sh_a == g_sh,
             g_sh.ok(),
             sy.wf(),
-            round <= MAXROUNDS,
+            n <= MAXROUNDS,
             jobs_short(&g_sh.md, cur@),
             jobs_short(&g_sh.md, hard@),
             forall|f: Seq<int>| #[trigger] in_jobs(j0, f) && g_sh.md.feasible(f) && canonical(&g_sh.md, f) ==> g_sh.claim(f) || in_jobs(cur@, f)
                 || in_jobs(hard@, f),
-        decreases MAXROUNDS - round,
+        decreases MAXROUNDS - n,
     {
         let ghost c0 = cur@;
         let ghost h0 = hard@;
-        let (ok, nxt, nh, _nk, back, st) = run_round(sh_a.clone(), Ghost(g_sh), cur, sy.clone(), orcs, round, maxnodes);
-        out.st = add_stats(&out.st, &st);
-        round = round + 1;
-        out.rounds = round;
-        out.nspill = out.nspill.wrapping_add(nxt.len() as u64);
+        let (ok, nxt, nh, nk, back, rst) = run_round(sh_a.clone(), Ghost(g_sh), cur, sy.clone(), orcs, round, lim);
+        st = add_stats(&st, &rst);
+        round = if round < usize::MAX {
+            round + 1
+        } else {
+            round
+        };
+        n = n + 1;
+        nspill = nspill.wrapping_add(nxt.len() as u64);
         if !ok {
-            return (false, out);
+            return PassOut { ok: false, hard, hkind, orcs: back, round, st, nspill };
         }
         let ghost hn = nh@;
         let mut nhv = nh;
+        let mut nkv = nk;
         hard.append(&mut nhv);
+        hkind.append(&mut nkv);
         cur = nxt;
         orcs = back;
         proof {
@@ -628,11 +679,114 @@ pub fn run_threads<O: IpOracle + Send + 'static>(sh: KShared, jobs: Vec<Vec<u16>
             }
         }
     }
-    if cur.len() > 0 {
+    let ok = cur.len() == 0;
+    proof {
+        if ok {
+            assert forall|f: Seq<int>| #[trigger] in_jobs(j0, f) && g_sh.md.feasible(f) && canonical(&g_sh.md, f) implies g_sh.claim(f) || in_jobs(
+                hard@,
+                f,
+            ) by {
+                assert(!in_jobs(cur@, f));
+            }
+        }
+    }
+    PassOut { ok, hard, hkind, orcs, round, st, nspill }
+}
+
+/// The hard leaves that are not over the node limit (answer 1: a completion was found; 3: not an instance) go to the
+/// open leaves of the driver.  True: there is none.  (Not needed for the proof: a false answer only ends the run.)
+fn only_limit(hard: &Vec<Vec<u16>>, kind: &Vec<u8>, out: &mut ParOut) -> (ok: bool) {
+    let mut ok = true;
+    let mut i: usize = 0;
+    while i < hard.len() && i < kind.len()
+        invariant
+            i <= hard.len(),
+        decreases hard.len() - i,
+    {
+        if kind[i] != 2 {
+            out.open.push(copy_set(&hard[i]));
+            out.okind.push(kind[i]);
+            ok = false;
+        }
+        i = i + 1;
+    }
+    ok
+}
+
+/// **The jobs on threads.**  One thread for each oracle.  The first pass runs the jobs with the node limit maxnodes;
+/// a leaf with a completion found there ends the run.  The second pass, when secondmax is greater than maxnodes,
+/// runs the hard leaves of the first pass as jobs, each on one thread, with the node limit secondmax.  The hard
+/// leaves that are left are searched one after the other, each on all threads, cut into pieces of at most hardmax
+/// nodes.  True: every canonical solution that extends one of the jobs has the claim of the raise.
+#[verifier::loop_isolation(false)]
+pub fn run_threads<O: IpOracle + Send + 'static>(sh: KShared, jobs: Vec<Vec<u16>>, sy: Arc<Gl4>, orcs: Vec<O>) -> (res: (bool, ParOut))
+    requires
+        sh.ok(),
+        sy.wf(),
+        jobs_short(&sh.md, jobs@),
+    ensures
+        res.0 ==> forall|f: Seq<int>| #[trigger] in_jobs(jobs@, f) && sh.md.feasible(f) && canonical(&sh.md, f) ==> sh.claim(f),
+{
+    let ghost g_sh = sh;
+    let ghost j0 = jobs@;
+    let maxnodes = sh.maxnodes;
+    let hardmax = sh.hardmax;
+    let secondmax = sh.secondmax;
+    let sh_a = Arc::new(sh);
+    let mut out = empty_par();
+    // the first pass
+    let p1 = run_pass(sh_a.clone(), Ghost(g_sh), jobs, sy.clone(), orcs, 0, maxnodes);
+    let PassOut { ok: ok1, hard: hard1, hkind: kind1, orcs: orcs1, round: round1, st: st1, nspill: nsp1 } = p1;
+    out.st = st1;
+    out.rounds = round1;
+    out.nspill = nsp1;
+    out.nhard = hard1.len() as u64;
+    if !ok1 {
         return (false, out);
     }
-    // the hard leaves: each on all threads, cut into pieces of at most hardmax nodes (ip_hard.rs)
-    out.nhard = hard.len() as u64;
+    if !only_limit(&hard1, &kind1, &mut out) {
+        return (false, out);
+    }
+    let ghost h1 = hard1@;
+    let mut hard = hard1;
+    let mut orcs = orcs1;
+    proof {
+        assert forall|f: Seq<int>| #[trigger] in_jobs(j0, f) && g_sh.md.feasible(f) && canonical(&g_sh.md, f) implies g_sh.claim(f) || in_jobs(
+            hard@,
+            f,
+        ) by {
+            assert(in_jobs(h1, f) || g_sh.claim(f));
+        }
+    }
+    // the second pass: the hard leaves of the first pass as jobs, each on one thread, all threads at once
+    if secondmax > maxnodes && hard.len() > 0 {
+        let p2 = run_pass(sh_a.clone(), Ghost(g_sh), hard, sy.clone(), orcs, round1, secondmax);
+        let PassOut { ok: ok2, hard: hard2, hkind: kind2, orcs: orcs2, round: round2, st: st2, nspill: _ } = p2;
+        out.st2 = st2;
+        out.rounds = round2;
+        if !ok2 {
+            return (false, out);
+        }
+        if !only_limit(&hard2, &kind2, &mut out) {
+            return (false, out);
+        }
+        let ghost h2 = hard2@;
+        hard = hard2;
+        orcs = orcs2;
+        proof {
+            assert forall|f: Seq<int>| #[trigger] in_jobs(j0, f) && g_sh.md.feasible(f) && canonical(&g_sh.md, f) implies g_sh.claim(f) || in_jobs(
+                hard@,
+                f,
+            ) by {
+                if !g_sh.claim(f) {
+                    assert(in_jobs(h1, f));
+                    assert(in_jobs(h2, f));
+                }
+            }
+        }
+    }
+    out.nhard2 = hard.len() as u64;
+    // the hard leaves that are left: each on all threads, cut into pieces of at most hardmax nodes (ip_hard.rs)
     let nt = orcs.len();
     let ghost hh = hard@;
     let mut k: usize = 0;
@@ -733,7 +887,6 @@ pub fn run_threads<O: IpOracle + Send + 'static>(sh: KShared, jobs: Vec<Vec<u16>
     }
     proof {
         assert forall|f: Seq<int>| #[trigger] in_jobs(j0, f) && g_sh.md.feasible(f) && canonical(&g_sh.md, f) implies g_sh.claim(f) by {
-            assert(!in_jobs(cur@, f));
             if !g_sh.claim(f) {
                 assert(in_jobs(hh, f));
                 let k2 = choose|k2: int| 0 <= k2 < hh.len() && #[trigger] extends(f, as_ints(hh[k2]@));

@@ -1,6 +1,6 @@
 //! liftjobs_v: a test of the lift mode of the threads of a raise (stage S9c of PLAN_334.md) on given leaves.
 //!
-//!   liftjobs_v IP_FILE SAT_LINES V [--lift] [--threads N] [--maxnodes N] [--hardmax N] [--liftmax N]
+//!   liftjobs_v IP_FILE SAT_LINES V [--lift] [--threads N] [--maxnodes N] [--secondmax N] [--hardmax N] [--liftmax N]
 //!
 //! SAT_LINES holds lines `SAT a_1 .. a_R | ...` (the leaves with a completion of the main session's leaf checker:
 //! the first factors as 9-bit vectors).  Each line becomes a job of full length: the elements of the model whose
@@ -13,6 +13,8 @@
 //! --maxnodes N: the node limit of the first completion search of a leaf (default 10,000,000); a leaf over it is a
 //! hard leaf.  --hardmax N: in the normal mode, the size of a piece of a hard leaf (default 100,000,000).
 //! --liftmax N: in lift mode, the node limit of a hard leaf, searched again on one thread (default: none).
+//! --secondmax N: the node limit of the second pass over the hard leaves (each leaf on one thread, all threads at
+//! once; default 0: no second pass), in either mode.
 //!
 //! Not a proof of anything about the IP: the jobs cover only the given leaves.
 #![forbid(unsafe_code)]
@@ -42,6 +44,7 @@ fn main() {
     let mut maxnodes: u64 = 10_000_000;
     let mut hardmax: u64 = 100_000_000;
     let mut liftmax: u64 = u64::MAX;
+    let mut secondmax: u64 = 0;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
@@ -62,12 +65,16 @@ fn main() {
                 i += 1;
                 liftmax = args[i].parse().unwrap();
             }
+            "--secondmax" => {
+                i += 1;
+                secondmax = args[i].parse().unwrap();
+            }
             _ => pos.push(args[i].clone()),
         }
         i += 1;
     }
     if pos.len() != 3 {
-        eprintln!("usage: liftjobs_v IP_FILE SAT_LINES V [--lift] [--threads N] [--maxnodes N] [--hardmax N] [--liftmax N]");
+        eprintln!("usage: liftjobs_v IP_FILE SAT_LINES V [--lift] [--threads N] [--maxnodes N] [--secondmax N] [--hardmax N] [--liftmax N]");
         std::process::exit(2);
     }
     let t0 = Instant::now();
@@ -126,7 +133,7 @@ fn main() {
     } else {
         LiftIn { on: false, full: Vec::new(), v: 0, rvec: Vec::new() }
     };
-    let sh = KShared { md: b.md, trows, xl: qm.lift.len(), ival, opt: Opt { gauge: false, rsym: true, psym: true }, maxnodes, hardmax: if lift { liftmax } else { hardmax }, lift: li };
+    let sh = KShared { md: b.md, trows, xl: qm.lift.len(), ival, opt: Opt { gauge: false, rsym: true, psym: true }, maxnodes, hardmax: if lift { liftmax } else { hardmax }, secondmax, lift: li };
     let t1 = Instant::now();
     let (ok, out) = run_threads(sh, jobs, sy, orcs);
     let st = &out.st;
@@ -143,6 +150,11 @@ fn main() {
         out.nhard,
         t1.elapsed().as_secs_f64(),
         nt
+    );
+    let s2 = &out.st2;
+    println!(
+        "second pass: leaves {} refuted {} with a completion {} over the limit {} not instances {}; nodes of its completion search {}; hard leaves left for the pieces {}; rounds of both passes {}",
+        s2.leaves, s2.n_unsat, s2.n_sat, s2.n_abort, s2.n_bad, s2.kn_nodes, out.nhard2, out.rounds
     );
     for (h, k) in out.open.iter().zip(out.okind.iter()) {
         println!("open leaf (answer {}): elements {:?}", k, h);

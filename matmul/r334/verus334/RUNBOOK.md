@@ -82,11 +82,35 @@ records.
 There is no restart inside a raise: a raise that is stopped starts again. The long raises (class 619, the two
 points) can take many hours on 192 cores (`../RUNBOOK.md`, section 10).
 
+### A run from step C on (2026-12-27: the second pass)
+
+The code before 2026-12-27 searched the hard leaves after the rounds one after the other, each on all threads.
+Class 619 has many of them (section 6), so step C of that code can spend days there with most cores idle. To run
+step C again with the second pass: stop the run (its `rank334` process; keep its record and log), then
+
+```bash
+git pull && (cd oracle && cargo build --release)
+# the bounds of the finished steps (59 lines: the 42 steps of A and the 17 of B), and the route from step C on
+SETS=$(sed -nE 's/^step [0-9]+: (RAISED|BOUND) class ([0-9]+) .*\(bound ([0-9]+) now\).*/\2=\3/p' ~/work/rank334.record | paste -sd, -)
+echo "$SETS" | tr ',' '\n' | wc -l
+sed -n '/^# step C/,$p' ~/work/route/route.txt > ~/work/route/route_C.txt
+oracle/target/release/rank334 $B334/src/search/inputs/table_v2.tsv ~/work/route/route_C.txt --set "$SETS" \
+    --threads 192 --record ~/work/rank334_C.record > ~/work/rank334_C.log 2>&1
+```
+
+The route file must stay in the folder of the IP files (their names are read from it). A class that step A raised
+twice has two lines in the record; `--set` takes them in order, so the second bound holds. The record of the first
+run and that of this one together give the statement about Tomar's table (section 5 above). Before the run,
+`TH=32 bash runs/second/gate_second.sh ~/work/gsec` (minutes) tests the second pass on the machine; its tests 6 to 8
+need the files of the main session's run of class 708 on the Mac and are skipped where they are missing.
+
 Options for a raise: `--threads N`; `--spill N` (a job of more than N nodes gives its unvisited children back as jobs
 of the next round when another thread has no work; default 20,000; `--nospill`); `--maxnodes N` (the node limit of
-the first completion search of a leaf, default 2,000,000; a leaf over it is a hard leaf); `--hardmax N` (after the
-ordinary rounds every hard leaf is searched on all threads, cut into pieces of at most N nodes; a piece over N is
-cut into its children; default 1,000,000); `--liftmax N` (the node limit of every leaf of a lift step, in the
+the first completion search of a leaf, default 2,000,000; a leaf over it is a hard leaf); `--secondmax N` (since
+2026-12-27: after the ordinary rounds, the second pass searches all hard leaves again, each on one thread, all
+threads at once, with the node limit N; default 300,000,000; 0, or a value not above `--maxnodes`: no second
+pass); `--hardmax N` (every hard leaf that is left is searched on all threads, one after the other, cut into
+pieces of at most N nodes; a piece over N is cut into its children; default 1,000,000); `--liftmax N` (the node limit of every leaf of a lift step, in the
 place of `--maxnodes` and `--hardmax`; default: none. Lift mode cannot cut a leaf into pieces, so a hard leaf there
 would be searched again after the rounds on one thread while the other threads wait; with `--liftmax` every leaf of
 a lift step is searched to its end in its job, and a leaf over N ends the step with NOT PROVED. Before 2026-12-26 a
@@ -128,6 +152,18 @@ every leaf (`runs/s9/measure_lift708.txt`, `measure_lift708_big.txt`). The work 
 its 128,174 jobs took about 10 hours of one thread each and hold 93% of its leaves, so on 192 cores the time of
 step D depends on how well the spill splits them.
 
+**The hard leaves of class 619** (2026-12-27). The unverified run of class 619 on the Mac has many leaves far above
+the node limit: in the first 1.17 billion leaves of its present run its leaf checker stopped 205 at 900 s, and
+those decided so far needed 1.4e8 to 2.6e9 nodes each. From that tail, and from the rate of hard leaves of step A
+on the Mac (30 in 1.57 million leaves), class 619 has roughly 20,000 to 50,000 leaves over 2,000,000 nodes. That
+is an estimate, not a count. The code before 2026-12-27 searched each of them alone on all threads after the rounds:
+a few seconds each while most threads wait for the largest piece of the round, so one to four days. The second
+pass searches them all at once, one a thread; the few hundred over 300,000,000 nodes still go to the pieces, half
+a minute to a minute each on 192 threads. By the same estimate the hard leaves then need 3e11 to 9e11 nodes of the
+completion search, 3 to 10 hours of the 192 cores, most of it the search itself. One real leaf of class 619 over
+the time limit, 157.6 million nodes, took 2 rounds of pieces and 7.3 minutes on 4 threads of the Mac
+(`runs/m619/hardleaf_test.txt`).
+
 ## 7. What is missing (2026-12-26)
 
 0. **The finer last step is new and has run only on a planted table.** Commit 6c9a921 of the main session found
@@ -145,8 +181,10 @@ step D depends on how well the spill splits them.
    unverified search of that commit there (1.4 times on the costly leaves of class 619). Its parts a, e and f are not
    ported.
 2. **The pieces of a hard leaf** (done on 2026-12-25) run round by round, and a piece over the limit is searched in
-   vain up to the limit before it is cut: on a large leaf that can double the nodes. Not tested on a leaf of more
-   than a few million nodes, nor with more than 3 threads.
+   vain up to the limit before it is cut: on a large leaf that can double the nodes. Tested on one leaf of class
+   619 of 157.6 million nodes (2026-12-26: 10% more nodes than `exp/oneleaf`, 7.3 minutes on 4 threads), not with
+   more than 4 threads. Since 2026-12-27 the second pass takes every hard leaf up to `--secondmax` nodes first, all
+   at once (`runs/second/gate_second.txt`); tested on the Mac with 4 threads only.
 3. **A restart inside a raise** (stage S7 (a) of the plan).
 4. No test with more than 4 threads, no run of the whole route. On 2026-12-26 `make_route.sh` made the route on the
    Mac (57 raises, 1 raise in lift mode, 4 steps by the transposition, the finer last step; 58 IP files), and the

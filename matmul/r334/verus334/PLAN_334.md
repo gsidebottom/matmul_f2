@@ -566,6 +566,75 @@ Each is mine and can be changed; the reasons are measurable.
 
 ## Status
 
+- 2026-12-27 08:55: **the second pass over the hard leaves** (Greg:
+  "Yes, add the second pass"; the AWS machine ran step C, class 619,
+  for 10 h 25 min with the code of 9771917).
+  - Why: a leaf over `--maxnodes` (2,000,000) in its first completion
+    search is a hard leaf; the hard leaves waited for the end of the
+    rounds and were then searched one after the other, each on all
+    threads in pieces of `--hardmax` nodes, a few seconds a leaf while
+    most threads wait for the largest piece of a round.  Class 619 has
+    many: in 1.17e9 leaves of the main session's present run its leaf
+    checker stopped 205 at 900 s (those decided: 1.4e8 to 2.6e9 nodes),
+    and step A on the Mac had 30 hard leaves in 1.57e6 leaves; so about
+    20,000 to 50,000 hard leaves (an estimate), one to four days of
+    step C on 192 cores.
+  - The change (`src/ip_par.rs`): the rounds are `run_pass` (the jobs
+    with a node limit until a round gives no job back; true: every
+    canonical solution that extends a job has the claim or extends a
+    hard leaf of the pass).  `run_threads` runs the first pass with
+    `maxnodes`; a hard leaf with a completion (answer 1) or not an
+    instance (3) ends the run there (`only_limit`, no proof needed: it
+    only returns false); when `secondmax` is greater than `maxnodes`
+    the second pass runs the hard leaves as jobs (a sequence extends
+    itself), each on one thread, all threads at once, with the limit
+    `secondmax`; the leaves that are left go to the pieces as before.
+    KShared, `ip_prove`, `Ladder::raise`, `Ladder::raise_lift` and
+    RaiseIn have `secondmax`; the contract of `rank334_prove` does not
+    change.  Drivers: `--secondmax N` in rank334 and raise_v (default
+    300,000,000; a lift step gets 0) and in liftjobs_v (default 0); the
+    step lines print the hard leaves after the second pass and its
+    counts; rank334 says of a run with `--set` that its statement is
+    about the changed table.  Verus: 1,471 verified, 0 errors.
+  - Gate (`runs/second/gate_second.sh`, `gate_second.txt`), 8 of 8,
+    4 threads: the raises of the S4 gate (132, 221, 640 from 22 and
+    from 23) with `--maxnodes 40` keep their leaf counts (1, 6, 0,
+    247,623); class 640 at L = 23 has 10,713 hard leaves: with
+    `--secondmax 300000000` all refuted by the second pass, no piece,
+    117.3 s; with `--secondmax 2000 --hardmax 50` 10,667 refuted there
+    and 46 left for 207,283 pieces, 120.3 s; with no second pass all
+    in 1,010,950 pieces, 383.2 s (the path of the record of 2026-12-25
+    11:35); class 221 with `--secondmax 1` (not above `--maxnodes 1`):
+    no second pass, 411 pieces; rank334 on `raise 132; raise 221` with
+    `--maxnodes 1`: every leaf refuted by the second pass; the four
+    leaves of class 708 at L = 26 (liftjobs_v, `--maxnodes 10`): lift
+    mode, all refuted by the second pass with 3,434 nodes (the sum of
+    the S9b gate); normal mode, the 4 completions found there, NOT ALL
+    REFUTED; lift mode with `--secondmax 100`: 4 over its limit, each
+    then refuted on one thread.  Tests 6 to 8 need the main session's
+    files of class 708 and are skipped where they are missing.
+  - Negative controls (`runs/second/controls_second.py`,
+    `controls_second.txt`): 8 of 8 rejected (a pass that ends with jobs
+    left taken as done; a failed round taken as done; the hard leaves
+    of a round dropped; the jobs given back dropped; the first or the
+    second pass taken as done when it failed; a hard leaf dropped
+    before the second pass; the leaves that it left dropped).
+  - Regressions with the new code (2026-12-27, 4 threads):
+    `runs/s9/gate_last.sh` the same five lines; `runs/s4/gate.sh`
+    passed (class 640 from 23 to 24: 247,623 leaves, 113.1 s);
+    `runs/s9/gate_hardlift.sh` 5 of 5; `runs/route/gate_tr.sh` 5 of 5
+    (plane 621 at L = 22 now ends after the first pass with its 7
+    leaves with a completion as open leaves, no second pass, no piece);
+    the Linux test with a new line for the second pass
+    (`runs/linux/test_2026-12-27.txt`): passed, the build 37 s.
+  - Not done: a run on more than 4 threads; the number of hard leaves
+    of class 619 is an estimate.
+  - The test of one real leaf of class 619 in pieces (2026-12-26 22:28;
+    `runs/m619/hardleaf_test.txt`): leaf 34 of `open_leaves`, refuted
+    by `exp/oneleaf` with 143,558,114 nodes: UNSAT with 157,558,099
+    nodes, 3,670,184 pieces, 15 cut, 2 rounds, 440.5 s on 4 threads.
+  - RUNBOOK.md: the option, the run from step C on (section 5), the
+    estimate of the hard leaves of class 619 (section 6).
 - 2026-12-26 11:25: **checks before the run on the AWS machine** (Greg:
   "I'd like to try what we have on the AWS machine if it is ready.
   Please commit and push the latest"; the lift-limit work committed and

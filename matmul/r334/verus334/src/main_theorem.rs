@@ -61,6 +61,7 @@ pub struct RaiseIn<O> {
     pub opt: Opt,
     pub maxnodes: u64,
     pub hardmax: u64,
+    pub secondmax: u64,
 }
 
 /// A step of the script.
@@ -212,7 +213,7 @@ pub fn rank334_prove<O: IpOracle + Send + 'static, S: Script<O>>(bases: &Vec<Vec
         match script.next(&ld.lb) {
             StepIn::Raise(x) => {
                 let cc = x.c;
-                let (ok, rep) = ld.raise(cc, &x.ip, &x.order, &x.vecs, &x.e, x.syms, &x.rowc, &x.rowg, &x.wits, x.orcs, script, x.split, x.rounds, x.opt, x.maxnodes, x.hardmax);
+                let (ok, rep) = ld.raise(cc, &x.ip, &x.order, &x.vecs, &x.e, x.syms, &x.rowc, &x.rowg, &x.wits, x.orcs, script, x.split, x.rounds, x.opt, x.maxnodes, x.hardmax, x.secondmax);
                 let b = if cc < ld.lb.len() {
                     ld.lb[cc]
                 } else {
@@ -222,7 +223,7 @@ pub fn rank334_prove<O: IpOracle + Send + 'static, S: Script<O>>(bases: &Vec<Vec
             },
             StepIn::RaiseLift(x) => {
                 let cc = x.c;
-                let (ok, rep) = ld.raise_lift(cc, &x.ip, &x.order, &x.vecs, &x.e, x.syms, &x.rowc, &x.rowg, &x.wits, x.orcs, script, x.split, x.rounds, x.opt, x.maxnodes, x.hardmax);
+                let (ok, rep) = ld.raise_lift(cc, &x.ip, &x.order, &x.vecs, &x.e, x.syms, &x.rowc, &x.rowg, &x.wits, x.orcs, script, x.split, x.rounds, x.opt, x.maxnodes, x.hardmax, x.secondmax);
                 let b = if cc < ld.nl.len() {
                     ld.nl[cc]
                 } else {

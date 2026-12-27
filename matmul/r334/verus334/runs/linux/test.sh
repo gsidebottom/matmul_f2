@@ -18,6 +18,10 @@ done
 r=$($K/raise_v $I/table_v2.tsv $I/ip132.txt:132 $I/ip221.txt:221 --threads 2 2>&1 | grep -E '^RAISED|^NOT')
 echo "$r"
 echo "$r" | grep -q "RAISED class 132 from 18 to 19: 1 leaves" && echo "$r" | grep -q "RAISED class 221 from 21 to 22: 6 leaves" && ok "raise_v 132 and 221" || bad "raise_v 132 and 221"
+# the second pass (2026-12-27): every leaf hard (--maxnodes 1), all refuted by the second pass
+r=$($K/raise_v $I/table_v2.tsv $I/ip132.txt:132 $I/ip221.txt:221 --threads 2 --maxnodes 1 --secondmax 1000000 2>&1 | grep -E '^RAISED|^NOT|^second pass')
+echo "$r"
+echo "$r" | grep -q "RAISED class 221 from 21 to 22: 6 leaves" && echo "$r" | grep -q "^second pass: leaves 6 refuted 6 with a completion 0 over the limit 0 " && ok "raise_v 132 and 221, every leaf hard: refuted by the second pass" || bad "raise_v, the second pass"
 # the one call on a short route with planted bounds (a test), and without one of them
 printf 'raise 132 ip132.txt\nraise 221 ip221.txt\nlast 707 708\n' > $I/route.txt
 r=$($K/rank334 $I/table_v2.tsv $I/route.txt --threads 2 --set 707=27,708=27 2>&1 | tail -1)

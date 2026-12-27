@@ -1,6 +1,7 @@
 //! raise_v: steps of the verified ladder, in the order given (stage S4 of PLAN_334.md).
 //!
-//!   raise_v TABLE_V2_TSV STEP.. [--threads N] [--split D] [--maxnodes N] [--hardmax N] [--liftmax N] [--set C=B,..]
+//!   raise_v TABLE_V2_TSV STEP.. [--threads N] [--split D] [--maxnodes N] [--secondmax N] [--hardmax N] [--liftmax N]
+//!           [--set C=B,..]
 //!           [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K] [--noinherit]
 //!
 //! A STEP is `IP_FILE:CLASS` (the raise of the class by its IP, from R to R + 1), `tr:C:C2` (class C gets the
@@ -10,8 +11,9 @@
 //! through one ladder, so a later step can use the bound of an earlier one.
 //!
 //! A leaf that its first completion search does not refute within --maxnodes nodes (default 2,000,000) is a hard
-//! leaf.  In a raise every hard leaf is searched on all threads, cut into pieces of at most --hardmax nodes (default
-//! 1,000,000).  Lift mode cannot cut a leaf into pieces, so a lift step takes --liftmax (default: none) in the place
+//! leaf.  In a raise the second pass searches the hard leaves again, each on one thread, all threads at once, with
+//! the node limit --secondmax (default 300,000,000; 0: no second pass); every hard leaf that is left is searched on
+//! all threads, cut into pieces of at most --hardmax nodes (default 1,000,000).  Lift mode cannot cut a leaf into pieces, so a lift step takes --liftmax (default: none) in the place
 //! of both limits: every leaf is searched to its end in its job, and a leaf over --liftmax ends the step with NOT
 //! PROVED.
 //!
@@ -77,6 +79,8 @@ fn main() {
     let mut maxnodes: u64 = 2_000_000;
     // the size of a piece of a hard leaf (ip_hard.rs)
     let mut hardmax: u64 = 1_000_000;
+    // the node limit of the second pass over the hard leaves (ip_par.rs; 0: none)
+    let mut secondmax: u64 = 300_000_000;
     // the node limit of a hard leaf in a lift step (none: such a leaf is searched to its end)
     let mut liftmax: u64 = u64::MAX;
     let mut sets: Vec<(usize, u8)> = Vec::new();
@@ -106,6 +110,10 @@ fn main() {
             "--hardmax" => {
                 i += 1;
                 hardmax = args[i].parse().unwrap();
+            }
+            "--secondmax" => {
+                i += 1;
+                secondmax = args[i].parse().unwrap();
             }
             "--liftmax" => {
                 i += 1;
@@ -199,7 +207,7 @@ fn main() {
         i += 1;
     }
     if pos.len() < 2 {
-        eprintln!("usage: raise_v TABLE_V2_TSV STEP.. [--threads N] [--split D] [--maxnodes N] [--hardmax N] [--liftmax N] [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K] [--noinherit]\n  STEP: IP_FILE:CLASS, tr:C:C2 or lift:IP_FILE:CLASS");
+        eprintln!("usage: raise_v TABLE_V2_TSV STEP.. [--threads N] [--split D] [--maxnodes N] [--secondmax N] [--hardmax N] [--liftmax N] [--set C=B,..] [--nogauge] [--norootsym] [--nopairsym] [--lp MIN MAX] [--lpadd N] [--look K] [--sibk K] [--noinherit]\n  STEP: IP_FILE:CLASS, tr:C:C2 or lift:IP_FILE:CLASS");
         std::process::exit(2);
     }
     let t0 = Instant::now();
@@ -336,19 +344,24 @@ fn main() {
                 let (ok, rep) = if lift {
                     let mut lopt = opt;
                     lopt.gauge = lift_gauge;
-                    ld.raise_lift(class, &ip, &order, &vecs, &e, syms, &rowc, &rowg, &wits, orcs, &mut NoPlan, split, 0, lopt, liftmax, liftmax)
+                    ld.raise_lift(class, &ip, &order, &vecs, &e, syms, &rowc, &rowg, &wits, orcs, &mut NoPlan, split, 0, lopt, liftmax, liftmax, 0)
                 } else {
-                    ld.raise(class, &ip, &order, &vecs, &e, syms, &rowc, &rowg, &wits, orcs, &mut NoPlan, split, 0, opt, maxnodes, hardmax)
+                    ld.raise(class, &ip, &order, &vecs, &e, syms, &rowc, &rowg, &wits, orcs, &mut NoPlan, split, 0, opt, maxnodes, hardmax, secondmax)
                 };
                 let secs = t2.elapsed().as_secs_f64();
                 let st = &rep.st;
                 println!(
-                    "stage {}; model R {} elements {} rows {} group {}; xl {}; group elements with witnesses {} checked {}; jobs {} (top nodes {}); rounds {}, jobs given back {}, hard leaves {} (pieces {})",
-                    rep.stage, rep.r, rep.nx, rep.nrows, rep.ng, rep.xl, rep.n_wit, rep.n_ok, rep.njobs, rep.top_nodes, rep.rounds, rep.nspill, rep.nhard, rep.npieces
+                    "stage {}; model R {} elements {} rows {} group {}; xl {}; group elements with witnesses {} checked {}; jobs {} (top nodes {}); rounds {}, jobs given back {}, hard leaves {} (after the second pass {}, pieces {})",
+                    rep.stage, rep.r, rep.nx, rep.nrows, rep.ng, rep.xl, rep.n_wit, rep.n_ok, rep.njobs, rep.top_nodes, rep.rounds, rep.nspill, rep.nhard, rep.nhard2, rep.npieces
                 );
                 println!(
                     "search: nodes {} leaves {} dropped {} cuts used {} cuts that failed their check {}; completion search: refuted {} with a completion {} over the limit {} not instances {} nodes {} hard {}; every job ran: {}; {:.1} s on {} threads",
                     st.nodes, st.leaves, st.drop, st.used, st.rej, st.n_unsat, st.n_sat, st.n_abort, st.n_bad, st.kn_nodes, st.n_hard, rep.ran_all, secs, nt
+                );
+                let s2 = &rep.st2;
+                println!(
+                    "second pass: leaves {} refuted {} with a completion {} over the limit {} not instances {} nodes {}; hard leaves left for the pieces {}",
+                    s2.leaves, s2.n_unsat, s2.n_sat, s2.n_abort, s2.n_bad, s2.kn_nodes, rep.nhard2
                 );
                 for (h, k) in rep.open.iter().zip(rep.okind.iter()) {
                     println!(

@@ -18,6 +18,8 @@ pub struct RunOpt {
     pub split: usize,
     pub maxnodes: u64,
     pub hardmax: u64,
+    /// The node limit of the second pass over the hard leaves (0: none).
+    pub secondmax: u64,
     pub opt: Opt,
     pub lp: LpOpt,
     /// The last depth of the LP was given (else: R - 4).
@@ -126,7 +128,7 @@ pub fn raise_in(path: &str, class: usize, bases: &[Vec<u16>], cl: &Classes, gl: 
         })
         .collect();
     Ok((
-        RaiseIn { c: class, ip, order, vecs, e, syms, rowc, rowg, wits, orcs, split: ro.split, rounds: 0, opt: ro.opt, maxnodes: ro.maxnodes, hardmax: ro.hardmax },
+        RaiseIn { c: class, ip, order, vecs, e, syms, rowc, rowg, wits, orcs, split: ro.split, rounds: 0, opt: ro.opt, maxnodes: ro.maxnodes, hardmax: ro.hardmax, secondmax: ro.secondmax },
         line,
     ))
 }

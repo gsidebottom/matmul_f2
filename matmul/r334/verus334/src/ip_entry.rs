@@ -85,9 +85,13 @@ pub struct IpReport {
     /// The rounds of the threads, and the jobs that the threads gave back (the spill).
     pub rounds: usize,
     pub nspill: u64,
-    /// The hard leaves, and the pieces of them that were searched (each of at most hardmax nodes).
+    /// The hard leaves of the first pass, and the pieces of hard leaves that were searched (each of at most hardmax
+    /// nodes).
     pub nhard: u64,
     pub npieces: u64,
+    /// The hard leaves that the second pass left for the pieces, and the counts of the second pass.
+    pub nhard2: u64,
+    pub st2: RunStats,
     pub st: RunStats,
     pub open: Vec<Vec<u16>>,
     pub okind: Vec<u8>,
@@ -142,6 +146,8 @@ pub fn empty_report() -> IpReport {
         nspill: 0,
         nhard: 0,
         npieces: 0,
+        nhard2: 0,
+        st2: zero_stats(),
         st: zero_stats(),
         open: Vec::new(),
         okind: Vec::new(),
@@ -194,7 +200,8 @@ pub fn element_values(b: &IpBuilt, vecs: &Vec<u32>, qm: &QMap) -> (res: Option<V
 /// **The entry point.**  Returns true only when `ip_proved` holds (with `lift`: `ip_proved_lift`, the raise of the
 /// point e[0] in lift mode, raise_lift.rs).  The oracles (one for each thread; the first one also serves the
 /// searches that make the jobs) and the plan of the jobs are not trusted.  `split` is the depth of the first cut of
-/// the search into jobs, and the plan may cut jobs again, `rounds` times at most.
+/// the search into jobs, and the plan may cut jobs again, `rounds` times at most.  The node limits of the
+/// completion search (maxnodes, hardmax and secondmax; ip_par.rs) change only the time of the run.
 #[verifier::loop_isolation(false)]
 pub fn ip_prove<O: IpOracle + Send + 'static, P: JobPlan>(
     ip: &IpFile,
@@ -210,6 +217,7 @@ pub fn ip_prove<O: IpOracle + Send + 'static, P: JobPlan>(
     opt: Opt,
     maxnodes: u64,
     hardmax: u64,
+    secondmax: u64,
     lift: bool,
 ) -> (res: (bool, IpReport))
     requires
@@ -364,7 +372,7 @@ pub fn ip_prove<O: IpOracle + Send + 'static, P: JobPlan>(
     let ghost rv = rvec@;
     let ghost fl = full@;
     let li = LiftIn { on: lift, full, v, rvec };
-    let sh = KShared { md, trows, xl, ival, opt, maxnodes, hardmax, lift: li };
+    let sh = KShared { md, trows, xl, ival, opt, maxnodes, hardmax, secondmax, lift: li };
     let ghost shg = sh;
     let (ok, out) = run_threads(sh, jobs, sy, orcs);
     rep.stage = 5;
@@ -376,6 +384,8 @@ pub fn ip_prove<O: IpOracle + Send + 'static, P: JobPlan>(
     rep.nspill = out.nspill;
     rep.nhard = out.nhard;
     rep.npieces = out.npieces;
+    rep.nhard2 = out.nhard2;
+    rep.st2 = out.st2;
     proof {
         if ok && !lift {
             assert forall|f: Seq<int>| #[trigger] bg.md.feasible(f) && canonical(&bg.md, f) implies leaf_claim(
