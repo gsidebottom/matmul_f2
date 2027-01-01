@@ -1,0 +1,110 @@
+Wu and Peng's double counting with the class bounds of our <3,3,4> route (2027-01-01)
+=====================================================================================
+
+Why.  The route of this folder proves rank(<3,3,4>) >= 28 over F2, given Tomar's table.  By his substitution lemma
+that gives rank(<3,4,4>) >= 32 and rank(<4,4,4>) >= 36 over F2.  Wu and Peng ("Lower bounds of 32 and 39 for binary
+matrix multiplication", version 1.1.0, 5 December 2026) claim 32 and 39.  Their proofs count pairs of tests with
+disjoint supports and take the class bounds of Tomar's table for <3,3,4> as input.  Greg (2027-01-01), to my
+question whether to test their counting with our raised bounds: "yes, download their scripts and run the test".
+
+Result.  No new bound.  With our bounds their two counts give no contradiction one length higher (32 for <3,4,4>,
+39 for <4,4,4>), and their rational witnesses at those lengths pass every check of their verifier.  One point is
+open at length 32 (section 4).  Nothing here is a proof, and nothing of it is formally verified.
+
+1. Inputs
+---------
+- Their repository github.com/zxcipo753/binary-matmul-lower-bounds at commit
+  82f799d1eafba087d35d9af66ea36a0067ac3538 (MIT license for the programs), unpacked outside this repository.
+  SHA-256 of verify_rectangular_bootstrap.py: c50b593eb855798368de1bbbc32d22f6c98a57b59a3ab894fce4cf50052ae006;
+  of disjoint-relaxation-witnesses.json: 90a4527b4211cf209b9247d8e2a69b9d85c895c9f9e2dd3052da14fdd0138341.
+- Tomar's tables seeded334.tsv and table_v2.tsv, the files that their verifier pins by hash (our local copies of
+  his archive have those hashes).
+- Our bounds: from route.txt of the verified run, made again on the Mac with verus334/runs/route/make_route.sh
+  (57 raises, 1 raise in lift mode, 4 steps by the transposition, the finer last step).  A raise at L gives the
+  bound L + 1, a step "tr d c" gives class d the bound of class c, and the whole tensor (class 709) has 28.
+  58 classes are above the bounds that their verifier uses: class 709 (27 to 28), class 707 (26 to 27), 18 classes
+  of dimension 3 (24 to 25), 35 of dimension 4 and 3 of dimension 5.  The list is at the top of the output.
+  The bounds of the planes and of class 619 are proved by the verified run as it was reported (its records are not
+  in this repository at this commit); the unverified runs of this folder found the same.
+
+2. The programs
+---------------
+- exp/wupeng/test_ours.py reads their verifier as a module, calls its functions with their class list and with
+  the class list that has our bounds, and checks their witnesses against both.
+- exp/wupeng/mk_mod.py makes a copy of their verifier in which the projected multiplicities of the witness check
+  for <3,4,4> (1, 6, 2, 2 for the ranks 0 to 3 in their file) are a variable.  One line changes.  The copy is not
+  in this repository.
+- I read their three scripts before the first run.  They compute and print, and the verifier reads the tables from
+  a folder when one is given.  The runs had no network access (sandbox-exec with network denied) and used
+  python3 -I.
+
+  python3 -I exp/wupeng/mk_mod.py WP/verify_rectangular_bootstrap.py OUT/wp_mod.py
+  python3 -I exp/wupeng/test_ours.py WP TOMAR_INPUTS ROUTE/route.txt OUT/wp_mod.py
+
+  The output of 2027-01-01 is runs/gate/wupeng_counting/test_ours.out (4 seconds).  A run of the two scripts from
+  the repository paths, with a new copy of their verifier, gave the same bytes.
+
+3. The two counts
+-----------------
+Controls.  Their verifier, unchanged, on the pinned tables: "31 terms for <3,4,4>: lower 1136 upper 900" and
+"38 terms for <4,4,4>: lower (#pairs/3) 33696 upper (#pairs/3) 6750", and every witness feasible.  My function for
+the count of <3,4,4> gives their Table 1 at length 31 (the weights 9, 13, 14, 15, 16, 17, 18, 19 have the numbers
+0, 0, 4, 4, 1, 1, 1, 1, and no class survives at the other weights up to 19).
+
+<3,4,4> at length 32.  The count is over pairs of a full-rank test of a rectangular slot and a rank-one test of the
+square slot with disjoint supports.
+- Lower count: 16 * 2520 - 32 * 1264 = -128, plus 16 for each rectangular coefficient of rank two (a coefficient
+  of rank two activates 1248 full-rank tests, one of rank three 1264).  So it is at most 384.
+- Upper count: 225 times the largest number of full-rank partners of a rank-one test.  That number comes from the
+  classes that pass the filter of their Lemma 3.1 at the weight of the test, with a limit on how many terms can
+  have one projected coefficient.  Their limits at length 32 are 1, 6, 2, 2 for the ranks 0 to 3.  Our bounds
+  justify 0, 6, 1, 2: no rectangular coefficient has rank one (section 4), and a projected value of rank two cannot
+  occur twice (32 - 4 - 2 = 26 terms would be left for the quotient by a point of rank two, which has the bound 27).
+  A value of rank three can occur twice (the point of rank three has the bound 26).
+- Tomar's table with 1, 6, 2, 2: largest number 72 (at weight 5), upper count 16,200.
+  Our bounds with 0, 6, 1, 2: the same numbers at every weight, upper count 16,200.
+  Two stronger limits, run to see the margin and not justified here: 0, 5, 1, 2 gives 16,200; 0, 4, 1, 1 gives
+  5,400 (the least weight is then 7).
+- So the lower count is far below the upper count.  Our bounds do not change the numbers at length 32, because
+  the budget of the filter, 32 - w - 4 + p, is loose where the numbers are large.
+
+<4,4,4> at length 39.  The count is over pairs of a rank-three test and a rank-one test, divided by 3.
+- Lower count: 20 * 37800 - 39 * 19008 = 14,688.
+- Upper count: 2 * 225 times the largest number of rank-three partners of a rank-one test in one neighbouring slot
+  (their function square_counts, from the least weight 4, which is all that holds at length 39).
+- Tomar's table: largest number 2520 at the weights 4 and 5, upper count 1,134,000.
+  Our bounds: largest number 2520 at weight 4, upper count 1,134,000.  The weights 5, 6 and 7 are not possible with
+  our bounds (5 and 6 are possible with Tomar's table).
+- A start at the least weight 6, which holds at length 38 and is not proved at length 39: 572,400 with Tomar's
+  table and 291,600 with our bounds.
+- No contradiction.  At length 38 the counts are 33,696 and 6,750 with both tables.
+
+4. Their rational witnesses
+---------------------------
+A witness is a feasible point of their relaxation (histograms of rank and weight for one, two and three slots).  It
+shows that the relaxation cannot exclude a length.  Their verifier checks six of them, and a seventh with integer
+counts.  With our bounds in the place of the table:
+- <3,3,4> at length 27: NOT feasible (the capacity of the whole tensor: 27 - 28 < 0), as it must be.  This also
+  shows that our bounds reach the checks.
+- <3,4,4> at length 32: feasible with the limits 1, 6, 2, 2, with 0, 6, 1, 2 and with 0, 5, 1, 2; not feasible with
+  0, 4, 1, 1 (not justified).
+- <4,4,4> at length 39, both witnesses: feasible.  <4,4,4> at length 37 and <3,3,3> at 21 and 22 do not use the
+  table and stay feasible.
+
+The open point.  With the bound 28, a decomposition of <3,4,4> with 32 terms has no rectangular coefficient of rank
+one.  This is Step 1 of their proof of Theorem 4.1, one length higher: such a coefficient and four pivots beside it
+would leave 32 - 5 = 27 terms for <3,3,4>.  With the bound 27 the step does not hold at length 32, and their checks
+do not contain the constraint.  Their witness at length 32 has 3.4090 coefficients of rank one in each rectangular
+slot (and 28.5910 of rank two, none of rank three).  So that witness is not a feasible point of the relaxation with
+this constraint added.  Whether the relaxation with the constraint has another feasible point is not known.  The
+linear program that made the witnesses is not in their repository; to decide the question it must be written again
+from the checks of their verifier.  The constraint is linear in the histogram of one slot.
+
+5. What this does not cover
+---------------------------
+- Their arguments on the labels of the terms at length 39 (their Section 6.2 and 6.3).  Our bounds enter some of
+  them (the quotient of <3,4,4> by a point), and I did not work them through.
+- Their second preprint, "All-field lower bounds for three small matrix multiplication tensors" (9 December 2026,
+  doi:10.5281/zenodo.24979806): 26, 32 and 37 for <3,3,4>, <3,4,4> and <4,4,4> over every field.  I read its
+  abstract only.
+- A check of their proofs.  The test takes their lemmas as they are.

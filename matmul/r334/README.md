@@ -59,6 +59,9 @@ or another argument.
   (see "The plane raises in a queue" below).
 - `runs/gate/class619_mac_2026-12-31.txt`, `runs/gate/class619_mac/`: a snapshot of the raise of class 619 on the
   Mac, which still runs: its records so far and its tools (see the section of 2026-12-26 to 2026-12-31 below).
+- `exp/wupeng/test_ours.py`, `exp/wupeng/mk_mod.py`, `runs/gate/wupeng_counting_2027-01-01.txt`,
+  `runs/gate/wupeng_counting/test_ours.out`: the double counting of Wu and Peng [3] with the class bounds of our
+  route, one length higher (see the section of 2027-01-01 below).
 - Not in the repository (they can be made again): the IP files (30 MB each for the points), the leaves (9.2 million
   of class 658 alone in the pilot, more than 1.8 billion in its full raise) and the binaries.
 
@@ -1917,6 +1920,43 @@ runs on because Greg wants the CPU and GPU time of the complete run on the Mac.
 GPU-hours, an estimate. A logger measures the GPU load from 22:14 on 12-31. The record has the table. The verified
 run took about 21,285 core-hours on Graviton cores.
 
+## 2027-01-01: what the bound gives for <3,4,4> and <4,4,4>, and Wu and Peng's counting with our bounds
+
+**The consequences are not new.** Tomar's substitution lemma ([1], Lemma 3.3) adds 4 for each step from <3,3,4> to
+<3,4,4> and from there to <4,4,4>. So rank(<3,3,4>) >= 28 over F2 gives rank(<3,4,4>) >= 32 and
+rank(<4,4,4>) >= 36 over F2, one more than his 31 and 35. Wu and Peng [3] claim 32 and 39 over F2. Their paper is a
+preprint of 5 December 2026 with a proof on paper and script checks, and it records 36 and 37 for <4,4,4> from
+Tomar's bounds 27 and 26 alone. A second preprint of theirs [4] claims 26, 32 and 37 for the three formats over
+every field (I read its abstract only). The new result of this work is the bound for <3,3,4>: neither preprint
+claims 28 there.
+
+**Their counting with our bounds gives no new bound.** Their proofs count pairs of tests with disjoint supports and
+take the class bounds of Tomar's table for <3,3,4> as input. Greg (2027-01-01) asked for a test of that counting
+with the bounds of our route in the place of the table. 58 classes are higher: the whole tensor at 28, the point of
+rank two at 27, 18 classes of dimension 3, 35 of dimension 4 and 3 of dimension 5. `exp/wupeng/test_ours.py` reads
+their verifier as a module (their repository at commit 82f799d, outside this repository) and computes their two
+counts one length higher. The record is `runs/gate/wupeng_counting_2027-01-01.txt`.
+
+- Control: their verifier, unchanged, gives their numbers: 1136 > 900 at length 31 of <3,4,4>, and 33696 > 6750 at
+  length 38 of <4,4,4>.
+- <3,4,4> at length 32: the lower count is -128 plus 16 for each rectangular coefficient of rank two, so it is at
+  most 384. The upper count is 16,200, with Tomar's table and with our bounds. There is no contradiction.
+- <4,4,4> at length 39: the lower count is 14,688 and the upper count is 1,134,000, with Tomar's table and with our
+  bounds. There is no contradiction.
+- Their rational witnesses at the lengths 32 and 39 pass every check of their verifier with our bounds too. A
+  witness is a feasible point of their relaxation, and it shows that the relaxation cannot exclude a length. Their
+  witness for <3,3,4> at length 27 fails with our bound 28, as it must.
+- One point is open. With the bound 28, a decomposition of <3,4,4> with 32 terms has no rectangular coefficient of
+  rank one: such a coefficient and four pivots beside it would leave 32 - 5 = 27 terms for <3,3,4> (the first step
+  of their proof, one length higher). Their checks do not contain this constraint, and their witness at length 32
+  has 3.41 such coefficients in each rectangular slot. So that witness is not a feasible point of the relaxation
+  with this constraint added. Whether another one exists is not known: the linear program that made the witnesses
+  is not in their repository.
+
+Nothing of this test is a proof, and nothing of it is formally verified. The programs of [3] have the MIT license.
+The test needs a copy of their verifier with one changed line (the limits on equal projected coefficients as a
+variable); `exp/wupeng/mk_mod.py` makes it, and it is not in this repository.
+
 ## References
 
 1. T. S. Tomar. "The rank of 4x4 matrix multiplication over F2 is at least 35." 2026.
@@ -1924,3 +1964,9 @@ run took about 21,285 core-hours on Graviton cores.
    [github.com/tejasvi/rank444-f2](https://github.com/tejasvi/rank444-f2), doi:10.5281/zenodo.23761132.
 2. M. Kauers and J. Moosbauer. "Flip graphs for matrix multiplication." ISSAC 2023.
    [arXiv:2212.01175](https://arxiv.org/abs/2212.01175).
+3. P. Wu and Q. Peng. "Lower bounds of 32 and 39 for binary matrix multiplication." Version 1.1.0, 2026.
+   [hexagonmath.org/2612.00461v1](https://hexagonmath.org/2612.00461v1); programs:
+   [github.com/zxcipo753/binary-matmul-lower-bounds](https://github.com/zxcipo753/binary-matmul-lower-bounds),
+   doi:10.5281/zenodo.24816417.
+4. Q. Peng and P. Wu. "All-field lower bounds for three small matrix multiplication tensors." 2026.
+   doi:10.5281/zenodo.24979806.

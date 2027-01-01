@@ -15,6 +15,46 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4>: WHAT THE BOUND 28 GIVES FOR <3,4,4> AND <4,4,4> (32 AND 36 OVER F2, NOT NEW), AND WU AND PENG'S DOUBLE
+  COUNTING WITH OUR CLASS BOUNDS: NO NEW BOUND, ONE POINT OPEN (2027-01-01 09:45 to 11:20; Greg, who plans a session
+  for a paper on the <3,3,4> result: "What is the 3x3x4 rank bound that we prove? Does it prove anything new for
+  3x4x4 or 4x4x4?", then "yes, download their scripts and run the test", and to my question whether to commit the
+  test: "yes, commit and push").** **The consequences.** Tomar's substitution lemma (Lemma 3.3 of his paper) adds 4
+  for each step, so 28 for <3,3,4> gives 32 for <3,4,4> and 36 for <4,4,4> over F2, one more than his 31 and 35. Wu
+  and Peng ("Lower bounds of 32 and 39 for binary matrix multiplication", version 1.1.0 of 5 December 2026, Hexagon
+  2612.00461v1) claim 32 and 39 over F2 and record 36 and 37 from Tomar's 27 and 26 alone; their second preprint
+  ("All-field lower bounds for three small matrix multiplication tensors", 9 December 2026,
+  doi:10.5281/zenodo.24979806, abstract read only) claims 26, 32 and 37 over every field. So the new result is the
+  bound for <3,3,4>. Greg asked whether a paper could have the title "The rank of 4x4 matrix multiplication over F2
+  is at least 36"; I advised against it and proposed the title on <3,3,4> and 28 (no decision yet). **The test.**
+  Their proofs count pairs of tests with disjoint supports and take the class bounds of Tomar's table as input. Their
+  repository (github.com/zxcipo753/binary-matmul-lower-bounds, commit 82f799d, 457 kB, MIT license for the programs)
+  is unpacked outside this repository; I read its scripts before the first run, and every run had no network access.
+  `matmul/r334/exp/wupeng/test_ours.py` reads their verifier as a module and puts the bounds of our route in the
+  place of the table: 58 classes are higher (class 709 at 28, class 707 at 27, 18 classes of dimension 3, 35 of
+  dimension 4, 3 of dimension 5; from the route file of the verified run, made again on the Mac). Controls: their
+  verifier, unchanged, gives 1136 > 900 and 33696 > 6750, and my count function gives their Table 1. <3,4,4> at
+  length 32: lower count -128 plus 16 for each rectangular coefficient of rank two (at most 384), upper count 16,200
+  with Tomar's table and with our bounds. <4,4,4> at length 39: lower count 14,688, upper count 1,134,000 with both.
+  Their rational witnesses at 32 and 39 pass every check of their verifier with our bounds; their witness for <3,3,4>
+  at 27 fails with our 28, as it must. **The open point.** With the bound 28 a decomposition of <3,4,4> with 32
+  terms has no rectangular coefficient of rank one (Step 1 of their Theorem 4.1, one length higher: 32 - 5 = 27
+  terms would be left for <3,3,4>). Their checks do not contain this constraint, and their witness at 32 has 3.41
+  such coefficients in each rectangular slot. So that witness does not show that their relaxation with the
+  constraint added is feasible at 32; the linear program that made it is not in their repository. My first report to
+  Greg (11:05) said that the witnesses settle both lengths; for <3,4,4> that was too strong, and the record and the
+  README state the open point. In the repository: `exp/wupeng/test_ours.py` and `exp/wupeng/mk_mod.py` (it makes the
+  copy of their verifier with one changed line that the test needs; the copy is not in the repository),
+  `runs/gate/wupeng_counting_2027-01-01.txt` (the record) and `runs/gate/wupeng_counting/test_ours.out` (the
+  output), a section of `matmul/r334/README.md` with the references [3] and [4]. Check: the two scripts, run from
+  the repository paths with a new copy of their verifier, give the committed output byte for byte. Also on this
+  day: the ORCID record of P. Wu that Greg named lists 902 works, 817 of them dated December 2026; five are on
+  matrix multiplication (the two above; 3x3 over C and F3, doi:10.5281/zenodo.25036142; rational schemes for 3x3,
+  doi:10.5281/zenodo.24711114; schemes over F3 with a symmetry of order 13, doi:10.5281/zenodo.24734990), and none
+  claims 28 for <3,3,4> over F2. Not done: the linear program of their relaxation with the new constraint, their
+  arguments on the labels of the terms at length 39, a reading of the second preprint, and any check of their
+  proofs.
+
 - **<3,3,4>: THE VERIFIED RUN ON THE AWS MACHINE ENDED WITH PROVED, SO RANK >= 28 OVER F2 HOLDS GIVEN TOMAR'S TABLE;
   THE MAC'S RAISE OF CLASS 619 RUNS ON AS AN UNVERIFIED REPEAT; A SNAPSHOT OF ITS RECORDS AND TOOLS FOR SAFE KEEPING
   (2026-12-26 07:32 to 2026-12-31 22:40; committed on Greg's words of 2026-12-31: "Do we have anything outstanding

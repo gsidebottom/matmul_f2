@@ -1,0 +1,95 @@
+our bounds: 58 classes in the route, 58 above their strong bound
+  dim 0 (1): 709:27>28
+  dim 1 (1): 707:26>27
+  dim 3 (18): 619:24>25 657:24>25 658:24>25 659:24>25 660:24>25 668:24>25 672:24>25 673:24>25 677:24>25 678:24>25 679:24>25 680:24>25 682:24>25 683:24>25 684:24>25 685:24>25 686:24>25 687:24>25
+  dim 4 (35): 374:21>22 376:21>22 399:21>22 401:21>22 412:21>22 413:21>22 419:21>22 420:22>23 427:22>23 429:21>23 430:21>22 433:22>23 434:22>23 438:21>22 439:22>23 442:21>22 443:21>23 446:22>23 447:22>23 450:22>23 451:21>22 452:22>23 454:21>23 455:21>22 459:22>23 460:22>23 461:21>22 462:22>23 463:22>23 464:22>23 465:21>23 466:22>23 470:22>23 471:22>23 472:22>23
+  dim 5 (3): 132:18>19 146:18>19 221:21>22
+  in the route but not above their strong bound: {}
+
+=== <3,4,4>: the count of pairs (full-rank test of a rectangular slot, rank-one test of the square slot)
+full-rank 4x3 tests: 2520; tests that a coefficient of rank 0..3 activates: [0, 1344, 1248, 1264]
+control, length 31, their base bounds, multiplicities 0,3,1,1, minimum weight 7 (their Table 1): {9: 0, 13: 0, 14: 4, 15: 4, 16: 1, 17: 1, 18: 1, 19: 1}
+   lower 1136, upper 900
+Tomar's table: length 31, multiplicities (0, 3, 1, 1): minimum weight 9
+   caps by weight (weights up to 19 can have a full-rank partner): {9: 0, 13: 0, 14: 1, 15: 1, 16: 1, 17: 0, 18: 1, 19: 1, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0}
+   upper count 225; lower count 1136 + 16 for each coefficient of rank 2 (at most 1632)
+our bounds   : length 31, multiplicities (0, 3, 1, 1): minimum weight 9
+   caps by weight (weights up to 19 can have a full-rank partner): {9: 0, 13: 0, 14: 1, 15: 1, 16: 1, 17: 0, 18: 1, 19: 1, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0}
+   upper count 225; lower count 1136 + 16 for each coefficient of rank 2 (at most 1632)
+Tomar's table: length 32, multiplicities (1, 6, 2, 2): minimum weight 5
+   caps by weight (weights up to 20 can have a full-rank partner): {5: 72, 7: 24, 9: 0, 10: 16, 11: 12, 12: 12, 13: 6, 14: 6, 15: 4, 16: 4, 17: 1, 18: 1, 19: 1, 20: 1, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+   upper count 16200; lower count -128 + 16 for each coefficient of rank 2 (at most 384)
+our bounds   : length 32, multiplicities (0, 6, 1, 2): minimum weight 5
+   caps by weight (weights up to 20 can have a full-rank partner): {5: 72, 7: 24, 9: 0, 10: 16, 11: 12, 12: 12, 13: 6, 14: 6, 15: 4, 16: 4, 17: 1, 18: 1, 19: 1, 20: 1, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+   upper count 16200; lower count -128 + 16 for each coefficient of rank 2 (at most 384)
+our bounds   : length 32, multiplicities (0, 5, 1, 2): minimum weight 5
+   caps by weight (weights up to 20 can have a full-rank partner): {5: 72, 7: 24, 9: 0, 10: 16, 11: 12, 12: 12, 13: 6, 14: 6, 15: 4, 16: 4, 17: 1, 18: 1, 19: 1, 20: 1, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+   upper count 16200; lower count -128 + 16 for each coefficient of rank 2 (at most 384)
+our bounds   : length 32, multiplicities (0, 4, 1, 1): minimum weight 7
+   caps by weight (weights up to 20 can have a full-rank partner): {7: 24, 9: 0, 10: 6, 11: 6, 13: 4, 14: 6, 15: 4, 16: 4, 17: 1, 18: 1, 19: 1, 20: 1, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+   upper count 5400; lower count -128 + 16 for each coefficient of rank 2 (at most 384)
+
+=== <4,4,4>: the count of pairs (rank-three test, rank-one test), divided by 3
+rank-three 4x4 tests: 37800; tests that a coefficient of rank 0..4 activates: [0, 18816, 19008, 18848, 18960]
+control, length 38, minimum weight 6: stages [6, 12], largest cap 15: lower 33696, upper 6750
+Tomar's table: length 38, start 6: stages [6, 12]; largest cap 15 at weights [18, 19]; lower 33696, upper 6750: CONTRADICTION
+   caps by weight: {12: 0, 16: 0, 18: 15, 19: 15, 20: 0, 21: 1, 22: 1, 23: 1, 24: 1, 25: 1, 26: 1, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0, 33: 0, 34: 0, 35: 0, 36: 0, 37: 0, 38: 0}
+Tomar's table: length 39, start 4: stages [4]; largest cap 2520 at weights [4, 5]; lower 14688, upper 1134000: no contradiction
+   caps by weight: {4: 2520, 5: 2520, 6: 1272, 8: 648, 9: 648, 10: 336, 11: 336, 12: 336, 13: 180, 14: 180, 15: 90, 16: 90, 17: 90, 18: 46, 19: 46, 20: 15, 21: 15, 22: 15, 23: 15, 24: 1, 25: 1, 26: 1, 27: 1, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0, 33: 0, 34: 0, 35: 0, 36: 0, 37: 0, 38: 0, 39: 0}
+Tomar's table: length 39, start 6: stages [6]; largest cap 1272 at weights [6]; lower 14688, upper 572400: no contradiction
+   caps by weight: {6: 1272, 8: 648, 10: 336, 12: 336, 13: 180, 14: 180, 15: 90, 16: 90, 17: 90, 18: 46, 19: 46, 20: 15, 21: 15, 22: 15, 23: 15, 24: 1, 25: 1, 26: 1, 27: 1, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0, 33: 0, 34: 0, 35: 0, 36: 0, 37: 0, 38: 0, 39: 0}
+our bounds   : length 38, start 6: stages [6, 12]; largest cap 15 at weights [18, 19]; lower 33696, upper 6750: CONTRADICTION
+   caps by weight: {12: 0, 16: 0, 18: 15, 19: 15, 20: 0, 21: 1, 22: 1, 23: 1, 24: 1, 25: 1, 26: 1, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0, 33: 0, 34: 0, 35: 0, 36: 0, 37: 0, 38: 0}
+our bounds   : length 39, start 4: stages [4]; largest cap 2520 at weights [4]; lower 14688, upper 1134000: no contradiction
+   caps by weight: {4: 2520, 8: 648, 9: 648, 10: 336, 11: 336, 12: 336, 13: 180, 14: 180, 15: 90, 16: 90, 17: 90, 18: 46, 19: 46, 20: 15, 21: 15, 22: 15, 23: 15, 24: 1, 25: 1, 26: 1, 27: 1, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0, 33: 0, 34: 0, 35: 0, 36: 0, 37: 0, 38: 0, 39: 0}
+our bounds   : length 39, start 6: stages [6, 8]; largest cap 648 at weights [8]; lower 14688, upper 291600: no contradiction
+   caps by weight: {8: 648, 10: 336, 12: 180, 13: 90, 14: 90, 16: 90, 17: 90, 18: 46, 19: 46, 20: 15, 21: 15, 22: 15, 23: 15, 24: 1, 25: 1, 26: 1, 27: 1, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0, 33: 0, 34: 0, 35: 0, 36: 0, 37: 0, 38: 0, 39: 0}
+
+=== their rational witnesses of the relaxation, checked against the constraints with our bounds
+witness (3, 3, 3) length 21 model direct:
+Feasible rational histogram (3, 3, 3) length 21 nonzero entries 20
+   control (their table, multiplicities 1,6,2,2): FEASIBLE
+Feasible rational histogram (3, 3, 3) length 21 nonzero entries 20
+   our bounds: FEASIBLE
+   coefficients by rank (0, 1, 2, ..) in its slots: 3x3: 0.0000 0.0000 0.0000 21.0000; 3x3: 0.0000 0.0000 0.0000 21.0000; 3x3: 0.0000 0.0000 0.0000 21.0000
+witness (3, 3, 3) length 22 model direct:
+Feasible rational histogram (3, 3, 3) length 22 nonzero entries 23
+   control (their table, multiplicities 1,6,2,2): FEASIBLE
+Feasible rational histogram (3, 3, 3) length 22 nonzero entries 23
+   our bounds: FEASIBLE
+   coefficients by rank (0, 1, 2, ..) in its slots: 3x3: 0.0000 0.0000 22.0000 0.0000; 3x3: 0.0000 0.0000 22.0000 0.0000; 3x3: 0.0000 0.0000 22.0000 0.0000
+witness (3, 3, 4) length 27 model nested:
+Feasible rational histogram (3, 3, 4) length 27 nonzero entries 40
+   control (their table, multiplicities 1,6,2,2): FEASIBLE
+   our bounds: NOT feasible (AssertionError at line 315: assert sum(n * wh[j] / table[j][0] for j, n in enumerate(column_counts)) <= length - bound)
+   coefficients by rank (0, 1, 2, ..) in its slots: 3x3: 0.0000 12.0000 15.0000 0.0000; 3x4: 0.0000 19.6447 0.0000 7.3553; 4x3: 0.0000 19.6447 0.0000 7.3553
+witness (3, 4, 4) length 32 model nested:
+Feasible rational histogram (3, 4, 4) length 32 nonzero entries 98
+   control (their table, multiplicities 1,6,2,2): FEASIBLE
+Feasible rational histogram (3, 4, 4) length 32 nonzero entries 98
+   our bounds, multiplicities (1, 6, 2, 2): FEASIBLE
+Feasible rational histogram (3, 4, 4) length 32 nonzero entries 98
+   our bounds, multiplicities (0, 6, 1, 2): FEASIBLE
+Feasible rational histogram (3, 4, 4) length 32 nonzero entries 98
+   our bounds, multiplicities (0, 5, 1, 2): FEASIBLE
+   our bounds, multiplicities (0, 4, 1, 1): NOT feasible (AssertionError at line 336: assert sum(n for j, _, n in items if j == 3) <= value(x) * cap_table[w])
+   coefficients by rank (0, 1, 2, ..) in its slots: 3x4: 0.0000 3.4090 28.5910 0.0000; 4x4: 0.0000 0.0000 14.3486 0.0000 17.6514; 4x3: 0.0000 3.4090 28.5910 0.0000
+   A CONSTRAINT THAT THE BOUND 28 ADDS AND THEIR CHECKS DO NOT CONTAIN: no rectangular coefficient of rank one at length 32; this witness has 3.4090 of them in a rectangular slot: IT DOES NOT SATISFY IT
+witness (4, 4, 4) length 37 model direct:
+Feasible rational histogram (4, 4, 4) length 37 nonzero entries 59
+   control (their table, multiplicities 1,6,2,2): FEASIBLE
+Feasible rational histogram (4, 4, 4) length 37 nonzero entries 59
+   our bounds: FEASIBLE
+   coefficients by rank (0, 1, 2, ..) in its slots: 4x4: 0.0000 0.0000 8.3312 28.6688 0.0000; 4x4: 0.0000 0.0000 8.3312 28.6688 0.0000; 4x4: 0.0000 0.0000 8.3312 28.6688 0.0000
+witness (4, 4, 4) length 39 model nested:
+Feasible rational histogram (4, 4, 4) length 39 nonzero entries 39
+   control (their table, multiplicities 1,6,2,2): FEASIBLE
+Feasible rational histogram (4, 4, 4) length 39 nonzero entries 39
+   our bounds: FEASIBLE
+   coefficients by rank (0, 1, 2, ..) in its slots: 4x4: 0.0000 0.0000 0.0000 39.0000 0.0000; 4x4: 0.0000 0.0000 0.0000 39.0000 0.0000; 4x4: 0.0000 0.0000 0.0000 39.0000 0.0000
+witness (4, 4, 4) length 39 model integer-first-two:
+Feasible rational histogram (4, 4, 4) length 39 nonzero entries 51
+   control (their table, multiplicities 1,6,2,2): FEASIBLE
+Feasible rational histogram (4, 4, 4) length 39 nonzero entries 51
+   our bounds: FEASIBLE
+   coefficients by rank (0, 1, 2, ..) in its slots: 4x4: 0.0000 0.0000 10.0000 29.0000 0.0000; 4x4: 0.0000 0.0000 10.0000 29.0000 0.0000; 4x4: 0.0000 0.0000 10.0000 29.0000 0.0000
