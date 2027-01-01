@@ -1,0 +1,12 @@
+class 689: dim 2, seeded lb 22; images 330624, distinct strict superspaces 29211 (expected 29211), class inconsistencies 0
+class 689 (dim 2, lb 22) at L=22: 127 cosets, 29211 rows, |Stab|=576; label caps min 0 max 22
+wrote c689_L22.txt
+class 690: dim 2, seeded lb 22; images 330624, distinct strict superspaces 29211 (expected 29211), class inconsistencies 0
+class 690 (dim 2, lb 22) at L=22: 127 cosets, 29211 rows, |Stab|=576; label caps min 0 max 22
+wrote c690_L22.txt
+class 412: dim 4, seeded lb 21; images 38490, distinct strict superspaces 373 (expected 373), class inconsistencies 0
+class 412 (dim 4, lb 21) at L=21: 31 cosets, 373 rows, |Stab|=6; label caps min 1 max 5
+wrote a_c412_L21.txt
+class 706: dim 1, seeded lb 24; images 1510848, distinct strict superspaces 417198 (expected 417198), class inconsistencies 0
+class 706 (dim 1, lb 24) at L=24: 255 cosets, 417198 rows, |Stab|=576; label caps min 0 max 1
+wrote c706_L24.txt

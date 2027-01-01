@@ -1,0 +1,5 @@
+start 2027-01-01 16:28:26; threads 4; load 4.98 4.35 3.43
+rank334 sha256 57aa52f644c3baabe1bfb490f254f0b0a70da6e84ba6614503cc2c3c724abe7e
+table_v2.tsv sha256 06915f50549de2103b62200d0c5c63e9198ebf59a67275c8186efaa18560f792
+command: rank334 table_v2.tsv route.txt --threads 4 --set 689=22,690=22,706=24 --record rank334.record
+end 2027-01-01 16:36:42; exit code 1; load 3.06 3.50 3.40

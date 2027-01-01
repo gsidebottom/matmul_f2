@@ -1,0 +1,3 @@
+# The folder of a run: the IP files (up to 31 MB; make.sh writes them again, sha256.txt of the record names them)
+# and the driver's outputs before they are copied into the record.
+/work/

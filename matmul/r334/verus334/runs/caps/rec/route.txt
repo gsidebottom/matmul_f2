@@ -1,0 +1,8 @@
+# the changed table: --set 689=22,690=22,706=24
+# steps 1 and 2: the two lines at L = 22, with the changed table alone
+raise 689 c689_L22.txt
+raise 690 c690_L22.txt
+# step 3: class 412 at L = 21, a raise of step A of the route
+raise 412 a_c412_L21.txt
+# step 4: the point of rank one at L = 24
+raise 706 c706_L24.txt

@@ -566,6 +566,35 @@ Each is mine and can be changed; the reasons are measurable.
 
 ## Status
 
+- 2027-01-01 16:50: **three raises without a leaf in the verified
+  program, for the analysis of <3,4,4>** (`runs/caps`, `README.md`
+  there).  The paper session asked for them; Greg's word to its
+  question "Want me to ask the analysis session to build the exact
+  certificate, and the Verus session to run the three raises in the
+  verified program?": "Yes".  No file of the crate changes; Verus
+  after the runs: 1,471 verified, 0 errors.
+  - One call of `rank334` on 4 threads with Tomar's table and `--set
+    689=22,690=22,706=24` (690 lowered from 23; 689 and 706 have no
+    value in `cert_lb`; the three values follow by monotonicity from
+    the classes 596, 601 and 691, on paper).  Every IP is made by
+    `mkipS9` with `--raise` for every class: the bound of the ladder
+    at that step.
+  - Class 689 at L = 22 and class 690 at L = 22: RAISED to 23 with no
+    job (the verified split returns no job).  Class 412 at L = 21, a
+    raise of step A: RAISED to 22, 61,130 leaves as the unverified
+    route, 488 s.  Class 706 at L = 24, with 689 = 690 = 23 and 412 =
+    22: RAISED to 25, one job, 4 nodes, no leaf.
+  - The contract gives: IF every class has the bound of the changed
+    table THEN R(689) >= 23, R(690) >= 23, R(412) >= 22 and R(706) >=
+    25.  `min.sh` ran each raise again in a call of its own with the
+    bound 0 for every class that its IP does not name: the same
+    results.  Together they use 608 of the 710 classes, and not the
+    points 707 and 708, class 709, the 23 of class 690, or a raised
+    bound of our route but 412 = 22.
+  - Not done: a route step for a containment in the driver
+    (`Ladder::mono` takes one; the driver offers it only for the
+    transposition), which would make the three set values steps of
+    the verified call.  Offered to the paper session, not made.
 - 2027-01-01 14:30: **the gate runs of the group rule that waited for
   the end of the Mac's run of class 619, and the first runs again with
   the program of the recorded source** (`runs/hardprof`, `RESULTS.md`
