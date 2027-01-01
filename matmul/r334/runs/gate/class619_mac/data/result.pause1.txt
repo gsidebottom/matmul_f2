@@ -1,0 +1,1 @@
+c619 L=24 search not finished (rc 143, 1378 of 2598 jobs done): t=14849s done 1378/2598 (53.041%) nodes 8.515e+08 mean 6.179e+05 EST 1.605e+09 rate 5.73e+04 n/s ETA 3.65 h leaves 198088274 heavy 0

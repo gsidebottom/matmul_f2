@@ -1,0 +1,1271 @@
+2026-12-25 22:56:46 leaf 1 starts (5 threads, --gauge)
+2026-12-25 23:02:46 leaf 1: UNSAT nodes 317426478 time 359.4891s
+2026-12-25 23:02:46 leaf 2 starts (5 threads, --gauge)
+2026-12-25 23:19:49 leaf 2: UNSAT nodes 598380118 time 1022.7839s
+2026-12-25 23:19:49 leaf 3 starts (5 threads, --gauge)
+2026-12-25 23:36:40 leaf 3: UNSAT nodes 740261396 time 1010.2583s
+2026-12-25 23:36:40 leaf 4 starts (5 threads, --gauge)
+2026-12-25 23:38:15 leaf 4: UNSAT nodes 209234996 time 94.6870s
+2026-12-25 23:38:15 leaf 5 starts (5 threads, --gauge)
+2026-12-25 23:42:53 leaf 5: UNSAT nodes 221983013 time 278.1842s
+2026-12-25 23:42:53 leaf 6 starts (5 threads, --gauge)
+2026-12-25 23:49:17 leaf 6: UNSAT nodes 246950296 time 383.3491s
+2026-12-25 23:49:17 leaf 7 starts (5 threads, --gauge)
+2026-12-25 23:55:24 leaf 7: UNSAT nodes 247552251 time 366.8808s
+2026-12-26 00:17:25 leaf 8 starts (5 threads, --gauge)
+2026-12-26 00:23:39 leaf 8: UNSAT nodes 240134902 time 374.1693s
+2026-12-26 00:32:40 leaf 9 starts (5 threads, --gauge)
+2026-12-26 00:38:57 leaf 9: UNSAT nodes 228156703 time 377.6035s
+2026-12-26 00:38:57 leaf 10 starts (5 threads, --gauge)
+2026-12-26 00:45:18 leaf 10: UNSAT nodes 218645401 time 380.6395s
+2026-12-26 00:45:18 leaf 11 starts (5 threads, --gauge)
+2026-12-26 00:55:09 leaf 11: UNSAT nodes 616876472 time 590.2264s
+2026-12-26 00:55:09 leaf 12 starts (5 threads, --gauge)
+2026-12-26 01:01:04 leaf 12: UNSAT nodes 217663848 time 354.4097s
+2026-12-26 01:01:04 leaf 13 starts (5 threads, --gauge)
+2026-12-26 01:05:19 leaf 13: UNSAT nodes 250739795 time 255.2270s
+2026-12-26 01:14:20 leaf 14 starts (5 threads, --gauge)
+2026-12-26 01:39:52 leaf 14: UNSAT nodes 1298055692 time 1531.8557s
+2026-12-26 01:39:52 leaf 15 starts (5 threads, --gauge)
+2026-12-26 01:44:13 leaf 15: UNSAT nodes 239493643 time 260.9936s
+2026-12-26 01:58:14 leaf 16 starts (5 threads, --gauge)
+2026-12-26 02:03:08 leaf 16: UNSAT nodes 177726847 time 293.6780s
+2026-12-26 02:36:10 leaf 17 starts (5 threads, --gauge)
+2026-12-26 02:42:28 leaf 17: UNSAT nodes 242202520 time 378.0030s
+2026-12-26 02:50:29 leaf 18 starts (5 threads, --gauge)
+2026-12-26 02:55:23 leaf 18: UNSAT nodes 241587547 time 293.4075s
+2026-12-26 02:55:23 leaf 19 starts (5 threads, --gauge)
+2026-12-26 03:22:20 leaf 19: UNSAT nodes 1464816261 time 1617.0912s
+2026-12-26 03:22:20 leaf 20 starts (5 threads, --gauge)
+2026-12-26 03:41:38 leaf 20: UNSAT nodes 869026978 time 1157.6702s
+2026-12-26 03:41:38 leaf 21 starts (5 threads, --gauge)
+2026-12-26 04:06:18 leaf 21: UNSAT nodes 1207790603 time 1479.9828s
+2026-12-26 04:06:18 leaf 22 starts (5 threads, --gauge)
+2026-12-26 04:11:03 leaf 22: UNSAT nodes 279230527 time 284.4170s
+2026-12-26 04:11:03 leaf 23 starts (5 threads, --gauge)
+2026-12-26 04:36:52 leaf 23: UNSAT nodes 1361545864 time 1548.8345s
+2026-12-26 04:36:52 leaf 24 starts (5 threads, --gauge)
+2026-12-26 04:42:04 leaf 24: UNSAT nodes 247854703 time 312.0210s
+2026-12-26 04:42:04 leaf 25 starts (5 threads, --gauge)
+2026-12-26 04:46:34 leaf 25: UNSAT nodes 226230235 time 269.5059s
+2026-12-26 04:46:34 leaf 26 starts (5 threads, --gauge)
+2026-12-26 05:12:14 leaf 26: UNSAT nodes 1280660592 time 1539.3411s
+2026-12-26 05:12:14 leaf 27 starts (5 threads, --gauge)
+2026-12-26 05:17:57 leaf 27: UNSAT nodes 265653201 time 343.3328s
+2026-12-26 05:17:57 leaf 28 starts (5 threads, --gauge)
+2026-12-26 05:23:46 leaf 28: UNSAT nodes 215385607 time 348.6826s
+2026-12-26 05:23:46 leaf 29 starts (5 threads, --gauge)
+2026-12-26 05:32:42 leaf 29: UNSAT nodes 660615668 time 535.7714s
+2026-12-26 05:32:42 leaf 30 starts (5 threads, --gauge)
+2026-12-26 05:40:17 leaf 30: UNSAT nodes 305690051 time 454.8148s
+2026-12-26 05:40:17 leaf 31 starts (5 threads, --gauge)
+2026-12-26 05:47:21 leaf 31: UNSAT nodes 265473696 time 423.1515s
+2026-12-26 05:47:21 leaf 32 starts (5 threads, --gauge)
+2026-12-26 05:54:04 leaf 32: UNSAT nodes 513112735 time 403.3142s
+2026-12-26 05:54:04 leaf 33 starts (5 threads, --gauge)
+2026-12-26 06:00:05 leaf 33: UNSAT nodes 467840463 time 360.7536s
+2026-12-26 06:00:06 leaf 34 starts (5 threads, --gauge)
+2026-12-26 06:03:41 leaf 34: UNSAT nodes 143558114 time 215.5205s
+2026-12-26 06:03:41 leaf 35 starts (5 threads, --gauge)
+2026-12-26 06:08:38 leaf 35: UNSAT nodes 329355158 time 296.8202s
+2026-12-26 06:08:38 leaf 36 starts (5 threads, --gauge)
+2026-12-26 06:16:20 leaf 36: UNSAT nodes 416310123 time 461.0652s
+2026-12-26 06:16:20 leaf 37 starts (5 threads, --gauge)
+2026-12-26 06:21:52 leaf 37: UNSAT nodes 409294858 time 331.5873s
+2026-12-26 06:21:52 leaf 38 starts (5 threads, --gauge)
+2026-12-26 06:27:10 leaf 38: UNSAT nodes 406584174 time 317.8964s
+2026-12-26 06:27:10 leaf 39 starts (5 threads, --gauge)
+2026-12-26 06:36:02 leaf 39: UNSAT nodes 391400385 time 531.6762s
+2026-12-26 07:29:07 leaf 40 starts (5 threads, --gauge)
+2026-12-26 07:36:19 leaf 40: UNSAT nodes 266386512 time 431.2987s
+2026-12-26 07:36:19 leaf 41 starts (5 threads, --gauge)
+2026-12-26 07:44:15 leaf 41: UNSAT nodes 273723361 time 476.0162s
+2026-12-26 08:39:22 leaf 42 starts (5 threads, --gauge)
+2026-12-26 08:52:01 leaf 42: UNSAT nodes 656243068 time 758.8228s
+2026-12-26 08:52:01 leaf 43 starts (5 threads, --gauge)
+2026-12-26 09:36:16 leaf 43: UNSAT nodes 1933663512 time 2654.7474s
+2026-12-26 09:36:16 leaf 44 starts (5 threads, --gauge)
+2026-12-26 09:45:14 leaf 44: UNSAT nodes 463112454 time 537.3704s
+2026-12-26 09:45:14 leaf 45 starts (5 threads, --gauge)
+2026-12-26 09:52:49 leaf 45: UNSAT nodes 487197889 time 454.7295s
+2026-12-26 09:52:50 leaf 46 starts (5 threads, --gauge)
+2026-12-26 10:14:31 leaf 46: UNSAT nodes 1144684214 time 1300.9331s
+2026-12-26 10:14:31 leaf 47 starts (5 threads, --gauge)
+2026-12-26 10:20:47 leaf 47: UNSAT nodes 326842347 time 375.9729s
+2026-12-26 10:20:47 leaf 48 starts (5 threads, --gauge)
+2026-12-26 11:00:44 leaf 48: UNSAT nodes 1802164016 time 2396.5795s
+2026-12-26 11:00:44 leaf 49 starts (5 threads, --gauge)
+2026-12-26 11:08:31 leaf 49: UNSAT nodes 441852463 time 467.2197s
+2026-12-26 11:08:32 leaf 50 starts (5 threads, --gauge)
+2026-12-26 11:18:16 leaf 50: UNSAT nodes 461616729 time 584.0673s
+2026-12-26 11:18:16 leaf 51 starts (5 threads, --gauge)
+2026-12-26 11:23:53 leaf 51: UNSAT nodes 284039829 time 336.2411s
+2026-12-26 11:23:53 leaf 52 starts (5 threads, --gauge)
+2026-12-26 11:36:59 leaf 52: UNSAT nodes 722592417 time 786.4128s
+2026-12-26 11:36:59 leaf 53 starts (5 threads, --gauge)
+2026-12-26 12:15:39 leaf 53: UNSAT nodes 1843481469 time 2319.3248s
+2026-12-26 12:15:39 leaf 54 starts (5 threads, --gauge)
+2026-12-26 13:15:53 leaf 54: UNSAT nodes 2525061563 time 3613.8383s
+2026-12-26 13:15:53 leaf 55 starts (5 threads, --gauge)
+2026-12-26 13:29:38 leaf 55: UNSAT nodes 745144383 time 824.3670s
+2026-12-26 13:29:38 leaf 56 starts (5 threads, --gauge)
+2026-12-26 13:33:08 leaf 56: UNSAT nodes 214518244 time 210.2458s
+2026-12-26 13:33:09 leaf 57 starts (5 threads, --gauge)
+2026-12-26 13:37:20 leaf 57: UNSAT nodes 192074110 time 250.7130s
+2026-12-26 13:37:20 leaf 58 starts (5 threads, --gauge)
+2026-12-26 13:45:18 leaf 58: UNSAT nodes 534080942 time 478.6427s
+2026-12-26 13:45:19 leaf 59 starts (5 threads, --gauge)
+2026-12-26 13:52:41 leaf 59: UNSAT nodes 476091363 time 441.8552s
+2026-12-26 13:52:41 leaf 60 starts (5 threads, --gauge)
+2026-12-26 14:06:56 leaf 60: UNSAT nodes 713179225 time 854.6854s
+2026-12-26 14:06:56 leaf 61 starts (5 threads, --gauge)
+2026-12-26 14:45:40 leaf 61: UNSAT nodes 1898281485 time 2323.9008s
+2026-12-26 14:45:40 leaf 62 starts (5 threads, --gauge)
+2026-12-26 15:48:05 leaf 62: UNSAT nodes 2566912834 time 3744.5600s
+2026-12-26 15:48:05 leaf 63 starts (5 threads, --gauge)
+2026-12-26 15:52:01 leaf 63: UNSAT nodes 184437406 time 235.5144s
+2026-12-26 15:52:01 leaf 64 starts (5 threads, --gauge)
+2026-12-26 15:58:41 leaf 64: UNSAT nodes 251829273 time 400.2294s
+2026-12-26 15:58:41 leaf 65 starts (5 threads, --gauge)
+2026-12-26 16:05:25 leaf 65: UNSAT nodes 254618644 time 403.0790s
+2026-12-26 16:05:25 leaf 66 starts (5 threads, --gauge)
+2026-12-26 16:12:37 leaf 66: UNSAT nodes 253263186 time 431.6753s
+2026-12-26 16:12:37 leaf 67 starts (5 threads, --gauge)
+2026-12-26 16:33:04 leaf 67: UNSAT nodes 830771919 time 1226.5483s
+2026-12-26 16:33:04 leaf 68 starts (5 threads, --gauge)
+2026-12-26 16:53:09 leaf 68: UNSAT nodes 855886662 time 1205.4206s
+2026-12-26 16:53:10 leaf 69 starts (5 threads, --gauge)
+2026-12-26 16:56:46 leaf 69: UNSAT nodes 185229330 time 216.0528s
+2026-12-26 16:56:46 leaf 70 starts (5 threads, --gauge)
+2026-12-26 17:01:25 leaf 70: UNSAT nodes 209538179 time 278.4462s
+2026-12-26 17:01:25 leaf 71 starts (5 threads, --gauge)
+2026-12-26 17:06:50 leaf 71: UNSAT nodes 364744691 time 324.9757s
+2026-12-26 17:06:50 leaf 72 starts (5 threads, --gauge)
+2026-12-26 17:12:50 leaf 72: UNSAT nodes 214715480 time 359.7679s
+2026-12-26 17:12:50 leaf 73 starts (5 threads, --gauge)
+2026-12-26 17:17:16 leaf 73: UNSAT nodes 147384180 time 265.6662s
+2026-12-26 17:17:16 leaf 74 starts (5 threads, --gauge)
+2026-12-26 17:25:31 leaf 74: UNSAT nodes 287431102 time 494.7261s
+2026-12-26 17:25:32 leaf 75 starts (5 threads, --gauge)
+2026-12-26 17:38:28 leaf 75: UNSAT nodes 570433365 time 776.6729s
+2026-12-26 17:38:29 leaf 76 starts (5 threads, --gauge)
+2026-12-26 18:06:47 leaf 76: UNSAT nodes 1107275044 time 1698.0419s
+2026-12-26 18:06:47 leaf 77 starts (5 threads, --gauge)
+2026-12-26 18:20:22 leaf 77: UNSAT nodes 716561692 time 814.9263s
+2026-12-26 18:20:23 leaf 78 starts (5 threads, --gauge)
+2026-12-26 19:10:16 leaf 78: UNSAT nodes 1933838817 time 2993.3713s
+2026-12-26 19:10:17 leaf 79 starts (5 threads, --gauge)
+2026-12-26 19:15:06 leaf 79: UNSAT nodes 370079913 time 288.9333s
+2026-12-26 19:15:06 leaf 80 starts (5 threads, --gauge)
+2026-12-26 19:21:07 leaf 80: UNSAT nodes 349931788 time 361.2906s
+2026-12-26 19:21:08 leaf 81 starts (5 threads, --gauge)
+2026-12-26 19:26:38 leaf 81: UNSAT nodes 263235433 time 329.9969s
+2026-12-26 19:26:38 leaf 82 starts (5 threads, --gauge)
+2026-12-26 19:55:35 leaf 82: UNSAT nodes 1075326535 time 1736.9540s
+2026-12-26 19:55:36 leaf 83 starts (5 threads, --gauge)
+2026-12-26 20:03:46 leaf 83: UNSAT nodes 286538988 time 490.6310s
+2026-12-26 20:03:47 leaf 84 starts (5 threads, --gauge)
+2026-12-26 20:11:06 leaf 84: UNSAT nodes 352115961 time 439.6268s
+2026-12-26 20:11:07 leaf 85 starts (5 threads, --gauge)
+2026-12-26 20:16:33 leaf 85: UNSAT nodes 216276518 time 325.9462s
+2026-12-26 20:16:33 leaf 86 starts (5 threads, --gauge)
+2026-12-26 20:23:56 leaf 86: UNSAT nodes 264936083 time 443.0939s
+2026-12-26 20:23:57 leaf 87 starts (5 threads, --gauge)
+2026-12-26 20:29:21 leaf 87: UNSAT nodes 249644416 time 323.3229s
+2026-12-26 20:29:21 leaf 88 starts (5 threads, --gauge)
+2026-12-26 20:59:06 leaf 88: UNSAT nodes 1139677649 time 1785.3726s
+2026-12-26 20:59:07 leaf 89 starts (5 threads, --gauge)
+2026-12-26 21:04:36 leaf 89: UNSAT nodes 248826321 time 329.1580s
+2026-12-26 21:04:36 leaf 90 starts (5 threads, --gauge)
+2026-12-26 21:30:34 leaf 90: UNSAT nodes 1065990458 time 1557.7072s
+2026-12-26 21:30:34 leaf 91 starts (5 threads, --gauge)
+2026-12-26 21:53:09 leaf 91: UNSAT nodes 1101970633 time 1354.7248s
+2026-12-26 21:53:09 leaf 92 starts (5 threads, --gauge)
+2026-12-26 22:06:22 leaf 92: UNSAT nodes 614263946 time 792.1339s
+2026-12-26 22:06:22 leaf 93 starts (5 threads, --gauge)
+2026-12-26 22:18:50 leaf 93: UNSAT nodes 698152572 time 747.9541s
+2026-12-26 22:18:50 leaf 94 starts (5 threads, --gauge)
+2026-12-26 22:39:14 leaf 94: UNSAT nodes 828971743 time 1223.6294s
+2026-12-26 22:39:14 leaf 95 starts (5 threads, --gauge)
+2026-12-26 22:50:16 leaf 95: UNSAT nodes 491048593 time 661.3554s
+2026-12-26 22:50:16 leaf 96 starts (5 threads, --gauge)
+2026-12-26 22:55:07 leaf 96: UNSAT nodes 271307306 time 290.9479s
+2026-12-26 22:55:07 leaf 97 starts (5 threads, --gauge)
+2026-12-26 23:51:42 leaf 97: UNSAT nodes 3261023336 time 3394.3544s
+2026-12-26 23:51:42 leaf 98 starts (5 threads, --gauge)
+2026-12-27 00:03:55 leaf 98: UNSAT nodes 852642609 time 732.9487s
+2026-12-27 00:03:55 leaf 99 starts (5 threads, --gauge)
+2026-12-27 00:10:16 leaf 99: UNSAT nodes 367633862 time 380.8123s
+2026-12-27 00:10:17 leaf 100 starts (5 threads, --gauge)
+2026-12-27 00:16:43 leaf 100: UNSAT nodes 394292190 time 386.0268s
+2026-12-27 00:16:43 leaf 101 starts (5 threads, --gauge)
+2026-12-27 00:23:10 leaf 101: UNSAT nodes 408141516 time 386.5072s
+2026-12-27 00:23:10 leaf 102 starts (5 threads, --gauge)
+2026-12-27 01:05:08 leaf 102: UNSAT nodes 1930898424 time 2518.4531s
+2026-12-27 01:05:09 leaf 103 starts (5 threads, --gauge)
+2026-12-27 01:18:57 leaf 103: UNSAT nodes 727375858 time 828.3615s
+2026-12-27 01:18:57 leaf 104 starts (5 threads, --gauge)
+2026-12-27 01:40:42 leaf 104: UNSAT nodes 945966957 time 1304.1834s
+2026-12-27 01:40:42 leaf 105 starts (5 threads, --gauge)
+2026-12-27 02:06:56 leaf 105: UNSAT nodes 1261505033 time 1573.7917s
+2026-12-27 02:06:56 leaf 106 starts (5 threads, --gauge)
+2026-12-27 02:18:17 leaf 106: UNSAT nodes 496809238 time 680.6533s
+2026-12-27 02:18:18 leaf 107 starts (5 threads, --gauge)
+2026-12-27 02:23:12 leaf 107: UNSAT nodes 353248030 time 294.4466s
+2026-12-27 02:23:12 leaf 108 starts (5 threads, --gauge)
+2026-12-27 02:31:14 leaf 108: UNSAT nodes 446034561 time 481.8482s
+2026-12-27 02:31:15 leaf 109 starts (5 threads, --gauge)
+2026-12-27 03:44:39 leaf 109: UNSAT nodes 2962843893 time 4404.3166s
+2026-12-27 03:44:39 leaf 110 starts (5 threads, --gauge)
+2026-12-27 03:49:52 leaf 110: UNSAT nodes 338548092 time 313.0246s
+2026-12-27 03:49:53 leaf 111 starts (5 threads, --gauge)
+2026-12-27 03:55:01 leaf 111: UNSAT nodes 295810217 time 308.2275s
+2026-12-27 03:55:01 leaf 112 starts (5 threads, --gauge)
+2026-12-27 04:05:56 leaf 112: UNSAT nodes 468474515 time 654.0349s
+2026-12-27 04:05:56 leaf 113 starts (5 threads, --gauge)
+2026-12-27 04:12:10 leaf 113: UNSAT nodes 236034473 time 374.3162s
+2026-12-27 04:12:11 leaf 114 starts (5 threads, --gauge)
+2026-12-27 04:32:37 leaf 114: UNSAT nodes 948510528 time 1226.0015s
+2026-12-27 04:32:37 leaf 115 starts (5 threads, --gauge)
+2026-12-27 04:39:10 leaf 115: UNSAT nodes 310166957 time 392.2627s
+2026-12-27 04:39:10 leaf 116 starts (5 threads, --gauge)
+2026-12-27 04:43:57 leaf 116: UNSAT nodes 206188541 time 286.6061s
+2026-12-27 04:43:57 leaf 117 starts (5 threads, --gauge)
+2026-12-27 05:01:08 leaf 117: UNSAT nodes 822338720 time 1030.9680s
+2026-12-27 05:01:08 leaf 118 starts (5 threads, --gauge)
+2026-12-27 05:05:10 leaf 118: UNSAT nodes 229997151 time 241.4457s
+2026-12-27 05:05:10 leaf 119 starts (5 threads, --gauge)
+2026-12-27 05:16:08 leaf 119: UNSAT nodes 488110120 time 657.0882s
+2026-12-27 05:16:08 leaf 120 starts (5 threads, --gauge)
+2026-12-27 05:20:15 leaf 120: UNSAT nodes 215250009 time 246.5852s
+2026-12-27 05:20:15 leaf 121 starts (5 threads, --gauge)
+2026-12-27 05:32:43 leaf 121: UNSAT nodes 504682544 time 748.0813s
+2026-12-27 05:32:43 leaf 122 starts (5 threads, --gauge)
+2026-12-27 05:39:32 leaf 122: UNSAT nodes 266722453 time 407.9599s
+2026-12-27 05:39:32 leaf 123 starts (5 threads, --gauge)
+2026-12-27 05:43:24 leaf 123: UNSAT nodes 160364680 time 231.5062s
+2026-12-27 05:43:24 leaf 124 starts (5 threads, --gauge)
+2026-12-27 05:56:55 leaf 124: UNSAT nodes 708757734 time 810.8287s
+2026-12-27 05:56:55 leaf 125 starts (5 threads, --gauge)
+2026-12-27 06:04:01 leaf 125: UNSAT nodes 387367804 time 425.4846s
+2026-12-27 06:04:01 leaf 126 starts (5 threads, --gauge)
+2026-12-27 06:49:47 leaf 126: UNSAT nodes 2005976636 time 2745.2017s
+2026-12-27 06:49:47 leaf 127 starts (5 threads, --gauge)
+2026-12-27 07:00:23 leaf 127: UNSAT nodes 995071883 time 635.5949s
+2026-12-27 07:00:23 leaf 128 starts (5 threads, --gauge)
+2026-12-27 08:02:16 leaf 128: UNSAT nodes 2543725944 time 3713.2679s
+2026-12-27 08:02:17 leaf 129 starts (5 threads, --gauge)
+2026-12-27 08:09:00 leaf 129: UNSAT nodes 331652937 time 402.8084s
+2026-12-27 08:09:00 leaf 130 starts (5 threads, --gauge)
+2026-12-27 08:35:23 leaf 130: UNSAT nodes 1070343090 time 1582.6639s
+2026-12-27 08:35:23 leaf 131 starts (5 threads, --gauge)
+2026-12-27 08:38:39 leaf 131: UNSAT nodes 144664170 time 195.7171s
+2026-12-27 08:38:40 leaf 132 starts (5 threads, --gauge)
+2026-12-27 08:46:16 leaf 132: UNSAT nodes 366691757 time 455.7275s
+2026-12-27 08:46:16 leaf 133 starts (5 threads, --gauge)
+2026-12-27 09:01:23 leaf 133: UNSAT nodes 751817066 time 906.8058s
+2026-12-27 09:01:24 leaf 134 starts (5 threads, --gauge)
+2026-12-27 09:40:36 leaf 134: UNSAT nodes 2088111188 time 2352.0464s
+2026-12-27 09:40:36 leaf 135 starts (5 threads, --gauge)
+2026-12-27 09:45:57 leaf 135: UNSAT nodes 337705171 time 320.3567s
+2026-12-27 09:45:57 leaf 136 starts (5 threads, --gauge)
+2026-12-27 09:50:45 leaf 136: UNSAT nodes 307748177 time 287.4435s
+2026-12-27 09:50:45 leaf 137 starts (5 threads, --gauge)
+2026-12-27 11:47:41 leaf 137: UNSAT nodes 5513831356 time 7015.4238s
+2026-12-27 11:47:41 leaf 138 starts (5 threads, --gauge)
+2026-12-27 12:17:25 leaf 138: UNSAT nodes 1556068941 time 1783.7321s
+2026-12-27 12:17:25 leaf 139 starts (5 threads, --gauge)
+2026-12-27 12:27:17 leaf 139: UNSAT nodes 573300755 time 591.4113s
+2026-12-27 12:27:17 leaf 140 starts (5 threads, --gauge)
+2026-12-27 12:37:20 leaf 140: UNSAT nodes 496874298 time 602.7997s
+2026-12-27 12:37:20 leaf 141 starts (5 threads, --gauge)
+2026-12-27 12:45:45 leaf 141: UNSAT nodes 483603210 time 504.8594s
+2026-12-27 12:45:46 leaf 142 starts (5 threads, --gauge)
+2026-12-27 12:55:46 leaf 142: UNSAT nodes 468319240 time 600.4144s
+2026-12-27 12:55:46 leaf 143 starts (5 threads, --gauge)
+2026-12-27 13:05:31 leaf 143: UNSAT nodes 463191843 time 584.5849s
+2026-12-27 13:05:32 leaf 144 starts (5 threads, --gauge)
+2026-12-27 13:15:05 leaf 144: UNSAT nodes 568486324 time 573.5740s
+2026-12-27 13:15:06 leaf 145 starts (5 threads, --gauge)
+2026-12-27 13:22:20 leaf 145: UNSAT nodes 449295494 time 434.0002s
+2026-12-27 13:22:21 leaf 146 starts (5 threads, --gauge)
+2026-12-27 13:25:31 leaf 146: UNSAT nodes 135681462 time 190.0383s
+2026-12-27 13:25:31 leaf 147 starts (5 threads, --gauge)
+2026-12-27 13:29:33 leaf 147: UNSAT nodes 189691533 time 241.9030s
+2026-12-27 13:29:34 leaf 148 starts (5 threads, --gauge)
+2026-12-27 13:50:37 leaf 148: UNSAT nodes 943925676 time 1262.9714s
+2026-12-27 13:50:37 leaf 149 starts (5 threads, --gauge)
+2026-12-27 13:59:57 leaf 149: UNSAT nodes 578334851 time 559.6281s
+2026-12-27 13:59:57 leaf 150 starts (5 threads, --gauge)
+2026-12-27 14:14:41 leaf 150: UNSAT nodes 655192736 time 883.5648s
+2026-12-27 14:14:41 leaf 151 starts (5 threads, --gauge)
+2026-12-27 14:21:21 leaf 151: UNSAT nodes 254117321 time 399.6469s
+2026-12-27 14:21:21 leaf 152 starts (5 threads, --gauge)
+2026-12-27 14:32:58 leaf 152: UNSAT nodes 584474531 time 696.6098s
+2026-12-27 14:32:59 leaf 153 starts (5 threads, --gauge)
+2026-12-27 14:39:31 leaf 153: UNSAT nodes 291365621 time 392.2680s
+2026-12-27 14:39:31 leaf 154 starts (5 threads, --gauge)
+2026-12-27 14:46:08 leaf 154: UNSAT nodes 314494910 time 396.5470s
+2026-12-27 14:46:09 leaf 155 starts (5 threads, --gauge)
+2026-12-27 14:50:16 leaf 155: UNSAT nodes 208748414 time 246.6003s
+2026-12-27 14:50:16 leaf 156 starts (5 threads, --gauge)
+2026-12-27 14:56:01 leaf 156: UNSAT nodes 286367212 time 344.4444s
+2026-12-27 14:56:01 leaf 157 starts (5 threads, --gauge)
+2026-12-27 15:07:23 leaf 157: UNSAT nodes 552668646 time 681.8539s
+2026-12-27 15:07:23 leaf 158 starts (5 threads, --gauge)
+2026-12-27 15:19:03 leaf 158: UNSAT nodes 584352398 time 699.0948s
+2026-12-27 15:19:03 leaf 159 starts (5 threads, --gauge)
+2026-12-27 15:22:52 leaf 159: UNSAT nodes 214206946 time 228.7278s
+2026-12-27 15:22:52 leaf 160 starts (5 threads, --gauge)
+2026-12-27 15:26:33 leaf 160: UNSAT nodes 202219304 time 220.9854s
+2026-12-27 15:26:34 leaf 161 starts (5 threads, --gauge)
+2026-12-27 15:38:16 leaf 161: UNSAT nodes 625233099 time 701.5877s
+2026-12-27 15:38:16 leaf 162 starts (5 threads, --gauge)
+2026-12-27 15:47:37 leaf 162: UNSAT nodes 450150599 time 561.3276s
+2026-12-27 15:47:38 leaf 163 starts (5 threads, --gauge)
+2026-12-27 15:56:42 leaf 163: UNSAT nodes 426488066 time 544.3433s
+2026-12-27 15:56:43 leaf 164 starts (5 threads, --gauge)
+2026-12-27 16:06:10 leaf 164: UNSAT nodes 490468900 time 567.3496s
+2026-12-27 16:06:11 leaf 165 starts (5 threads, --gauge)
+2026-12-27 16:11:47 leaf 165: UNSAT nodes 252956791 time 336.5183s
+2026-12-27 16:11:48 leaf 166 starts (5 threads, --gauge)
+2026-12-27 16:18:36 leaf 166: UNSAT nodes 309678095 time 408.3319s
+2026-12-27 16:18:37 leaf 167 starts (5 threads, --gauge)
+2026-12-27 16:21:49 leaf 167: UNSAT nodes 164393230 time 191.7942s
+2026-12-27 16:21:49 leaf 168 starts (5 threads, --gauge)
+2026-12-27 16:25:56 leaf 168: UNSAT nodes 261781219 time 246.7504s
+2026-12-27 16:25:56 leaf 169 starts (5 threads, --gauge)
+2026-12-27 16:35:19 leaf 169: UNSAT nodes 440965958 time 563.0341s
+2026-12-27 16:35:20 leaf 170 starts (5 threads, --gauge)
+2026-12-27 16:45:16 leaf 170: UNSAT nodes 446666037 time 596.3824s
+2026-12-27 16:45:17 leaf 171 starts (5 threads, --gauge)
+2026-12-27 16:48:45 leaf 171: UNSAT nodes 164421975 time 207.8445s
+2026-12-27 16:48:45 leaf 172 starts (5 threads, --gauge)
+2026-12-27 16:59:20 leaf 172: UNSAT nodes 448175236 time 634.4578s
+2026-12-27 16:59:20 leaf 173 starts (5 threads, --gauge)
+2026-12-27 17:04:16 leaf 173: UNSAT nodes 224638851 time 295.2647s
+2026-12-27 17:04:16 leaf 174 starts (5 threads, --gauge)
+2026-12-27 17:10:23 leaf 174: UNSAT nodes 260639637 time 366.7515s
+2026-12-27 17:10:24 leaf 175 starts (5 threads, --gauge)
+2026-12-27 17:14:07 leaf 175: UNSAT nodes 167243598 time 223.4677s
+2026-12-27 17:14:08 leaf 176 starts (5 threads, --gauge)
+2026-12-27 17:20:48 leaf 176: UNSAT nodes 273585508 time 400.5102s
+2026-12-27 17:20:49 leaf 177 starts (5 threads, --gauge)
+2026-12-27 17:24:14 leaf 177: UNSAT nodes 144502531 time 204.9553s
+2026-12-27 17:24:14 leaf 178 starts (5 threads, --gauge)
+2026-12-27 17:28:42 leaf 178: UNSAT nodes 191665138 time 267.5825s
+2026-12-27 17:28:42 leaf 179 starts (5 threads, --gauge)
+2026-12-27 17:31:53 leaf 179: UNSAT nodes 159377670 time 191.2606s
+2026-12-27 17:31:54 leaf 180 starts (5 threads, --gauge)
+2026-12-27 17:36:53 leaf 180: UNSAT nodes 227398698 time 298.9248s
+2026-12-27 17:36:53 leaf 181 starts (5 threads, --gauge)
+2026-12-27 17:41:01 leaf 181: UNSAT nodes 220695446 time 247.8294s
+2026-12-27 17:41:02 leaf 182 starts (5 threads, --gauge)
+2026-12-27 17:46:14 leaf 182: UNSAT nodes 233929988 time 312.3172s
+2026-12-27 17:46:15 leaf 183 starts (5 threads, --gauge)
+2026-12-27 18:10:42 leaf 183: UNSAT nodes 1515247063 time 1466.7644s
+2026-12-27 18:10:42 leaf 184 starts (5 threads, --gauge)
+2026-12-27 18:19:32 leaf 184: UNSAT nodes 470916300 time 529.7276s
+2026-12-27 18:19:32 leaf 185 starts (5 threads, --gauge)
+2026-12-27 18:22:45 leaf 185: UNSAT nodes 163365652 time 192.9588s
+2026-12-27 18:22:46 leaf 186 starts (5 threads, --gauge)
+2026-12-27 18:31:27 leaf 186: UNSAT nodes 427208179 time 521.7615s
+2026-12-27 18:31:28 leaf 187 starts (5 threads, --gauge)
+2026-12-27 18:40:37 leaf 187: UNSAT nodes 431636990 time 548.9103s
+2026-12-27 18:40:37 leaf 188 starts (5 threads, --gauge)
+2026-12-27 18:44:01 leaf 188: UNSAT nodes 162714074 time 203.2156s
+2026-12-27 18:44:01 leaf 189 starts (5 threads, --gauge)
+2026-12-27 18:53:38 leaf 189: UNSAT nodes 453963546 time 576.6258s
+2026-12-27 18:53:38 leaf 190 starts (5 threads, --gauge)
+2026-12-27 19:03:02 leaf 190: UNSAT nodes 419275964 time 563.5264s
+2026-12-27 19:03:02 leaf 191 starts (5 threads, --gauge)
+2026-12-27 19:07:05 leaf 191: UNSAT nodes 327755852 time 242.8469s
+2026-12-27 19:07:06 leaf 192 starts (5 threads, --gauge)
+2026-12-27 19:13:15 leaf 192: UNSAT nodes 235647509 time 368.7234s
+2026-12-27 19:13:15 leaf 193 starts (5 threads, --gauge)
+2026-12-27 19:17:30 leaf 193: UNSAT nodes 170636074 time 254.8969s
+2026-12-27 19:17:31 leaf 194 starts (5 threads, --gauge)
+2026-12-27 19:22:19 leaf 194: UNSAT nodes 222143696 time 288.0559s
+2026-12-27 19:22:19 leaf 195 starts (5 threads, --gauge)
+2026-12-27 19:29:13 leaf 195: UNSAT nodes 306552754 time 413.9889s
+2026-12-27 19:29:14 leaf 196 starts (5 threads, --gauge)
+2026-12-27 19:39:43 leaf 196: UNSAT nodes 515912886 time 628.8837s
+2026-12-27 19:39:43 leaf 197 starts (5 threads, --gauge)
+2026-12-27 20:22:56 leaf 197: UNSAT nodes 2232962810 time 2592.6784s
+2026-12-27 20:22:57 leaf 198 starts (5 threads, --gauge)
+2026-12-27 20:45:23 leaf 198: UNSAT nodes 1244202817 time 1345.9740s
+2026-12-27 20:45:23 leaf 199 starts (5 threads, --gauge)
+2026-12-27 20:49:56 leaf 199: UNSAT nodes 200199079 time 272.8357s
+2026-12-27 20:49:57 leaf 200 starts (5 threads, --gauge)
+2026-12-27 21:01:07 leaf 200: UNSAT nodes 379240137 time 669.7119s
+2026-12-27 21:01:07 leaf 201 starts (5 threads, --gauge)
+2026-12-27 21:08:20 leaf 201: UNSAT nodes 388668223 time 432.9182s
+2026-12-27 21:08:20 leaf 202 starts (5 threads, --gauge)
+2026-12-27 21:13:53 leaf 202: UNSAT nodes 230828140 time 332.7493s
+2026-12-27 21:13:54 leaf 203 starts (5 threads, --gauge)
+2026-12-27 21:24:47 leaf 203: UNSAT nodes 373526965 time 652.8141s
+2026-12-27 21:24:47 leaf 204 starts (5 threads, --gauge)
+2026-12-27 21:28:29 leaf 204: UNSAT nodes 193925696 time 221.3722s
+2026-12-27 21:28:29 leaf 205 starts (5 threads, --gauge)
+2026-12-27 21:36:48 leaf 205: UNSAT nodes 452698197 time 498.3165s
+2026-12-27 21:36:48 leaf 206 starts (5 threads, --gauge)
+2026-12-27 21:42:24 leaf 206: UNSAT nodes 355830070 time 335.9510s
+2026-12-27 21:42:24 leaf 207 starts (5 threads, --gauge)
+2026-12-27 21:48:27 leaf 207: UNSAT nodes 396779410 time 362.6596s
+2026-12-27 21:48:28 leaf 208 starts (5 threads, --gauge)
+2026-12-27 21:56:54 leaf 208: UNSAT nodes 347726358 time 505.6793s
+2026-12-27 21:56:54 leaf 209 starts (5 threads, --gauge)
+2026-12-27 22:21:35 leaf 209: UNSAT nodes 1054265434 time 1481.3102s
+2026-12-27 22:21:36 leaf 210 starts (5 threads, --gauge)
+2026-12-27 22:24:46 leaf 210: UNSAT nodes 143641751 time 189.5236s
+2026-12-27 22:24:46 leaf 211 starts (5 threads, --gauge)
+2026-12-27 22:31:48 leaf 211: UNSAT nodes 270261850 time 422.2090s
+2026-12-27 22:31:49 leaf 212 starts (5 threads, --gauge)
+2026-12-27 22:40:53 leaf 212: UNSAT nodes 349349373 time 543.7590s
+2026-12-27 22:40:53 leaf 213 starts (5 threads, --gauge)
+2026-12-27 22:51:07 leaf 213: UNSAT nodes 365516148 time 614.0906s
+2026-12-27 22:51:08 leaf 214 starts (5 threads, --gauge)
+2026-12-27 22:54:04 leaf 214: UNSAT nodes 102830758 time 176.3064s
+2026-12-27 22:54:05 leaf 215 starts (5 threads, --gauge)
+2026-12-27 23:16:44 leaf 215: UNSAT nodes 1236335766 time 1359.2585s
+2026-12-27 23:16:45 leaf 216 starts (5 threads, --gauge)
+2026-12-27 23:28:25 leaf 216: UNSAT nodes 431045090 time 700.4533s
+2026-12-27 23:28:26 leaf 217 starts (5 threads, --gauge)
+2026-12-28 00:01:17 leaf 217: UNSAT nodes 1581553195 time 1970.9097s
+2026-12-28 00:01:17 leaf 218 starts (5 threads, --gauge)
+2026-12-28 00:04:14 leaf 218: UNSAT nodes 154222816 time 176.8107s
+2026-12-28 00:04:15 leaf 219 starts (5 threads, --gauge)
+2026-12-28 00:13:25 leaf 219: UNSAT nodes 337955453 time 550.1625s
+2026-12-28 00:13:26 leaf 220 starts (5 threads, --gauge)
+2026-12-28 00:20:53 leaf 220: UNSAT nodes 206742502 time 446.9935s
+2026-12-28 00:20:54 leaf 221 starts (5 threads, --gauge)
+2026-12-28 00:25:35 leaf 221: UNSAT nodes 323881006 time 281.4078s
+2026-12-28 00:25:36 leaf 222 starts (5 threads, --gauge)
+2026-12-28 00:29:14 leaf 222: UNSAT nodes 139163075 time 218.3723s
+2026-12-28 00:29:15 leaf 223 starts (5 threads, --gauge)
+2026-12-28 00:39:21 leaf 223: UNSAT nodes 359504422 time 605.7285s
+2026-12-28 00:39:21 leaf 224 starts (5 threads, --gauge)
+2026-12-28 00:47:39 leaf 224: UNSAT nodes 355154769 time 497.3148s
+2026-12-28 00:47:40 leaf 225 starts (5 threads, --gauge)
+2026-12-28 00:54:49 leaf 225: UNSAT nodes 350266930 time 429.6266s
+2026-12-28 00:54:50 leaf 226 starts (5 threads, --gauge)
+2026-12-28 00:58:16 leaf 226: UNSAT nodes 155998307 time 205.8003s
+2026-12-28 00:58:16 leaf 227 starts (5 threads, --gauge)
+2026-12-28 01:05:06 leaf 227: UNSAT nodes 298009639 time 409.6898s
+2026-12-28 01:05:07 leaf 228 starts (5 threads, --gauge)
+2026-12-28 01:09:29 leaf 228: UNSAT nodes 266555781 time 261.8097s
+2026-12-28 01:09:29 leaf 229 starts (5 threads, --gauge)
+2026-12-28 01:12:53 leaf 229: UNSAT nodes 246370537 time 203.8295s
+2026-12-28 01:12:54 leaf 230 starts (5 threads, --gauge)
+2026-12-28 01:21:19 leaf 230: UNSAT nodes 393810779 time 504.9098s
+2026-12-28 01:21:19 leaf 231 starts (5 threads, --gauge)
+2026-12-28 01:43:16 leaf 231: UNSAT nodes 939278151 time 1316.6861s
+2026-12-28 01:43:17 leaf 232 starts (5 threads, --gauge)
+2026-12-28 01:48:39 leaf 232: UNSAT nodes 250009609 time 322.3252s
+2026-12-28 01:48:40 leaf 233 starts (5 threads, --gauge)
+2026-12-28 01:57:44 leaf 233: UNSAT nodes 405587722 time 543.8725s
+2026-12-28 01:57:44 leaf 234 starts (5 threads, --gauge)
+2026-12-28 02:18:52 leaf 234: UNSAT nodes 928660774 time 1267.3721s
+2026-12-28 02:18:52 leaf 235 starts (5 threads, --gauge)
+2026-12-28 02:26:10 leaf 235: UNSAT nodes 294921021 time 437.4191s
+2026-12-28 02:26:10 leaf 236 starts (5 threads, --gauge)
+2026-12-28 02:53:30 leaf 236: UNSAT nodes 1214551570 time 1639.1119s
+2026-12-28 02:53:30 leaf 237 starts (5 threads, --gauge)
+2026-12-28 02:58:08 leaf 237: UNSAT nodes 230425094 time 277.6843s
+2026-12-28 02:58:08 leaf 238 starts (5 threads, --gauge)
+2026-12-28 03:25:23 leaf 238: UNSAT nodes 1148483014 time 1634.5419s
+2026-12-28 03:25:24 leaf 239 starts (5 threads, --gauge)
+2026-12-28 03:56:21 leaf 239: UNSAT nodes 1298770277 time 1856.9791s
+2026-12-28 03:56:21 leaf 240 starts (5 threads, --gauge)
+2026-12-28 04:03:01 leaf 240: UNSAT nodes 309905205 time 399.3072s
+2026-12-28 04:03:01 leaf 241 starts (5 threads, --gauge)
+2026-12-28 04:14:35 leaf 241: UNSAT nodes 713288152 time 693.9509s
+2026-12-28 04:14:36 leaf 242 starts (5 threads, --gauge)
+2026-12-28 04:21:58 leaf 242: UNSAT nodes 371034270 time 442.3864s
+2026-12-28 04:21:59 leaf 243 starts (5 threads, --gauge)
+2026-12-28 04:25:34 leaf 243: UNSAT nodes 198714901 time 214.5998s
+2026-12-28 04:25:34 leaf 244 starts (5 threads, --gauge)
+2026-12-28 04:29:38 leaf 244: UNSAT nodes 152828170 time 244.0930s
+2026-12-28 04:29:39 leaf 245 starts (5 threads, --gauge)
+2026-12-28 04:49:37 leaf 245: UNSAT nodes 979498020 time 1198.4398s
+2026-12-28 04:49:38 leaf 246 starts (5 threads, --gauge)
+2026-12-28 04:53:24 leaf 246: UNSAT nodes 127967381 time 225.6026s
+2026-12-28 04:53:24 leaf 247 starts (5 threads, --gauge)
+2026-12-28 04:57:09 leaf 247: UNSAT nodes 197893235 time 225.1079s
+2026-12-28 04:57:10 leaf 248 starts (5 threads, --gauge)
+2026-12-28 05:35:36 leaf 248: UNSAT nodes 1642150644 time 2306.0072s
+2026-12-28 05:35:37 leaf 249 starts (5 threads, --gauge)
+2026-12-28 05:44:58 leaf 249: UNSAT nodes 406981156 time 561.5387s
+2026-12-28 05:44:59 leaf 250 starts (5 threads, --gauge)
+2026-12-28 05:51:35 leaf 250: UNSAT nodes 311890065 time 395.7461s
+2026-12-28 05:51:35 leaf 251 starts (5 threads, --gauge)
+2026-12-28 05:56:49 leaf 251: UNSAT nodes 303747593 time 313.5106s
+2026-12-28 05:56:49 leaf 252 starts (5 threads, --gauge)
+2026-12-28 06:02:25 leaf 252: UNSAT nodes 300127097 time 335.2165s
+2026-12-28 06:02:25 leaf 253 starts (5 threads, --gauge)
+2026-12-28 06:11:50 leaf 253: UNSAT nodes 475077673 time 564.3291s
+2026-12-28 06:11:50 leaf 254 starts (5 threads, --gauge)
+2026-12-28 06:29:09 leaf 254: UNSAT nodes 700600113 time 1039.0641s
+2026-12-28 06:29:10 leaf 255 starts (5 threads, --gauge)
+2026-12-28 06:33:04 leaf 255: UNSAT nodes 223752560 time 233.8038s
+2026-12-28 06:33:05 leaf 256 starts (5 threads, --gauge)
+2026-12-28 06:37:07 leaf 256: UNSAT nodes 174472075 time 242.2593s
+2026-12-28 06:37:08 leaf 257 starts (5 threads, --gauge)
+2026-12-28 06:41:11 leaf 257: UNSAT nodes 216919991 time 243.0278s
+2026-12-28 06:41:12 leaf 258 starts (5 threads, --gauge)
+2026-12-28 06:47:47 leaf 258: UNSAT nodes 395647804 time 394.9995s
+2026-12-28 06:47:47 leaf 259 starts (5 threads, --gauge)
+2026-12-28 06:51:28 leaf 259: UNSAT nodes 175139573 time 220.6111s
+2026-12-28 06:51:29 leaf 260 starts (5 threads, --gauge)
+2026-12-28 06:55:42 leaf 260: UNSAT nodes 196898250 time 253.3699s
+2026-12-28 06:55:43 leaf 261 starts (5 threads, --gauge)
+2026-12-28 07:39:22 leaf 261: UNSAT nodes 1605110152 time 2618.7062s
+2026-12-28 07:39:22 leaf 262 starts (5 threads, --gauge)
+2026-12-28 07:44:47 leaf 262: UNSAT nodes 242864382 time 324.5203s
+2026-12-28 07:44:48 leaf 263 starts (5 threads, --gauge)
+2026-12-28 08:09:16 leaf 263: UNSAT nodes 974562917 time 1468.0546s
+2026-12-28 08:09:16 leaf 264 starts (5 threads, --gauge)
+2026-12-28 08:14:05 leaf 264: UNSAT nodes 456089298 time 288.3598s
+2026-12-28 08:14:06 leaf 265 starts (5 threads, --gauge)
+2026-12-28 08:18:33 leaf 265: UNSAT nodes 219808538 time 267.5086s
+2026-12-28 08:18:34 leaf 266 starts (5 threads, --gauge)
+2026-12-28 08:26:05 leaf 266: UNSAT nodes 369486450 time 451.0676s
+2026-12-28 08:26:06 leaf 267 starts (5 threads, --gauge)
+2026-12-28 08:31:53 leaf 267: UNSAT nodes 270343759 time 347.5420s
+2026-12-28 08:31:54 leaf 268 starts (5 threads, --gauge)
+2026-12-28 08:37:42 leaf 268: UNSAT nodes 281439998 time 347.5802s
+2026-12-28 08:37:42 leaf 269 starts (5 threads, --gauge)
+2026-12-28 08:41:53 leaf 269: UNSAT nodes 284796273 time 249.9790s
+2026-12-28 08:41:53 leaf 270 starts (5 threads, --gauge)
+2026-12-28 09:04:01 leaf 270: UNSAT nodes 1207561601 time 1327.9033s
+2026-12-28 09:04:02 leaf 271 starts (5 threads, --gauge)
+2026-12-28 09:10:59 leaf 271: UNSAT nodes 352748474 time 417.3155s
+2026-12-28 09:11:00 leaf 272 starts (5 threads, --gauge)
+2026-12-28 09:21:12 leaf 272: UNSAT nodes 603499383 time 612.6456s
+2026-12-28 09:21:13 leaf 273 starts (5 threads, --gauge)
+2026-12-28 09:24:38 leaf 273: UNSAT nodes 159020674 time 204.7311s
+2026-12-28 09:24:38 leaf 274 starts (5 threads, --gauge)
+2026-12-28 09:29:51 leaf 274: UNSAT nodes 386962063 time 312.0810s
+2026-12-28 09:29:51 leaf 275 starts (5 threads, --gauge)
+2026-12-28 09:36:05 leaf 275: UNSAT nodes 215469877 time 373.4790s
+2026-12-28 09:36:05 leaf 276 starts (5 threads, --gauge)
+2026-12-28 09:41:45 leaf 276: UNSAT nodes 209738919 time 339.2341s
+2026-12-28 09:41:45 leaf 277 starts (5 threads, --gauge)
+2026-12-28 09:46:32 leaf 277: UNSAT nodes 176185361 time 287.1216s
+2026-12-28 09:46:33 leaf 278 starts (5 threads, --gauge)
+2026-12-28 09:51:10 leaf 278: UNSAT nodes 177681852 time 277.3324s
+2026-12-28 09:51:11 leaf 279 starts (5 threads, --gauge)
+2026-12-28 09:57:00 leaf 279: UNSAT nodes 231890549 time 349.0327s
+2026-12-28 09:57:01 leaf 280 starts (5 threads, --gauge)
+2026-12-28 10:02:30 leaf 280: UNSAT nodes 289862762 time 329.3454s
+2026-12-28 10:02:31 leaf 281 starts (5 threads, --gauge)
+2026-12-28 10:10:21 leaf 281: UNSAT nodes 318602484 time 469.8937s
+2026-12-28 10:10:22 leaf 282 starts (5 threads, --gauge)
+2026-12-28 10:15:38 leaf 282: UNSAT nodes 208931415 time 315.5402s
+2026-12-28 10:15:38 leaf 283 starts (5 threads, --gauge)
+2026-12-28 10:20:27 leaf 283: UNSAT nodes 175020280 time 288.5281s
+2026-12-28 10:20:28 leaf 284 starts (5 threads, --gauge)
+2026-12-28 10:26:09 leaf 284: UNSAT nodes 244070968 time 341.2173s
+2026-12-28 10:26:10 leaf 285 starts (5 threads, --gauge)
+2026-12-28 10:31:22 leaf 285: UNSAT nodes 240321879 time 312.4443s
+2026-12-28 10:31:23 leaf 286 starts (5 threads, --gauge)
+2026-12-28 10:38:01 leaf 286: UNSAT nodes 265909001 time 398.4080s
+2026-12-28 10:38:02 leaf 287 starts (5 threads, --gauge)
+2026-12-28 10:41:59 leaf 287: UNSAT nodes 211773240 time 236.4875s
+2026-12-28 10:41:59 leaf 288 starts (5 threads, --gauge)
+2026-12-28 10:48:48 leaf 288: UNSAT nodes 435094880 time 408.8482s
+2026-12-28 10:48:49 leaf 289 starts (5 threads, --gauge)
+2026-12-28 11:01:40 leaf 289: UNSAT nodes 781348199 time 771.3038s
+2026-12-28 11:01:41 leaf 290 starts (5 threads, --gauge)
+2026-12-28 11:06:07 leaf 290: UNSAT nodes 250235679 time 265.5544s
+2026-12-28 11:06:07 leaf 291 starts (5 threads, --gauge)
+2026-12-28 11:20:56 leaf 291: UNSAT nodes 727412800 time 888.9555s
+2026-12-28 11:20:57 leaf 292 starts (5 threads, --gauge)
+2026-12-28 11:24:30 leaf 292: UNSAT nodes 223054622 time 213.0397s
+2026-12-28 11:24:31 leaf 293 starts (5 threads, --gauge)
+2026-12-28 11:27:29 leaf 293: UNSAT nodes 138308355 time 178.1835s
+2026-12-28 11:27:29 leaf 294 starts (5 threads, --gauge)
+2026-12-28 11:31:22 leaf 294: UNSAT nodes 217144047 time 232.3052s
+2026-12-28 11:31:22 leaf 295 starts (5 threads, --gauge)
+2026-12-28 11:38:21 leaf 295: UNSAT nodes 355198965 time 417.9361s
+2026-12-28 11:38:21 leaf 296 starts (5 threads, --gauge)
+2026-12-28 11:44:19 leaf 296: UNSAT nodes 339104426 time 357.9581s
+2026-12-28 11:44:20 leaf 297 starts (5 threads, --gauge)
+2026-12-28 11:55:21 leaf 297: UNSAT nodes 629793727 time 660.9294s
+2026-12-28 11:55:22 leaf 298 starts (5 threads, --gauge)
+2026-12-28 12:12:08 leaf 298: UNSAT nodes 655206679 time 1006.2129s
+2026-12-28 12:12:09 leaf 299 starts (5 threads, --gauge)
+2026-12-28 12:17:40 leaf 299: UNSAT nodes 241458119 time 331.1591s
+2026-12-28 12:17:41 leaf 300 starts (5 threads, --gauge)
+2026-12-28 12:31:21 leaf 300: UNSAT nodes 681237258 time 820.0225s
+2026-12-28 12:31:22 leaf 301 starts (5 threads, --gauge)
+2026-12-28 12:46:20 leaf 301: UNSAT nodes 650605567 time 898.1945s
+2026-12-28 12:46:21 leaf 302 starts (5 threads, --gauge)
+2026-12-28 13:07:48 leaf 302: UNSAT nodes 1015974448 time 1287.2236s
+2026-12-28 13:07:49 leaf 303 starts (5 threads, --gauge)
+2026-12-28 13:19:52 leaf 303: UNSAT nodes 527993583 time 723.0147s
+2026-12-28 13:19:53 leaf 304 starts (5 threads, --gauge)
+2026-12-28 13:27:22 leaf 304: UNSAT nodes 454759211 time 448.7333s
+2026-12-28 13:27:22 leaf 305 starts (5 threads, --gauge)
+2026-12-28 14:11:00 leaf 305: UNSAT nodes 1624797877 time 2617.8673s
+2026-12-28 14:11:01 leaf 306 starts (5 threads, --gauge)
+2026-12-28 14:17:00 leaf 306: UNSAT nodes 198310400 time 358.2205s
+2026-12-28 14:17:00 leaf 307 starts (5 threads, --gauge)
+2026-12-28 14:30:51 leaf 307: UNSAT nodes 767628929 time 830.6397s
+2026-12-28 14:30:52 leaf 308 starts (5 threads, --gauge)
+2026-12-28 15:05:45 leaf 308: UNSAT nodes 1609445223 time 2092.8616s
+2026-12-28 15:05:45 leaf 309 starts (5 threads, --gauge)
+2026-12-28 15:47:00 leaf 309: UNSAT nodes 1945782078 time 2474.5178s
+2026-12-28 15:47:01 leaf 310 starts (5 threads, --gauge)
+2026-12-28 15:56:41 leaf 310: UNSAT nodes 564606553 time 579.9265s
+2026-12-28 15:56:42 leaf 311 starts (5 threads, --gauge)
+2026-12-28 16:13:43 leaf 311: UNSAT nodes 1048439862 time 1020.8175s
+2026-12-28 16:13:44 leaf 312 starts (5 threads, --gauge)
+2026-12-28 16:20:39 leaf 312: UNSAT nodes 310368912 time 415.2804s
+2026-12-28 16:20:40 leaf 313 starts (5 threads, --gauge)
+2026-12-28 16:33:21 leaf 313: UNSAT nodes 675278845 time 761.2234s
+2026-12-28 16:33:22 leaf 314 starts (5 threads, --gauge)
+2026-12-28 16:44:02 leaf 314: UNSAT nodes 619917182 time 640.4183s
+2026-12-28 16:44:03 leaf 315 starts (5 threads, --gauge)
+2026-12-28 17:25:52 leaf 315: UNSAT nodes 1974393349 time 2509.1278s
+2026-12-28 17:25:53 leaf 316 starts (5 threads, --gauge)
+2026-12-28 17:31:33 leaf 316: UNSAT nodes 259595286 time 340.1900s
+2026-12-28 17:31:34 leaf 317 starts (5 threads, --gauge)
+2026-12-28 17:42:40 leaf 317: UNSAT nodes 563424520 time 665.7066s
+2026-12-28 17:42:41 leaf 318 starts (5 threads, --gauge)
+2026-12-28 18:29:49 leaf 318: UNSAT nodes 2070078114 time 2827.7440s
+2026-12-28 18:29:49 leaf 319 starts (5 threads, --gauge)
+2026-12-28 18:35:08 leaf 319: UNSAT nodes 247213961 time 318.6110s
+2026-12-28 18:35:09 leaf 320 starts (5 threads, --gauge)
+2026-12-28 18:48:28 leaf 320: UNSAT nodes 670252059 time 798.6150s
+2026-12-28 18:48:28 leaf 321 starts (5 threads, --gauge)
+2026-12-28 18:52:54 leaf 321: UNSAT nodes 190031267 time 265.7582s
+2026-12-28 18:52:55 leaf 322 starts (5 threads, --gauge)
+2026-12-28 18:58:37 leaf 322: UNSAT nodes 239066792 time 342.1390s
+2026-12-28 18:58:38 leaf 323 starts (5 threads, --gauge)
+2026-12-28 19:02:35 leaf 323: UNSAT nodes 163275219 time 236.3353s
+2026-12-28 19:02:35 leaf 324 starts (5 threads, --gauge)
+2026-12-28 19:08:47 leaf 324: UNSAT nodes 251841078 time 372.0180s
+2026-12-28 19:08:48 leaf 325 starts (5 threads, --gauge)
+2026-12-28 19:13:48 leaf 325: UNSAT nodes 241347683 time 299.2501s
+2026-12-28 19:13:48 leaf 326 starts (5 threads, --gauge)
+2026-12-28 19:24:13 leaf 326: UNSAT nodes 468702685 time 624.0777s
+2026-12-28 19:24:13 leaf 327 starts (5 threads, --gauge)
+2026-12-28 19:31:26 leaf 327: UNSAT nodes 284645117 time 432.4458s
+2026-12-28 19:31:27 leaf 328 starts (5 threads, --gauge)
+2026-12-28 19:39:20 leaf 328: UNSAT nodes 293920836 time 473.1638s
+2026-12-28 19:39:21 leaf 329 starts (5 threads, --gauge)
+2026-12-28 20:04:47 leaf 329: UNSAT nodes 1052416919 time 1525.7642s
+2026-12-28 20:04:47 leaf 330 starts (5 threads, --gauge)
+2026-12-28 20:09:29 leaf 330: UNSAT nodes 198492506 time 281.9093s
+2026-12-28 20:09:31 leaf 331 starts (5 threads, --gauge)
+2026-12-28 20:21:30 leaf 331: UNSAT nodes 770513331 time 718.8801s
+2026-12-28 20:21:30 leaf 332 starts (5 threads, --gauge)
+2026-12-28 20:25:18 leaf 332: UNSAT nodes 223718141 time 227.1691s
+2026-12-28 20:25:19 leaf 333 starts (5 threads, --gauge)
+2026-12-28 20:29:34 leaf 333: UNSAT nodes 237610758 time 255.2102s
+2026-12-28 20:29:35 leaf 334 starts (5 threads, --gauge)
+2026-12-28 20:33:09 leaf 334: UNSAT nodes 220192865 time 214.2175s
+2026-12-28 20:33:10 leaf 335 starts (5 threads, --gauge)
+2026-12-28 20:37:40 leaf 335: UNSAT nodes 194600471 time 269.6537s
+2026-12-28 20:37:41 leaf 336 starts (5 threads, --gauge)
+2026-12-28 20:43:23 leaf 336: UNSAT nodes 191342291 time 341.4875s
+2026-12-28 20:43:24 leaf 337 starts (5 threads, --gauge)
+2026-12-28 21:10:24 leaf 337: UNSAT nodes 919267413 time 1619.8647s
+2026-12-28 21:10:25 leaf 338 starts (5 threads, --gauge)
+2026-12-28 21:18:53 leaf 338: UNSAT nodes 331701113 time 508.3735s
+2026-12-28 21:18:54 leaf 339 starts (5 threads, --gauge)
+2026-12-28 21:24:53 leaf 339: UNSAT nodes 296073870 time 358.5223s
+2026-12-28 21:24:53 leaf 340 starts (5 threads, --gauge)
+2026-12-28 21:40:16 leaf 340: UNSAT nodes 704829047 time 922.4627s
+2026-12-28 21:40:17 leaf 341 starts (5 threads, --gauge)
+2026-12-28 21:44:48 leaf 341: UNSAT nodes 215137301 time 270.7819s
+2026-12-28 21:44:48 leaf 342 starts (5 threads, --gauge)
+2026-12-28 22:28:58 leaf 342: UNSAT nodes 2119230640 time 2650.0312s
+2026-12-28 22:28:59 leaf 343 starts (5 threads, --gauge)
+2026-12-28 22:45:14 leaf 343: UNSAT nodes 751093969 time 974.9749s
+2026-12-28 22:45:15 leaf 344 starts (5 threads, --gauge)
+2026-12-28 22:56:00 leaf 344: UNSAT nodes 538144990 time 644.6151s
+2026-12-28 22:56:01 leaf 345 starts (5 threads, --gauge)
+2026-12-28 23:05:41 leaf 345: UNSAT nodes 544290931 time 580.0036s
+2026-12-28 23:05:42 leaf 346 starts (5 threads, --gauge)
+2026-12-28 23:14:31 leaf 346: UNSAT nodes 359518466 time 529.2860s
+2026-12-28 23:14:32 leaf 347 starts (5 threads, --gauge)
+2026-12-28 23:20:51 leaf 347: UNSAT nodes 265029869 time 378.1104s
+2026-12-28 23:20:52 leaf 348 starts (5 threads, --gauge)
+2026-12-28 23:37:46 leaf 348: UNSAT nodes 755445092 time 1013.6175s
+2026-12-28 23:37:46 leaf 349 starts (5 threads, --gauge)
+2026-12-28 23:51:05 leaf 349: UNSAT nodes 578618763 time 798.1449s
+2026-12-28 23:51:06 leaf 350 starts (5 threads, --gauge)
+2026-12-29 00:51:55 leaf 350: UNSAT nodes 2364855978 time 3649.4600s
+2026-12-29 00:51:57 leaf 351 starts (5 threads, --gauge)
+2026-12-29 01:15:45 leaf 351: UNSAT nodes 1001680374 time 1427.8061s
+2026-12-29 01:15:45 leaf 352 starts (5 threads, --gauge)
+2026-12-29 01:28:09 leaf 352: UNSAT nodes 610320186 time 743.6756s
+2026-12-29 01:28:10 leaf 353 starts (5 threads, --gauge)
+2026-12-29 02:13:32 leaf 353: UNSAT nodes 1835232793 time 2721.1273s
+2026-12-29 02:13:33 leaf 354 starts (5 threads, --gauge)
+2026-12-29 02:19:00 leaf 354: UNSAT nodes 252771099 time 326.7408s
+2026-12-29 02:19:01 leaf 355 starts (5 threads, --gauge)
+2026-12-29 02:26:47 leaf 355: UNSAT nodes 338975347 time 466.0069s
+2026-12-29 02:26:48 leaf 356 starts (5 threads, --gauge)
+2026-12-29 02:39:58 leaf 356: UNSAT nodes 435040081 time 789.7906s
+2026-12-29 02:39:59 leaf 357 starts (5 threads, --gauge)
+2026-12-29 02:53:38 leaf 357: UNSAT nodes 423741009 time 819.1647s
+2026-12-29 02:53:39 leaf 358 starts (5 threads, --gauge)
+2026-12-29 03:00:35 leaf 358: UNSAT nodes 220525253 time 415.7303s
+2026-12-29 03:00:36 leaf 359 starts (5 threads, --gauge)
+2026-12-29 03:05:39 leaf 359: UNSAT nodes 206267796 time 302.6290s
+2026-12-29 03:05:40 leaf 360 starts (5 threads, --gauge)
+2026-12-29 03:28:27 leaf 360: UNSAT nodes 664115315 time 1366.2478s
+2026-12-29 03:28:28 leaf 361 starts (5 threads, --gauge)
+2026-12-29 03:34:23 leaf 361: UNSAT nodes 189944400 time 355.5600s
+2026-12-29 03:34:24 leaf 362 starts (5 threads, --gauge)
+2026-12-29 03:39:46 leaf 362: UNSAT nodes 191818839 time 321.5988s
+2026-12-29 03:39:47 leaf 363 starts (5 threads, --gauge)
+2026-12-29 03:48:48 leaf 363: UNSAT nodes 306202688 time 540.1106s
+2026-12-29 03:48:49 leaf 364 starts (5 threads, --gauge)
+2026-12-29 03:53:26 leaf 364: UNSAT nodes 178628065 time 277.5468s
+2026-12-29 03:53:27 leaf 365 starts (5 threads, --gauge)
+2026-12-29 04:02:44 leaf 365: UNSAT nodes 320503023 time 556.5320s
+2026-12-29 04:02:45 leaf 366 starts (5 threads, --gauge)
+2026-12-29 04:09:13 leaf 366: UNSAT nodes 287725898 time 388.4439s
+2026-12-29 04:09:14 leaf 367 starts (5 threads, --gauge)
+2026-12-29 04:15:27 leaf 367: UNSAT nodes 223034771 time 372.0458s
+2026-12-29 04:15:28 leaf 368 starts (5 threads, --gauge)
+2026-12-29 04:23:21 leaf 368: UNSAT nodes 254671082 time 473.5767s
+2026-12-29 04:23:22 leaf 369 starts (5 threads, --gauge)
+2026-12-29 04:29:04 leaf 369: UNSAT nodes 161109700 time 341.0185s
+2026-12-29 04:29:05 leaf 370 starts (5 threads, --gauge)
+2026-12-29 04:34:03 leaf 370: UNSAT nodes 205087014 time 297.8982s
+2026-12-29 04:34:04 leaf 371 starts (5 threads, --gauge)
+2026-12-29 04:39:35 leaf 371: UNSAT nodes 257860609 time 331.4732s
+2026-12-29 04:39:37 leaf 372 starts (5 threads, --gauge)
+2026-12-29 04:48:16 leaf 372: UNSAT nodes 302229488 time 518.9626s
+2026-12-29 04:48:17 leaf 373 starts (5 threads, --gauge)
+2026-12-29 05:01:35 leaf 373: UNSAT nodes 583854679 time 797.6392s
+2026-12-29 05:01:36 leaf 374 starts (5 threads, --gauge)
+2026-12-29 05:08:09 leaf 374: UNSAT nodes 318452048 time 393.2434s
+2026-12-29 05:08:10 leaf 375 starts (5 threads, --gauge)
+2026-12-29 05:12:11 leaf 375: UNSAT nodes 116436185 time 240.1367s
+2026-12-29 05:12:12 leaf 376 starts (5 threads, --gauge)
+2026-12-29 05:18:50 leaf 376: UNSAT nodes 262203689 time 398.3298s
+2026-12-29 05:18:51 leaf 377 starts (5 threads, --gauge)
+2026-12-29 05:27:36 leaf 377: UNSAT nodes 336035432 time 524.4905s
+2026-12-29 05:27:37 leaf 378 starts (5 threads, --gauge)
+2026-12-29 05:34:56 leaf 378: UNSAT nodes 357211374 time 439.2619s
+2026-12-29 05:34:58 leaf 379 starts (5 threads, --gauge)
+2026-12-29 05:43:25 leaf 379: UNSAT nodes 440291950 time 507.2480s
+2026-12-29 05:43:26 leaf 380 starts (5 threads, --gauge)
+2026-12-29 05:50:54 leaf 380: UNSAT nodes 385989460 time 447.7037s
+2026-12-29 05:50:55 leaf 381 starts (5 threads, --gauge)
+2026-12-29 05:55:40 leaf 381: UNSAT nodes 154285880 time 284.7881s
+2026-12-29 05:55:41 leaf 382 starts (5 threads, --gauge)
+2026-12-29 06:00:55 leaf 382: UNSAT nodes 275827012 time 313.1976s
+2026-12-29 06:00:56 leaf 383 starts (5 threads, --gauge)
+2026-12-29 06:05:22 leaf 383: UNSAT nodes 153741252 time 265.7724s
+2026-12-29 06:05:23 leaf 384 starts (5 threads, --gauge)
+2026-12-29 06:10:59 leaf 384: UNSAT nodes 310339171 time 336.0185s
+2026-12-29 06:11:00 leaf 385 starts (5 threads, --gauge)
+2026-12-29 06:16:51 leaf 385: UNSAT nodes 263195197 time 350.6293s
+2026-12-29 06:16:52 leaf 386 starts (5 threads, --gauge)
+2026-12-29 06:27:12 leaf 386: UNSAT nodes 359405760 time 620.1240s
+2026-12-29 06:27:13 leaf 387 starts (5 threads, --gauge)
+2026-12-29 06:38:09 leaf 387: UNSAT nodes 377146772 time 655.0315s
+2026-12-29 06:38:10 leaf 388 starts (5 threads, --gauge)
+2026-12-29 06:46:19 leaf 388: UNSAT nodes 404865684 time 489.1307s
+2026-12-29 06:46:20 leaf 389 starts (5 threads, --gauge)
+2026-12-29 06:55:03 leaf 389: UNSAT nodes 408046244 time 522.8784s
+2026-12-29 06:55:05 leaf 390 starts (5 threads, --gauge)
+2026-12-29 07:01:14 leaf 390: UNSAT nodes 231345897 time 369.3254s
+2026-12-29 07:01:16 leaf 391 starts (5 threads, --gauge)
+2026-12-29 07:07:17 leaf 391: UNSAT nodes 254540959 time 361.5791s
+2026-12-29 07:07:19 leaf 392 starts (5 threads, --gauge)
+2026-12-29 07:18:34 leaf 392: UNSAT nodes 486041683 time 675.3444s
+2026-12-29 07:18:35 leaf 393 starts (5 threads, --gauge)
+2026-12-29 07:22:33 leaf 393: UNSAT nodes 161184501 time 237.4108s
+2026-12-29 07:22:34 leaf 394 starts (5 threads, --gauge)
+2026-12-29 07:28:58 leaf 394: UNSAT nodes 203726583 time 384.0007s
+2026-12-29 07:29:01 leaf 395 starts (5 threads, --gauge)
+2026-12-29 07:34:13 leaf 395: UNSAT nodes 224432142 time 312.3619s
+2026-12-29 07:34:14 leaf 396 starts (5 threads, --gauge)
+2026-12-29 07:38:02 leaf 396: UNSAT nodes 253108200 time 227.2328s
+2026-12-29 07:38:03 leaf 397 starts (5 threads, --gauge)
+2026-12-29 07:57:33 leaf 397: UNSAT nodes 1225577289 time 1169.1371s
+2026-12-29 07:57:34 leaf 398 starts (5 threads, --gauge)
+2026-12-29 08:10:24 leaf 398: UNSAT nodes 618388175 time 770.1000s
+2026-12-29 08:10:26 leaf 399 starts (5 threads, --gauge)
+2026-12-29 08:21:16 leaf 399: UNSAT nodes 547793513 time 650.1043s
+2026-12-29 08:21:17 leaf 400 starts (5 threads, --gauge)
+2026-12-29 08:34:29 leaf 400: UNSAT nodes 852135445 time 792.0718s
+2026-12-29 08:34:30 leaf 401 starts (5 threads, --gauge)
+2026-12-29 08:39:52 leaf 401: UNSAT nodes 383736914 time 321.3287s
+2026-12-29 08:39:53 leaf 402 starts (5 threads, --gauge)
+2026-12-29 08:45:02 leaf 402: UNSAT nodes 381064244 time 308.6304s
+2026-12-29 08:45:02 leaf 403 starts (5 threads, --gauge)
+2026-12-29 08:48:52 leaf 403: UNSAT nodes 209215508 time 229.8076s
+2026-12-29 08:48:53 leaf 404 starts (5 threads, --gauge)
+2026-12-29 08:53:52 leaf 404: UNSAT nodes 253790622 time 298.8902s
+2026-12-29 08:53:53 leaf 405 starts (5 threads, --gauge)
+2026-12-29 08:58:46 leaf 405: UNSAT nodes 248920769 time 292.0472s
+2026-12-29 08:58:47 leaf 406 starts (5 threads, --gauge)
+2026-12-29 09:01:27 leaf 406: UNSAT nodes 118162067 time 160.5457s
+2026-12-29 09:01:30 leaf 407 starts (5 threads, --gauge)
+2026-12-29 09:05:36 leaf 407: UNSAT nodes 137100444 time 246.2268s
+2026-12-29 09:05:37 leaf 408 starts (5 threads, --gauge)
+2026-12-29 09:21:25 leaf 408: UNSAT nodes 1051741003 time 947.6212s
+2026-12-29 09:21:26 leaf 409 starts (5 threads, --gauge)
+2026-12-29 09:24:44 leaf 409: UNSAT nodes 215836377 time 198.1643s
+2026-12-29 09:24:45 leaf 410 starts (5 threads, --gauge)
+2026-12-29 09:37:31 leaf 410: UNSAT nodes 759938140 time 765.8877s
+2026-12-29 09:37:32 leaf 411 starts (5 threads, --gauge)
+2026-12-29 13:51:05 leaf 411: UNSAT nodes 12137819430 time 15212.7662s
+2026-12-29 13:51:06 leaf 412 starts (5 threads, --gauge)
+2026-12-29 13:54:40 leaf 412: UNSAT nodes 206744207 time 214.6285s
+2026-12-29 13:54:41 leaf 413 starts (5 threads, --gauge)
+2026-12-29 14:01:30 leaf 413: UNSAT nodes 304785674 time 408.5245s
+2026-12-29 14:01:31 leaf 414 starts (5 threads, --gauge)
+2026-12-29 14:12:43 leaf 414: UNSAT nodes 754580679 time 671.6423s
+2026-12-29 14:12:43 leaf 415 starts (5 threads, --gauge)
+2026-12-29 14:23:40 leaf 415: UNSAT nodes 583821979 time 656.3497s
+2026-12-29 14:23:42 leaf 416 starts (5 threads, --gauge)
+2026-12-29 14:40:53 leaf 416: UNSAT nodes 1204901446 time 1031.2558s
+2026-12-29 14:40:54 leaf 417 starts (5 threads, --gauge)
+2026-12-29 14:55:56 leaf 417: UNSAT nodes 1026605103 time 902.1384s
+2026-12-29 14:55:57 leaf 418 starts (5 threads, --gauge)
+2026-12-29 15:08:46 leaf 418: UNSAT nodes 828242632 time 768.2356s
+2026-12-29 15:08:47 leaf 419 starts (5 threads, --gauge)
+2026-12-29 15:22:34 leaf 419: UNSAT nodes 951659754 time 826.7905s
+2026-12-29 15:22:34 leaf 420 starts (5 threads, --gauge)
+2026-12-29 15:26:25 leaf 420: UNSAT nodes 261033347 time 230.6925s
+2026-12-29 15:26:26 leaf 421 starts (5 threads, --gauge)
+2026-12-29 15:30:30 leaf 421: UNSAT nodes 241557206 time 243.9244s
+2026-12-29 15:30:31 leaf 422 starts (5 threads, --gauge)
+2026-12-29 15:44:26 leaf 422: UNSAT nodes 920241279 time 834.4369s
+2026-12-29 15:44:26 leaf 423 starts (5 threads, --gauge)
+2026-12-29 16:05:15 leaf 423: UNSAT nodes 1480555382 time 1248.3067s
+2026-12-29 16:05:16 leaf 424 starts (5 threads, --gauge)
+2026-12-29 16:21:05 leaf 424: UNSAT nodes 1066523707 time 949.1596s
+2026-12-29 16:21:06 leaf 425 starts (5 threads, --gauge)
+2026-12-29 16:25:16 leaf 425: UNSAT nodes 183294381 time 249.8963s
+2026-12-29 16:25:17 leaf 426 starts (5 threads, --gauge)
+2026-12-29 16:29:25 leaf 426: UNSAT nodes 226072278 time 247.9383s
+2026-12-29 16:29:26 leaf 427 starts (5 threads, --gauge)
+2026-12-29 16:34:10 leaf 427: UNSAT nodes 260675270 time 284.3030s
+2026-12-29 16:34:11 leaf 428 starts (5 threads, --gauge)
+2026-12-29 16:39:34 leaf 428: UNSAT nodes 233014889 time 322.7457s
+2026-12-29 16:39:35 leaf 429 starts (5 threads, --gauge)
+2026-12-29 16:45:13 leaf 429: UNSAT nodes 296529030 time 337.4089s
+2026-12-29 16:45:14 leaf 430 starts (5 threads, --gauge)
+2026-12-29 16:49:48 leaf 430: UNSAT nodes 302659143 time 273.3353s
+2026-12-29 16:49:49 leaf 431 starts (5 threads, --gauge)
+2026-12-29 16:53:33 leaf 431: UNSAT nodes 144840448 time 223.9518s
+2026-12-29 16:53:34 leaf 432 starts (5 threads, --gauge)
+2026-12-29 16:57:56 leaf 432: UNSAT nodes 181705097 time 261.9043s
+2026-12-29 16:57:57 leaf 433 starts (5 threads, --gauge)
+2026-12-29 17:01:59 leaf 433: UNSAT nodes 248049862 time 242.0712s
+2026-12-29 17:02:00 leaf 434 starts (5 threads, --gauge)
+2026-12-29 17:18:10 leaf 434: UNSAT nodes 1158490840 time 969.2310s
+2026-12-29 17:18:11 leaf 435 starts (5 threads, --gauge)
+2026-12-29 17:29:07 leaf 435: UNSAT nodes 692883890 time 656.2217s
+2026-12-29 17:29:08 leaf 436 starts (5 threads, --gauge)
+2026-12-29 17:33:11 leaf 436: UNSAT nodes 336874278 time 242.3546s
+2026-12-29 17:33:12 leaf 437 starts (5 threads, --gauge)
+2026-12-29 17:37:16 leaf 437: UNSAT nodes 346348776 time 243.7113s
+2026-12-29 17:37:17 leaf 438 starts (5 threads, --gauge)
+2026-12-29 17:41:34 leaf 438: UNSAT nodes 333804430 time 257.6838s
+2026-12-29 17:41:35 leaf 439 starts (5 threads, --gauge)
+2026-12-29 17:47:06 leaf 439: UNSAT nodes 526424744 time 330.9526s
+2026-12-29 17:47:09 leaf 440 starts (5 threads, --gauge)
+2026-12-29 18:35:37 leaf 440: UNSAT nodes 2698873496 time 2908.1384s
+2026-12-29 18:35:38 leaf 441 starts (5 threads, --gauge)
+2026-12-29 18:41:42 leaf 441: UNSAT nodes 235392889 time 363.6579s
+2026-12-29 18:41:43 leaf 442 starts (5 threads, --gauge)
+2026-12-29 18:55:56 leaf 442: UNSAT nodes 757823956 time 852.4824s
+2026-12-29 18:55:57 leaf 443 starts (5 threads, --gauge)
+2026-12-29 18:59:52 leaf 443: UNSAT nodes 213928183 time 234.4942s
+2026-12-29 18:59:53 leaf 444 starts (5 threads, --gauge)
+2026-12-29 19:03:55 leaf 444: UNSAT nodes 237307706 time 242.3236s
+2026-12-29 19:03:57 leaf 445 starts (5 threads, --gauge)
+2026-12-29 19:15:11 leaf 445: UNSAT nodes 630760811 time 674.0805s
+2026-12-29 19:15:13 leaf 446 starts (5 threads, --gauge)
+2026-12-29 19:19:24 leaf 446: UNSAT nodes 219471572 time 250.6193s
+2026-12-29 19:19:25 leaf 447 starts (5 threads, --gauge)
+2026-12-29 19:24:15 leaf 447: UNSAT nodes 495434823 time 289.9238s
+2026-12-29 19:24:16 leaf 448 starts (5 threads, --gauge)
+2026-12-29 19:29:07 leaf 448: UNSAT nodes 208710902 time 290.1634s
+2026-12-29 19:29:08 leaf 449 starts (5 threads, --gauge)
+2026-12-29 20:31:32 leaf 449: UNSAT nodes 3803860405 time 3744.3246s
+2026-12-29 20:31:33 leaf 450 starts (5 threads, --gauge)
+2026-12-29 20:36:48 leaf 450: UNSAT nodes 209736095 time 314.2346s
+2026-12-29 20:36:49 leaf 451 starts (5 threads, --gauge)
+2026-12-29 20:45:44 leaf 451: UNSAT nodes 328202401 time 535.0891s
+2026-12-29 20:45:45 leaf 452 starts (5 threads, --gauge)
+2026-12-29 20:56:47 leaf 452: UNSAT nodes 589054451 time 662.0302s
+2026-12-29 20:56:48 leaf 453 starts (5 threads, --gauge)
+2026-12-29 22:05:31 leaf 453: UNSAT nodes 4462837939 time 4122.8990s
+2026-12-29 22:05:32 leaf 454 starts (5 threads, --gauge)
+2026-12-29 22:21:33 leaf 454: UNSAT nodes 622203216 time 960.3911s
+2026-12-29 22:21:34 leaf 455 starts (5 threads, --gauge)
+2026-12-29 22:25:02 leaf 455: UNSAT nodes 141257404 time 207.9786s
+2026-12-29 22:25:04 leaf 456 starts (5 threads, --gauge)
+2026-12-29 22:29:00 leaf 456: UNSAT nodes 426385664 time 236.2587s
+2026-12-29 22:29:01 leaf 457 starts (5 threads, --gauge)
+2026-12-29 22:33:22 leaf 457: UNSAT nodes 279812882 time 260.2834s
+2026-12-29 22:33:23 leaf 458 starts (5 threads, --gauge)
+2026-12-29 22:39:54 leaf 458: UNSAT nodes 461573900 time 391.3154s
+2026-12-29 22:39:56 leaf 459 starts (5 threads, --gauge)
+2026-12-29 22:43:57 leaf 459: UNSAT nodes 207374820 time 241.2663s
+2026-12-29 22:43:58 leaf 460 starts (5 threads, --gauge)
+2026-12-29 22:50:09 leaf 460: UNSAT nodes 490332359 time 370.1705s
+2026-12-29 22:50:10 leaf 461 starts (5 threads, --gauge)
+2026-12-29 22:54:59 leaf 461: UNSAT nodes 219973221 time 288.6442s
+2026-12-29 22:55:00 leaf 462 starts (5 threads, --gauge)
+2026-12-29 22:58:58 leaf 462: UNSAT nodes 160047970 time 237.9027s
+2026-12-29 22:58:59 leaf 463 starts (5 threads, --gauge)
+2026-12-29 23:02:24 leaf 463: UNSAT nodes 125569110 time 204.4073s
+2026-12-29 23:02:25 leaf 464 starts (5 threads, --gauge)
+2026-12-29 23:08:20 leaf 464: UNSAT nodes 269588951 time 354.9314s
+2026-12-29 23:08:23 leaf 465 starts (5 threads, --gauge)
+2026-12-29 23:13:27 leaf 465: UNSAT nodes 194475193 time 304.1482s
+2026-12-29 23:13:28 leaf 466 starts (5 threads, --gauge)
+2026-12-29 23:18:43 leaf 466: UNSAT nodes 215531496 time 314.8560s
+2026-12-29 23:18:45 leaf 467 starts (5 threads, --gauge)
+2026-12-29 23:22:23 leaf 467: UNSAT nodes 170824062 time 218.5465s
+2026-12-29 23:22:25 leaf 468 starts (5 threads, --gauge)
+2026-12-29 23:26:56 leaf 468: UNSAT nodes 387393044 time 270.3861s
+2026-12-29 23:26:57 leaf 469 starts (5 threads, --gauge)
+2026-12-30 00:00:17 leaf 469: UNSAT nodes 3257910839 time 1999.5098s
+2026-12-30 00:00:18 leaf 470 starts (5 threads, --gauge)
+2026-12-30 00:04:11 leaf 470: UNSAT nodes 190233197 time 233.1514s
+2026-12-30 00:04:12 leaf 471 starts (5 threads, --gauge)
+2026-12-30 00:08:18 leaf 471: UNSAT nodes 203206634 time 246.3174s
+2026-12-30 00:08:19 leaf 472 starts (5 threads, --gauge)
+2026-12-30 00:13:01 leaf 472: UNSAT nodes 268259078 time 281.8224s
+2026-12-30 00:13:02 leaf 473 starts (5 threads, --gauge)
+2026-12-30 00:21:22 leaf 473: UNSAT nodes 407782358 time 499.1522s
+2026-12-30 00:21:23 leaf 474 starts (5 threads, --gauge)
+2026-12-30 00:57:04 leaf 474: UNSAT nodes 3685002633 time 2141.3289s
+2026-12-30 00:57:05 leaf 475 starts (5 threads, --gauge)
+2026-12-30 01:09:36 leaf 475: UNSAT nodes 613129530 time 750.5286s
+2026-12-30 01:09:38 leaf 476 starts (5 threads, --gauge)
+2026-12-30 01:59:10 leaf 476: UNSAT nodes 4252637849 time 2972.0400s
+2026-12-30 01:59:11 leaf 477 starts (5 threads, --gauge)
+2026-12-30 02:05:11 leaf 477: UNSAT nodes 232991179 time 360.2123s
+2026-12-30 02:05:12 leaf 478 starts (5 threads, --gauge)
+2026-12-30 03:02:25 leaf 478: UNSAT nodes 2958602214 time 3432.7448s
+2026-12-30 03:02:26 leaf 479 starts (5 threads, --gauge)
+2026-12-30 03:08:48 leaf 479: UNSAT nodes 264951147 time 381.8042s
+2026-12-30 03:08:49 leaf 480 starts (5 threads, --gauge)
+2026-12-30 03:27:02 leaf 480: UNSAT nodes 1075208203 time 1093.0731s
+2026-12-30 03:27:03 leaf 481 starts (5 threads, --gauge)
+2026-12-30 03:31:33 leaf 481: UNSAT nodes 171961980 time 269.5918s
+2026-12-30 03:31:34 leaf 482 starts (5 threads, --gauge)
+2026-12-30 03:34:51 leaf 482: UNSAT nodes 403215629 time 196.4702s
+2026-12-30 03:34:52 leaf 483 starts (5 threads, --gauge)
+2026-12-30 03:39:30 leaf 483: UNSAT nodes 251139534 time 277.5910s
+2026-12-30 03:39:31 leaf 484 starts (5 threads, --gauge)
+2026-12-30 03:42:40 leaf 484: UNSAT nodes 286547414 time 189.0986s
+2026-12-30 03:42:41 leaf 485 starts (5 threads, --gauge)
+2026-12-30 03:49:16 leaf 485: UNSAT nodes 372983893 time 393.9308s
+2026-12-30 03:49:17 leaf 486 starts (5 threads, --gauge)
+2026-12-30 03:53:04 leaf 486: UNSAT nodes 184030934 time 227.2525s
+2026-12-30 03:53:06 leaf 487 starts (5 threads, --gauge)
+2026-12-30 04:05:02 leaf 487: UNSAT nodes 518132678 time 716.3662s
+2026-12-30 04:05:03 leaf 488 starts (5 threads, --gauge)
+2026-12-30 05:01:00 leaf 488: UNSAT nodes 2925296603 time 3356.4867s
+2026-12-30 05:01:01 leaf 489 starts (5 threads, --gauge)
+2026-12-30 05:04:52 leaf 489: UNSAT nodes 161689637 time 230.5515s
+2026-12-30 05:04:53 leaf 490 starts (5 threads, --gauge)
+2026-12-30 05:23:46 leaf 490: UNSAT nodes 1109091795 time 1133.4272s
+2026-12-30 05:23:47 leaf 491 starts (5 threads, --gauge)
+2026-12-30 05:31:26 leaf 491: UNSAT nodes 499977377 time 457.8555s
+2026-12-30 05:31:27 leaf 492 starts (5 threads, --gauge)
+2026-12-30 05:35:11 leaf 492: UNSAT nodes 155961461 time 224.5752s
+2026-12-30 05:35:12 leaf 493 starts (5 threads, --gauge)
+2026-12-30 06:15:42 leaf 493: UNSAT nodes 2444591884 time 2429.4667s
+2026-12-30 06:15:43 leaf 494 starts (5 threads, --gauge)
+2026-12-30 06:27:32 leaf 494: UNSAT nodes 592725625 time 708.5281s
+2026-12-30 06:27:32 leaf 495 starts (5 threads, --gauge)
+2026-12-30 06:36:31 leaf 495: UNSAT nodes 484159135 time 538.6258s
+2026-12-30 06:36:33 leaf 496 starts (5 threads, --gauge)
+2026-12-30 06:57:29 leaf 496: UNSAT nodes 1329263422 time 1255.6820s
+2026-12-30 06:57:30 leaf 497 starts (5 threads, --gauge)
+2026-12-30 07:16:34 leaf 497: UNSAT nodes 1252683129 time 1143.7196s
+2026-12-30 07:16:35 leaf 498 starts (5 threads, --gauge)
+2026-12-30 07:34:13 leaf 498: UNSAT nodes 1053777805 time 1058.1492s
+2026-12-30 07:34:14 leaf 499 starts (5 threads, --gauge)
+2026-12-30 07:38:20 leaf 499: UNSAT nodes 175218206 time 245.8752s
+2026-12-30 07:38:22 leaf 500 starts (5 threads, --gauge)
+2026-12-30 07:42:23 leaf 500: UNSAT nodes 165827221 time 241.6599s
+2026-12-30 07:42:24 leaf 501 starts (5 threads, --gauge)
+2026-12-30 07:45:49 leaf 501: UNSAT nodes 133349090 time 203.9982s
+2026-12-30 07:45:50 leaf 502 starts (5 threads, --gauge)
+2026-12-30 07:57:25 leaf 502: UNSAT nodes 1373747502 time 695.1558s
+2026-12-30 07:57:26 leaf 503 starts (5 threads, --gauge)
+2026-12-30 08:04:10 leaf 503: UNSAT nodes 807666971 time 403.7659s
+2026-12-30 08:04:11 leaf 504 starts (5 threads, --gauge)
+2026-12-30 08:56:56 leaf 504: UNSAT nodes 4504921287 time 3164.7594s
+2026-12-30 08:56:57 leaf 505 starts (5 threads, --gauge)
+2026-12-30 09:41:59 leaf 505: UNSAT nodes 2309801989 time 2701.4408s
+2026-12-30 09:42:00 leaf 506 starts (5 threads, --gauge)
+2026-12-30 10:25:38 leaf 506: UNSAT nodes 2464712041 time 2618.2063s
+2026-12-30 10:25:39 leaf 507 starts (5 threads, --gauge)
+2026-12-30 10:30:49 leaf 507: UNSAT nodes 399681725 time 309.5259s
+2026-12-30 10:30:50 leaf 508 starts (5 threads, --gauge)
+2026-12-30 10:36:16 leaf 508: UNSAT nodes 413233121 time 325.8725s
+2026-12-30 10:36:17 leaf 509 starts (5 threads, --gauge)
+2026-12-30 10:47:36 leaf 509: UNSAT nodes 619802585 time 678.9993s
+2026-12-30 10:47:37 leaf 510 starts (5 threads, --gauge)
+2026-12-30 11:13:40 leaf 510: UNSAT nodes 2164379158 time 1562.1599s
+2026-12-30 11:13:41 leaf 511 starts (5 threads, --gauge)
+2026-12-30 11:17:15 leaf 511: UNSAT nodes 138058546 time 213.8693s
+2026-12-30 11:17:16 leaf 512 starts (5 threads, --gauge)
+2026-12-30 11:21:21 leaf 512: UNSAT nodes 239171469 time 244.8734s
+2026-12-30 11:21:23 leaf 513 starts (5 threads, --gauge)
+2026-12-30 12:08:06 leaf 513: UNSAT nodes 4145260714 time 2802.9854s
+2026-12-30 12:08:07 leaf 514 starts (5 threads, --gauge)
+2026-12-30 12:20:06 leaf 514: UNSAT nodes 731294851 time 718.6832s
+2026-12-30 12:20:07 leaf 515 starts (5 threads, --gauge)
+2026-12-30 13:08:35 leaf 515: UNSAT nodes 4212319051 time 2907.4177s
+2026-12-30 13:08:36 leaf 516 starts (5 threads, --gauge)
+2026-12-30 13:24:56 leaf 516: UNSAT nodes 1114598837 time 979.9720s
+2026-12-30 13:24:57 leaf 517 starts (5 threads, --gauge)
+2026-12-30 13:28:59 leaf 517: UNSAT nodes 151784319 time 241.6460s
+2026-12-30 13:29:00 leaf 518 starts (5 threads, --gauge)
+2026-12-30 13:35:02 leaf 518: UNSAT nodes 263311597 time 362.1880s
+2026-12-30 13:35:03 leaf 519 starts (5 threads, --gauge)
+2026-12-30 13:39:11 leaf 519: UNSAT nodes 152947984 time 248.0099s
+2026-12-30 13:39:12 leaf 520 starts (5 threads, --gauge)
+2026-12-30 13:44:11 leaf 520: UNSAT nodes 248153129 time 298.6192s
+2026-12-30 13:44:12 leaf 521 starts (5 threads, --gauge)
+2026-12-30 13:48:23 leaf 521: UNSAT nodes 172129885 time 251.1088s
+2026-12-30 13:48:25 leaf 522 starts (5 threads, --gauge)
+2026-12-30 13:52:59 leaf 522: UNSAT nodes 306036588 time 274.6176s
+2026-12-30 13:53:00 leaf 523 starts (5 threads, --gauge)
+2026-12-30 13:57:37 leaf 523: UNSAT nodes 222375009 time 276.7221s
+2026-12-30 13:57:38 leaf 524 starts (5 threads, --gauge)
+2026-12-30 14:02:16 leaf 524: UNSAT nodes 232975773 time 278.0924s
+2026-12-30 14:02:17 leaf 525 starts (5 threads, --gauge)
+2026-12-30 14:10:53 leaf 525: UNSAT nodes 422233772 time 515.2139s
+2026-12-30 14:10:54 leaf 526 starts (5 threads, --gauge)
+2026-12-30 14:25:17 leaf 526: UNSAT nodes 982617536 time 863.6042s
+2026-12-30 14:25:18 leaf 527 starts (5 threads, --gauge)
+2026-12-30 14:35:07 leaf 527: UNSAT nodes 462927266 time 588.4739s
+2026-12-30 14:35:08 leaf 528 starts (5 threads, --gauge)
+2026-12-30 14:44:34 leaf 528: UNSAT nodes 459730620 time 565.5194s
+2026-12-30 14:44:35 leaf 529 starts (5 threads, --gauge)
+2026-12-30 15:00:10 leaf 529: UNSAT nodes 941389425 time 935.5344s
+2026-12-30 15:00:11 leaf 530 starts (5 threads, --gauge)
+2026-12-30 15:08:37 leaf 530: UNSAT nodes 420478836 time 505.1970s
+2026-12-30 15:08:38 leaf 531 starts (5 threads, --gauge)
+2026-12-30 15:12:39 leaf 531: UNSAT nodes 191530162 time 240.7800s
+2026-12-30 15:12:40 leaf 532 starts (5 threads, --gauge)
+2026-12-30 15:18:28 leaf 532: UNSAT nodes 236943988 time 347.3354s
+2026-12-30 15:18:29 leaf 533 starts (5 threads, --gauge)
+2026-12-30 15:25:18 leaf 533: UNSAT nodes 272723332 time 409.0995s
+2026-12-30 15:25:19 leaf 534 starts (5 threads, --gauge)
+2026-12-30 15:29:54 leaf 534: UNSAT nodes 242321921 time 274.5901s
+2026-12-30 15:29:55 leaf 535 starts (5 threads, --gauge)
+2026-12-30 16:19:43 leaf 535: UNSAT nodes 2715868848 time 2987.9509s
+2026-12-30 16:19:45 leaf 536 starts (5 threads, --gauge)
+2026-12-30 16:34:58 leaf 536: UNSAT nodes 990450721 time 913.4997s
+2026-12-30 16:34:59 leaf 537 starts (5 threads, --gauge)
+2026-12-30 16:39:13 leaf 537: UNSAT nodes 242476794 time 252.9756s
+2026-12-30 16:39:13 leaf 538 starts (5 threads, --gauge)
+2026-12-30 16:44:51 leaf 538: UNSAT nodes 267105744 time 337.0069s
+2026-12-30 16:44:52 leaf 539 starts (5 threads, --gauge)
+2026-12-30 17:32:06 leaf 539: UNSAT nodes 2590506262 time 2833.7293s
+2026-12-30 17:32:07 leaf 540 starts (5 threads, --gauge)
+2026-12-30 17:43:14 leaf 540: UNSAT nodes 539646363 time 666.7999s
+2026-12-30 17:43:15 leaf 541 starts (5 threads, --gauge)
+2026-12-30 17:47:56 leaf 541: UNSAT nodes 221300863 time 280.8076s
+2026-12-30 17:47:57 leaf 542 starts (5 threads, --gauge)
+2026-12-30 17:52:33 leaf 542: UNSAT nodes 174520710 time 276.5805s
+2026-12-30 17:52:34 leaf 543 starts (5 threads, --gauge)
+2026-12-30 17:56:40 leaf 543: UNSAT nodes 253786237 time 245.2879s
+2026-12-30 17:56:41 leaf 544 starts (5 threads, --gauge)
+2026-12-30 18:09:22 leaf 544: UNSAT nodes 516166621 time 760.3737s
+2026-12-30 18:09:23 leaf 545 starts (5 threads, --gauge)
+2026-12-30 18:19:51 leaf 545: UNSAT nodes 595051901 time 628.3512s
+2026-12-30 18:19:53 leaf 546 starts (5 threads, --gauge)
+2026-12-30 18:29:48 leaf 546: UNSAT nodes 560689243 time 595.0052s
+2026-12-30 18:29:49 leaf 547 starts (5 threads, --gauge)
+2026-12-30 18:48:07 leaf 547: UNSAT nodes 1617230613 time 1098.2131s
+2026-12-30 18:48:08 leaf 548 starts (5 threads, --gauge)
+2026-12-30 18:56:19 leaf 548: UNSAT nodes 432349949 time 491.0659s
+2026-12-30 18:56:21 leaf 549 starts (5 threads, --gauge)
+2026-12-30 19:02:29 leaf 549: UNSAT nodes 803437467 time 368.5265s
+2026-12-30 19:02:30 leaf 550 starts (5 threads, --gauge)
+2026-12-30 19:39:57 leaf 550: UNSAT nodes 3980979576 time 2246.3852s
+2026-12-30 19:39:58 leaf 551 starts (5 threads, --gauge)
+2026-12-30 20:03:45 leaf 551: UNSAT nodes 1758515770 time 1427.3239s
+2026-12-30 20:03:47 leaf 552 starts (5 threads, --gauge)
+2026-12-30 20:15:44 leaf 552: UNSAT nodes 608131577 time 717.2560s
+2026-12-30 20:15:45 leaf 553 starts (5 threads, --gauge)
+2026-12-30 20:37:07 leaf 553: UNSAT nodes 1640663579 time 1281.0082s
+2026-12-30 20:37:08 leaf 554 starts (5 threads, --gauge)
+2026-12-30 20:42:05 leaf 554: UNSAT nodes 229279221 time 296.4784s
+2026-12-30 20:42:06 leaf 555 starts (5 threads, --gauge)
+2026-12-30 20:56:20 leaf 555: UNSAT nodes 750844754 time 854.1583s
+2026-12-30 20:56:21 leaf 556 starts (5 threads, --gauge)
+2026-12-30 21:02:42 leaf 556: UNSAT nodes 354032687 time 380.5928s
+2026-12-30 21:02:43 leaf 557 starts (5 threads, --gauge)
+2026-12-30 21:07:24 leaf 557: UNSAT nodes 377798802 time 281.0043s
+2026-12-30 21:07:25 leaf 558 starts (5 threads, --gauge)
+2026-12-30 21:13:22 leaf 558: UNSAT nodes 329275984 time 356.3125s
+2026-12-30 21:13:23 leaf 559 starts (5 threads, --gauge)
+2026-12-30 21:17:14 leaf 559: UNSAT nodes 182288880 time 230.7235s
+2026-12-30 21:17:15 leaf 560 starts (5 threads, --gauge)
+2026-12-30 21:23:23 leaf 560: UNSAT nodes 302139863 time 367.5600s
+2026-12-30 21:23:24 leaf 561 starts (5 threads, --gauge)
+2026-12-30 21:41:20 leaf 561: UNSAT nodes 1149236879 time 1076.3550s
+2026-12-30 21:41:21 leaf 562 starts (5 threads, --gauge)
+2026-12-30 21:45:39 leaf 562: UNSAT nodes 291940570 time 256.9548s
+2026-12-30 21:45:40 leaf 563 starts (5 threads, --gauge)
+2026-12-30 21:58:25 leaf 563: UNSAT nodes 731383587 time 765.1054s
+2026-12-30 21:58:26 leaf 564 starts (5 threads, --gauge)
+2026-12-30 22:02:56 leaf 564: UNSAT nodes 382330813 time 269.8425s
+2026-12-30 22:02:58 leaf 565 starts (5 threads, --gauge)
+2026-12-30 22:08:38 leaf 565: UNSAT nodes 335581480 time 339.8694s
+2026-12-30 22:08:39 leaf 566 starts (5 threads, --gauge)
+2026-12-30 22:14:42 leaf 566: UNSAT nodes 247180219 time 362.5570s
+2026-12-30 22:14:43 leaf 567 starts (5 threads, --gauge)
+2026-12-30 22:19:33 leaf 567: UNSAT nodes 203337508 time 289.1714s
+2026-12-30 22:19:34 leaf 568 starts (5 threads, --gauge)
+2026-12-30 22:33:13 leaf 568: UNSAT nodes 902794717 time 818.8078s
+2026-12-30 22:33:14 leaf 569 starts (5 threads, --gauge)
+2026-12-30 22:46:28 leaf 569: UNSAT nodes 735904857 time 793.8831s
+2026-12-30 22:46:29 leaf 570 starts (5 threads, --gauge)
+2026-12-30 23:02:47 leaf 570: UNSAT nodes 1003643865 time 977.5772s
+2026-12-30 23:02:48 leaf 571 starts (5 threads, --gauge)
+2026-12-31 00:05:26 leaf 571: UNSAT nodes 3085053883 time 3757.7165s
+2026-12-31 00:05:27 leaf 572 starts (5 threads, --gauge)
+2026-12-31 00:11:55 leaf 572: UNSAT nodes 739465886 time 388.1943s
+2026-12-31 00:11:56 leaf 573 starts (5 threads, --gauge)
+2026-12-31 00:19:03 leaf 573: UNSAT nodes 701070455 time 427.1333s
+2026-12-31 00:19:04 leaf 574 starts (5 threads, --gauge)
+2026-12-31 00:54:04 leaf 574: UNSAT nodes 2044428632 time 2099.5240s
+2026-12-31 00:54:05 leaf 575 starts (5 threads, --gauge)
+2026-12-31 00:57:06 leaf 575: UNSAT nodes 201130809 time 181.1904s
+2026-12-31 00:57:07 leaf 576 starts (5 threads, --gauge)
+2026-12-31 01:05:21 leaf 576: UNSAT nodes 498808581 time 493.6936s
+2026-12-31 01:05:22 leaf 577 starts (5 threads, --gauge)
+2026-12-31 01:09:46 leaf 577: UNSAT nodes 230501258 time 263.7552s
+2026-12-31 01:09:47 leaf 578 starts (5 threads, --gauge)
+2026-12-31 01:13:16 leaf 578: UNSAT nodes 211378113 time 208.9137s
+2026-12-31 01:13:17 leaf 579 starts (5 threads, --gauge)
+2026-12-31 01:50:01 leaf 579: UNSAT nodes 2103359552 time 2203.8878s
+2026-12-31 01:50:02 leaf 580 starts (5 threads, --gauge)
+2026-12-31 02:00:00 leaf 580: UNSAT nodes 713624076 time 597.2192s
+2026-12-31 02:00:01 leaf 581 starts (5 threads, --gauge)
+2026-12-31 02:12:03 leaf 581: UNSAT nodes 662221250 time 721.7903s
+2026-12-31 02:12:04 leaf 582 starts (5 threads, --gauge)
+2026-12-31 02:26:43 leaf 582: UNSAT nodes 942968388 time 878.9813s
+2026-12-31 02:26:45 leaf 583 starts (5 threads, --gauge)
+2026-12-31 02:39:17 leaf 583: UNSAT nodes 906922556 time 751.9204s
+2026-12-31 02:39:18 leaf 584 starts (5 threads, --gauge)
+2026-12-31 02:51:56 leaf 584: UNSAT nodes 943050081 time 757.5362s
+2026-12-31 02:51:57 leaf 585 starts (5 threads, --gauge)
+2026-12-31 02:55:43 leaf 585: UNSAT nodes 317198090 time 225.4818s
+2026-12-31 02:55:44 leaf 586 starts (5 threads, --gauge)
+2026-12-31 03:11:45 leaf 586: UNSAT nodes 1575750281 time 961.1861s
+2026-12-31 03:11:46 leaf 587 starts (5 threads, --gauge)
+2026-12-31 03:21:31 leaf 587: UNSAT nodes 658486544 time 583.9342s
+2026-12-31 03:21:32 leaf 588 starts (5 threads, --gauge)
+2026-12-31 03:36:21 leaf 588: UNSAT nodes 930026502 time 888.8278s
+2026-12-31 03:36:22 leaf 589 starts (5 threads, --gauge)
+2026-12-31 03:40:40 leaf 589: UNSAT nodes 490627183 time 258.0994s
+2026-12-31 03:40:41 leaf 590 starts (5 threads, --gauge)
+2026-12-31 03:45:46 leaf 590: UNSAT nodes 219802139 time 304.5396s
+2026-12-31 03:45:47 leaf 591 starts (5 threads, --gauge)
+2026-12-31 03:49:06 leaf 591: UNSAT nodes 116633185 time 199.2686s
+2026-12-31 03:49:07 leaf 592 starts (5 threads, --gauge)
+2026-12-31 03:59:35 leaf 592: UNSAT nodes 665590323 time 627.3742s
+2026-12-31 03:59:36 leaf 593 starts (5 threads, --gauge)
+2026-12-31 04:03:12 leaf 593: UNSAT nodes 134672618 time 215.9574s
+2026-12-31 04:03:13 leaf 594 starts (5 threads, --gauge)
+2026-12-31 13:46:44 leaf 594: UNSAT nodes 22014502752 time 35010.5794s
+2026-12-31 13:46:45 leaf 595 starts (5 threads, --gauge)
+2026-12-31 14:06:09 leaf 595: UNSAT nodes 1085273879 time 1163.8329s
+2026-12-31 14:06:10 leaf 596 starts (5 threads, --gauge)
+2026-12-31 14:22:42 leaf 596: UNSAT nodes 1040565440 time 991.9172s
+2026-12-31 14:22:44 leaf 597 starts (5 threads, --gauge)
+2026-12-31 14:31:55 leaf 597: UNSAT nodes 571036416 time 550.2517s
+2026-12-31 14:31:56 leaf 598 starts (5 threads, --gauge)
+2026-12-31 14:37:37 leaf 598: UNSAT nodes 285749420 time 340.9578s
+2026-12-31 14:37:38 leaf 599 starts (5 threads, --gauge)
+2026-12-31 14:52:51 leaf 599: UNSAT nodes 668334454 time 912.9628s
+2026-12-31 14:52:52 leaf 600 starts (5 threads, --gauge)
+2026-12-31 14:57:14 leaf 600: UNSAT nodes 193707053 time 261.9274s
+2026-12-31 14:57:15 leaf 601 starts (5 threads, --gauge)
+2026-12-31 15:01:22 leaf 601: UNSAT nodes 190940525 time 246.1025s
+2026-12-31 15:01:23 leaf 602 starts (5 threads, --gauge)
+2026-12-31 15:13:36 leaf 602: UNSAT nodes 572773013 time 732.9652s
+2026-12-31 15:13:37 leaf 603 starts (5 threads, --gauge)
+2026-12-31 15:16:47 leaf 603: UNSAT nodes 146578054 time 190.0156s
+2026-12-31 15:16:48 leaf 604 starts (5 threads, --gauge)
+2026-12-31 15:21:34 leaf 604: UNSAT nodes 253340470 time 285.5954s
+2026-12-31 15:21:35 leaf 605 starts (5 threads, --gauge)
+2026-12-31 15:27:22 leaf 605: UNSAT nodes 285212425 time 347.1390s
+2026-12-31 15:27:23 leaf 606 starts (5 threads, --gauge)
+2026-12-31 15:34:17 leaf 606: UNSAT nodes 340720557 time 413.5796s
+2026-12-31 15:34:18 leaf 607 starts (5 threads, --gauge)
+2026-12-31 15:41:01 leaf 607: UNSAT nodes 341498891 time 402.1040s
+2026-12-31 15:41:02 leaf 608 starts (5 threads, --gauge)
+2026-12-31 15:45:44 leaf 608: UNSAT nodes 206559164 time 281.5555s
+2026-12-31 15:45:45 leaf 609 starts (5 threads, --gauge)
+2026-12-31 15:51:34 leaf 609: UNSAT nodes 292387465 time 348.6200s
+2026-12-31 15:51:35 leaf 610 starts (5 threads, --gauge)
+2026-12-31 16:03:29 leaf 610: UNSAT nodes 614702530 time 714.4368s
+2026-12-31 16:03:31 leaf 611 starts (5 threads, --gauge)
+2026-12-31 16:08:23 leaf 611: UNSAT nodes 171648899 time 291.5221s
+2026-12-31 16:08:24 leaf 612 starts (5 threads, --gauge)
+2026-12-31 16:16:35 leaf 612: UNSAT nodes 312964477 time 490.5135s
+2026-12-31 16:16:37 leaf 613 starts (5 threads, --gauge)
+2026-12-31 16:23:24 leaf 613: UNSAT nodes 318363209 time 406.9916s
+2026-12-31 16:23:25 leaf 614 starts (5 threads, --gauge)
+2026-12-31 16:28:34 leaf 614: UNSAT nodes 225336683 time 308.5100s
+2026-12-31 16:28:35 leaf 615 starts (5 threads, --gauge)
+2026-12-31 16:38:35 leaf 615: UNSAT nodes 591772670 time 599.6168s
+2026-12-31 16:38:36 leaf 616 starts (5 threads, --gauge)
+2026-12-31 16:41:57 leaf 616: UNSAT nodes 133441673 time 200.6323s
+2026-12-31 16:41:59 leaf 617 starts (5 threads, --gauge)
+2026-12-31 16:48:13 leaf 617: UNSAT nodes 410377694 time 374.5293s
+2026-12-31 16:48:15 leaf 618 starts (5 threads, --gauge)
+2026-12-31 16:53:00 leaf 618: UNSAT nodes 389744402 time 284.4412s
+2026-12-31 16:53:01 leaf 619 starts (5 threads, --gauge)
+2026-12-31 16:57:57 leaf 619: UNSAT nodes 197924118 time 295.4951s
+2026-12-31 16:57:59 leaf 620 starts (5 threads, --gauge)
+2026-12-31 18:24:27 leaf 620: UNSAT nodes 5551256340 time 5188.2248s
+2026-12-31 18:24:28 leaf 621 starts (5 threads, --gauge)
+2026-12-31 18:28:13 leaf 621: UNSAT nodes 467070353 time 225.0983s
+2026-12-31 18:28:15 leaf 622 starts (5 threads, --gauge)
+2026-12-31 18:34:06 leaf 622: UNSAT nodes 414104691 time 351.2352s
+2026-12-31 18:34:07 leaf 623 starts (5 threads, --gauge)
+2026-12-31 19:46:33 leaf 623: UNSAT nodes 4231236743 time 4345.5031s
+2026-12-31 19:46:34 leaf 624 starts (5 threads, --gauge)
+2026-12-31 19:49:47 leaf 624: UNSAT nodes 125501345 time 193.3155s
+2026-12-31 19:49:49 leaf 625 starts (5 threads, --gauge)
+2026-12-31 19:54:45 leaf 625: UNSAT nodes 217055312 time 295.8479s
+2026-12-31 19:54:46 leaf 626 starts (5 threads, --gauge)
+2026-12-31 20:04:25 leaf 626: UNSAT nodes 484853245 time 579.4643s
+2026-12-31 20:04:26 leaf 627 starts (5 threads, --gauge)
+2026-12-31 20:29:51 leaf 627: UNSAT nodes 3122427023 time 1524.5331s
+2026-12-31 20:29:52 leaf 628 starts (5 threads, --gauge)
+2026-12-31 20:33:40 leaf 628: UNSAT nodes 217990086 time 227.7484s
+2026-12-31 20:33:41 leaf 629 starts (5 threads, --gauge)
+2026-12-31 20:40:24 leaf 629: UNSAT nodes 342931856 time 402.4938s
+2026-12-31 20:40:25 leaf 630 starts (5 threads, --gauge)
+2026-12-31 20:45:21 leaf 630: UNSAT nodes 611358549 time 295.6613s
+2026-12-31 20:45:22 leaf 631 starts (5 threads, --gauge)
+2026-12-31 20:51:29 leaf 631: UNSAT nodes 716722470 time 366.5876s
+2026-12-31 20:51:30 leaf 632 starts (5 threads, --gauge)
+2026-12-31 20:54:37 leaf 632: UNSAT nodes 264442166 time 186.2703s
+2026-12-31 20:54:38 leaf 633 starts (5 threads, --gauge)
+2026-12-31 22:13:54 leaf 633: UNSAT nodes 5244620186 time 4756.1003s
+2026-12-31 22:13:55 leaf 634 starts (5 threads, --gauge)
+2026-12-31 22:19:38 leaf 634: UNSAT nodes 625180282 time 342.2534s
+2026-12-31 22:19:39 leaf 635 starts (5 threads, --gauge)
+2026-12-31 22:23:14 leaf 635: UNSAT nodes 258333542 time 215.3588s
+2026-12-31 22:23:15 leaf 636 starts (5 threads, --gauge)

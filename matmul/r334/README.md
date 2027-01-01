@@ -57,6 +57,8 @@ or another argument.
   `runs/ub/ub_c621_r22.txt`: a decomposition of T mod S with 22 terms for class 621;
   `runs/est/est_strat_planes_2026-12-22.txt`: sampled size estimates of class 619 and of the two finished raises
   (see "The plane raises in a queue" below).
+- `runs/gate/class619_mac_2026-12-31.txt`, `runs/gate/class619_mac/`: a snapshot of the raise of class 619 on the
+  Mac, which still runs: its records so far and its tools (see the section of 2026-12-26 to 2026-12-31 below).
 - Not in the repository (they can be made again): the IP files (30 MB each for the points), the leaves (9.2 million
   of class 658 alone in the pilot, more than 1.8 billion in its full raise) and the binaries.
 
@@ -1884,6 +1886,36 @@ the time limit, so its result does not change.
 leaves checked, none with a completion) and started it again in the queue `q7`. `SPLIT=2` cut its 1,220 open jobs
 into 39,288 sub-jobs. The checker has the third level on the GPU (`LEVELS3=1`), and the leaf script decides the
 leaves over the time limit with `exp/oneleaf --gauge` on 5 threads.
+
+## 2026-12-26 to 2026-12-31: the raise of class 619 on the Mac, and the result of the verified run
+
+**The verified run has proved the bound.** The agent on the AWS machine reports that the Verus-verified search of
+`verus334/` ended with PROVED at 00:05 UTC on 2027-01-01 (Greg passed its summary on at 22:00 on 2026-12-31). So
+rank(<3,3,4>) >= 28 over F2, given Tomar's table of class bounds [1]. The record files of that run are not in this
+repository at this commit; they belong in `verus334/`. Its leaf counts of the classes 707 and 708 are those of
+the Mac: 21,877,161 and 11,872,558. Its raise of class 619 took 96 h 12 min on 192 cores and found 15,539,124,101
+leaves, none with a completion.
+
+**The Mac's raise of class 619 still runs.** `runs/gate/class619_mac_2026-12-31.txt` is a snapshot of 22:32 on
+2026-12-31, with the records in `runs/gate/class619_mac/data` and the tools in `runs/gate/class619_mac/tools`. The
+raise is now a repeat, with programs that are not formally verified, of a step that the verified run has done. It
+runs on because Greg wants the CPU and GPU time of the complete run on the Mac.
+
+- 38,611 of its 40,666 jobs are done. Its three runs checked 198 million, 3.44 billion and 2.60 billion leaves,
+  none with a completion.
+- 705 leaves ran over the time limit of 900 s. `mopup_open.sh` decided 635 of them with `exp/oneleaf`, all without
+  a completion (4.4e11 nodes in all, the largest leaf 2.2e10).
+- The search stopped cleanly at its time limit of 48 hours on 12-28, with 22,950 jobs done, and was started again.
+  The limit of that run, 72 hours, passed at 21:36 on 12-31. The run ends when its ten large jobs end, and
+  `resume619b.sh` then starts it again.
+- `endphase.sh` waits for the end of the search. It then decides the leaves over the time limit that are left: 16
+  at a time with `leafcheck` and the GPU, then `exp/oneleaf` on 14 threads. Its gate passed 12 cases.
+- I have no good date for the end. The earliest is 2 January 2027, and my guess is 3 to 7 January. A few large jobs
+  hold most of the work, and the cost of a leaf differs by a factor of 500.
+
+**CPU and GPU time of the Mac's route so far**: about 3,170 CPU-hours, 2,300 of them measured, and about 145
+GPU-hours, an estimate. A logger measures the GPU load from 22:14 on 12-31. The record has the table. The verified
+run took about 21,285 core-hours on Graviton cores.
 
 ## References
 

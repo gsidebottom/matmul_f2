@@ -1,0 +1,12 @@
+2026-12-24 04:50:48 class 619: t(a) = P a^T Q with P = (1, 2, 4), Q = (1, 2, 4) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 2 -> 4; wrote ip_tr.txt
+2026-12-24 04:50:48 search program lineenum9m4f (63 labels, largest label cap 4)
+2026-12-24 04:50:48 search and leaf checks start (search 12 threads, leafcheck 12 threads, GPU 1, gauge 1)
+2026-12-25 22:56:40 search end rc 143, leafcheck end rc 0: leaves 198223792: hyperplane fail 1, refuted at the root 99925807, passed on 98297984 (UNSAT 98297979, SAT 0, ABORT 5); nodes 37096687752; 151552.28s on 12 threads; GPU: children 15139086236 (dead 140
+2026-12-25 22:56:40 CPU time of the search and leafcheck together: 192912 s; leafcheck: end t=151552s: CPU time 182304.48 s user and 302.58 s system on 12 threads; peak memory 492 MB
+2026-12-25 22:56:42 search program lineenum9m4f (63 labels, largest label cap 4)
+2026-12-25 22:56:43 SPLIT=2: jobs before: 2598 (done 1378, cut 1220); jobs now: 40666 (done 1378, sub-jobs 39288); cut jobs without a sub-job (dead on replay or empty): 798
+2026-12-25 22:56:43 search and leaf checks start (search 12 threads, leafcheck 12 threads, GPU 1, gauge 1; options of leafcheck:--gpu --gauge --levels 3 --gpugauge)
+2026-12-28 21:31:28 search end rc 4, leafcheck end rc 0: leaves 3442876048: hyperplane fail 0, refuted at the root 1539896881, passed on 1902979167 (UNSAT 1902978776, SAT 0, ABORT 391); nodes 908297839504; 254085.84s on 12 threads; GPU: children 60980983126
+2026-12-28 21:31:28 CPU time of the search and leafcheck together: 2358079 s; leafcheck: end t=254086s: CPU time 2232420.84 s user and 5677.59 s system on 12 threads; peak memory 873 MB
+2026-12-28 21:35:58 search program lineenum9m4f (63 labels, largest label cap 4)
+2026-12-28 21:35:58 search and leaf checks start (search 12 threads, leafcheck 12 threads, GPU 1, gauge 1; options of leafcheck:--gpu --gauge --levels 3 --gpugauge)

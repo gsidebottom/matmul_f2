@@ -1,0 +1,1 @@
+c619 L=24 search stopped cleanly (22950 of 40666 jobs done): run this script again to resume

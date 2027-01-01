@@ -15,6 +15,41 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4>: THE VERIFIED RUN ON THE AWS MACHINE ENDED WITH PROVED, SO RANK >= 28 OVER F2 HOLDS GIVEN TOMAR'S TABLE;
+  THE MAC'S RAISE OF CLASS 619 RUNS ON AS AN UNVERIFIED REPEAT; A SNAPSHOT OF ITS RECORDS AND TOOLS FOR SAFE KEEPING
+  (2026-12-26 07:32 to 2026-12-31 22:40; committed on Greg's words of 2026-12-31: "Do we have anything outstanding
+  that we should commit and push for safe keeping from this session or any of it's children?" and, to the list of the
+  files, "Yes, and pass my request on to the sub-sessions.").** **The verified run** (as the agent on the AWS machine
+  reports; Greg passed its summary on at 22:00; its record files are not in the repository at this commit and belong
+  in `matmul/r334/verus334`): PROVED at 00:05 UTC on 2027-01-01. With the code of 9771917: step A (42 raises, 54 min)
+  and step B (13 planes and 4 by the transposition, 7 h 31 min, 17.7e9 leaves, every count equal to the unverified
+  table). With the code of 49e9f84: step C (class 619 RAISED to 25: 96 h 12 min, 15,539,124,101 leaves, 208,629 hard
+  leaves, 207,754 of them refuted in the second pass and 875 in pieces), step D (class 707 RAISED to 27 with
+  21,877,161 leaves; class 708 in lift mode NO LIFT with 11,872,558 leaves; both counts equal the Mac's) and step E
+  (0.1 s). About 21,285 core-hours in all, 16,310 of them step C. **The Mac's raise of class 619**
+  (`matmul/r334/runs/gate/class619_mac_2026-12-31.txt`, a snapshot of 22:32, with `class619_mac/data` and
+  `class619_mac/tools`): three runs (from 12-24 04:50, paused after 4.1 h for the point searches; from 12-25 22:56
+  with `SPLIT=2`, stopped cleanly at its limit of 48 h on 12-28 at 21:31 with 22,950 of 40,666 jobs done; from 12-28
+  21:35:58 with a limit of 72 h). 38,611 jobs are done; the runs checked 198 million, 3.44 billion and 2.60 billion
+  leaves, none with a completion; 705 leaves ran over the limit of 900 s, and `exp/oneleaf` decided 635 of them (all
+  UNSAT, 4.4e11 nodes, the largest 2.2e10). The limit of the third run passed at 21:36 on 12-31 with 2,055 jobs not
+  done, so that run ends when its ten large jobs end, and `resume619b.sh` then starts it again. `endphase.sh` (its
+  gate: 12 cases passed) waits to decide the leaves over the limit that are left. **Wrong estimates**: my dates for
+  the end moved from 12-28 to "1 January at the earliest". The causes: the time limit of the second run, a few large
+  jobs with most of the work (the largest finished one took 70 h), and a leaf cost that differs by a factor of 500 (50
+  to 28,000 nodes a leaf by the hour, at 10 to 18 G nodes an hour). On 12-30 I wrote that the limit of the third run
+  would not matter; that was wrong, because the large jobs held the threads. Now: no good date; the earliest is 2
+  January 2027, a guess is 3 to 7 January. **CPU and GPU so far** (Greg, 22:08: "I'd like to know how many CPU and GPU
+  hours the complete Mac run takes."): about 3,170 CPU-hours. Measured: the 12 planes 538.6, class 619 1,384.6, class
+  707 166.7, class 708 209.8. Estimated: plane 658 about 250, the 635 hard leaves about 575, the 14 hard leaves of
+  class 707 about 45. About 145 GPU-hours: 192 h of wall time with the GPU in use, at a load of 84 to 94% on class 619
+  in spot readings; a logger measures the load from 22:14. **Also**: Greg's request went to the three sub-sessions
+  with uncommitted files: the Verus-verified search (`verus334/runs/hardprof`, and the records on the AWS machine),
+  the Lean port (7 changed and 40 new files of 2026-12-15 in `leancal`; it committed and pushed them as 028ebed at
+  22:31) and the side quests (a report and 7 research notes of 2026-12-16 in `doc`). **Not done**: the end of the
+  Mac's raise and of its end phase; the final CPU and GPU totals; the tools of this snapshot as tools of the top
+  folder, with a gate that runs from the repository.
+
 - **<3,3,4> CLASS 708 ENDED: ITS FOUR LEAVES WITH A COMPLETION HAVE NO LIFT WITH A REMAINDER OF RANK 2 OR LESS, SO
   RANK >= 28 NOW RESTS ONLY ON THE RAISE OF CLASS 619; A FIX OF exp/allcomp_run.sh; THE RUNBOOK'S NEW LAST STEP
   (2026-12-25 13:16 to 2026-12-26 07:32; committed on Greg's words of 2026-12-25 23:31: "yes, commit these records to

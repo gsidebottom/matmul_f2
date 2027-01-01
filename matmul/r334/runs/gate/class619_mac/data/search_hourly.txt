@@ -1,0 +1,178 @@
+vsep: 2761 separable rows
+R 24 N 63 rows 2761 (avg incidences 373) lookahead rows 715 group 4
+frontier depth 3: 2598 nodes, leaves above 0
+frontier hash b2962e6d51037a19 (2598 nodes)
+vsep: 2761 separable rows
+R 24 N 63 rows 2761 (avg incidences 373) lookahead rows 715 group 4
+frontier loaded from frontier3.txt: 2598 jobs
+frontier hash b2962e6d51037a19 (2598 nodes)
+resumed 0 done
+t=60s done 381/2598 (14.665%) nodes 1.658e+07 mean 4.352e+04 EST 1.131e+08 rate 2.74e+05 n/s ETA 0.0977 h leaves 2162085 heavy 0
+t=3683s done 1024/2598 (39.415%) nodes 3.171e+08 mean 3.097e+05 EST 8.045e+08 rate 8.61e+04 n/s ETA 1.57 h leaves 75492714 heavy 0
+t=7306s done 1378/2598 (53.041%) nodes 8.515e+08 mean 6.179e+05 EST 1.605e+09 rate 1.17e+05 n/s ETA 1.8 h leaves 190371327 heavy 0
+t=10926s done 1378/2598 (53.041%) nodes 8.515e+08 mean 6.179e+05 EST 1.605e+09 rate 7.79e+04 n/s ETA 2.69 h leaves 195182305 heavy 0
+t=14548s done 1378/2598 (53.041%) nodes 8.515e+08 mean 6.179e+05 EST 1.605e+09 rate 5.85e+04 n/s ETA 3.58 h leaves 197970422 heavy 0
+vsep: 2761 separable rows
+R 24 N 63 rows 2761 (avg incidences 373) lookahead rows 715 group 4
+frontier loaded from frontier3.txt: 40666 jobs
+frontier hash 85b0f290479b3cc1 (40666 nodes)
+resumed 1378 done
+t=60s done 2196/40666 (5.400%) nodes 8.712e+08 mean 3.967e+05 EST 1.613e+10 rate 3.28e+05 n/s ETA 12.9 h leaves 4318373 heavy 0
+t=3680s done 4161/40666 (10.232%) nodes 1.142e+09 mean 2.744e+05 EST 1.116e+10 rate 7.89e+04 n/s ETA 35.3 h leaves 39915906 heavy 0
+t=7302s done 4309/40666 (10.596%) nodes 1.234e+09 mean 2.864e+05 EST 1.164e+10 rate 5.24e+04 n/s ETA 55.2 h leaves 47510407 heavy 0
+t=10924s done 4409/40666 (10.842%) nodes 1.273e+09 mean 2.888e+05 EST 1.175e+10 rate 3.86e+04 n/s ETA 75.3 h leaves 60864857 heavy 0
+t=14546s done 4512/40666 (11.095%) nodes 1.307e+09 mean 2.896e+05 EST 1.178e+10 rate 3.13e+04 n/s ETA 92.9 h leaves 66463600 heavy 0
+t=18147s done 4846/40666 (11.917%) nodes 1.354e+09 mean 2.794e+05 EST 1.136e+10 rate 2.77e+04 n/s ETA 100 h leaves 73034371 heavy 0
+t=21787s done 5066/40666 (12.458%) nodes 1.384e+09 mean 2.732e+05 EST 1.111e+10 rate 2.44e+04 n/s ETA 111 h leaves 76492614 heavy 0
+t=25408s done 5739/40666 (14.113%) nodes 1.508e+09 mean 2.627e+05 EST 1.068e+10 rate 2.58e+04 n/s ETA 98.7 h leaves 99621980 heavy 0
+t=29033s done 6126/40666 (15.064%) nodes 1.641e+09 mean 2.678e+05 EST 1.089e+10 rate 2.72e+04 n/s ETA 94.5 h leaves 136449022 heavy 0
+t=32656s done 6664/40666 (16.387%) nodes 1.682e+09 mean 2.524e+05 EST 1.026e+10 rate 2.54e+04 n/s ETA 93.8 h leaves 175988402 heavy 0
+t=36279s done 6664/40666 (16.387%) nodes 1.682e+09 mean 2.524e+05 EST 1.026e+10 rate 2.29e+04 n/s ETA 104 h leaves 185057473 heavy 0
+t=39899s done 6774/40666 (16.658%) nodes 1.811e+09 mean 2.673e+05 EST 1.087e+10 rate 2.4e+04 n/s ETA 105 h leaves 189295431 heavy 0
+t=43517s done 6884/40666 (16.928%) nodes 2.069e+09 mean 3.006e+05 EST 1.222e+10 rate 2.8e+04 n/s ETA 101 h leaves 206437726 heavy 0
+t=47137s done 7081/40666 (17.413%) nodes 2.095e+09 mean 2.959e+05 EST 1.203e+10 rate 2.64e+04 n/s ETA 105 h leaves 220565969 heavy 0
+t=50758s done 7941/40666 (19.527%) nodes 2.524e+09 mean 3.178e+05 EST 1.292e+10 rate 3.29e+04 n/s ETA 87.7 h leaves 254319002 heavy 0
+t=54379s done 8154/40666 (20.051%) nodes 2.604e+09 mean 3.194e+05 EST 1.299e+10 rate 3.22e+04 n/s ETA 89.5 h leaves 275340407 heavy 0
+t=57999s done 8170/40666 (20.090%) nodes 2.643e+09 mean 3.235e+05 EST 1.316e+10 rate 3.09e+04 n/s ETA 94.5 h leaves 280333467 heavy 0
+t=61621s done 8836/40666 (21.728%) nodes 2.722e+09 mean 3.081e+05 EST 1.253e+10 rate 3.04e+04 n/s ETA 89.7 h leaves 312917399 heavy 0
+t=65242s done 8866/40666 (21.802%) nodes 2.794e+09 mean 3.151e+05 EST 1.281e+10 rate 2.98e+04 n/s ETA 93.5 h leaves 344774899 heavy 0
+t=68861s done 9109/40666 (22.400%) nodes 2.836e+09 mean 3.114e+05 EST 1.266e+10 rate 2.88e+04 n/s ETA 94.7 h leaves 366408470 heavy 0
+t=72481s done 9432/40666 (23.194%) nodes 2.928e+09 mean 3.104e+05 EST 1.262e+10 rate 2.86e+04 n/s ETA 94 h leaves 414294396 heavy 0
+t=76102s done 9844/40666 (24.207%) nodes 2.96e+09 mean 3.007e+05 EST 1.223e+10 rate 2.77e+04 n/s ETA 92.9 h leaves 447800878 heavy 0
+t=79722s done 10544/40666 (25.928%) nodes 3.196e+09 mean 3.031e+05 EST 1.232e+10 rate 2.94e+04 n/s ETA 86.2 h leaves 497707548 heavy 0
+t=83342s done 11612/40666 (28.555%) nodes 4.133e+09 mean 3.56e+05 EST 1.448e+10 rate 3.94e+04 n/s ETA 73 h leaves 550378352 heavy 0
+t=86964s done 13310/40666 (32.730%) nodes 4.794e+09 mean 3.602e+05 EST 1.465e+10 rate 4.53e+04 n/s ETA 60.4 h leaves 620155878 heavy 0
+t=90587s done 13746/40666 (33.802%) nodes 4.872e+09 mean 3.544e+05 EST 1.441e+10 rate 4.44e+04 n/s ETA 59.7 h leaves 673667977 heavy 0
+t=94211s done 14698/40666 (36.143%) nodes 5.614e+09 mean 3.82e+05 EST 1.553e+10 rate 5.06e+04 n/s ETA 54.5 h leaves 758359485 heavy 0
+t=97835s done 15515/40666 (38.152%) nodes 5.767e+09 mean 3.717e+05 EST 1.512e+10 rate 5.02e+04 n/s ETA 51.7 h leaves 861652989 heavy 0
+t=101460s done 16424/40666 (40.388%) nodes 8.036e+09 mean 4.893e+05 EST 1.99e+10 rate 7.08e+04 n/s ETA 46.5 h leaves 974288951 heavy 0
+t=105082s done 17091/40666 (42.028%) nodes 8.285e+09 mean 4.848e+05 EST 1.971e+10 rate 7.07e+04 n/s ETA 44.9 h leaves 1035522156 heavy 0
+t=108703s done 17589/40666 (43.252%) nodes 8.579e+09 mean 4.877e+05 EST 1.983e+10 rate 7.11e+04 n/s ETA 44 h leaves 1082485829 heavy 0
+t=112324s done 18347/40666 (45.116%) nodes 8.692e+09 mean 4.737e+05 EST 1.926e+10 rate 6.98e+04 n/s ETA 42.1 h leaves 1129974762 heavy 0
+t=115944s done 18777/40666 (46.174%) nodes 8.739e+09 mean 4.654e+05 EST 1.893e+10 rate 6.8e+04 n/s ETA 41.6 h leaves 1157396233 heavy 0
+t=119563s done 19398/40666 (47.701%) nodes 8.942e+09 mean 4.61e+05 EST 1.875e+10 rate 6.77e+04 n/s ETA 40.2 h leaves 1183594575 heavy 0
+t=123182s done 19406/40666 (47.720%) nodes 8.946e+09 mean 4.61e+05 EST 1.875e+10 rate 6.57e+04 n/s ETA 41.4 h leaves 1193345976 heavy 0
+t=126802s done 19816/40666 (48.729%) nodes 9.055e+09 mean 4.57e+05 EST 1.858e+10 rate 6.47e+04 n/s ETA 40.9 h leaves 1218847518 heavy 0
+t=130423s done 20422/40666 (50.219%) nodes 9.354e+09 mean 4.58e+05 EST 1.863e+10 rate 6.52e+04 n/s ETA 39.5 h leaves 1282766744 heavy 0
+t=134047s done 20870/40666 (51.321%) nodes 9.476e+09 mean 4.541e+05 EST 1.847e+10 rate 6.43e+04 n/s ETA 38.8 h leaves 1344135619 heavy 0
+t=137669s done 20959/40666 (51.539%) nodes 9.599e+09 mean 4.58e+05 EST 1.862e+10 rate 6.35e+04 n/s ETA 39.5 h leaves 1388039702 heavy 0
+t=141291s done 21053/40666 (51.771%) nodes 1.061e+10 mean 5.039e+05 EST 2.049e+10 rate 6.91e+04 n/s ETA 39.8 h leaves 1435686963 heavy 0
+t=144913s done 21053/40666 (51.771%) nodes 1.061e+10 mean 5.039e+05 EST 2.049e+10 rate 6.73e+04 n/s ETA 40.8 h leaves 1453039954 heavy 0
+t=148535s done 21053/40666 (51.771%) nodes 1.061e+10 mean 5.039e+05 EST 2.049e+10 rate 6.57e+04 n/s ETA 41.8 h leaves 1507798803 heavy 0
+t=152156s done 21053/40666 (51.771%) nodes 1.061e+10 mean 5.039e+05 EST 2.049e+10 rate 6.41e+04 n/s ETA 42.8 h leaves 1523232915 heavy 0
+t=155779s done 21283/40666 (52.336%) nodes 1.079e+10 mean 5.07e+05 EST 2.062e+10 rate 6.38e+04 n/s ETA 42.8 h leaves 1579481215 heavy 0
+t=159402s done 21376/40666 (52.565%) nodes 1.094e+10 mean 5.117e+05 EST 2.081e+10 rate 6.33e+04 n/s ETA 43.3 h leaves 1660925958 heavy 0
+t=163024s done 21660/40666 (53.263%) nodes 1.248e+10 mean 5.76e+05 EST 2.343e+10 rate 7.13e+04 n/s ETA 42.6 h leaves 1708270942 heavy 0
+t=166646s done 21660/40666 (53.263%) nodes 1.248e+10 mean 5.76e+05 EST 2.343e+10 rate 6.98e+04 n/s ETA 43.6 h leaves 1778103469 heavy 0
+t=170270s done 22238/40666 (54.685%) nodes 1.327e+10 mean 5.967e+05 EST 2.427e+10 rate 7.29e+04 n/s ETA 41.9 h leaves 1874780072 heavy 0
+t=173893s done 22940/40666 (56.411%) nodes 1.346e+10 mean 5.867e+05 EST 2.386e+10 rate 7.25e+04 n/s ETA 39.8 h leaves 1943940793 heavy 0
+t=177515s done 22941/40666 (56.413%) nodes 1.354e+10 mean 5.901e+05 EST 2.4e+10 rate 7.15e+04 n/s ETA 40.7 h leaves 1987132497 heavy 0
+t=181136s done 22941/40666 (56.413%) nodes 1.354e+10 mean 5.901e+05 EST 2.4e+10 rate 7e+04 n/s ETA 41.5 h leaves 2034808248 heavy 0
+t=184757s done 22941/40666 (56.413%) nodes 1.354e+10 mean 5.901e+05 EST 2.4e+10 rate 6.87e+04 n/s ETA 42.3 h leaves 2063450064 heavy 0
+t=188379s done 22942/40666 (56.416%) nodes 1.391e+10 mean 6.064e+05 EST 2.466e+10 rate 6.93e+04 n/s ETA 43.1 h leaves 2138819506 heavy 0
+t=192004s done 22942/40666 (56.416%) nodes 1.391e+10 mean 6.064e+05 EST 2.466e+10 rate 6.8e+04 n/s ETA 43.9 h leaves 2238463140 heavy 0
+t=195627s done 22942/40666 (56.416%) nodes 1.391e+10 mean 6.064e+05 EST 2.466e+10 rate 6.68e+04 n/s ETA 44.7 h leaves 2320094073 heavy 0
+t=199251s done 22942/40666 (56.416%) nodes 1.391e+10 mean 6.064e+05 EST 2.466e+10 rate 6.56e+04 n/s ETA 45.5 h leaves 2418820452 heavy 0
+t=202871s done 22942/40666 (56.416%) nodes 1.391e+10 mean 6.064e+05 EST 2.466e+10 rate 6.44e+04 n/s ETA 46.4 h leaves 2426590799 heavy 0
+t=206493s done 22942/40666 (56.416%) nodes 1.391e+10 mean 6.064e+05 EST 2.466e+10 rate 6.33e+04 n/s ETA 47.2 h leaves 2461035947 heavy 0
+t=210115s done 22942/40666 (56.416%) nodes 1.391e+10 mean 6.064e+05 EST 2.466e+10 rate 6.22e+04 n/s ETA 48 h leaves 2565035653 heavy 0
+t=213739s done 22942/40666 (56.416%) nodes 1.391e+10 mean 6.064e+05 EST 2.466e+10 rate 6.11e+04 n/s ETA 48.9 h leaves 2646647474 heavy 0
+t=217362s done 22944/40666 (56.421%) nodes 1.694e+10 mean 7.383e+05 EST 3.002e+10 rate 7.4e+04 n/s ETA 49.1 h leaves 2763725859 heavy 0
+t=220985s done 22945/40666 (56.423%) nodes 1.768e+10 mean 7.706e+05 EST 3.134e+10 rate 7.62e+04 n/s ETA 49.8 h leaves 2853863625 heavy 0
+t=224608s done 22945/40666 (56.423%) nodes 1.768e+10 mean 7.706e+05 EST 3.134e+10 rate 7.49e+04 n/s ETA 50.6 h leaves 2935736542 heavy 0
+t=228229s done 22945/40666 (56.423%) nodes 1.768e+10 mean 7.706e+05 EST 3.134e+10 rate 7.37e+04 n/s ETA 51.4 h leaves 3008841598 heavy 0
+t=231851s done 22945/40666 (56.423%) nodes 1.768e+10 mean 7.706e+05 EST 3.134e+10 rate 7.26e+04 n/s ETA 52.3 h leaves 3038887091 heavy 0
+t=235472s done 22945/40666 (56.423%) nodes 1.768e+10 mean 7.706e+05 EST 3.134e+10 rate 7.15e+04 n/s ETA 53.1 h leaves 3066603864 heavy 0
+t=239094s done 22946/40666 (56.426%) nodes 1.971e+10 mean 8.592e+05 EST 3.494e+10 rate 7.89e+04 n/s ETA 53.6 h leaves 3110809408 heavy 0
+t=242714s done 22946/40666 (56.426%) nodes 1.971e+10 mean 8.592e+05 EST 3.494e+10 rate 7.77e+04 n/s ETA 54.4 h leaves 3135755916 heavy 0
+t=246335s done 22946/40666 (56.426%) nodes 1.971e+10 mean 8.592e+05 EST 3.494e+10 rate 7.66e+04 n/s ETA 55.2 h leaves 3181891345 heavy 0
+t=249957s done 22947/40666 (56.428%) nodes 2.125e+10 mean 9.259e+05 EST 3.765e+10 rate 8.16e+04 n/s ETA 55.9 h leaves 3272674645 heavy 0
+t=253579s done 22948/40666 (56.430%) nodes 2.509e+10 mean 1.093e+06 EST 4.446e+10 rate 9.56e+04 n/s ETA 56.3 h leaves 3419959718 heavy 0
+FINAL t=254075s done 22950/40666 (56.435%) nodes 3.089e+10 mean 1.346e+06 EST 5.474e+10 rate 1.18e+05 n/s ETA 56 h leaves 3442876048 heavy 0
+depth hist: 0 0 0 0 0 21572 35286 149143 491709 1743085 5125758 15464585 41161560 107890909 250878268 556775643 1097888689 2010242559 3161194466 4275923147 4576667501 4053809506 3257314439 3185476246 3442876048
+PACKLP solves 219186 pivots 5172797 fails 0 fallbacks 0; warm rounds 0 (dual pivots 0, fails 0)
+LP calls/kills by depth: d5 17208/11430+0+s4364 d6 31194/12782+0+s1811 d7 126211/50634+3+s13888 d8 397322/178999+30+s52977 d9 1447046/663636+35+s176155 d10 4136340/2076265+175+s559940 d11 12586501/6480337+488+s1737478 d12 32778014/18067992+1852+s4969014 d13 86678591/49065206+6883+s12908501 d14 196842993/117728516+23983+s31855050 d15 436221726/272892054+79874+s71063646 d16 843381125/554749253+241898+s144060288 d17 1535919232/1052785646+655220+s260546725 d18 2353947256/1666875781+1526338+s403990714 d19 3084105096/2215063195+2818583+s509617323 d20 3046187432/2121782669+3690295+s430902080  rounds 19612122161 fails 0 fixed 769470448
+free children (kept without an LP): 2585344982
+warm LPs 11634695218: pruned 8078419279, kept 3556275939, back to a cold solve 0; dual pivots 107299719276 (9.2 a call); free children whose dictionary was not feasible 291773
+tests after an ended child 9385358824: the same dual ends the later children 2196039427
+skip tests 5202426681: proved by the weights 0, the node's dual 105553, a dual of an earlier skip test 390385904, a dual of an LP prune 242823412, an LP 0 (of 0 LPs)
+DRAINED: stopped cleanly (time limit) with 17716 jobs not started (resume with the same --state and --out)
+vsep: 2761 separable rows
+R 24 N 63 rows 2761 (avg incidences 373) lookahead rows 715 group 4
+frontier loaded from frontier3.txt: 40666 jobs
+frontier hash 85b0f290479b3cc1 (40666 nodes)
+resumed 22950 done
+t=60s done 23955/40666 (58.907%) nodes 3.092e+10 mean 1.291e+06 EST 5.248e+10 rate 3.75e+05 n/s ETA 16 h leaves 4891484 heavy 0
+t=3684s done 25332/40666 (62.293%) nodes 3.16e+10 mean 1.247e+06 EST 5.072e+10 rate 1.91e+05 n/s ETA 27.7 h leaves 198724929 heavy 0
+t=7305s done 26526/40666 (65.229%) nodes 3.201e+10 mean 1.207e+06 EST 4.908e+10 rate 1.53e+05 n/s ETA 30.9 h leaves 389744902 heavy 0
+t=10926s done 27057/40666 (66.535%) nodes 3.211e+10 mean 1.187e+06 EST 4.827e+10 rate 1.12e+05 n/s ETA 40.2 h leaves 539850790 heavy 0
+t=14547s done 28190/40666 (69.321%) nodes 3.368e+10 mean 1.195e+06 EST 4.859e+10 rate 1.92e+05 n/s ETA 21.6 h leaves 664177829 heavy 0
+t=18168s done 28657/40666 (70.469%) nodes 3.39e+10 mean 1.183e+06 EST 4.811e+10 rate 1.66e+05 n/s ETA 23.8 h leaves 745936064 heavy 0
+t=21790s done 29502/40666 (72.547%) nodes 3.487e+10 mean 1.182e+06 EST 4.806e+10 rate 1.82e+05 n/s ETA 20.1 h leaves 914114971 heavy 0
+t=25411s done 31550/40666 (77.583%) nodes 3.584e+10 mean 1.136e+06 EST 4.619e+10 rate 1.95e+05 n/s ETA 14.8 h leaves 1015519847 heavy 0
+t=29032s done 31567/40666 (77.625%) nodes 3.584e+10 mean 1.135e+06 EST 4.617e+10 rate 1.7e+05 n/s ETA 16.8 h leaves 1024423835 heavy 0
+t=32652s done 31567/40666 (77.625%) nodes 3.584e+10 mean 1.135e+06 EST 4.617e+10 rate 1.51e+05 n/s ETA 18.9 h leaves 1029618559 heavy 0
+t=36270s done 31567/40666 (77.625%) nodes 3.584e+10 mean 1.135e+06 EST 4.617e+10 rate 1.36e+05 n/s ETA 21 h leaves 1035139107 heavy 0
+t=39890s done 31567/40666 (77.625%) nodes 3.584e+10 mean 1.135e+06 EST 4.617e+10 rate 1.24e+05 n/s ETA 23.1 h leaves 1040944075 heavy 0
+t=43510s done 31787/40666 (78.166%) nodes 3.67e+10 mean 1.155e+06 EST 4.695e+10 rate 1.33e+05 n/s ETA 21.3 h leaves 1058489545 heavy 0
+t=47131s done 31925/40666 (78.505%) nodes 3.673e+10 mean 1.151e+06 EST 4.679e+10 rate 1.24e+05 n/s ETA 22.5 h leaves 1072942343 heavy 0
+t=50759s done 31946/40666 (78.557%) nodes 3.673e+10 mean 1.15e+06 EST 4.676e+10 rate 1.15e+05 n/s ETA 24.2 h leaves 1084864573 heavy 0
+t=54381s done 32177/40666 (79.125%) nodes 3.677e+10 mean 1.143e+06 EST 4.647e+10 rate 1.08e+05 n/s ETA 24.9 h leaves 1112061500 heavy 0
+t=58003s done 32406/40666 (79.688%) nodes 3.682e+10 mean 1.136e+06 EST 4.621e+10 rate 1.02e+05 n/s ETA 25.5 h leaves 1149427652 heavy 0
+t=61625s done 32617/40666 (80.207%) nodes 3.723e+10 mean 1.141e+06 EST 4.642e+10 rate 1.03e+05 n/s ETA 24.8 h leaves 1169742035 heavy 0
+t=65248s done 32911/40666 (80.930%) nodes 3.736e+10 mean 1.135e+06 EST 4.617e+10 rate 9.92e+04 n/s ETA 24.7 h leaves 1247837340 heavy 0
+t=68871s done 33032/40666 (81.228%) nodes 3.76e+10 mean 1.138e+06 EST 4.629e+10 rate 9.73e+04 n/s ETA 24.8 h leaves 1303943659 heavy 0
+t=72491s done 33032/40666 (81.228%) nodes 3.76e+10 mean 1.138e+06 EST 4.629e+10 rate 9.25e+04 n/s ETA 26.1 h leaves 1315212049 heavy 0
+t=76111s done 33361/40666 (82.037%) nodes 3.788e+10 mean 1.136e+06 EST 4.618e+10 rate 9.18e+04 n/s ETA 25.1 h leaves 1331451175 heavy 0
+t=79732s done 33372/40666 (82.064%) nodes 3.79e+10 mean 1.136e+06 EST 4.618e+10 rate 8.78e+04 n/s ETA 26.2 h leaves 1346881515 heavy 0
+t=83352s done 33372/40666 (82.064%) nodes 3.79e+10 mean 1.136e+06 EST 4.618e+10 rate 8.4e+04 n/s ETA 27.4 h leaves 1354023601 heavy 0
+t=86972s done 33372/40666 (82.064%) nodes 3.79e+10 mean 1.136e+06 EST 4.618e+10 rate 8.05e+04 n/s ETA 28.6 h leaves 1360360366 heavy 0
+t=90592s done 33576/40666 (82.565%) nodes 3.803e+10 mean 1.133e+06 EST 4.606e+10 rate 7.88e+04 n/s ETA 28.3 h leaves 1379452414 heavy 0
+t=94212s done 33589/40666 (82.597%) nodes 3.804e+10 mean 1.132e+06 EST 4.605e+10 rate 7.58e+04 n/s ETA 29.4 h leaves 1380984804 heavy 0
+t=97833s done 34250/40666 (84.223%) nodes 3.811e+10 mean 1.113e+06 EST 4.524e+10 rate 7.37e+04 n/s ETA 26.9 h leaves 1404012496 heavy 0
+t=101453s done 34371/40666 (84.520%) nodes 3.813e+10 mean 1.109e+06 EST 4.512e+10 rate 7.14e+04 n/s ETA 27.2 h leaves 1439735263 heavy 0
+t=105075s done 34933/40666 (85.902%) nodes 3.818e+10 mean 1.093e+06 EST 4.445e+10 rate 6.94e+04 n/s ETA 25.1 h leaves 1479372883 heavy 0
+t=108697s done 35006/40666 (86.082%) nodes 3.828e+10 mean 1.094e+06 EST 4.447e+10 rate 6.8e+04 n/s ETA 25.3 h leaves 1532283547 heavy 0
+t=112318s done 35165/40666 (86.473%) nodes 3.898e+10 mean 1.108e+06 EST 4.508e+10 rate 7.2e+04 n/s ETA 23.5 h leaves 1559030701 heavy 0
+t=115939s done 35319/40666 (86.851%) nodes 4.016e+10 mean 1.137e+06 EST 4.624e+10 rate 7.99e+04 n/s ETA 21.1 h leaves 1590390357 heavy 0
+t=119562s done 35319/40666 (86.851%) nodes 4.016e+10 mean 1.137e+06 EST 4.624e+10 rate 7.75e+04 n/s ETA 21.8 h leaves 1636491855 heavy 0
+t=123183s done 35961/40666 (88.430%) nodes 4.169e+10 mean 1.159e+06 EST 4.715e+10 rate 8.77e+04 n/s ETA 17.3 h leaves 1694347155 heavy 0
+t=126804s done 36249/40666 (89.138%) nodes 4.196e+10 mean 1.158e+06 EST 4.707e+10 rate 8.73e+04 n/s ETA 16.3 h leaves 1771136690 heavy 0
+t=130426s done 36486/40666 (89.721%) nodes 4.209e+10 mean 1.154e+06 EST 4.691e+10 rate 8.59e+04 n/s ETA 15.6 h leaves 1871258311 heavy 0
+t=134050s done 37117/40666 (91.273%) nodes 4.238e+10 mean 1.142e+06 EST 4.644e+10 rate 8.57e+04 n/s ETA 13.1 h leaves 1965762606 heavy 0
+t=137670s done 37187/40666 (91.445%) nodes 4.242e+10 mean 1.141e+06 EST 4.638e+10 rate 8.37e+04 n/s ETA 13.2 h leaves 1973740617 heavy 0
+t=141290s done 37187/40666 (91.445%) nodes 4.242e+10 mean 1.141e+06 EST 4.638e+10 rate 8.16e+04 n/s ETA 13.5 h leaves 1981629013 heavy 0
+t=144912s done 37233/40666 (91.558%) nodes 4.246e+10 mean 1.14e+06 EST 4.638e+10 rate 7.98e+04 n/s ETA 13.6 h leaves 1997216977 heavy 0
+t=148534s done 37233/40666 (91.558%) nodes 4.246e+10 mean 1.14e+06 EST 4.638e+10 rate 7.79e+04 n/s ETA 14 h leaves 2012113773 heavy 0
+t=152155s done 37233/40666 (91.558%) nodes 4.246e+10 mean 1.14e+06 EST 4.638e+10 rate 7.6e+04 n/s ETA 14.3 h leaves 2018907130 heavy 0
+t=155778s done 37300/40666 (91.723%) nodes 4.328e+10 mean 1.16e+06 EST 4.718e+10 rate 7.95e+04 n/s ETA 13.6 h leaves 2039605613 heavy 0
+t=159400s done 37456/40666 (92.106%) nodes 4.358e+10 mean 1.163e+06 EST 4.731e+10 rate 7.96e+04 n/s ETA 13 h leaves 2065221066 heavy 0
+t=163022s done 37563/40666 (92.370%) nodes 4.36e+10 mean 1.161e+06 EST 4.72e+10 rate 7.8e+04 n/s ETA 12.8 h leaves 2097828827 heavy 0
+t=166645s done 37717/40666 (92.748%) nodes 4.377e+10 mean 1.161e+06 EST 4.72e+10 rate 7.73e+04 n/s ETA 12.3 h leaves 2153228418 heavy 0
+t=170263s done 37726/40666 (92.770%) nodes 4.378e+10 mean 1.161e+06 EST 4.72e+10 rate 7.57e+04 n/s ETA 12.5 h leaves 2181482229 heavy 0
+t=173885s done 37774/40666 (92.888%) nodes 4.386e+10 mean 1.161e+06 EST 4.722e+10 rate 7.46e+04 n/s ETA 12.5 h leaves 2213339133 heavy 0
+t=177508s done 37820/40666 (93.002%) nodes 4.386e+10 mean 1.16e+06 EST 4.716e+10 rate 7.31e+04 n/s ETA 12.5 h leaves 2257951246 heavy 0
+t=181131s done 38027/40666 (93.511%) nodes 4.392e+10 mean 1.155e+06 EST 4.697e+10 rate 7.19e+04 n/s ETA 11.8 h leaves 2299777597 heavy 0
+t=184755s done 38030/40666 (93.518%) nodes 4.393e+10 mean 1.155e+06 EST 4.697e+10 rate 7.06e+04 n/s ETA 12 h leaves 2347524064 heavy 0
+t=188379s done 38030/40666 (93.518%) nodes 4.393e+10 mean 1.155e+06 EST 4.697e+10 rate 6.92e+04 n/s ETA 12.2 h leaves 2403000643 heavy 0
+t=191999s done 38030/40666 (93.518%) nodes 4.393e+10 mean 1.155e+06 EST 4.697e+10 rate 6.79e+04 n/s ETA 12.5 h leaves 2418511239 heavy 0
+t=195621s done 38067/40666 (93.609%) nodes 4.402e+10 mean 1.156e+06 EST 4.703e+10 rate 6.71e+04 n/s ETA 12.4 h leaves 2447852493 heavy 0
+t=199242s done 38067/40666 (93.609%) nodes 4.402e+10 mean 1.156e+06 EST 4.703e+10 rate 6.59e+04 n/s ETA 12.7 h leaves 2462754481 heavy 0
+t=202862s done 38067/40666 (93.609%) nodes 4.402e+10 mean 1.156e+06 EST 4.703e+10 rate 6.47e+04 n/s ETA 12.9 h leaves 2463726648 heavy 0
+t=206481s done 38067/40666 (93.609%) nodes 4.402e+10 mean 1.156e+06 EST 4.703e+10 rate 6.36e+04 n/s ETA 13.1 h leaves 2464130141 heavy 0
+t=210099s done 38067/40666 (93.609%) nodes 4.402e+10 mean 1.156e+06 EST 4.703e+10 rate 6.25e+04 n/s ETA 13.4 h leaves 2465309129 heavy 0
+t=213720s done 38067/40666 (93.609%) nodes 4.402e+10 mean 1.156e+06 EST 4.703e+10 rate 6.14e+04 n/s ETA 13.6 h leaves 2484874254 heavy 0
+t=217340s done 38067/40666 (93.609%) nodes 4.402e+10 mean 1.156e+06 EST 4.703e+10 rate 6.04e+04 n/s ETA 13.8 h leaves 2494580873 heavy 0
+t=220961s done 38067/40666 (93.609%) nodes 4.402e+10 mean 1.156e+06 EST 4.703e+10 rate 5.94e+04 n/s ETA 14.1 h leaves 2496666796 heavy 0
+t=224583s done 38067/40666 (93.609%) nodes 4.402e+10 mean 1.156e+06 EST 4.703e+10 rate 5.85e+04 n/s ETA 14.3 h leaves 2499446489 heavy 0
+t=228204s done 38067/40666 (93.609%) nodes 4.402e+10 mean 1.156e+06 EST 4.703e+10 rate 5.75e+04 n/s ETA 14.5 h leaves 2509497943 heavy 0
+t=231826s done 38067/40666 (93.609%) nodes 4.402e+10 mean 1.156e+06 EST 4.703e+10 rate 5.66e+04 n/s ETA 14.7 h leaves 2522114432 heavy 0
+t=235449s done 38067/40666 (93.609%) nodes 4.402e+10 mean 1.156e+06 EST 4.703e+10 rate 5.58e+04 n/s ETA 15 h leaves 2530189631 heavy 0
+t=239084s done 38166/40666 (93.852%) nodes 4.58e+10 mean 1.2e+06 EST 4.88e+10 rate 6.24e+04 n/s ETA 13.4 h leaves 2556268362 heavy 0
+t=242731s done 38201/40666 (93.938%) nodes 4.607e+10 mean 1.206e+06 EST 4.904e+10 rate 6.25e+04 n/s ETA 13.2 h leaves 2559712013 heavy 0
+t=246376s done 38611/40666 (94.947%) nodes 4.607e+10 mean 1.193e+06 EST 4.853e+10 rate 6.16e+04 n/s ETA 11.1 h leaves 2564356604 heavy 0
+t=249997s done 38611/40666 (94.947%) nodes 4.607e+10 mean 1.193e+06 EST 4.853e+10 rate 6.07e+04 n/s ETA 11.2 h leaves 2572212490 heavy 0
+t=253618s done 38611/40666 (94.947%) nodes 4.607e+10 mean 1.193e+06 EST 4.853e+10 rate 5.99e+04 n/s ETA 11.4 h leaves 2576291494 heavy 0
+t=257241s done 38611/40666 (94.947%) nodes 4.607e+10 mean 1.193e+06 EST 4.853e+10 rate 5.9e+04 n/s ETA 11.5 h leaves 2591406632 heavy 0
+t=260862s done 38611/40666 (94.947%) nodes 4.607e+10 mean 1.193e+06 EST 4.853e+10 rate 5.82e+04 n/s ETA 11.7 h leaves 2597038602 heavy 0
+t=262548s done 38611/40666 (94.947%) nodes 4.607e+10 mean 1.193e+06 EST 4.853e+10 rate 5.78e+04 n/s ETA 11.8 h leaves 2597508962 heavy 0

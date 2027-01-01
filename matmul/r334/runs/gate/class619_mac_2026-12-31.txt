@@ -1,0 +1,183 @@
+The raise of class 619 (L = 24) on the Mac: the run so far, its tools, and its CPU and GPU time
+State of 2026-12-31 22:32 (EST). The raise still runs. This is a snapshot for safe keeping, not a result.
+Paths are from matmul/r334. The folder of the raise, runs/raise4/c619_L24, is local (3.9 GB) and not in the repository.
+
+Why. Greg (2026-12-31): "Do we have anything outstanding that we should commit and push for safe keeping from this
+session or any of it's children?" Nothing of this run after commit ff1d196 (2026-12-26) was in the repository: not
+its tools, not its stops, not its counts. To the list of these files Greg said: "Yes, and pass my request on to the
+sub-sessions."
+
+
+1. Where the bound stands
+
+The Verus-verified search (verus334/) ran the whole route on an AWS machine with 192 cores. The agent on that
+machine reports, and Greg passed its summary on at 22:00 on 2026-12-31: the run ended with PROVED at 00:05 UTC on
+2027-01-01. So rank(<3,3,4>) >= 28 over F2, given Tomar's table of class bounds (README.md, reference 1). Its
+step C is the raise of class 619 from 24 to 25: 96 h 12 min, 15,539,124,101 leaves, none with a completion,
+208,629 hard leaves (207,754 refuted in the second pass, 875 in pieces). The record files of that run are not in
+this repository at the time of this commit. They belong in verus334/.
+
+So the raise of class 619 on the Mac, with programs that are not formally verified, now repeats a step that the
+verified run has done. It runs on because Greg wants its cost (2026-12-31 22:08): "I'd like to know how many CPU
+and GPU hours the complete Mac run takes."
+
+
+2. The three runs
+
+  run  start           end             jobs done        leaves checked  ABORT            nodes   CPU-hours
+  1    12-24 04:50:48  12-25 22:56:40   1,378 /  2,598     198,223,792      5   37,096,687,752        53.6
+  2    12-25 22:56:43  12-28 21:31:28  22,950 / 40,666   3,442,876,048    391  908,297,839,504       655.0
+  3    12-28 21:35:58  (runs)          38,611 / 40,666   2,597,014,926    313  985,288,739,570       676.0
+
+- No run found a leaf with a completion (SAT 0 in every run).
+- ABORT: leaves over the time limit of 900 s in leafcheck (section 3).
+- nodes: the nodes of the completion search in leafcheck, on the CPU and the GPU.
+- CPU-hours: the search and leafcheck together. Runs 1 and 2: data/times.txt. Run 3: the process times at 22:32
+  (leafcheck 651.7, the search 24.2).
+- Run 1 (queue q6): 12 search threads, leafcheck on 12 threads with the GPU and --gauge. It was paused with SIGSTOP
+  at 08:59 on 12-24, after 4.1 hours, so that the point searches of the classes 707 and 708 ran first. The chain of
+  class 708 ended it at 22:56 on 12-25 (data/result.pause1.txt).
+- Run 2 (queue q7): SPLIT=2 cut the 1,220 open jobs into 39,288 sub-jobs, so the job list has 40,666 jobs
+  (data/frontier3.txt). leafcheck has the third level on the GPU (--gpu --gauge --levels 3 --gpugauge). It stopped
+  cleanly at its time limit (section 4, data/result.stop1.txt).
+- Run 3: started by tools/resume619.sh (data/resume619.log). Its numbers are those at t = 262,548 s.
+- The leaf counts of the runs do not add up to the size of the class: run 2 made the leaves of the unfinished jobs
+  of run 1 again. The finished jobs are in data/state.txt (job number in the job list, nodes, leaves, seconds):
+  38,611 jobs with 4.96e9 leaves.
+- data/search_hourly.txt and data/leafcheck_hourly.txt have one progress line an hour of search.log and
+  leafcheck.log (the time t starts again at each run).
+
+
+3. The leaves over the time limit
+
+The three runs wrote 709 ABORT lines (data/completions.txt): 705 distinct leaves. mopup_open.sh (WATCH=1) decides
+them beside the raise with exp/oneleaf --gauge on 5 threads (data/decided.txt, data/mopup.log):
+
+- 635 decided, all UNSAT; 70 wait.
+- 436,509,266,101 nodes in all; the least 1.03e8, the median 3.57e8, the largest 2.20e10; 375 over 3e8 nodes.
+- 139.9 hours of wall time on 5 threads.
+
+Since about 04:00 on 12-31 up to 10 new ones arrive in an hour, and the script decides at most 4 an hour. The end
+phase (section 5) decides those that are left.
+
+
+4. The time limit of the search, the two stops, and a wrong statement
+
+run_plane4.sh gives the search a time limit, SECS. The search then does this (lp/lineenum9m4f.cc, the loop of a
+worker thread):
+
+- After SECS seconds it starts no new job. It tests the time only while a job has not started.
+- The started jobs run to their end. A thread without a job takes the pieces that the running jobs give away.
+- Then it prints "DRAINED: stopped cleanly" and ends with status 4. run_plane4.sh writes "search stopped cleanly:
+  run this script again to resume" to result.txt. No job is lost.
+
+Run 2 had the default limit of 48 hours and stopped so on 12-28 at 21:31. My estimates of 12-27 and 12-28 did not
+count on it, and they were wrong. Run 3 has 72 hours. Its limit passed at 21:36 on 12-31 with 2,055 jobs not done.
+It ends when its ten large jobs end. tools/resume619b.sh (SECS = 432,000) then starts it again; it refuses to act
+while the queue runs (tested at 18:58 and, from this folder, at 22:32 on 12-31).
+
+On 12-30 I wrote that the limit of run 3 would not matter. The first half of the reason was right: the limit acts
+only while a job has not started. The second half was wrong: I assumed that every job would start in time. The
+large jobs held the threads.
+
+
+5. The end phase
+
+tools/endphase.sh with tools/endphase_leaf.sh, started by tools/endphase_launch.sh on 2026-12-26 at 21:38:41. It
+waits beside the raise:
+
+- It waits for the final result line of the raise (a line "OPEN: n leaves over the limit"; a "stopped cleanly"
+  line is not an end) and for the end of leafcheck.
+- It stops mopup_open.sh. Then it decides the leaves that have no verdict.
+- Pass 1: 16 leaves at a time, each with leafcheck on one thread and the GPU, limit 5,400 s a leaf.
+- Pass 2: exp/oneleaf on 14 threads, one leaf after another, for the leaves over that limit.
+- It writes open_decided.txt anew. A leaf with a completion ends it with status 3.
+
+Its gate is tools/endphase_gate.sh: 12 cases passed (tools/endphase_gate_run3.txt, 2026-12-26 21:37). The first
+version of the gate ran csolve with no time limit on 200 leaves and hung for four hours; every program in the gate
+has a time limit now.
+
+The tools here are copies as they ran in runs/raise4/q7end, runs/raise4/resume619 and runs/raise4/resume619b. The
+one change: the absolute path of matmul/r334 is now a path from the place of the script. The launch script and the
+gate expect the programs leafcheck and oneleaf beside them, as in runs/raise4/q7end, so they do not run from this
+folder as they are.
+
+
+6. Estimates of the end, and why they failed
+
+The tools:
+
+- tools/job_order.cc prints the order in which the search takes its jobs (a shuffle with seed 1).
+- tools/est_rem.py estimates the leaves of the jobs that are not done, from the finished sub-jobs of the same
+  parent (the first three entries of the prefix), with a bootstrap.
+- tools/est_time.py does the same with the seconds of the finished sub-jobs, and lists the running jobs.
+
+At the snapshot: 2,055 sub-jobs are not done (11 of them run), with about 3.1e8 leaves (90% range 2.0e8 to 4.2e8).
+The jobs that have not started need about 5.5 hours of 12 threads (4.1 to 6.7) if none of them is large.
+
+My dates for the end moved from "12-28 to 12-30" to "1 January at the earliest". Three causes:
+
+- The time limit of run 2 (section 4).
+- A few large jobs hold most of the work. The largest finished sub-job took 252,555 s and made 6.5e8 leaves. The
+  ten that run now have made about 1.3e9 leaves in run 3. Their prefixes: 2,4,6,16,16; 2,2,2,4,6; 2,4,6,16,18;
+  2,2,4,4,6; 2,2,4,16,18; 2,2,2,4,4; 2,2,4,16,34; 2,2,4,6,16; 2,2,2,4,16; 2,2,4,6,48.
+- The cost of a leaf differs by a factor of 500. By the hour, a leaf needed from 50 to 28,000 nodes. leafcheck does
+  10 to 18 billion nodes an hour, so the leaf rate went from 190 million to 0.4 million leaves an hour. leafcheck
+  is the limit: the search process waits on it.
+
+One more sign. 48 of the last 60 ABORT lines come from the job with the prefix 2,2,2,4,4. Its labels 6 to 8 went
+from 6,16,16 to 6,16,18 only, so it is near the start of its order. And the jobs that are not done are mostly
+children of the parents of the large jobs: 32 of the parent 2,2,4, 34 of the parent 2,4,6, 19 of the parent 2,2,2.
+
+So there is no good date. The earliest is 2 January 2027. My guess is 3 to 7 January.
+
+
+7. CPU and GPU time of the Mac's route so far
+
+  part                                              CPU-hours   how
+  12 plane raises of runs/raise4 (12-22 to 12-24)       538.6   measured (times.txt of each raise)
+  plane 658, the pilot (12-20 and 12-21)            about 250   from wall times, see below
+  class 619, search and leaf checks (section 2)       1,384.6   measured
+  class 619, its 635 decided hard leaves            about 575   139.9 h of wall time at 4.1 cores
+  class 707 at L = 25 and at L = 26                     166.7   measured
+  class 707, its 14 hard leaves                      about 45   runs/gate/point707_L26_2026-12-25.txt
+  class 708 at L = 26                                   209.8   measured
+  total                                           about 3,170   2,300 of it measured
+
+- Plane 658 ran before the scripts recorded CPU time: 17.7 hours of search on 12 threads (one part was lost when a
+  run was killed), 1.0 hour of the leaf filter and 11.1 hours of the completion search.
+- The four planes by the transposition and the ladder of the 38 classes above class 619 cost minutes.
+- Tests, gates, estimates and the runs that were stopped and started again are not in the table.
+
+GPU. leafcheck used the GPU for about 192 hours of wall time: 44.1 on the 12 planes, and 147.6 on class 619 (4.1 in
+run 1 before the pause, 70.6 in run 2, 72.9 in run 3 so far). I read the load of the GPU on class 619 a few times:
+84 to 94%. I have no reading for the planes; by the GPU work a second (0.6 million children against 2.3 to 2.4
+million on class 619) the load there was about a quarter of that. So about 145 GPU-hours so far: an estimate.
+Since 22:14 on 12-31 tools/gpulog.sh writes the load once a minute (the first 20 readings: 92.5% on average).
+
+The run now takes about 330 CPU-hours and 22 GPU-hours a day.
+
+
+8. The verified run and this run
+
+From the summary of the agent on the AWS machine:
+
+- Class 707 (RAISED to 27) and class 708 (no small lift of 26 terms) have the leaf counts of the Mac: 21,877,161
+  and 11,872,558. Every count of the plane raises equals the unverified table.
+- Class 619: 15,539,124,101 leaves in the verified search. The Mac's search has 4.96e9 leaves in its finished jobs
+  and at least 1.3e9 in the running ones. The two IPs differ in their symmetry group and rows, so the counts need
+  not be equal.
+- Estimates that were too low: commit 49e9f84 expected 20,000 to 50,000 hard leaves, and there were 208,629. The
+  sampled estimate of 2026-12-22 for the Mac's search was 3.3e9 leaves (runs/est/est_strat_planes_2026-12-22.txt).
+- The verified run took about 21,285 core-hours on Graviton cores for the whole route, 16,310 of them for step C.
+
+
+9. The files
+
+data/   SNAPSHOT_TIME, times.txt, result.pause1.txt, result.stop1.txt, resume619.log, completions.txt, decided.txt,
+        mopup.log, state.txt, frontier3.txt, search_hourly.txt, leafcheck_hourly.txt
+tools/  endphase.sh, endphase_leaf.sh, endphase_launch.sh, endphase_gate.sh, endphase_gate_run3.txt, watch.sh,
+        resume619.sh, resume619b.sh, est_rem.py, est_time.py, job_order.cc, gpulog.sh
+
+The snapshot is not enough to start the raise again on another disk: the instance files (ip.txt and the others)
+are made again by run_plane4.sh, and the job list and the finished jobs are here.

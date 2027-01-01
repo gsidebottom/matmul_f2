@@ -1,0 +1,19 @@
+gates of endphase.sh, 2026-12-26 21:37:00 on Darwin arm64
+  leafcheck 081c12bbda1ab143, oneleaf 1b5ed7324dd0e264, endphase.sh 81ecdf64eee26cf7, endphase_leaf.sh 8538867f833d7b43
+  reference: class 619   64 UNSAT , class 605    9 ABORT   71 SAT 
+  ok   1 pass 1 on 64 costly leaves of class 619 (3 decided before), 4 at a time: rc 0, 61 lines of leafcheck with the GPU and the reference's verdicts and node counts, the stand-in and its child stopped, 12 s
+  ok   2 six leaves over a limit of 0.001 s: rc 0, all six by exp/oneleaf on 4 threads with the reference's node counts
+  ok   3 a leaf with a completion beside three costly leaves (class 605, leaves 43 44 45 1): rc 3, SAT: a leaf over the time limit HAS a completion (open_leave, the others stopped, every line as the reference (1 0), no program left
+  ok   4 a SAT line in completions.txt: rc 3, no leaf run
+  ok   5 an interim open_decided.txt (UNSAT): rc 0, both leaves decided as the reference, the line written anew
+  ok   5b open_decided.txt starts with SAT: rc 3, no leaf run, the file unchanged
+  ok   5c a SAT line in decided.txt while it waits: rc 3, no leaf run
+  ok   6 a pid that is not mopup_open.sh: rc 1, the process untouched, no leaf run
+gate.sh: line 37: 16678 Terminated: 15          sleep 300
+  ok   7 it waited: no result line at 3 s, a stopped search's line at 6 s (noted, no end), the final line at 9 s while the checker ran; then both leaves
+gate.sh: line 149: 16938 Terminated: 15          RAW=1 EP 60 bash "$E/endphase.sh" "$D" 619 0 16 5400 > "$W/d8.out" 2>&1
+  ok   8 a copy of the raise's files with an interim open_decided.txt (UNSAT: all 41 leaves over the time limit...), no result line: still waiting at 6 s, only its start line
+  ok   9 the copy with a final line, DRYRUN=1: 147 57 (distinct leaves, without a verdict), as python3 counts them; no leaf run
+  ok   10 four of the raise's leaves as labels over a limit of 3 s: rc 0, all four over the limit with a node count, on the GPU; 445743 nodes in the first
+gates of endphase.sh: 12 passed, 0 failed
+ENDPHASE GATE PASSED
