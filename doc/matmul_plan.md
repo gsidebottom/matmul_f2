@@ -15,6 +15,39 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4>: THE FINAL RECORDS OF THE MAC'S RAISE OF CLASS 619, WHICH WAS STOPPED ON 2027-01-01 WITHOUT A RESULT
+  (2027-01-01 16:45 to 17:15; Greg, to my question whether to commit the final records of the stopped run with corrected
+  versions of the README section and of the snapshot record of 12-31: "Yes").** The stop itself is in the entry below.
+  **In the repository now.** `matmul/r334/runs/gate/class619_mac_final_2027-01-01.txt` is the final record: the stop,
+  the three runs, the leaves over the limit, the CPU and GPU time, and how to go on. `runs/gate/class619_mac/data` has
+  the final files of the run: times.txt, completions.txt (753 ABORT lines, 749 distinct leaves), decided.txt (682, all
+  UNSAT), mopup.log, the two hourly progress files (now with the last line of each run), and new result.final.txt,
+  queue.log, the stop note STOPPED_2027-01-01.txt, before_stop.txt and after_stop.txt (the two snapshots of the stop
+  script, absolute paths replaced), gpu.log (the GPU load a minute from 22:14 on 12-31) and FINAL_TIME in the place of
+  SNAPSHOT_TIME; state.txt and frontier3.txt did not change since the snapshot. `tools/stop619.sh` is the stop script as
+  it ran. The snapshot record of 12-31 has a note at its top, the README has a corrected Files line and a rewritten part
+  of its section (now "2026-12-26 to 2027-01-01"), and `matmul/r334/RUNBOOK.md` has the final state in its table of
+  steps and in section 6.3. **The numbers.** Three runs: 1,378 of 2,598 jobs, then 22,950 and 38,611 of 40,666;
+  198,223,792 + 3,442,876,048 + 2,672,066,311 = 6,313,166,151 leaves checked, none with a completion; 2.165e12 nodes of
+  the completion search; 192,912 + 2,358,079 + 2,925,634 s = 1,521.3 CPU-hours of the search and the leaf checks (for
+  the last run the process times a second before the stop give 2,925,232 s). The finished jobs have 4,960,832,182
+  leaves; no job ended after 17:55 on 12-31; 1,199,889,032 of the leaves of the last run belong to the ten jobs that
+  were running at the stop, and a resume makes them again. Leaves over the limit: 749, of them 682 decided (4.76e11
+  nodes, 150.2 hours of wall time on 5 threads, the largest 2.20e10 nodes) and 67 without a verdict; leaf 683 ran 4 h 26
+  min (49.6e9 nodes) without one. The Mac's whole route up to the stop: about 3,370 CPU-hours (2,455 measured) and about
+  156 GPU-hours (206 hours of wall time with the GPU in use; 13.4 GPU-hours measured by the logger at a mean load of
+  90.2%, the rest estimated at 0.9 on class 619 and a quarter of that on the planes). This is not the cost of a complete
+  route on the Mac: class 619 is not done, and the bound 25 of that class rests on the verified run. **Corrections.**
+  The entry below gives 2,436 measured CPU-hours; with the process time of leaf 683 (18.9) it is 2,455. The snapshot
+  record gives "about 1.3e9" for the leaves of the running jobs at 22:32 on 12-31; by the count of the final record (the
+  leaves that the last run checked minus the leaves of the jobs that it finished) the number was 1.12e9. My local stop
+  note said that the last line of leafcheck.log was 2 s before the stop; it was 40 s, and the committed copy says so.
+  The README's section no longer says that the run goes on, which the entry below lists as not done. **Checks.** No
+  absolute path of this machine is in the committed files; the stop script parses; the sums of the tables were computed
+  again from the files. This commit is built on 41517b4, the Verus session's commit of 16:33 (its gate runs of the group
+  rule, in `matmul/r334/verus334` only). Not done: a resume of the raise (nobody plans one); the records of the verified
+  run, which are still on the AWS machine.
+
 - **<3,3,4>: THE BOUND 28 IS NOT NEW (AN EARLIER CLAIM: W. SUN, 3 DECEMBER 2026); THE POINT AT LENGTH 32 OF <3,4,4> THAT
   THE ENTRY BELOW CALLS OPEN IS SETTLED, NEGATIVE; THE MAC'S RAISE OF CLASS 619 IS STOPPED (2027-01-01 11:40 to 13:30;
   Greg, to my question whether to write Wu and Peng's linear program again: "yes, write the linear program and test

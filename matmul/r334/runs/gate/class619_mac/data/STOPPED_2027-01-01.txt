@@ -1,0 +1,22 @@
+2027-01-01 13:05:58  The raise of class 619 at L = 24 on the Mac (queue q7, the third run, started 2026-12-28 21:35:58)
+was stopped by hand on Greg's word: "let's stop the run as we found out that our result is not new" (the bound 28
+for <3,3,4> over F2 has an earlier claim, and the verified run on the AWS machine had raised class 619 already).
+
+How: the waiting end phase (q7end/run1/endphase.sh) and the leaf script (q7/mop/mopup_open.sh, with its one-leaf
+search on leaf 683) were stopped first, then the search (bin/enum and its time-limit process) and the leaf checker
+got SIGTERM at the same moment.  The frozen run script and the queue then wrote their own last lines and ended:
+times.txt ("search end rc 143, leafcheck end rc 143" and the CPU time of this run, 2925634 s; the text after
+"leafcheck:" in that line is the end line of the run before and says nothing about this run), result.txt
+("c619 L=24 leafcheck failed (rc 143)": this is the stop, no failure of the program) and q7/queue.log.
+The script and its two snapshots: runs/scratch_keep_2027-01-01/stop619/ (stop619.sh, before_stop.txt, after_stop.txt).
+
+State at the stop: 38611 of the 40666 jobs done (state.txt); the ten jobs that ran are not in state.txt and start
+again on a resume; this run checked 2672066311 leaves (last line of leafcheck.log, 40 s before the stop), none with
+a completion; completions.txt has 753 ABORT lines (749 distinct leaves over the limit of 900 s) and no other line;
+open_leaves/decided.txt has 682 of them, all UNSAT; leaf 683 ran 4 h 26 min (49.6e9 nodes) without a verdict; 67
+leaves over the limit have no verdict.  No result: class 619 is NOT raised by this run.
+
+To go on (nobody plans to): resume619b.sh refuses, because result.txt is not the clean stop.  Move result.txt away
+and start the queue again with the settings of the runs before, from matmul/r334:
+LEVELS3=1 CTH=12 GPU=1 LEAFSECS=900 SECS=432000 RQ_HERE=$PWD nohup bash runs/raise4/q7/tools/raise_queue.sh q7 12 619
+(run_plane4.sh skips the jobs of state.txt), then mopup_open.sh (WATCH=1) for the leaves over the limit.

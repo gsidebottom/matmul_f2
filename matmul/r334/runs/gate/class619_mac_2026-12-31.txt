@@ -2,6 +2,13 @@ The raise of class 619 (L = 24) on the Mac: the run so far, its tools, and its C
 State of 2026-12-31 22:32 (EST). The raise still runs. This is a snapshot for safe keeping, not a result.
 Paths are from matmul/r334. The folder of the raise, runs/raise4/c619_L24, is local (3.9 GB) and not in the repository.
 
+Note of 2027-01-01. The raise was stopped by hand at 13:05:58 on 2027-01-01, without a result. The final record is
+runs/gate/class619_mac_final_2027-01-01.txt. The text below is the snapshot as it was written: "still runs", "so
+far" and the plans for the second resume and the end phase describe 2026-12-31, and none of those plans was
+carried out. The final record corrects one number (the leaves of the running jobs in the sections 6 and 8: about
+1.1e9 at the snapshot, not 1.3e9). The files of class619_mac/data are now the final ones; commit f424cca has them
+as they were at the snapshot.
+
 Why. Greg (2026-12-31): "Do we have anything outstanding that we should commit and push for safe keeping from this
 session or any of it's children?" Nothing of this run after commit ff1d196 (2026-12-26) was in the repository: not
 its tools, not its stops, not its counts. To the list of these files Greg said: "Yes, and pass my request on to the

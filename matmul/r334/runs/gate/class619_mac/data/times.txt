@@ -10,3 +10,5 @@
 2026-12-28 21:31:28 CPU time of the search and leafcheck together: 2358079 s; leafcheck: end t=254086s: CPU time 2232420.84 s user and 5677.59 s system on 12 threads; peak memory 873 MB
 2026-12-28 21:35:58 search program lineenum9m4f (63 labels, largest label cap 4)
 2026-12-28 21:35:58 search and leaf checks start (search 12 threads, leafcheck 12 threads, GPU 1, gauge 1; options of leafcheck:--gpu --gauge --levels 3 --gpugauge)
+2027-01-01 13:05:58 search end rc 143, leafcheck end rc 143: 
+2027-01-01 13:05:59 CPU time of the search and leafcheck together: 2925634 s; leafcheck: end t=254086s: CPU time 2232420.84 s user and 5677.59 s system on 12 threads; peak memory 873 MB

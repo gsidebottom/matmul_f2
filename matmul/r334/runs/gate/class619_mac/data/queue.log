@@ -1,0 +1,8 @@
+2026-12-25 22:56:42 class 619 L=24 start (12 threads)
+2026-12-28 21:31:28 class 619 L=24 end rc 3: c619 L=24 search stopped cleanly (22950 of 40666 jobs done): run this script again to resume
+2026-12-28 21:31:28 the queue stops after class 619 (rc 3)
+2026-12-28 21:31:28 queue q7 ends
+2026-12-28 21:35:58 class 619 L=24 start (12 threads)
+2027-01-01 13:05:59 class 619 L=24 end rc 1: c619 L=24 leafcheck failed (rc 143)
+2027-01-01 13:05:59 the queue stops after class 619 (rc 1)
+2027-01-01 13:05:59 queue q7 ends

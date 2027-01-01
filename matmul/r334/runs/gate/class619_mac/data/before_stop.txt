@@ -1,0 +1,22 @@
+== before the stop: 2027-01-01 13:05:57
+  PID  PPID  PGID STAT NI     ELAPSED      TIME    RSS COMMAND
+17404     1 17390 S     0 05-15:27:16   0:21.17   2336 bash runs/raise4/q7end/run1/endphase.sh runs/raise4/c619_L24 619 2813
+28130     1 90934 S     0 06-14:09:11   1:13.46   2992 bash runs/raise4/q7/mop/mopup_open.sh runs/raise4/c619_L24 619 5 --ga
+50092     1 50060 S     0 03-15:29:59   0:00.00   1968 bash runs/raise4/q7/tools/raise_queue.sh q7 12 619
+50101 50092 50060 S     0 03-15:29:59   2:14.36   2352 bash runs/raise4/q7/tools/run_plane4.sh 619 24 12
+50128 50101 50060 R     0 03-15:29:59 47274:57.89 830800 runs/raise4/c619_L24/bin/leafcheck qS_c619.t --raw B334/src/search/inputs/se
+50129 50101 50129 S     0 03-15:29:59   0:00.00   1392 timeout 777600 runs/raise4/c619_L24/bin/enum ip.txt --lp 1 20 --sepmode 1 --inherit 1 --lpadd 10 --donate 12 --s
+50131 50129 50129 S     0 03-15:29:59 1478:54.24  50112 runs/raise4/c619_L24/bin/enum ip.txt --lp 1 20 --sepmode 1 --inherit 1 --lpadd 10 --donate 12 --sibk 4 --thread
+80222     1 80210 S     0    14:51:25   0:02.70   2000 bash runs/raise4/gpulog/gpulog.sh
+90938 28130 90934 R     0    04:25:55 1132:23.82 264224 runs/raise4/q7/mop/oneleaf runs/raise4/c619_L24/qS_c619.t --raw /Use
+-- search.log, last progress line
+t=314981s done 38611/40666 (94.947%) nodes 4.607e+10 mean 1.193e+06 EST 4.853e+10 rate 4.82e+04 n/s ETA 14.1 h leaves 2672572984 heavy 0
+-- leafcheck.log, last line
+t=314960s leaves 2672066311 root 1223206513 passed on 1448859798 (UNSAT 1448859441 SAT 0 ABORT 357) nodes 1219626170189 gpu 734840207875 blocks 201863
+-- state.txt: 38611 lines; frontier3.txt: 40666 jobs
+-- completions.txt: SAT 0, ABORT lines 753, distinct 749
+-- decided.txt: 682 lines, UNSAT 682, SAT 0
+-- mopup.log, last lines
+2027-01-01 08:40:01 leaf 682: UNSAT nodes 192603087 time 296.6153s
+2027-01-01 08:40:02 leaf 683 starts (5 threads, --gauge)
+-- gpu.log: 891 lines; last: 2027-01-01 13:05:27 83 4 3

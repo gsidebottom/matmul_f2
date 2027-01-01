@@ -16,7 +16,7 @@ subspaces of A (710 classes under G0 = {a -> P a Q}) a proved lower bound lb(S) 
 |---|---|---|
 | A | 38 classes of dimension 4 and 5 above plane class 619 have bounds 1 or 2 above his table (list in 6.1) | proved on the Mac, minutes of search |
 | B | 13 plane classes (dimension 3) have rank >= 25, his table has 24: 658, 677, 683, 679, 659, 682, 680, 673, 668, 657, 687, 678, 685; with their transpose classes these are 17 planes | proved on the Mac, about 50 hours |
-| C | plane class 619 has rank >= 25 (uses A) | **not finished**: on the Mac 1,378 of 2,598 jobs done by 2026-12-24 (198 million leaves checked, none with a completion); it goes on since 2026-12-25 22:56 (6.3) |
+| C | plane class 619 has rank >= 25 (uses A) | **not finished on the Mac**: the raise was stopped on 2027-01-01 with 38,611 of 40,666 jobs done (6.3 billion leaves checked, none with a completion; 6.3 and `runs/gate/class619_mac_final_2027-01-01.txt`). The verified run of `verus334/` raised the class |
 | D | the point class 707 has rank >= 27 (his table has 26), and no completion of a leaf of the point class 708 at L = 26 lifts with a remainder of rank 1 or 0 (uses B and C: 18 planes at 25) | **done on the Mac, IF C** (2026-12-25): class 707 has no completion (21,877,161 leaves); class 708 has four leaves with a completion, so T mod v3 has rank 26, and none of their 8 classes of completions lifts with a remainder of rank 2 or less (11,872,558 leaves; 6.4) |
 | E | rank(<3,3,4>) >= 28 | follows from D by the finer last step (README, 2026-12-25): a decomposition with 27 terms has a first factor of rank 2 or 3 (his Lemma 3.1: the ranks of the first factors of a decomposition sum to at least 36); class 707 excludes rank 2; for rank 3 a symmetry makes the first factor v3 = 84, and the other 26 terms are a completion of a leaf of class 708 whose lift leaves a remainder of rank 1, which D excludes. (The argument of his Proposition 3.2 with 27 for 26 needs class 708 at 27 too, which is false.) |
 
@@ -225,9 +225,13 @@ B334=~/projects/rank444-f2-search RAISEX=$RX CTH=144 GPU=0 LEAFSECS=900 nohup ba
 - With the 38 bounds its IP has 2,598 jobs. Sampled estimates of its size: 0.8, 1.9 and 5.4 billion leaves.
 - On the Mac (4.1 hours, then paused): 1,378 jobs done; 198 million leaves checked, **none with a completion**;
   three leaves over the one-hour limit, not decided when this was written.
-- On the Mac it goes on since 2026-12-25 22:56 from these 1,378 jobs (queue `q7`; README, "Class 619 again"):
+- On the Mac it went on from 2026-12-25 22:56 from these 1,378 jobs (queue `q7`; README, "Class 619 again"):
   `SPLIT=2` cut the 1,220 open jobs into 39,288 sub-jobs, and the checker has the third level on the GPU
   (`LEVELS3=1`, Apple's Metal only). The paused run left five `ABORT` lines; the leaf script decides them.
+- The Mac's run was stopped by hand on 2027-01-01, without a result: 38,611 of 40,666 jobs done, 6.3 billion leaves
+  checked, none with a completion, and 67 leaves over the limit without a verdict. The final record is
+  `runs/gate/class619_mac_final_2027-01-01.txt`, with the final job list and finished jobs in
+  `runs/gate/class619_mac/data`.
 - Its cost is in rare, very large leaves (of 8,220 sampled leaves the 100 costliest held 76% of the nodes), and
   they come in pockets: the jobs with the labels 2, 4, 6, 16, 18 (prefixes such as `2,2,2`, `2,4,6`, `2,2,16`).
 - Expect leaves over the limit. Decide them as in 7.2.
