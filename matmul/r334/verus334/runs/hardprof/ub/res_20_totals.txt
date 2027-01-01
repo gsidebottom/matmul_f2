@@ -1,0 +1,4 @@
+res_20_old.txt (not in the repository, 412246 bytes, sha256 7cf982330feabf7a...): ABORT ub_c20_r18.txt | r 18 | nodes 372823040 900.002s | rule nodes 0 listed 0 c-drops 0 | completions 106877 classes 24231 [24,231 class hashes] | known class 3117e84332ae8caf MISSING
+  TOTAL jobs 1 sat 1 aborted 1 problems 1 nodes 372823040 thread-seconds 900.0 (414247 nodes/s a thread) wall 900.0s | rule nodes 0 listed 0 c-drops 0
+res_20_new.txt (not in the repository, 412246 bytes, sha256 d02365d291764ffa...): ABORT ub_c20_r18.txt | r 18 | nodes 372644864 900.000s | rule nodes 0 listed 0 c-drops 0 | completions 106802 classes 24231 [24,231 class hashes] | known class 3117e84332ae8caf MISSING
+  TOTAL jobs 1 sat 1 aborted 1 problems 1 nodes 372644864 thread-seconds 900.0 (414050 nodes/s a thread) wall 900.0s | rule nodes 0 listed 0 c-drops 0

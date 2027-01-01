@@ -1,0 +1,2 @@
+target: XLT 64, GL4 symmetry true; 1 jobs (--ub), 1 threads; grpsym true pairsym true gauge true all true
+job 0 ub_c666_r24.txt: nodes 484 0.01s found true rule nodes 1

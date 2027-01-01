@@ -1,0 +1,3 @@
+SAT ub_c637_r24.txt | r 24 | nodes 321 0.012s | rule nodes 1 listed 1 c-drops 0 | completions 1 classes 1 [7315e7ba95bcce75] | known class 7315e7ba95bcce75 FOUND
+TOTAL jobs 1 sat 1 aborted 0 problems 0 nodes 321 thread-seconds 0.0 (27380 nodes/s a thread) wall 0.0s | rule nodes 1 listed 1 c-drops 0
+rc 0

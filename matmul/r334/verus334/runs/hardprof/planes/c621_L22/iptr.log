@@ -1,0 +1,1 @@
+class 621: t(a) = P a^T Q with P = (2, 1, 4), Q = (2, 1, 4) (rows as bit masks); 63 labels, 2824 rows (2824 distinct), every row kept with its cap; group 8 -> 16; wrote ip_tr.txt

@@ -1,0 +1,13 @@
+target: XLT 64, GL4 symmetry on; 12 pieces, 4 threads, counters mask 6
+piece 3 leaf237 depth 1: nodes 6213927 (recorded 6213927) 33.76s
+piece 1 leaf162 depth 1: nodes 9584086 (recorded 9584086) 70.00s
+piece 2 leaf121 depth 1: nodes 9607987 (recorded 9607987) 84.01s
+piece 5 leaf34 depth 1: nodes 7816817 (recorded 7816817) 43.93s
+piece 6 leaf269 depth 1: nodes 10226444 (recorded 10226444) 41.17s
+piece 4 leaf258 depth 1: nodes 19118961 (recorded 19118961) 98.55s
+piece 8 leaf79 depth 1: nodes 3652786 (recorded 3652786) 9.38s
+piece 9 leaf278 depth 1: nodes 4118625 (recorded 4118625) 22.55s
+piece 7 leaf247 depth 1: nodes 8340295 (recorded 8340295) 53.25s
+piece 0 leaf20 depth 1: nodes 16925316 (recorded 16925316) 180.31s
+piece 10 leaf119 depth 1: nodes 13728012 (recorded 13728012) 105.59s
+piece 11 leaf187 depth 1: nodes 18235490 (recorded 18235490) 146.49s

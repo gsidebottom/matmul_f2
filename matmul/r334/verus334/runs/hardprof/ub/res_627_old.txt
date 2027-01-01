@@ -1,0 +1,3 @@
+SAT ub_c627_r22.txt | r 22 | nodes 887397 137.960s | rule nodes 0 listed 0 c-drops 0 | completions 20160 classes 3 [0ac77dfc58a46997 353546c5849170af 9ce2b740b720c39f] | known class 9ce2b740b720c39f FOUND
+TOTAL jobs 1 sat 1 aborted 0 problems 0 nodes 887397 thread-seconds 138.0 (6432 nodes/s a thread) wall 138.0s | rule nodes 0 listed 0 c-drops 0
+rc 0

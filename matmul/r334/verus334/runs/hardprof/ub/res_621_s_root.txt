@@ -1,0 +1,3 @@
+SAT ub_c621_r22.txt | r 22 | nodes 340397 24.172s | rule nodes 1 listed 1 c-drops 0 | completions 3360 classes 1 [c76dd9b1715bcdf2] | known class c76dd9b1715bcdf2 FOUND
+TOTAL jobs 1 sat 1 aborted 0 problems 0 nodes 340397 thread-seconds 24.2 (14082 nodes/s a thread) wall 24.2s | rule nodes 1 listed 1 c-drops 0
+rc 0

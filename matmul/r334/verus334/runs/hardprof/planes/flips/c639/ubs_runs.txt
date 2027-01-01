@@ -1,0 +1,2 @@
+c639 old rc 0 684 s: TOTAL jobs 100 sat 100 aborted 4 problems 0 nodes 20385990 thread-seconds 1564.7 (13029 nodes/s a thread) wall 683.5s | rule nodes 0 listed 0 c-drops 0 | leaves where the rule fired 0 of them sat 0 | completions 282177
+c639 new rc 0 684 s: TOTAL jobs 100 sat 100 aborted 4 problems 0 nodes 20338999 thread-seconds 1567.8 (12973 nodes/s a thread) wall 684.2s | rule nodes 896 listed 2200 c-drops 2060 | leaves where the rule fired 82 of them sat 82 | completions 281303

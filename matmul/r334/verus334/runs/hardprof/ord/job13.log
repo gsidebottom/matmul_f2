@@ -1,0 +1,10 @@
+vsep: 2761 separable rows
+R 24 N 63 rows 2761 (avg incidences 373) lookahead rows 715 group 4
+frontier loaded from job13.txt: 1 jobs
+frontier hash 1a825d06914b0105 (1 nodes)
+FINAL t=1s done 1/1 (100.000%) nodes 1 mean 1 EST 1 rate 0.996 n/s ETA 0 h leaves 0 heavy 0
+depth hist: 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+PACKLP solves 3 pivots 95 fails 0 fallbacks 0; warm rounds 0 (dual pivots 0, fails 0)
+LP calls/kills by depth: d5 1/1+0+s0  rounds 3 fails 0 fixed 0
+DONE frontier run leaves 0 heavy 0
+rc 0

@@ -1,0 +1,3 @@
+SAT ub_c595_r22.txt | r 22 | nodes 2683417 210.925s | rule nodes 0 listed 0 c-drops 0 | completions 40320 classes 2 [bd15566d36565313 fe28e1033dd7f9a7] | known class bd15566d36565313 FOUND
+TOTAL jobs 1 sat 1 aborted 0 problems 0 nodes 2683417 thread-seconds 210.9 (12722 nodes/s a thread) wall 210.9s | rule nodes 0 listed 0 c-drops 0
+rc 0

@@ -566,6 +566,59 @@ Each is mine and can be changed; the reasons are measurable.
 
 ## Status
 
+- 2026-12-31 22:45: **the profile of the hard leaves of class 619 and a
+  group rule for the completion search, as unverified experiments**
+  (`runs/hardprof`, `RESULTS.md` there; the work of 2026-12-28 and
+  2026-12-29, committed on Greg's request of 2026-12-31 to the main
+  session for every session: "Do we have anything outstanding that we
+  should commit and push for safe keeping from this session or any of
+  it's children?" and "Yes, and pass my request on to the
+  sub-sessions").  No file of the verified search changes.
+  - The profile (Greg: "Yes, profile to see how much faster could
+    save"): 42 pieces of the leaves of class 619 that went over the
+    leaf checker's limit in the main session's run, 1.53e8 nodes, every
+    node count as recorded.  The trees are wide and shallow (at most 4
+    levels below a piece root, 4% to 6% internal nodes); 91% to 94% of
+    the children end at the test of one term; the pair at a piece root
+    has a stabilizer in GL4 of order 4 to 168 that no rule uses,
+    because the branching term below it has a repeated first factor.
+  - The group rule (Greg: "Yes, build the symmetry rule and measure
+    it"; `patch_sym.py` makes `ccore_sym.rs` from a frozen copy of
+    `../ccore.rs`): at a node where no group of equal first factors is
+    partly assigned and the stabilizer H of the assigned pairs is more
+    than the identity, the branching term of a group becomes its head,
+    with the least pair of its H-orbit, the least nonzero b of the
+    span of the group's b and the least c of its coset.  Its argument
+    is on paper (RESULTS.md), not in Verus.
+  - Measured (4 threads, nice 10): the 42 pieces 43,655,073 nodes
+    against 152,667,663 (0.286), 272.8 against 1,009.0 thread-seconds;
+    32,000 ordinary leaves of class 619 637,524 against 904,799 nodes,
+    every verdict the same; all 826,473 leaves of class 663 at L = 24
+    0.19 of the nodes.
+  - Gates, no leaf differs (`cmp_ub.py`, `ub/cmp_ub.txt`;
+    `planes/cmp_leaves.py`, `planes/cmp_2026-12-31.txt`): the
+    all-completions mode gives the same classes of completions in
+    every variant (the rules of the raise, the group rule, the group
+    rule at the root too, these three in a test mode that applies the
+    rule far more often, and no GL4 rule) on 14 known completions of
+    plane classes; on all 270 leaves of class 621 at L = 22 (7 with
+    completions); on all leaves of class 663 at L = 24 (8 with
+    completions; the test mode only on those 8); on 100 leaves with a
+    known completion made by random flips for class 595 (6 variants)
+    and for class 639 (two variants).
+  - Not done: the other variants of class 639 and the runs of class
+    637, stopped on 2026-12-29 (Greg: "yes, stop them and rerun after
+    the main run ends"; the Mac's run of class 619 goes on); the
+    pieces and the first two variants of the 14 known completions ran
+    with a binary 12 minutes older than the recorded source, and those
+    runs are not repeated; no proof of the rule; nothing of it is in
+    the verified search.
+  - The run on the AWS machine: the main session passes on, from
+    Greg's paste of the summary of the agent there, that the verified
+    run ended with PROVED at 00:05 UTC on 2027-01-01.  This session has
+    not seen its records (`rank334.record`, `rank334_C.record`, the
+    outputs of the Linux gates); they are on the AWS machine and
+    belong in this folder when they are copied to the Mac.
 - 2026-12-27 08:55: **the second pass over the hard leaves** (Greg:
   "Yes, add the second pass"; the AWS machine ran step C, class 619,
   for 10 h 25 min with the code of 9771917).

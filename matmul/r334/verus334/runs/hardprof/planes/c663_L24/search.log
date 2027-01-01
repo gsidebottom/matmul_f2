@@ -1,0 +1,14 @@
+vsep: 2761 separable rows
+R 24 N 63 rows 2761 (avg incidences 373) lookahead rows 715 group 168
+frontier depth 3: 125 nodes, leaves above 0
+frontier hash 97960c9e16577374 (125 nodes)
+t=60s done 122/125 (97.600%) nodes 5.177e+06 mean 4.243e+04 EST 5.304e+06 rate 8.57e+04 n/s ETA 0.000413 h leaves 708313 heavy 0
+FINAL t=75s done 125/125 (100.000%) nodes 1.596e+07 mean 1.277e+05 EST 1.596e+07 rate 2.14e+05 n/s ETA 0 h leaves 826473 heavy 0
+depth hist: 0 0 0 125 236 812 2201 6447 15687 38585 73025 143293 240939 455076 617937 892927 1178938 2087225 2458175 2308119 1744968 1219853 853078 797231 826473
+PACKLP solves 4948 pivots 255474 fails 0 fallbacks 0; warm rounds 0 (dual pivots 0, fails 0)
+LP calls/kills by depth: d1 4/1+0+s0 d2 14/2+0+s1 d3 86/42+0+s39 d4 186/66+0+s43 d5 617/267+0+s165 d6 1773/767+0+s319 d7 4922/2352+0+s1209 d8 12376/6184+0+s2399 d9 30391/16864+0+s6067 d10 57137/33272+5+s10505 d11 109787/65278+14+s23237 d12 179130/114537+0+s38945 d13 338040/223751+0+s87839 d14 433532/309192+0+s121433 d15 607631/423392+0+s197122 d16 778541/566777+0+s245685 d17 1407342/1058473+0+s502063 d18 1637770/1273602+0+s530060 d19 1470112/1167465+0+s413123 d20 1019171/780860+0+s200295  rounds 12113565 fails 0 fixed 1499191
+free children (kept without an LP): 1795604
+warm LPs 8087755: pruned 6042863, kept 2044892, back to a cold solve 0; dual pivots 105461868 (13.0 a call); free children whose dictionary was not feasible 0
+tests after an ended child 8225563: the same dual ends the later children 2005139
+skip tests 3510921: proved by the weights 0, the node's dual 0, a dual of an earlier skip test 444377, a dual of an LP prune 167771, an LP 0 (of 0 LPs)
+DONE frontier run leaves 826473 heavy 0

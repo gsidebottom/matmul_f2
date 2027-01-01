@@ -1,0 +1,3 @@
+2026-12-29 07:07:24 waiting
+2026-12-29 07:47:26 start
+2026-12-29 09:28:37 stopped by hand by their pids (chain2.sh 49490, its timeout 59673, run_ubs.sh 59674, symtest3 63135): at background priority since 08:12 (taskpolicy -b, Greg's word) the search got about 1% of a core, and its limit of 300 s a leaf is wall-clock time, so the leaves would have ended undecided; Greg: "stop them and rerun after the main run ends". Class 639: old and new complete; root stopped after about 1 h 20 min with no leaf out (its empty files removed); s_new, s_root and all five variants of class 637 not run. wait_main.sh waits for the end of the main run's end phase (pid 17404).

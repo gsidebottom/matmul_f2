@@ -1,0 +1,10 @@
+c627 L=22 rc 124 75 s, leaves written  2786021; t=60s done 359/360 (99.722%) nodes 2.319e+06 mean 6458 EST 2.325e+06 rate 3.85e+04 n/s ETA 4.66e-05 h leaves 2554757 heavy 0
+c623 L=23 rc 124 75 s, leaves written  9178980; t=60s done 251/1553 (16.162%) nodes 8.101e+06 mean 3.227e+04 EST 5.012e+07 rate 1.34e+05 n/s ETA 0.087 h leaves 7064174 heavy 0
+c625 L=23 rc 124 75 s, leaves written  1893968; t=60s done 1097/2469 (44.431%) nodes 1.019e+07 mean 9292 EST 2.294e+07 rate 1.69e+05 n/s ETA 0.021 h leaves 1059524 heavy 0
+c663 L=24 rc 0 74 s, leaves written   826473; DONE frontier run leaves 826473 heavy 0
+c666 L=24 rc 124 75 s, leaves written  1100000; t=60s done 191/440 (43.409%) nodes 7.657e+06 mean 4.009e+04 EST 1.764e+07 rate 1.27e+05 n/s ETA 0.0219 h leaves 857592 heavy 0
+c670 L=24 rc 124 75 s, leaves written  1543613; t=60s done 258/1732 (14.896%) nodes 3.777e+05 mean 1464 EST 2.536e+06 rate 6.25e+03 n/s ETA 0.0959 h leaves 1262499 heavy 0
+c637 L=24 rc 124 75 s, leaves written  4668747; t=60s done 96/5254 (1.827%) nodes 5.139e+06 mean 5.353e+04 EST 2.812e+08 rate 8.52e+04 n/s ETA 0.9 h leaves 4057047 heavy 0
+c639 L=24 rc 124 76 s, leaves written  1269183; t=60s done 372/4355 (8.542%) nodes 1.603e+07 mean 4.309e+04 EST 1.877e+08 rate 2.65e+05 n/s ETA 0.18 h leaves 922498 heavy 0
+c644 L=24 rc 124 75 s, leaves written  2899101; t=60s done 22/5506 (0.400%) nodes 7.384e+04 mean 3357 EST 1.848e+07 rate 1.22e+03 n/s ETA 4.18 h leaves 2220120 heavy 0
+done

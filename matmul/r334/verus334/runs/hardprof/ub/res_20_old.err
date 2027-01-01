@@ -1,0 +1,2 @@
+target: XLT 4, GL4 symmetry true; 1 jobs (--ub), 1 threads; grpsym false pairsym true gauge true all true
+job 0 ub_c20_r18.txt: nodes 372823040 900.00s found true rule nodes 0

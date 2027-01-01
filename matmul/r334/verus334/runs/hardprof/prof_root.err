@@ -1,0 +1,85 @@
+target: XLT 64, GL4 symmetry on; 42 pieces, 4 threads, counters mask 0
+ROOT assigned term 2 (group size 1) b 272 c 29 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 4736
+ROOT assigned term 2 (group size 1) b 272 c 17 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 34432
+ROOT assigned term 2 (group size 1) b 256 c 7 stabilizer 168 | branching term 0 (group size 2) mixed false pairsym false | children 41488
+piece 2 leaf25 depth 1: nodes 2001 (recorded 1069209) 0.00s
+ROOT assigned term 2 (group size 1) b 256 c 11 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 40720
+piece 3 leaf66 depth 1: nodes 2001 (recorded 665152) 0.01s
+ROOT assigned term 2 (group size 1) b 272 c 13 stabilizer 24 | branching term 5 (group size 2) mixed false pairsym false | children 424960
+piece 0 leaf77 depth 1: nodes 2001 (recorded 919249) 0.02s
+piece 1 leaf220 depth 1: nodes 2001 (recorded 1101825) 0.02s
+piece 5 leaf8 depth 1: nodes 2001 (recorded 708097) 0.01s
+ROOT assigned term 2 (group size 1) b 256 c 35 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 24448
+ROOT assigned term 2 (group size 1) b 256 c 33 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 59824
+ROOT assigned term 2 (group size 1) b 291 c 63 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 132736
+ROOT assigned term 2 (group size 1) b 272 c 1 stabilizer 168 | branching term 5 (group size 2) mixed false pairsym false | children 628737
+piece 7 leaf286 depth 1: nodes 2001 (recorded 917221) 0.00s
+piece 4 leaf121 depth 1: nodes 2001 (recorded 1683670) 0.02s
+piece 8 leaf71 depth 1: nodes 2001 (recorded 479621) 0.01s
+ROOT assigned term 2 (group size 1) b 291 c 9 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 16128
+ROOT assigned term 2 (group size 1) b 290 c 67 stabilizer 8 | branching term 0 (group size 2) mixed false pairsym false | children 19244
+ROOT assigned term 2 (group size 1) b 290 c 448 stabilizer 32 | branching term 0 (group size 2) mixed false pairsym false | children 56384
+piece 6 leaf193 depth 1: nodes 2001 (recorded 1620446) 0.01s
+ROOT assigned term 2 (group size 1) b 272 c 43 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 34432
+piece 10 leaf26 depth 1: nodes 2001 (recorded 122489) 0.00s
+piece 11 leaf259 depth 1: nodes 2001 (recorded 833201) 0.01s
+piece 9 leaf47 depth 1: nodes 2001 (recorded 259359) 0.01s
+ROOT assigned term 2 (group size 1) b 289 c 4 stabilizer 24 | branching term 5 (group size 2) mixed false pairsym false | children 22408
+piece 12 leaf284 depth 1: nodes 2001 (recorded 767509) 0.01s
+ROOT assigned term 2 (group size 1) b 256 c 23 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 43520
+piece 14 leaf35 depth 1: nodes 2001 (recorded 215261) 0.01s
+piece 15 leaf54 depth 1: nodes 2001 (recorded 1396757) 0.01s
+ROOT assigned term 2 (group size 1) b 272 c 32 stabilizer 192 | branching term 5 (group size 2) mixed false pairsym false | children 107456
+ROOT assigned term 2 (group size 1) b 291 c 9 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 16128
+piece 16 leaf13 depth 1: nodes 2001 (recorded 107457) 0.00s
+ROOT assigned term 2 (group size 1) b 256 c 21 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 40720
+piece 18 leaf170 depth 1: nodes 2001 (recorded 1672685) 0.00s
+ROOT assigned term 2 (group size 1) b 16 c 232 stabilizer 32 | branching term 0 (group size 2) mixed false pairsym false | children 25472
+ROOT assigned term 2 (group size 1) b 18 c 63 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 71744
+piece 19 leaf103 depth 1: nodes 2001 (recorded 192537) 0.01s
+piece 17 leaf126 depth 1: nodes 2001 (recorded 1497035) 0.01s
+piece 20 leaf80 depth 1: nodes 2001 (recorded 538253) 0.01s
+ROOT assigned term 0 (group size 1) b 272 c 43 stabilizer 24 | branching term 3 (group size 1) mixed false pairsym true | children 3310
+ROOT assigned term 2 (group size 1) b 288 c 1856 stabilizer 16 | branching term 0 (group size 2) mixed false pairsym false | children 22720
+ROOT assigned term 5 (group size 1) b 256 c 2 stabilizer 168 | branching term 0 (group size 3) mixed false pairsym false | children 158080
+piece 23 leaf116 depth 1: nodes 2001 (recorded 136873) 0.01s
+piece 21 leaf162 depth 1: nodes 2001 (recorded 239570) 0.01s
+piece 22 leaf3 depth 1: nodes 2001 (recorded 1908045) 0.01s
+ROOT assigned term 2 (group size 1) b 17 c 33 stabilizer 24 | branching term 5 (group size 2) mixed false pairsym false | children 63264
+ROOT assigned term 2 (group size 1) b 272 c 43 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 34432
+ROOT assigned term 2 (group size 1) b 272 c 11 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 34432
+piece 24 leaf29 depth 1: nodes 2001 (recorded 266369) 0.01s
+piece 25 leaf30 depth 1: nodes 2001 (recorded 1080865) 0.01s
+ROOT assigned term 2 (group size 1) b 291 c 183 stabilizer 2 | branching term 0 (group size 2) mixed false pairsym false | children 54204
+ROOT assigned term 2 (group size 1) b 256 c 15 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 34400
+ROOT assigned term 2 (group size 1) b 272 c 49 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 1222657
+piece 26 leaf9 depth 1: nodes 2001 (recorded 808688) 0.01s
+piece 27 leaf262 depth 1: nodes 2001 (recorded 244175) 0.01s
+piece 13 leaf287 depth 1: nodes 2001 (recorded 1909961) 0.04s
+piece 28 leaf44 depth 1: nodes 2001 (recorded 924745) 0.01s
+ROOT assigned term 2 (group size 1) b 256 c 29 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 27952
+ROOT assigned term 0 (group size 1) b 16 c 85 stabilizer 4 | branching term 1 (group size 2) mixed false pairsym false | children 40224
+piece 31 leaf162 depth 1: nodes 2001 (recorded 9584086) 0.01s
+piece 29 leaf201 depth 1: nodes 2001 (recorded 812593) 0.02s
+ROOT assigned term 2 (group size 1) b 272 c 85 stabilizer 4 | branching term 3 (group size 2) mixed false pairsym false | children 548865
+piece 32 leaf121 depth 1: nodes 2001 (recorded 9607987) 0.03s
+ROOT assigned term 2 (group size 1) b 272 c 17 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 1047552
+piece 33 leaf237 depth 1: nodes 2001 (recorded 6213927) 0.03s
+ROOT assigned term 2 (group size 1) b 274 c 5 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 490496
+piece 35 leaf34 depth 1: nodes 2001 (recorded 7816817) 0.01s
+ROOT assigned term 2 (group size 1) b 272 c 1 stabilizer 168 | branching term 3 (group size 2) mixed false pairsym false | children 548865
+piece 37 leaf247 depth 1: nodes 2001 (recorded 8340295) 0.03s
+ROOT assigned term 2 (group size 1) b 288 c 63 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 353281
+piece 38 leaf79 depth 1: nodes 2001 (recorded 3652786) 0.01s
+ROOT assigned term 2 (group size 1) b 256 c 5 stabilizer 168 | branching term 0 (group size 2) mixed false pairsym false | children 77440
+piece 39 leaf278 depth 1: nodes 2001 (recorded 4118625) 0.01s
+ROOT assigned term 2 (group size 1) b 272 c 15 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 548865
+piece 40 leaf119 depth 1: nodes 2001 (recorded 13728012) 0.03s
+ROOT assigned term 2 (group size 1) b 272 c 43 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 186496
+ROOT assigned term 2 (group size 1) b 272 c 87 stabilizer 4 | branching term 3 (group size 2) mixed false pairsym false | children 2618368
+ROOT assigned term 2 (group size 1) b 272 c 33 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 3142656
+piece 41 leaf187 depth 1: nodes 2001 (recorded 18235490) 0.01s
+piece 36 leaf269 depth 1: nodes 2001 (recorded 10226444) 0.09s
+piece 34 leaf258 depth 1: nodes 2001 (recorded 19118961) 0.11s
+ROOT assigned term 2 (group size 1) b 272 c 13 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 4450305
+piece 30 leaf20 depth 1: nodes 2001 (recorded 16925316) 0.14s

@@ -1,0 +1,5 @@
+c663 s_old rc 0 607 s: TOTAL jobs 8 sat 7 aborted 1 problems 0 nodes 116992528 thread-seconds 613.9 (190571 nodes/s a thread) wall 605.8s | rule nodes 0 listed 0 c-drops 0 | leaves where the rule fired 0 of them sat 0 | completions 954
+c663 s_new rc 0 602 s: TOTAL jobs 8 sat 8 aborted 1 problems 0 nodes 128354940 thread-seconds 608.6 (210906 nodes/s a thread) wall 602.6s | rule nodes 512 listed 113904369 c-drops 14846 | leaves where the rule fired 7 of them sat 7 | completions 916
+c663 s_root rc 0 602 s: TOTAL jobs 8 sat 8 aborted 1 problems 0 nodes 129603044 thread-seconds 602.5 (215121 nodes/s a thread) wall 601.1s | rule nodes 94 listed 113903951 c-drops 16335 | leaves where the rule fired 8 of them sat 8 | completions 384
+c663 nosym rc 0 738 s: TOTAL jobs 8 sat 8 aborted 1 problems 0 nodes 28469821 thread-seconds 927.3 (30701 nodes/s a thread) wall 738.1s | rule nodes 0 listed 0 c-drops 0 | leaves where the rule fired 0 of them sat 0 | completions 106073
+done s_old s_new s_root nosym

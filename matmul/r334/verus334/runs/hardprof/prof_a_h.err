@@ -1,0 +1,61 @@
+target: XLT 64, GL4 symmetry on; 30 pieces, 4 threads, counters mask 0
+ROOT assigned term 2 (group size 1) b 272 c 29 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 4736
+ROOT assigned term 2 (group size 1) b 256 c 7 stabilizer 168 | branching term 0 (group size 2) mixed false pairsym false | children 41488
+ROOT assigned term 2 (group size 1) b 272 c 17 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 34432
+ROOT assigned term 2 (group size 1) b 256 c 11 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 40720
+piece 0 leaf77 depth 1: nodes 919249 (recorded 919249) 2.12s
+ROOT assigned term 2 (group size 1) b 272 c 1 stabilizer 168 | branching term 5 (group size 2) mixed false pairsym false | children 628737
+piece 2 leaf25 depth 1: nodes 1069209 (recorded 1069209) 2.17s
+ROOT assigned term 2 (group size 1) b 272 c 13 stabilizer 24 | branching term 5 (group size 2) mixed false pairsym false | children 424960
+piece 3 leaf66 depth 1: nodes 665152 (recorded 665152) 2.33s
+ROOT assigned term 2 (group size 1) b 291 c 63 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 132736
+piece 5 leaf8 depth 1: nodes 708097 (recorded 708097) 2.99s
+ROOT assigned term 2 (group size 1) b 256 c 33 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 59824
+piece 7 leaf286 depth 1: nodes 917221 (recorded 917221) 3.43s
+ROOT assigned term 2 (group size 1) b 256 c 35 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 24448
+piece 8 leaf71 depth 1: nodes 479621 (recorded 479621) 1.78s
+ROOT assigned term 2 (group size 1) b 290 c 448 stabilizer 32 | branching term 0 (group size 2) mixed false pairsym false | children 56384
+piece 4 leaf121 depth 1: nodes 1683670 (recorded 1683670) 9.18s
+ROOT assigned term 2 (group size 1) b 290 c 67 stabilizer 8 | branching term 0 (group size 2) mixed false pairsym false | children 19244
+piece 10 leaf26 depth 1: nodes 122489 (recorded 122489) 0.73s
+ROOT assigned term 2 (group size 1) b 291 c 9 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 16128
+piece 9 leaf47 depth 1: nodes 259359 (recorded 259359) 1.97s
+ROOT assigned term 2 (group size 1) b 272 c 43 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 34432
+piece 1 leaf220 depth 1: nodes 1101825 (recorded 1101825) 12.65s
+ROOT assigned term 2 (group size 1) b 272 c 49 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 1222657
+piece 6 leaf193 depth 1: nodes 1620446 (recorded 1620446) 12.06s
+ROOT assigned term 2 (group size 1) b 289 c 4 stabilizer 24 | branching term 5 (group size 2) mixed false pairsym false | children 22408
+piece 14 leaf35 depth 1: nodes 215261 (recorded 215261) 1.47s
+ROOT assigned term 2 (group size 1) b 256 c 23 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 43520
+piece 12 leaf284 depth 1: nodes 767509 (recorded 767509) 4.17s
+ROOT assigned term 2 (group size 1) b 272 c 32 stabilizer 192 | branching term 5 (group size 2) mixed false pairsym false | children 107456
+piece 11 leaf259 depth 1: nodes 833201 (recorded 833201) 4.63s
+ROOT assigned term 2 (group size 1) b 256 c 21 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 40720
+piece 16 leaf13 depth 1: nodes 107457 (recorded 107457) 0.21s
+ROOT assigned term 2 (group size 1) b 291 c 9 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 16128
+piece 17 leaf126 depth 1: nodes 1497035 (recorded 1497035) 3.25s
+ROOT assigned term 2 (group size 1) b 16 c 232 stabilizer 32 | branching term 0 (group size 2) mixed false pairsym false | children 25472
+piece 13 leaf287 depth 1: nodes 1909961 (recorded 1909961) 7.30s
+ROOT assigned term 2 (group size 1) b 18 c 63 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 71744
+piece 15 leaf54 depth 1: nodes 1396757 (recorded 1396757) 4.68s
+ROOT assigned term 0 (group size 1) b 272 c 43 stabilizer 24 | branching term 3 (group size 1) mixed false pairsym true | children 3310
+piece 21 leaf162 depth 1: nodes 239570 (recorded 239570) 0.89s
+ROOT assigned term 5 (group size 1) b 256 c 2 stabilizer 168 | branching term 0 (group size 3) mixed false pairsym false | children 158080
+piece 19 leaf103 depth 1: nodes 192537 (recorded 192537) 1.74s
+ROOT assigned term 2 (group size 1) b 288 c 1856 stabilizer 16 | branching term 0 (group size 2) mixed false pairsym false | children 22720
+piece 23 leaf116 depth 1: nodes 136873 (recorded 136873) 1.46s
+ROOT assigned term 2 (group size 1) b 17 c 33 stabilizer 24 | branching term 5 (group size 2) mixed false pairsym false | children 63264
+piece 20 leaf80 depth 1: nodes 538253 (recorded 538253) 3.50s
+ROOT assigned term 2 (group size 1) b 272 c 43 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 34432
+piece 24 leaf29 depth 1: nodes 266369 (recorded 266369) 1.26s
+ROOT assigned term 2 (group size 1) b 272 c 11 stabilizer 24 | branching term 3 (group size 2) mixed false pairsym false | children 34432
+piece 22 leaf3 depth 1: nodes 1908045 (recorded 1908045) 3.12s
+ROOT assigned term 2 (group size 1) b 291 c 183 stabilizer 2 | branching term 0 (group size 2) mixed false pairsym false | children 54204
+piece 18 leaf170 depth 1: nodes 1672685 (recorded 1672685) 9.81s
+ROOT assigned term 2 (group size 1) b 256 c 15 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 34400
+piece 27 leaf262 depth 1: nodes 244175 (recorded 244175) 2.32s
+ROOT assigned term 2 (group size 1) b 256 c 29 stabilizer 24 | branching term 0 (group size 2) mixed false pairsym false | children 27952
+piece 28 leaf44 depth 1: nodes 924745 (recorded 924745) 1.87s
+piece 26 leaf9 depth 1: nodes 808688 (recorded 808688) 4.04s
+piece 25 leaf30 depth 1: nodes 1080865 (recorded 1080865) 6.18s
+piece 29 leaf201 depth 1: nodes 812593 (recorded 812593) 7.12s

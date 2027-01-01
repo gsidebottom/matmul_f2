@@ -1,0 +1,5 @@
+vsep: 2761 separable rows
+R 22 N 63 rows 2761 (avg incidences 373) lookahead rows 715 group 12
+frontier depth 3: 360 nodes, leaves above 0
+frontier hash a7bc695218b6eb29 (360 nodes)
+t=60s done 359/360 (99.722%) nodes 2.319e+06 mean 6458 EST 2.325e+06 rate 3.85e+04 n/s ETA 4.66e-05 h leaves 2554757 heavy 0

@@ -1,0 +1,42 @@
+OK leaf77 depth 1 nodes 919249 919249 2.232s 411909 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 8 cut 12 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf220 depth 1 nodes 1101825 1101825 13.485s 81708 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 44360 cut 98088 (8.9%) | t2 fails 0 cut 0 (0.0%)
+OK leaf25 depth 1 nodes 1069209 1069209 2.269s 471213 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf66 depth 1 nodes 665152 665152 2.470s 269321 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf121 depth 1 nodes 1683670 1683670 9.537s 176549 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf8 depth 1 nodes 708097 708097 3.202s 221176 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf193 depth 1 nodes 1620446 1620446 12.444s 130214 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf286 depth 1 nodes 917221 917221 3.664s 250310 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf71 depth 1 nodes 479621 479621 1.929s 248691 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf47 depth 1 nodes 259359 259359 1.994s 130088 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf26 depth 1 nodes 122489 122489 0.760s 161258 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf259 depth 1 nodes 833201 833201 4.745s 175583 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf284 depth 1 nodes 767509 767509 4.422s 173570 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf287 depth 1 nodes 1909961 1909961 7.716s 247536 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf35 depth 1 nodes 215261 215261 1.508s 142706 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf54 depth 1 nodes 1396757 1396757 4.805s 290668 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf13 depth 1 nodes 107457 107457 0.105s 1019658 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf126 depth 1 nodes 1497035 1497035 3.340s 448166 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 8044 cut 296256 (19.8%) | t2 fails 0 cut 0 (0.0%)
+OK leaf170 depth 1 nodes 1672685 1672685 10.226s 163575 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf103 depth 1 nodes 192537 192537 1.810s 106363 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf80 depth 1 nodes 538253 538253 3.747s 143632 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf162 depth 1 nodes 239570 239570 0.862s 277838 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 1645 cut 3013 (1.3%) | t2 fails 0 cut 0 (0.0%)
+OK leaf3 depth 1 nodes 1908045 1908045 3.201s 596041 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf116 depth 1 nodes 136873 136873 1.476s 92744 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf29 depth 1 nodes 266369 266369 1.431s 186143 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf30 depth 1 nodes 1080865 1080865 6.539s 165292 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 36 cut 288 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf9 depth 1 nodes 808688 808688 4.159s 194430 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf262 depth 1 nodes 244175 244175 2.401s 101711 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf44 depth 1 nodes 924745 924745 1.941s 476322 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+OK leaf201 depth 1 nodes 812593 812593 7.669s 105956 nodes/s | t0 fails 0 cut 0 (0.0%) | t1 fails 0 cut 0 (0.0%) | t2 fails 0 cut 0 (0.0%)
+TOTAL pieces 30 mismatches 0 nodes 25098917 thread-seconds 126.1 (199056 nodes/s a thread) wall 35.5s
+internal nodes 954014 (3.8% of the nodes)
+test 0: fails at 0 topmost internal nodes; cut 0 nodes = 0.00% of all
+test 1: fails at 54093 topmost internal nodes; cut 397657 nodes = 1.58% of all
+test 2: fails at 0 topmost internal nodes; cut 0 nodes = 0.00% of all
+depth: nodes internal children-of-internal | per test: topmost fails, nodes cut below them
+   1:           30          30      3501168 | t0 0 0 | t1 0 0 | t2 0 0
+   2:      3501168      600443     19251382 | t0 0 0 | t1 0 0 | t2 0 0
+   3:     19251382      277685      2180933 | t0 0 0 | t1 9697 299281 | t2 0 0
+   4:      2180933       75856       165404 | t0 0 0 | t1 44396 98376 | t2 0 0
+   5:       165404           0            0 | t0 0 0 | t1 0 0 | t2 0 0
+rc 0

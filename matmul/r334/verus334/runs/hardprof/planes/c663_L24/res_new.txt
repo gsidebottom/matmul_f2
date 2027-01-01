@@ -1,0 +1,9 @@
+SAT leaf900 | r 24 | nodes 491 0.012s | rule nodes 0 listed 0 c-drops 0 | completions 1 classes 1 [7eec3021952f8250]
+SAT leaf901 | r 24 | nodes 289 0.011s | rule nodes 1 listed 3 c-drops 0 | completions 1 classes 1 [c7bfc9c961656f3f]
+SAT leaf902 | r 24 | nodes 114149 6.386s | rule nodes 420 listed 420 c-drops 0 | completions 560 classes 1 [dfa78aea067d3bf6]
+SAT leaf903 | r 24 | nodes 463 0.023s | rule nodes 1 listed 1 c-drops 0 | completions 6 classes 1 [f9b746c9bd5a9ac9]
+SAT leaf1784 | r 24 | nodes 532 0.024s | rule nodes 1 listed 1 c-drops 0 | completions 6 classes 1 [6f4edb45fcd8a23e]
+SAT leaf1829 | r 24 | nodes 119 0.005s | rule nodes 0 listed 0 c-drops 0 | completions 1 classes 1 [2171d8e5b991da0b]
+SAT leaf26963 | r 24 | nodes 165 0.044s | rule nodes 0 listed 0 c-drops 0 | completions 1 classes 1 [9764537d148ceebd]
+SAT leaf565427 | r 24 | nodes 3813 0.196s | rule nodes 0 listed 0 c-drops 0 | completions 8 classes 8 [401eebab403b40e0 5e4e595274560935 92edddcf1435d352 9a39b75198f0fddf a2b2df6c7712db7c bd081af555e39479 e7e5cfc6ce287685 f389b5a41838d723]
+TOTAL jobs 826473 sat 8 aborted 0 problems 0 nodes 36233997 thread-seconds 298.5 (121377 nodes/s a thread) wall 158.5s | rule nodes 4735 listed 1047782 c-drops 3879518 | leaves where the rule fired 246 of them sat 4 | completions 584

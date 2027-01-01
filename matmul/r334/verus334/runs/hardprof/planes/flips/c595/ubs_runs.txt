@@ -1,0 +1,7 @@
+c595 old rc 0 2831 s: TOTAL jobs 100 sat 100 aborted 5 problems 2 nodes 15743186 thread-seconds 2830.7 (5562 nodes/s a thread) wall 2831.0s | rule nodes 0 listed 0 c-drops 0 | leaves where the rule fired 0 of them sat 0 | completions 547611
+c595 new rc 0 2723 s: TOTAL jobs 100 sat 100 aborted 4 problems 0 nodes 15258395 thread-seconds 2722.6 (5604 nodes/s a thread) wall 2722.9s | rule nodes 44 listed 135 c-drops 157 | leaves where the rule fired 39 of them sat 39 | completions 522856
+c595 root rc 0 2721 s: TOTAL jobs 100 sat 100 aborted 4 problems 0 nodes 15152923 thread-seconds 2720.0 (5571 nodes/s a thread) wall 2720.4s | rule nodes 44 listed 135 c-drops 157 | leaves where the rule fired 39 of them sat 39 | completions 518647
+c595 s_old rc 0 9954 s: TOTAL jobs 100 sat 100 aborted 19 problems 5 nodes 1087397042 thread-seconds 9953.8 (109244 nodes/s a thread) wall 9954.2s | rule nodes 0 listed 0 c-drops 0 | leaves where the rule fired 0 of them sat 0 | completions 1372918
+c595 s_new rc 0 6106 s: TOTAL jobs 100 sat 100 aborted 6 problems 3 nodes 677167449 thread-seconds 6105.6 (110909 nodes/s a thread) wall 6105.9s | rule nodes 920 listed 8009836 c-drops 1234985 | leaves where the rule fired 100 of them sat 100 | completions 849375
+c595 s_root rc 0 5997 s: TOTAL jobs 100 sat 100 aborted 7 problems 2 nodes 673287475 thread-seconds 5996.6 (112279 nodes/s a thread) wall 5996.9s | rule nodes 920 listed 8009836 c-drops 1234703 | leaves where the rule fired 100 of them sat 100 | completions 853052
+done old new root s_old s_new s_root

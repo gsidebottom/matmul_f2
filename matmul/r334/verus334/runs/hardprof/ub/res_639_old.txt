@@ -1,0 +1,3 @@
+SAT ub_c639_r24.txt | r 24 | nodes 42652 0.608s | rule nodes 0 listed 0 c-drops 0 | completions 112 classes 2 [242a273a43fa7c23 8c42957432c91fe3] | known class 242a273a43fa7c23 FOUND
+TOTAL jobs 1 sat 1 aborted 0 problems 0 nodes 42652 thread-seconds 0.6 (70145 nodes/s a thread) wall 0.6s | rule nodes 0 listed 0 c-drops 0
+rc 0

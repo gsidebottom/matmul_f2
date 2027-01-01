@@ -1,0 +1,3 @@
+class 595: dim 3, seeded lb 21; images 97216, distinct strict superspaces 2824 (expected 2824), class inconsistencies 0
+class 595 (dim 3, lb 21) at L=22: 63 cosets, 2824 rows, |Stab|=64; label caps min 1 max 4
+wrote ip.txt

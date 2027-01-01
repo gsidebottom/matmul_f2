@@ -1,0 +1,14 @@
+vsep: 2761 separable rows
+R 24 N 63 rows 2761 (avg incidences 373) lookahead rows 715 group 4
+frontier loaded from job10.txt: 1 jobs
+frontier hash ea74ced6a3b39681 (1 nodes)
+FINAL t=14s done 1/1 (100.000%) nodes 1.562e+06 mean 1.562e+06 EST 1.562e+06 rate 1.11e+05 n/s ETA 0 h leaves 69605 heavy 0
+depth hist: 0 0 0 0 0 1 15 70 239 718 1643 4516 11640 29507 58497 111715 172384 238450 258575 226701 148535 88384 71733 69450 69605
+PACKLP solves 8 pivots 308 fails 0 fallbacks 0; warm rounds 0 (dual pivots 0, fails 0)
+LP calls/kills by depth: d5 1/0+0+s0 d6 15/7+0+s0 d7 61/28+0+s5 d8 211/110+0+s16 d9 594/325+0+s70 d10 1373/746+0+s129 d11 3754/2058+0+s373 d12 9706/5880+0+s959 d13 24556/15914+4+s2668 d14 47304/32839+6+s5632 d15 89344/65897+33+s12159 d16 133695/104635+49+s19924 d17 180971/147598+120+s29937 d18 187571/157854+144+s32950 d19 153196/130896+175+s26752 d20 81330/67680+71+s11983  rounds 1391763 fails 0 fixed 33146
+free children (kept without an LP): 205365
+warm LPs 913681: pruned 732467, kept 181214, back to a cold solve 0; dual pivots 9808408 (10.7 a call); free children whose dictionary was not feasible 1
+tests after an ended child 846493: the same dual ends the later children 187363
+skip tests 313817: proved by the weights 0, the node's dual 0, a dual of an earlier skip test 21917, a dual of an LP prune 14402, an LP 0 (of 0 LPs)
+DONE frontier run leaves 69605 heavy 0
+rc 0

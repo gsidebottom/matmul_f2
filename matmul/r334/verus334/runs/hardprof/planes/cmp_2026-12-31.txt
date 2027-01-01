@@ -1,0 +1,52 @@
+# The leaf-by-leaf comparison of the gate runs on plane classes as they stand on 2026-12-31 (cmp_leaves.py).
+# Not complete: class 639 has only the variants old and new, and class 637 has no run (flips/chain2.txt).
+# c663_L24/sat8/res_old.txt is an extract of c663_L24/res_old.txt: its lines for the 8 leaves and its TOTAL line.
+# Three faults planted on copies are each reported: one class hash changed on a SAT leaf (1 DIFFER), a known
+# class MISSING on a search that ended (1), and a result file without its TOTAL line (RUN NOT ENDED, not compared).
+
+$ python3 cmp_leaves.py c621_L22
+== c621_L22: 270 leaves
+  old     leaves    270 SAT     7 UNSAT    263 ABORT    0 HYPER   0 nodes       802853 secs      43.8 rule-leaves     0 completions      7560
+  new     leaves    270 SAT     7 UNSAT    263 ABORT    0 HYPER   0 nodes       802161 secs      45.4 rule-leaves   104 completions      7560
+  root    leaves    270 SAT     7 UNSAT    263 ABORT    0 HYPER   0 nodes       802091 secs      44.2 rule-leaves   114 completions      7560
+  s_old   leaves    270 SAT     7 UNSAT    263 ABORT    0 HYPER   0 nodes       913824 secs      46.0 rule-leaves     0 completions      7560
+  s_new   leaves    270 SAT     7 UNSAT    263 ABORT    0 HYPER   0 nodes       892899 secs      47.9 rule-leaves   108 completions      7560
+  s_root  leaves    270 SAT     7 UNSAT    263 ABORT    0 HYPER   0 nodes       892829 secs      46.3 rule-leaves   118 completions      7560
+  nosym   leaves    270 SAT     7 UNSAT    263 ABORT    0 HYPER   0 nodes     45786780 secs    1063.5 rule-leaves     0 completions    107520
+  leaves that differ: 0; SAT leaves where the rule fired: {'root': 7, 's_root': 7, 'new': 5, 's_new': 5}; SAT leaves compared with old: {'new': 7, 'root': 7, 's_old': 7, 's_new': 7, 's_root': 7, 'nosym': 7}
+ALL DIRS: leaves that differ or are not verified: 0
+
+$ QUIET=1 python3 cmp_leaves.py c663_L24 c663_L24/sat8
+c663_L24 s_old: RUN NOT ENDED (no TOTAL line): not compared
+== c663_L24: 9 leaves
+  old     leaves      9 SAT     8 UNSAT      0 ABORT    1 HYPER   0 nodes     61024558 secs     606.3 rule-leaves     0 completions       628
+  new     leaves      9 SAT     8 UNSAT      1 ABORT    0 HYPER   0 nodes       120021 secs       6.7 rule-leaves     4 completions       584
+  root    leaves      9 SAT     8 UNSAT      1 ABORT    0 HYPER   0 nodes        11325 secs       0.4 rule-leaves     5 completions        52
+  leaves that differ: 0; SAT leaves where the rule fired: {'new': 4, 'root': 5}; SAT leaves compared with old: {'new': 8, 'root': 8}
+== c663_L24/sat8: 8 leaves
+  old     leaves      8 SAT     8 UNSAT      0 ABORT    0 HYPER   0 nodes       124206 secs       6.3 rule-leaves     0 completions       628
+  s_old   leaves      8 SAT     7 UNSAT      0 ABORT    1 HYPER   0 nodes    116992528 secs     613.9 rule-leaves     0 completions       954
+  s_new   leaves      8 SAT     7 UNSAT      0 ABORT    1 HYPER   0 nodes    128354940 secs     608.6 rule-leaves     7 completions       916
+  s_root  leaves      8 SAT     7 UNSAT      0 ABORT    1 HYPER   0 nodes    129603044 secs     602.5 rule-leaves     8 completions       384
+  nosym   leaves      8 SAT     7 UNSAT      0 ABORT    1 HYPER   0 nodes     28469821 secs     927.3 rule-leaves     0 completions    106073
+  leaves that differ: 0; SAT leaves where the rule fired: {'s_new': 6, 's_root': 7}; SAT leaves compared with old: {'s_old': 7, 's_new': 7, 's_root': 7, 'nosym': 7}
+ALL DIRS: leaves that differ or are not verified: 0
+
+$ PRE=ubs QUIET=1 python3 cmp_leaves.py flips/c595 flips/c639
+flips/c595 old: 2 leaves over the time limit before the known class was found (ABORT, no claim)
+flips/c595 s_old: 5 leaves over the time limit before the known class was found (ABORT, no claim)
+flips/c595 s_new: 3 leaves over the time limit before the known class was found (ABORT, no claim)
+flips/c595 s_root: 2 leaves over the time limit before the known class was found (ABORT, no claim)
+== flips/c595: 100 leaves
+  old     leaves    100 SAT    95 UNSAT      0 ABORT    5 HYPER   0 nodes     15743186 secs    2830.7 rule-leaves     0 completions    547611
+  new     leaves    100 SAT    96 UNSAT      0 ABORT    4 HYPER   0 nodes     15258395 secs    2722.6 rule-leaves    39 completions    522856
+  root    leaves    100 SAT    96 UNSAT      0 ABORT    4 HYPER   0 nodes     15152923 secs    2720.0 rule-leaves    39 completions    518647
+  s_old   leaves    100 SAT    81 UNSAT      0 ABORT   19 HYPER   0 nodes   1087397042 secs    9953.8 rule-leaves     0 completions   1372918
+  s_new   leaves    100 SAT    94 UNSAT      0 ABORT    6 HYPER   0 nodes    677167449 secs    6105.6 rule-leaves   100 completions    849375
+  s_root  leaves    100 SAT    93 UNSAT      0 ABORT    7 HYPER   0 nodes    673287475 secs    5996.6 rule-leaves   100 completions    853052
+  leaves that differ: 0; SAT leaves where the rule fired: {'s_new': 94, 's_root': 93, 'new': 35, 'root': 35}; SAT leaves compared with old: {'new': 95, 'root': 95, 's_old': 81, 's_new': 93, 's_root': 92}
+== flips/c639: 100 leaves
+  old     leaves    100 SAT    96 UNSAT      0 ABORT    4 HYPER   0 nodes     20385990 secs    1564.7 rule-leaves     0 completions    282177
+  new     leaves    100 SAT    96 UNSAT      0 ABORT    4 HYPER   0 nodes     20338999 secs    1567.8 rule-leaves    82 completions    281303
+  leaves that differ: 0; SAT leaves where the rule fired: {'new': 82}; SAT leaves compared with old: {'new': 96}
+ALL DIRS: leaves that differ or are not verified: 0

@@ -1,0 +1,5 @@
+vsep: 2761 separable rows
+R 24 N 63 rows 2761 (avg incidences 373) lookahead rows 715 group 4
+frontier loaded from job02.txt: 1 jobs
+frontier hash 602c095b3393f8e9 (1 nodes)
+rc 124

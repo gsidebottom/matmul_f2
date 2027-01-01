@@ -1,0 +1,3 @@
+SAT ub_c618_r24.txt | r 24 | nodes 5852 0.680s | rule nodes 1 listed 2 c-drops 0 | completions 108 classes 3 [3666a0bc66c182a4 7c3f5470a0b1de58 d9d8443592f7cd8c] | known class d9d8443592f7cd8c FOUND
+TOTAL jobs 1 sat 1 aborted 0 problems 0 nodes 5852 thread-seconds 0.7 (8610 nodes/s a thread) wall 0.7s | rule nodes 1 listed 2 c-drops 0
+rc 0

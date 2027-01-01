@@ -1,0 +1,46 @@
+# Files of runs/hardprof that stay on the machine that ran it (RESULTS.md, section "Files").
+
+# Built programs: the source of each is beside it, with its build line.
+/prof
+/symtest
+/symtest2
+/symtest3
+/planes/flipsat
+/planes/flipsat2
+/ord/enum619
+/ord/w/enum619
+
+# Copies of the main session's tools, as mkip.sh and probe.sh use them: ../../../iptr.py, leafq.py and
+# seeded334.tsv, and the binaries lineenum9vrf, lineenum9m4f and mkipS9.
+/planes/tools/
+
+# Inputs that a script here writes again: the IP files (mkip.sh, ord/sample.sh) and the leaves of the searches
+# (probe.sh, ord/sample.sh; up to 189 MB).  The leaf files of class 621 and of the 9 leaves of class 663 that the
+# results name are kept.
+/planes/c*/ip.txt
+/planes/c*/ip_g0.txt
+/planes/c*/leaves.txt
+/planes/c*/inst_c*.a
+!/planes/c621_L22/inst_c621.a
+/planes/c663_L24/sample5k.a
+/ord/ip619.txt
+/ord/w/ip*.txt
+/ord/inst_c619.a
+/ord/leaves_sample.txt
+
+# Results of over 300 kB: a line a leaf for the 32,000 ordinary leaves (their totals: ord/totals.txt), and the
+# 24,231 classes of class 20, whose search did not end (ub/res_20_totals.txt).
+/ord/ord_*.txt
+/ord/ord_*.err
+/ub/res_20_old.txt
+/ub/res_20_new.txt
+
+# Empty files: the standard output of background runs, and the instance files that leafq.py leaves empty.
+*.out
+/ord/run_ord.log
+/ub/run_ub.log
+/ub/run_ub2.log
+/ub/inst_c*.a
+
+# A waiter of the session of 2026-12-29 (it names a process id and a path of that machine).
+/planes/wait_main.sh

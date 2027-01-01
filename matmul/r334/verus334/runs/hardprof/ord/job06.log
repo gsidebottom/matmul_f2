@@ -1,0 +1,14 @@
+vsep: 2761 separable rows
+R 24 N 63 rows 2761 (avg incidences 373) lookahead rows 715 group 4
+frontier loaded from job06.txt: 1 jobs
+frontier hash cbc120a20d04fd45 (1 nodes)
+FINAL t=1s done 1/1 (100.000%) nodes 143 mean 143 EST 143 rate 142 n/s ETA 0 h leaves 0 heavy 0
+depth hist: 0 0 0 0 0 1 3 4 16 29 42 23 19 5 1 0 0 0 0 0 0 0 0 0 0
+PACKLP solves 9 pivots 337 fails 0 fallbacks 0; warm rounds 0 (dual pivots 0, fails 0)
+LP calls/kills by depth: d5 1/0+0+s0 d6 2/2+0+s0 d7 4/1+0+s0 d8 12/9+0+s2 d9 25/18+0+s3 d10 31/24+0+s10 d11 21/17+0+s0 d12 15/15+0+s2 d13 4/4+0+s0 d14 1/1+0+s0  rounds 199 fails 0 fixed 1
+free children (kept without an LP): 10
+warm LPs 115: pruned 91, kept 24, back to a cold solve 0; dual pivots 1820 (15.8 a call); free children whose dictionary was not feasible 0
+tests after an ended child 105: the same dual ends the later children 31
+skip tests 35: proved by the weights 0, the node's dual 0, a dual of an earlier skip test 1, a dual of an LP prune 1, an LP 0 (of 0 LPs)
+DONE frontier run leaves 0 heavy 0
+rc 0

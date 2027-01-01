@@ -1,0 +1,1 @@
+TOTAL jobs 1 sat 0 aborted 0 problems 0 nodes 164879646 thread-seconds 1528.3 (107887 nodes/s a thread) wall 1528.3s | rule nodes 0 listed 0 c-drops 0 | leaves where the rule fired 0 of them sat 0 | completions 0
