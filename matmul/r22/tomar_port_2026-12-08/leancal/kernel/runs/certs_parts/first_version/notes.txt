@@ -1,0 +1,10 @@
+# 2026-12-15: the first versions of certCheck, before the one of this commit (not committed; their code is described
+# in the section "Certificates of emptiness" of README.md).  The same theorems, kernel/KCert_0_100.lean.
+# v1: the tests joined with && and !; v2: one error number with native operations; v3: v2 with less work in the
+# loop over the functionals (the version of this commit, but for comments and the record of the writer).
+# v1_skip_twice.log: v1 (normal), v1 without the check (skip) and with the check twice (twice), 2 rounds.
+# v1_v2.log, v1_v3.log: a = v1, b = v2 or v3, 2 rounds.
+# Thus v1 cost about (4.36 - 1.48) / 4,033 = 0.71 ms a certificate.
+# Other load: the main session ran a Verus check at about 08:55 (10 s, about 45 CPU-seconds on 4 to 5 cores), a
+# cargo build (1 s) and two runs of under 1 s; nothing else of it on the performance cores after 08:54.  That falls
+# between v1_skip_twice (08:53:34 to 08:54:15) and v1_v2 (08:58:18 to 08:58:42), so no run of these logs overlaps it.

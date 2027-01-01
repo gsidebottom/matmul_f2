@@ -1,0 +1,42 @@
+normal 1 start 10:21:55; other busy: 
+normal 1 end 10:22:00; watch: exit 0 after about 5 s, peak resident 624800 kB; 	type checking 3.33s
+normal 1 errors: 0
+skip 1 start 10:22:00; other busy: 
+skip 1 end 10:22:04; watch: exit 0 after about 4 s, peak resident 578208 kB; 	type checking 1.49s
+skip 1 errors: 0
+nocount 1 start 10:22:04; other busy: 
+nocount 1 end 10:22:10; watch: exit 0 after about 5 s, peak resident 543024 kB; 	type checking 2.46s
+nocount 1 errors: 0
+funcs2 1 start 10:22:10; other busy: 
+funcs2 1 end 10:22:16; watch: exit 0 after about 6 s, peak resident 627952 kB; 	type checking 3.85s
+funcs2 1 errors: 0
+excl2 1 start 10:22:16; other busy: 
+excl2 1 end 10:22:23; watch: exit 0 after about 6 s, peak resident 660320 kB; 	type checking 3.52s
+excl2 1 errors: 0
+groups2 1 start 10:22:23; other busy: 
+groups2 1 end 10:22:29; watch: exit 0 after about 6 s, peak resident 667472 kB; 	type checking 3.49s
+groups2 1 errors: 0
+tests2 1 start 10:22:29; other busy: 
+tests2 1 end 10:22:36; watch: exit 0 after about 6 s, peak resident 613376 kB; 	type checking 3.63s
+tests2 1 errors: 0
+normal 2 start 10:22:36; other busy: /Applications/RustRover.app/Contents/MacOS/rustrover(71.4) 
+normal 2 end 10:22:41; watch: exit 0 after about 5 s, peak resident 591248 kB; 	type checking 3.32s
+normal 2 errors: 0
+skip 2 start 10:22:41; other busy: 
+skip 2 end 10:22:46; watch: exit 0 after about 4 s, peak resident 564080 kB; 	type checking 1.47s
+skip 2 errors: 0
+nocount 2 start 10:22:46; other busy: 
+nocount 2 end 10:22:51; watch: exit 0 after about 5 s, peak resident 542592 kB; 	type checking 2.47s
+nocount 2 errors: 0
+funcs2 2 start 10:22:51; other busy: 
+funcs2 2 end 10:22:58; watch: exit 0 after about 6 s, peak resident 648336 kB; 	type checking 3.84s
+funcs2 2 errors: 0
+excl2 2 start 10:22:58; other busy: 
+excl2 2 end 10:23:04; watch: exit 0 after about 6 s, peak resident 649792 kB; 	type checking 3.54s
+excl2 2 errors: 0
+groups2 2 start 10:23:04; other busy: 
+groups2 2 end 10:23:11; watch: exit 0 after about 6 s, peak resident 658704 kB; 	type checking 3.51s
+groups2 2 errors: 0
+tests2 2 start 10:23:11; other busy: 
+tests2 2 end 10:23:17; watch: exit 0 after about 6 s, peak resident 612144 kB; 	type checking 3.64s
+tests2 2 errors: 0

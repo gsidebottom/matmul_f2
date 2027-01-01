@@ -1,0 +1,8 @@
+a 1 start 09:06:30; other busy: 
+a 1 end 09:06:36; watch: exit 0 after about 6 s, peak resident 608624 kB; 	type checking 4.05s
+b 1 start 09:06:36; other busy: 
+b 1 end 09:06:41; watch: exit 0 after about 5 s, peak resident 607680 kB; 	type checking 3.2s
+a 2 start 09:06:41; other busy: 
+a 2 end 09:06:48; watch: exit 0 after about 6 s, peak resident 600192 kB; 	type checking 4.05s
+b 2 start 09:06:48; other busy: 
+b 2 end 09:06:53; watch: exit 0 after about 5 s, peak resident 600752 kB; 	type checking 3.22s

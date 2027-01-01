@@ -1,0 +1,7 @@
+target: 511 functionals, symmetry on; 600 instances of 22 terms; set-up 0 ms
+knat: layout of the target 7 ms
+pass: 12986 nodes, 31876025875 ns
+knat: the search by the hints with the cheapest dead terms: 600 of 600 instances give the verdict and the node count of the scans; 21255721250 ns (the hints took 115137674667 ns; 0)
+knat: the search by the hints and certificates: 600 of 600 instances give the verdict and the node count of the scans, and read every certificate; 12783660708 ns (the certificates took 2107282164000 ns, 3624719 bits)
+knat: instances 600: UNSAT 600 (hyperplane count 0), SAT 0, over the node limit 0; search ns per pass #[31876025875]
+nodes 12986 in all; 0 instances with at most one node

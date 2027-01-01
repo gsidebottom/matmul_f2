@@ -19,6 +19,9 @@
   search writes, so it runs no scans.
 - On the first 100 leaves the kernel is about 390 times slower than compiled Lean and 1,200 times slower than ckern
   (Table 8). `KNat.lean` passes the gate on families A and B.
+- Certificates of emptiness make the kernel 2.9 times faster on these leaves: 3.3 s, about 380 times ckern. A dead
+  node with a certificate needs no elimination and no count. The certificates pass the gate on families A and B
+  (Table 9).
 - The route of this repository costs 450.6 CPU-hours in Rust without the GPU. In compiled Lean under
   `native_decide`, it costs 1,500 to 1,750 CPU-hours, if the other searches of the route port with the same ratio.
 
@@ -44,12 +47,13 @@ Lean v4.33.0 and lake build the code. The code uses only the core library of Lea
 |---|---|
 | `Leancal/Kern.lean` | the search: the 512-bit sets, the packed residuals, the tables, the target, `load`, `root_alive`, `dfs` |
 | `Leancal/Run.lean` | the reading of a target and of instances from text, and the loop over the instances |
-| `Main.lean` | the executable `leancal`, with the options of ckern and `--root`, `--repeat` and `--knat`; with `--knat`, also `--improve`, `--hints-in` and `--hints-out` |
-| `Leancal/KNat.lean` | the search written for the kernel: every set, table and state in natural numbers; one elimination for the residuals of all functionals (`elimAll`); one count for all functionals of a term (`pairSet`); the information about a functional computed when a count needs it (`refresh`, `spaces`); the hints of the compiled search (`nodeFollow`) |
+| `Main.lean` | the executable `leancal`, with the options of ckern and `--root`, `--repeat` and `--knat`; with `--knat`, also `--improve`, `--hints-in`, `--hints-out`, `--certs`, `--certs-out` and `--certs-in` |
+| `Leancal/KNat.lean` | the search written for the kernel: every set, table and state in natural numbers; one elimination for the residuals of all functionals (`elimAll`); one count for all functionals of a term (`pairSet`); the information about a functional computed when a count needs it (`refresh`, `spaces`); the hints of the compiled search (`nodeFollow`); the check of the certificates of emptiness (`certCheck`) |
 | `Leancal/KNatRun.lean` | the target of `Kern.lean` in the layout of `KNat.lean`, and the loop over the instances |
+| `Leancal/KCert.lean` | the writer of the certificates of emptiness (compiled code only) |
 | `NativeCheck.lean` | a theorem about the 20,000 leaves of class 460, proved with `native_decide` |
 | `ref/ckern_root.rs` | the reference for `--root`: it calls `../classes/ckern_lib.rs` as `../admis` does |
-| `kernel/` | the kernel tests: `Gen460.lean`, `make_leaf.sh`, `make_two.sh` and `run_leaves.sh` for `Kern.lean`; `GenK460.lean`, `GenKLeaves.lean`, `make_kleaves.py`, `run_kleaves.sh` and `ab_kper.sh` for `KNat.lean`; `watch.sh`; the logs |
+| `kernel/` | the kernel tests: `Gen460.lean`, `make_leaf.sh`, `make_two.sh` and `run_leaves.sh` for `Kern.lean`; `GenK460.lean`, `GenKLeaves.lean` (also with certificates), `make_kleaves.py`, `run_kleaves.sh` and `ab_kper.sh` for `KNat.lean`; `watch.sh`; the logs |
 | `gate.sh`, `time_pass.sh`, `time_long.sh`, `summarize.sh` | the gate and the timing passes |
 | `knat_gate.sh` | the gate of `KNat.lean`, compiled, on families A and B |
 | `inputs/` | the target of class 460 and the instances of the families |
@@ -400,6 +404,7 @@ Lean process.
 | leaves 0 to 99, one theorem a leaf, `refresh` | 4,379 | 20.1 to 20.4 s | 1.7 GB |
 | leaves 0 to 9, one theorem a leaf, hints | 851 | 2.0 s | 1.0 GB |
 | leaves 0 to 99, one theorem a leaf, hints | 4,379 | 10.3 to 10.6 s | 1.2 GB |
+| leaves 0 to 99, one theorem a leaf, certificates | 4,379 | 3.31 to 3.32 s | 0.6 GB |
 
 - With the first version and with `elimAll`, leaf 0 takes 4.4 to 5.1 ms, and leaf 1 takes 5.4 to 5.8 ms. With
   `pairSet`, they take 3.9 to 4.3 ms and 4.0 to 4.3 ms. With `refresh`, they take 4.0 to 4.1 ms and 4.1 to 4.2 ms.
@@ -440,6 +445,7 @@ Lean process.
 - The theorems now take the hints of ckern. They differ from those of the rounds above in 6 dead hints of 2 leaves,
   all ties of equal cost. On a quiet machine the kernel checked the 100 leaves in 9.65 s and 1.2 GB
   (`kernel/runs/KPer_0_100_hints.out`).
+- The last row of Table 7 has the certificates of emptiness: see that section.
 
 Table 8. The first 100 leaves of family A (4,379 nodes), one thread.
 
@@ -483,6 +489,143 @@ Thus `pairSet` cost that version about 7.5 s, the information about 4.3 s, and a
 hints, most `pairSet` calls of the scans are gone. By the estimate of the hints, the dead nodes now cost about 1.1 s
 for their values and 3.6 s for their information.
 
+## Certificates of emptiness
+
+`KNat.lean` also checks *certificates of emptiness* (2026-12-15). A certificate shows that a term of a dead node
+has no candidate pair. The kernel checks it from the residual of the node. Thus a dead node with a certificate
+computes no elimination, no information and no count.
+
+Before the certificates, a dead node took about 2.2 ms in the kernel. The count of its dead term read the ranks of
+the node, and the spaces and the maps of about 6 functionals. These need the elimination of the columns and of the
+rows of all lanes. The kernel computes a field of a node only when something reads it. A certificate reads only
+the residual, the counts u, and four numbers that the parent leaves.
+
+### What a certificate shows
+
+The lemma: for a matrix R, rank(R + b c^T) < rank R if and only if three conditions hold. The vector b is in the
+column space of R, and c is in its row space. Also c.x = 1 for an x with R x = b, and any such x gives the same c.x.
+
+Let a term have the first factor a, and let X be a functional with a.X odd. The term is one of the u(X) unassigned
+terms with X(a_l) = 1. Let rank Res(X) >= u(X). A completion that gives the pair (b, c) to the term leaves u(X) - 1
+terms for the rest. So the rank must drop, and b and c meet the three conditions for Res(X).
+
+A certificate holds 9-bit vectors in lanes of 512 bits, one vector a lane. Each lane belongs to one functional X with
+a.X odd and rank Res(X) >= u(X). From the side of b, the lanes are:
+
+- lanes E: vectors w with w^T Res(X) = 0. Then w.b = 0 for a candidate b, so the lane excludes the values b with
+  w.b odd. The values that no lane E excludes form the set B. b = 0 is no value: the search takes b nonzero.
+- a group of 4 lanes for each value v of B. Lanes P hold x with Res(X) x = v, an odd number of them. Lanes K hold k
+  with Res(Y) k = 0, so c.k = 0 for a candidate c. The vectors of a group sum to 0. A pair (v, c) would give
+  1 = c.(the sum of the lanes P) = c.(the sum of the lanes K) = 0.
+- linear groups: one group for each value of a basis of B, all of one shape. A shape is the functionals and the
+  kinds of the 4 lanes. The sum of the groups of some basis values refutes the sum of these values.
+
+From the side of c, the certificate is the same with the transposes. Lanes E then hold k with Res(X) k = 0, and they
+exclude values of c. The value c = 0 is excluded too, because c.x = 1 for a lane P.
+
+### Ranks without an elimination
+
+The kernel must also see rank Res(X) >= u(X) for each functional of the certificate. The node does not compute its
+ranks. It keeps the ranks of its parent and the last assignment (a_p, b_p, c_p). Let d = u_p(X) - rank_p(X) at the
+parent.
+
+If the last assignment does not change Res(X), the node has the rank and the u of the parent, and d = 0 is needed.
+Otherwise u drops by 1, and the rank changes by at most 1. Then d = 0 is enough. A difference d = 1 needs a rank
+that does not drop, and d = 2 needs a rank that grows.
+
+Witness lanes show this from the residual of the node:
+
+- Wb1: w^T Res(X) = c_p^T and w.b_p = 1. Then w^T Res_p(X) = 0, so b_p is not in the column space of the parent.
+- Wc1: Res(X) k = b_p and c_p.k = 1. Then c_p is not in the row space of the parent.
+- Wc0 and Wb0: Res(X) x = b_p with c_p.x = 0, and y^T Res(X) = c_p^T with y.b_p = 0. Then b_p and c_p are in the
+  spaces of the parent, and c_p.x = 0.
+
+The rank does not drop with Wb1, with Wc1, or with Wc0 and Wb0. It grows with Wb1 and Wc1. The certificates of the
+first 100 leaves use a functional 13,888 times: 3,634 times with no witness, 6,535 times with one and 3,719 times
+with two.
+
+### The check in the kernel
+
+`certCheck` reads a record of the certificate stream of the leaf. The record holds the side, the vectors, the kinds
+of the lanes, and for each functional the mask of its lanes. The functionals fill their lanes with their residuals.
+
+Then one computation gives, in every lane, the product of the vector with the rows or the columns of the residual
+(`lanesTimes`). One comparison checks all products: 0 for lanes E and K, the value for lanes P, c_p or b_p for
+witness lanes. `oddAll` gives the values that the lanes E exclude, and two folds check the sums of the groups.
+
+The first version tested with `&&` and took 0.71 ms a certificate (`kernel/runs/certs_parts/first_version`). Each
+`&&` and `bif` costs the kernel several steps of `Bool.casesOn`. The current version adds every test to one error
+number with native operations: 1 - (1 - x) is 1 for x > 0, and d - bonus is 0 exactly when d <= bonus. On leaf 58,
+the case splits of `Bool` fell from 25,700 to 9,274 (`kernel/runs/diag_leaf58_certs_*.txt`), and a certificate
+costs about 0.46 ms.
+
+The certificates need no trust. A wrong certificate makes the theorem false. In compiled code, 13 kinds of wrong
+records failed and the unchanged record passed (`runs/knat_certs/negative.txt`). In the kernel, four theorems with
+a wrong certificate are false (`kernel/runs/certs_negative.txt`). `#print axioms` lists only `propext`.
+
+One kind found an error in an earlier version of the check. A functional beyond the last one (X >= xl) reads a
+residual of 0, so its lanes E pass and exclude values. That version tested the functionals with a mask that ends at
+xl, and it accepted such a record. This version tests that every functional of the record has a.X odd.
+
+### The certificates that the compiled code writes
+
+`Leancal/KCert.lean` writes the certificates. It is compiled code, and the theorems do not refer to it: the search
+takes it as a function, as it takes `cheapestDead`. For each dead node it tries each unassigned term and both sides.
+
+- The lanes E are a basis of the space orthogonal to B0. B0 is the intersection of the column spaces of the tight
+  functionals of the term. The lanes come from the left kernels, one functional at a time, the one that adds most
+  first.
+- For each nonzero value of B0, the smallest refutation of at most 4 lanes. If it gives fewer groups, one shape for
+  a basis of B0.
+- The witness lanes of each functional of the certificate.
+
+It takes the certificate with the fewest lanes plus 4 for each functional. A certificate has at most 32 lanes. A
+node without one keeps the count, with the cheapest dead term. A Python version (`runs/knat_certs/gen_certs.py`)
+writes the same records on the first 100 leaves.
+
+On the first 100 leaves of family A, 4,033 of the 4,301 dead nodes get a certificate. They have 17.1 lanes and 3.4
+functionals on average, and 1,712 of them are linear. Of the 268 nodes without one, 30 are roots of a leaf, where the
+symmetry applies. In the other 238, every dead term leaves values that no shape of at most 4 lanes refutes. Most of
+them need a slack functional.
+
+Table 9 gives the gate. `runs/knat_certs/gate_certs.sh` runs `leancal --knat --improve --certs` on families A and
+B, in 5 chunks each. For every instance, the search with the certificates gives the verdict and the node count of
+the scans. It reads every certificate.
+
+Table 9. The gate of the certificates, compiled.
+
+| family | instances | nodes | node files equal to ckern | dead nodes with a certificate | with the count |
+|---|---|---|---|---|---|
+| A. class 460, 20,000 leaves | 20,000 | 203,610 | yes | 160,645 | 31,519 |
+| B. full tensor, 3,000 sets | 3,000 | 64,060 | yes | 57,514 | 3,249 |
+
+In family A, 16% of the dead nodes keep the count, and in the first 100 leaves 6%. Thus the kernel times below,
+which are of these 100 leaves, are better than the family as a whole would give. The certificates of family A have
+15.8 lanes and 3.3 functionals on average.
+
+### The kernel with certificates
+
+Two rounds alternated three checks of the first 100 leaves (`kernel/runs/ab_certs`). The committed version
+(0956f9e) took 9.54 and 9.56 s and 1.2 GB with the hints of ckern. This version took 9.66 and 9.73 s with the same
+theorems: the new fields of a node cost 1 to 2%. With the certificates it took 3.31 and 3.32 s and 0.6 GB. Thus the
+certificates make the kernel 2.9 times faster.
+
+Variants that skip or double one part price the parts (`kernel/runs/certs_parts`). This version took 3.32 and
+3.33 s in these rounds. The checks of the certificates take about 1.85 s, and the counts of the 268 nodes without
+one about 0.86 s. The rest takes about 0.62 s: the inner nodes, the residuals of the children and the steps of the
+search. In the check, the loop over the functionals takes about 0.52 s and the last tests 0.31 s. The exclusion by
+the lanes E takes 0.21 s, and the groups 0.18 s.
+
+The compiled code writes the certificates slowly: 25 s for the 100 leaves, 5.8 ms a dead node. That is about 2,900
+times the search of ckern. On family B it takes 100 to 150 ms a node, because a term of the full tensor has up to
+256 tight functionals.
+
+Next steps, not tried:
+
+- Certificates with slack functionals and more lanes, for the 238 nodes that keep the count (about 0.86 s).
+- Fewer operations a functional in `certCheck`: the loop over the functionals is the largest part.
+- A writer of the certificates in ckern, for the time of the route.
+
 ## What this gives for a Lean proof of the route
 
 The route of this repository costs 450.6 CPU-hours in Rust without the GPU, in 37 h 49 min on this Mac
@@ -497,12 +640,13 @@ measured ratios give:
 - With the kernel (`decide`) and `Kern.lean`: the route has more than 5 × 10^9 leaves. Case II has 470,028,396, and
   classes 490 and 487 have 2,323,373,706 and 2,458,846,611. This code needs 10 s or more for a leaf of one node.
   That is more than 1.5 million CPU-years.
-- With the kernel and `KNat.lean`: about 1,200 times ckern on the first 100 leaves (Table 8). For the whole route
-  that is 450.6 × 1,200 = 540,000 CPU-hours, about 62 CPU-years. That is about the time of Tomar's proof for the
-  kernel, about 530,000 vCPU-hours [4]. His kernel checks the certificates that his searches write, and does not
-  run the searches. The kernel here also takes hints from a search: compiled `KNat.lean` writes them.
+- With the kernel and `KNat.lean` with certificates: 3.31 to 3.32 s on the first 100 leaves, about 380 times
+  ckern (8.7 ms). For the whole route that is 450.6 × 380 = 171,000 CPU-hours, about 20 CPU-years. That is about a
+  third of the time of Tomar's proof for the kernel, about 530,000 vCPU-hours [4]. His kernel checks the
+  certificates that his searches write, and does not run the searches. The kernel here also takes hints and
+  certificates from a search: compiled `KNat.lean` writes them.
 - The first version of `KNat.lean` gave 5.3 million CPU-hours, and the version with `elimAll` 2.2 million. The
-  version with `pairSet` gave 1.5 million, and the version before the hints 1.04 million.
+  version with `pairSet` gave 1.5 million, the version before the hints 1.04 million, and the hints 540,000.
 
 The estimate leaves out four things:
 
@@ -511,8 +655,9 @@ The estimate leaves out four things:
    classes and the point. Only the completion search is ported. The estimate assumes the same ratio for them.
 3. The reductions. Tomar's Lean development proves that the cases cover the theorem [1]. A Lean proof of the
    route needs those reductions too.
-4. The search that writes the hints. ckern writes them with `--hints-out`, at 1.8 to 3.0 times the instructions of
-   its search (`../kernel/runs/hints_out_2026-12-13`). Compiled `KNat.lean` took 5.8 s for the first 100 leaves.
+4. The search that writes the hints and the certificates. ckern writes the hints with `--hints-out`, at 1.8 to 3.0
+   times the instructions of its search (`../kernel/runs/hints_out_2026-12-13`). Compiled `KNat.lean` took 5.8 s
+   for the hints of the first 100 leaves, and `KCert.lean` 25 s for their certificates, about 2,900 times ckern.
 
 ## How to reproduce
 
@@ -563,6 +708,21 @@ python3 runs/knat_lazy/lazy_check.py /tmp/leancal_lazy        # the information 
 CKERN_THREADS=10 bin/ckern --hints-out q460_20k.hints --target inputs/q460.t inputs/q460_20k.a
 .lake/build/bin/leancal --knat --hints-in q460_20k.hints --target inputs/q460.t inputs/q460_20k.a
 lake env lean --run kernel/GenKLeaves.lean 0 100 hints=q460_20k.hints > kernel/KPer_0_100.lean
+# the certificates of emptiness: the gate (Table 9; the certificate files stay in /tmp/knat_certs)
+runs/knat_certs/gate_certs.sh /tmp/knat_certs
+.lake/build/bin/leancal --knat --improve --certs --certs-out a100.certs --target inputs/q460.t a100.a
+python3 runs/knat_certs/cert_negative.py $PWD/.lake/build/bin/leancal a100.certs a100.a /tmp/neg inputs/q460.t
+lake env lean --run kernel/GenKLeaves.lean 0 100 certs=a100.certs > kernel/KCert_0_100.lean   # 7 s
+# (the argument certs writes the same file without a100.certs, in 7 min: lean --run is slow on KCert.lean)
+kernel/watch.sh 24 1200 lake env lean kernel/KCert_0_100.lean           # Table 7, last row
+python3 kernel/runs/certs_negative.py kernel/KCert_0_100.lean a100.certs /tmp/KCert_neg.lean
+kernel/watch.sh 8 300 lake env lean /tmp/KCert_neg.lean                 # kernel/runs/certs_negative.txt
+# commit 0956f9e (before the certificates) and this version, with the hints of ckern in kernel/KPer_0_100.lean
+mkdir -p /tmp/leancal_0956f9e && git archive 0956f9e . | tar -x -C /tmp/leancal_0956f9e
+(cd /tmp/leancal_0956f9e && lake build Leancal && lake env lean --run kernel/GenK460.lean > kernel/K460.lean)
+kernel/runs/ab_certs/run.sh /tmp/leancal_0956f9e kernel/KCert_0_100.lean kernel/runs/ab_certs
+python3 kernel/runs/certs_parts/make_variants.py /tmp/certs_parts     # then lake build Leancal in each copy
+kernel/runs/certs_parts/run.sh /tmp/certs_parts kernel/KCert_0_100.lean kernel/runs/certs_parts
 python3 kernel/make_kleaves.py 0 10 kernel/KLeaves_10.lean             # one theorem for 10 leaves
 kernel/run_kleaves.sh KLeaves_10
 ```
@@ -580,12 +740,13 @@ of the frontier of class 460.
 | `runs/time_long1` | Table 2, family C |
 | `runs/leaf0_repeat`, `runs/first2000` | leaf 0 solved 16,384 times, and the first 2,000 leaves, by both programs |
 | `runs/interpreter` | the first 2,000 leaves in the interpreter |
-| `kernel/runs` | Tables 5 and 7: the outputs of the kernel checks; `leaf13045.out` and `run_leaves.log` are of an early version; `KLeaves_*`, `KBase` and `KPer_0_10_log2` are of `KNat.lean` with `Nat.log2`; `KLeaves_100.out` is a check that I stopped after 43 s; `KPer_0_10.out` and `KPer_0_100.out` are of the first version of `KNat.lean`; `KPer_0_10_lanes.out` is of the version with `elimAll`; `KPer_0_100_new_*`, `KPer_0_100_old_*` and `KPer_0_100_ab.log` are the alternate rounds of `ab_kper.sh` (new: `elimAll`, old: the first version); `KPer_0_10_pairset.out` is of the version with `pairSet`; `ab_pairset/` holds the alternate rounds of `pairSet` (new) and `elimAll` (old); `KPer_0_10_lazy.out` is of this version; `ab_lazy2/` holds the alternate rounds of this version (new), of its first step (`KNat_step1.lean`) and of `pairSet` (old); `twice/` holds the runs of three variants that do one part twice; `KPer_0_10_hints.out` is of the hints; `ab_hints/` holds the alternate rounds of the hints (cheap), the plain hints (plain) and commit 6ae33b2 (old); `hints_negative.txt` holds the theorems with a wrong hint; `KPer_0_100_hints.out` is of the theorems with the hints of ckern; `diag_*.txt` are the unfold counts of the kernel |
+| `kernel/runs` | Tables 5 and 7: the outputs of the kernel checks; `leaf13045.out` and `run_leaves.log` are of an early version; `KLeaves_*`, `KBase` and `KPer_0_10_log2` are of `KNat.lean` with `Nat.log2`; `KLeaves_100.out` is a check that I stopped after 43 s; `KPer_0_10.out` and `KPer_0_100.out` are of the first version of `KNat.lean`; `KPer_0_10_lanes.out` is of the version with `elimAll`; `KPer_0_100_new_*`, `KPer_0_100_old_*` and `KPer_0_100_ab.log` are the alternate rounds of `ab_kper.sh` (new: `elimAll`, old: the first version); `KPer_0_10_pairset.out` is of the version with `pairSet`; `ab_pairset/` holds the alternate rounds of `pairSet` (new) and `elimAll` (old); `KPer_0_10_lazy.out` is of this version; `ab_lazy2/` holds the alternate rounds of this version (new), of its first step (`KNat_step1.lean`) and of `pairSet` (old); `twice/` holds the runs of three variants that do one part twice; `KPer_0_10_hints.out` is of the hints; `ab_hints/` holds the alternate rounds of the hints (cheap), the plain hints (plain) and commit 6ae33b2 (old); `hints_negative.txt` holds the theorems with a wrong hint; `KPer_0_100_hints.out` is of the theorems with the hints of ckern; `diag_*.txt` are the unfold counts of the kernel; `ab_certs/` holds the alternate rounds of commit 0956f9e and of this version with the hints, and of this version with the certificates; `certs_parts/` holds the variants that price the parts of the certificate check; `certs_negative.txt` holds the theorems with a wrong certificate and the axioms |
 | `runs/knat` | Table 6: the gate of the first version of `KNat.lean` |
 | `runs/knat_lanes` | Table 6: the gate of `KNat.lean` with `elimAll`; `time100.txt`: the first version and `elimAll`, compiled |
 | `runs/knat_count` | Table 6: the gate of `KNat.lean` with `pairSet`; `time100.txt`: `elimAll` and `pairSet` compiled; `pairset_check.py` and `pairset_check.txt`: the check of `pairSet` against the loop over the functionals |
 | `runs/knat_lazy` | Table 6: the gate of `KNat.lean` with `refresh`; `time100.txt`: `pairSet`, the first step of `refresh` and `refresh` compiled; `lazy_check.py` and `lazy_check.txt`: the check of the information; `pairset_check.txt`: the check of `pairSet` with this `oddAll`; `lazy_sim.py` and `lazy_sim.txt`: the information that the counts read |
 | `runs/knat_hints` | Table 6: the gate of this version, with the search by the hints; `time100.txt`: Table 8, the search by the hints compiled; `dead_costs.txt`: the counts of the dead nodes; `lazy_check.txt`: the check of the information with the hints |
+| `runs/knat_certs` | Table 9: `gate_certs.sh`, `gate.txt`, the outputs of the chunks, `certs.sha256` (the certificate files are not kept), `summary.py`; `negative.txt` and `cert_negative.py`: the wrong records; `gen_certs.py`, `f2.py` and `make_dump.py`: the Python version of `KCert.lean` and the trace that it reads |
 | `kernel/calib` | the loop costs of the kernel in the section "A search for the kernel" |
 
 The records of the earlier versions are in the history of this folder: commits 8a8aed9 and a1e6854.

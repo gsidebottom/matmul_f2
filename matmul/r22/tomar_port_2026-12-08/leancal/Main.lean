@@ -2,7 +2,7 @@
 leancal: the driver of Leancal.Kern, with the options of ../kernel/ckern.rs.
 
 usage: leancal [--target TENSORFILE | --E e1,e2,..] [--maxnodes N] [--nodes-out FILE] [--max N] [--nosym]
-               [--plain-scan] [--root] [--repeat K] [--knat [--improve] [--hints-in F] [--hints-out F]] INSTANCES
+               [--plain-scan] [--root] [--repeat K] [--knat [--improve] [--hints-in F] [--hints-out F] [--certs-in F] [--certs [--certs-out F]]] INSTANCES
   INSTANCES: one line per instance, "v1 .. vR" or "tag: v1 .. vR"; with --E the values are 9-bit matrices and are
   reduced modulo E; with --target (lines "x y z") they are in the coordinates of the target.  Without --target and
   --E the target is <3,3,3>.
@@ -13,6 +13,11 @@ usage: leancal [--target TENSORFILE | --E e1,e2,..] [--maxnodes N] [--nodes-out 
   --improve: with --knat, the hints with the cheapest dead terms (as in the kernel theorems; slow, about 0.2 s a leaf).
   --hints-in F: with --knat, the hints of the file F ("NODES HEX" a line, as ../kernel/ckern.rs --hints-out writes).
   --hints-out F: with --knat, write the hints that the search by the hints used, in that form.
+  --certs-in F: with --knat, the hints and the certificates of emptiness of the file F ("NODES HINTS CERTS BITS" a
+    line, hexadecimal; see certCheck in Leancal/KNat.lean): the search by them must give the verdicts and the node
+    counts of the scans, and read every certificate.
+  --certs: with --knat, write the certificates of emptiness (Leancal/KCert.lean) after the hints, and run the search
+    by them in the same way.  --certs-out F: write them in the form of --certs-in.
 One thread.  The time of the search alone is printed in nanoseconds.
 -/
 import Leancal
@@ -70,6 +75,9 @@ structure Opts where
   improve : Bool := false
   hintsIn : Option String := none
   hintsOut : Option String := none
+  certsIn : Option String := none
+  certs : Bool := false
+  certsOut : Option String := none
 
 partial def parseArgs (args : List String) (o : Opts) : Opts :=
   match args with
@@ -86,6 +94,9 @@ partial def parseArgs (args : List String) (o : Opts) : Opts :=
   | "--improve" :: rest => parseArgs rest { o with improve := true }
   | "--hints-in" :: f :: rest => parseArgs rest { o with hintsIn := some f }
   | "--hints-out" :: f :: rest => parseArgs rest { o with hintsOut := some f }
+  | "--certs-in" :: f :: rest => parseArgs rest { o with certsIn := some f }
+  | "--certs" :: rest => parseArgs rest { o with certs := true }
+  | "--certs-out" :: f :: rest => parseArgs rest { o with certsOut := some f }
   | f :: rest => parseArgs rest { o with inst := some f }
   | [] => o
 
@@ -153,7 +164,13 @@ def main (args : List String) : IO UInt32 := do
     -- the search by the hints that the scans recorded (with --improve: with the cheapest dead terms, as in the kernel
     -- theorems), as the kernel theorems run it
     let a0 ← IO.monoNanosNow
-    let hsK ← match o.hintsIn with
+    let cl ← match o.certsIn with
+      | some f => do pure ((← IO.FS.lines f).filter (· != ""))
+      | none => pure #[]
+    if o.certsIn.isSome && cl.size != insts.size then
+      IO.eprintln s!"knat: the certificate file has {cl.size} lines for {insts.size} instances"; return 1
+    let csK := cl.map fun l => KNat.natOfHex ((l.splitOn " ").getD 2 "0")
+    let hsK ← match (if o.certsIn.isSome then o.certsIn else o.hintsIn) with
       | some f => do
         let ls := (← IO.FS.lines f).filter (· != "")
         if ls.size != insts.size then
@@ -162,19 +179,39 @@ def main (args : List String) : IO UInt32 := do
       | none => pure (KNat.hintsK kt insts o.maxnodes resK o.improve)
     let n0 := hsK.foldl (init := 0) fun n h => n + h % 2
     let a ← IO.monoNanosNow
-    let fol := KNat.followAllK kt insts o.maxnodes hsK
+    let fol := if o.certsIn.isSome then KNat.followAllKC kt insts o.maxnodes hsK csK
+      else KNat.followAllK kt insts o.maxnodes hsK
     let bad := (fol.zip resK).foldl (init := 0) fun n (f, r) =>
-      if f.2 == r.2 && f.1.flags == r.1.flags && f.1.nodes == r.1.nodes then n else n + 1
+      if f.2 == r.2 && f.1.flags == r.1.flags && f.1.nodes == r.1.nodes && f.1.cs == 0 then n else n + 1
     let b ← IO.monoNanosNow
     if let some f := o.hintsOut then
       let h ← IO.FS.Handle.mk f .write
       for (r, hs) in resK.zip hsK do
         h.putStrLn s!"{r.1.nodes} {KNat.hexOfNat hs}"
-    let kind := if o.hintsIn.isSome then " of the file" else if o.improve then " with the cheapest dead terms" else ""
+    let kind := if o.certsIn.isSome then " and certificates of the file" else if o.hintsIn.isSome then " of the file"
+      else if o.improve then " with the cheapest dead terms" else ""
     IO.eprintln (s!"knat: the search by the hints{kind}: " ++
       s!"{fol.size - bad} of {fol.size} instances give the verdict and " ++
       s!"the node count of the scans; {b - a} ns (the hints took {a - a0} ns; {n0})")
     if bad != 0 then return 1
+    if o.certs then
+      -- the certificates, from the hints of the scans (or of the file), then the search by them
+      let c0 ← IO.monoNanosNow
+      let ch := (insts.zip hsK).map fun (inst, h) => KNat.certHints kt inst o.maxnodes h
+      let nbits := ch.foldl (init := 0) fun n c => n + c.2.2
+      let c1 ← IO.monoNanosNow
+      let folc := KNat.followAllKC kt insts o.maxnodes (ch.map (·.1)) (ch.map (·.2.1))
+      let badc := (folc.zip resK).foldl (init := 0) fun n (f, r) =>
+        if f.2 == r.2 && f.1.flags == r.1.flags && f.1.nodes == r.1.nodes && f.1.cs == 0 then n else n + 1
+      let c2 ← IO.monoNanosNow
+      if let some f := o.certsOut then
+        let h ← IO.FS.Handle.mk f .write
+        for (r, c) in resK.zip ch do
+          h.putStrLn s!"{r.1.nodes} {KNat.hexOfNat c.1} {KNat.hexOfNat c.2.1} {c.2.2}"
+      IO.eprintln (s!"knat: the search by the hints and certificates: {folc.size - badc} of {folc.size} instances " ++
+        s!"give the verdict and the node count of the scans, and read every certificate; {c2 - c1} ns " ++
+        s!"(the certificates took {c1 - c0} ns, {nbits} bits)")
+      if badc != 0 then return 1
     let verdict (r : KNat.KOut × Bool) : Nat := if r.1.flags == 1 then 1 else if r.1.flags == 2 then 2 else 0
     let n := resK.size
     let nun := (resK.filter (verdict · == 0)).size

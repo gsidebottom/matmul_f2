@@ -1,0 +1,14 @@
+family A:    20000 instances, 203610 nodes (ckern), node files equal: ok
+  knat: the search by the hints and certificates: 4000 of 4000 instances give the verdict and the node count of the scans, and read every certificate; 11895484000 ns (the certificates took 415121620834 ns, 19556141 bits)
+  knat: the search by the hints and certificates: 4000 of 4000 instances give the verdict and the node count of the scans, and read every certificate; 5417499458 ns (the certificates took 188596795750 ns, 8812834 bits)
+  knat: the search by the hints and certificates: 4000 of 4000 instances give the verdict and the node count of the scans, and read every certificate; 12086515417 ns (the certificates took 422219578416 ns, 19998817 bits)
+  knat: the search by the hints and certificates: 4000 of 4000 instances give the verdict and the node count of the scans, and read every certificate; 2697880958 ns (the certificates took 67577128792 ns, 2224654 bits)
+  knat: the search by the hints and certificates: 4000 of 4000 instances give the verdict and the node count of the scans, and read every certificate; 5371661542 ns (the certificates took 102084582208 ns, 3017813 bits)
+family B:     3000 instances, 64060 nodes (ckern), node files equal: ok
+  knat: the search by the hints and certificates: 600 of 600 instances give the verdict and the node count of the scans, and read every certificate; 13426251708 ns (the certificates took 2080321437417 ns, 3480118 bits)
+  knat: the search by the hints and certificates: 600 of 600 instances give the verdict and the node count of the scans, and read every certificate; 12837812666 ns (the certificates took 2139518697834 ns, 3539432 bits)
+  knat: the search by the hints and certificates: 600 of 600 instances give the verdict and the node count of the scans, and read every certificate; 12548877208 ns (the certificates took 1984174795708 ns, 3320452 bits)
+  knat: the search by the hints and certificates: 600 of 600 instances give the verdict and the node count of the scans, and read every certificate; 12783660708 ns (the certificates took 2107282164000 ns, 3624719 bits)
+  knat: the search by the hints and certificates: 600 of 600 instances give the verdict and the node count of the scans, and read every certificate; 12514145667 ns (the certificates took 2036555818542 ns, 3418726 bits)
+A {'instances': 20000, 'nodes': 203610, 'counts': 31519, 'bits': 53610259, 'certificates': 160645, 'lanes': 2534873, 'functionals': 530293, 'groups': 204561, 'linear': 60005}
+B {'instances': 3000, 'nodes': 64060, 'certificates': 57514, 'lanes': 831668, 'functionals': 179749, 'groups': 45299, 'linear': 12818, 'bits': 17383447, 'counts': 3249}

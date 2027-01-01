@@ -22,6 +22,9 @@ builds a table of earlier results at every step.  So this version
 - follows hints that the compiled search records (`nodeFollow`): for each node, the term to branch on or a term with
   no candidate pair, so the kernel runs no scans.  For a dead node the compiled search names the dead term whose
   count costs the kernel least (`cheapestDead`).  The hints need no trust.
+- checks certificates of emptiness (`certCheck`): a dead node with one shows that its term has no candidate pair
+  from its residual, its counts u, the ranks of its parent and the last assignment, so it computes no elimination
+  and no count.  Leancal/KCert.lean writes them (compiled code only).  The certificates need no trust either.
 
 The search tree is that of Kern.lean and ckern.rs: the same term at every node, the same candidate pairs in the same
 order, the same killer table.  The gate (knat_gate.sh) compares the node counts with ckern.
@@ -368,28 +371,33 @@ structure KNode where
   stale : Nat   -- bit 8X: a tight or slack functional whose information is not current (see `refresh`)
   ec : EAll     -- the elimination of the columns of all lanes
   er : EAll     -- the elimination of the rows of all lanes
+  prk : Nat     -- the ranks of the parent at bit 8X (the root: its own ranks); see `certCheck`
+  la : Nat      -- the last assignment (a, b, c), which made this node from its parent (the root: 0, 0, 0)
+  lb : Nat
+  lc : Nat
 
 /-- the eliminations of the root: its information is current, so no count reads them -/
 def E0 : EAll := ⟨0, 0, 0⟩
 
 /-- a node; the functionals that are neither tight nor slack leave the stale set, as no count reads them.  (A
 functional becomes tight or slack only when an assignment changes its residual, and then it is stale again.) -/
-def mkNode (t : KTarget) (res u rk info stale : Nat) (ec er : EAll) : KNode :=
+def mkNode (t : KTarget) (res u rk info stale : Nat) (ec er : EAll) (prk la lb lc : Nat) : KNode :=
   let e := u ^ₙ rk
   let e1 := u ^ₙ (rk +ₙ t.l8)
   let tight := (t.h8 ^ₙ ((e +ₙ t.c127) &ₙ t.h8)) >>ₙ 7
   let slack := (t.h8 ^ₙ ((e1 +ₙ t.c127) &ₙ t.h8)) >>ₙ 7
-  ⟨res, u, rk, info, tight, slack, stale &ₙ (tight |ₙ slack), ec, er⟩
+  ⟨res, u, rk, info, tight, slack, stale &ₙ (tight |ₙ slack), ec, er, prk, la, lb, lc⟩
 
 /-- the node after the assignment (b, c) to a term with first factor a.  The residuals of the functionals X with a.X
 odd change.  One elimination of the columns of all lanes gives their new ranks.  Their information is stale: a count
-that reads it computes it (`refresh`), from that elimination and one of the rows of all lanes. -/
+that reads it computes it (`refresh`), from that elimination and one of the rows of all lanes.  The kernel computes
+a field only when something reads it, so a dead node with a certificate (`certCheck`) computes no elimination. -/
 def child (t : KTarget) (nd : KNode) (a b c : Nat) : KNode :=
   let res := nd.res ^ₙ (pat b c *ₙ walsh a 324 t.k)
   let xs := xsOf t a
   let ec := elimAll t (((res >>ₙ 162) &ₙ t.lm162) |ₙ t.lidaug)
   mkNode t res (nd.u -ₙ xs) (nd.rk ^ₙ ((nd.rk ^ₙ rank8 t ec.free) &ₙ (xs *ₙ 255))) nd.info (nd.stale |ₙ xs) ec
-    (elimAll t ((res &ₙ t.lm162) |ₙ t.lidaug))
+    (elimAll t ((res &ₙ t.lm162) |ₙ t.lidaug)) nd.rk a b c
 
 /-- the node with the information of the tight and the slack functionals of the term with first factor a current.
 The search passes the node on, so each node computes the information of a functional at most once, and only if a
@@ -397,7 +405,8 @@ count reads it. -/
 def refresh (t : KTarget) (nd : KNode) (a : Nat) : KNode :=
   let m := xsOf t a &ₙ nd.stale
   bif m ==ₙ 0 then nd else
-  ⟨nd.res, nd.u, nd.rk, infoLanes t nd.ec nd.er m nd.info, nd.tight, nd.slack, nd.stale ^ₙ m, nd.ec, nd.er⟩
+  ⟨nd.res, nd.u, nd.rk, infoLanes t nd.ec nd.er m nd.info, nd.tight, nd.slack, nd.stale ^ₙ m, nd.ec, nd.er, nd.prk,
+    nd.la, nd.lb, nd.lc⟩
 
 /-! ## Candidate pairs
 
@@ -593,6 +602,204 @@ def load (t : KTarget) (r fa : Nat) : KLeaf :=
 /-- is some rank of T(X) larger than u(X)?  (his "hyperplane fail": no search) -/
 def hpFail (t : KTarget) (u : Nat) : Bool := !((((u |ₙ t.h8) -ₙ t.rk0) &ₙ t.h8) ==ₙ t.h8)
 
+/-! ## Certificates of emptiness
+
+A dead node can carry a certificate that the term of its hint has no candidate pair.  The kernel checks it from the
+residual of the node, its u, the ranks of its parent and the last assignment.  So the node computes no elimination
+and no information: the kernel computes a field of a node only when something reads it.
+
+The lemma: for a matrix R and vectors b, c, rank(R + b c^T) < rank R if and only if b is in the column space of R, c
+is in its row space, and c.x = 1 for an x with R x = b (any such x gives the same c.x).  If b is not in the column
+space, or c not in the row space, the rank does not drop; if neither is, it grows by 1.
+
+Let the term have first factor a, and let X be a functional with a.X odd.  The term is one of the u(X) unassigned
+terms with X(a_l) = 1.  If rank Res(X) >= u(X), a completion that gives the pair (b, c) to the term leaves u(X) - 1
+terms for Res(X) + b c^T, so its rank drops: b is in the column space of Res(X), c in its row space, and c.x = 1
+for every x with Res(X) x = b.  A certificate uses such functionals only (`certFuncs` checks rank Res(X) >= u(X)).
+From the side of b it has, in lanes of 512 bits:
+
+- lanes E: vectors w with w^T Res(X) = 0.  Then w.b = 0.  The values b that no E lane excludes form the set B; b = 0
+  is not a value (the search takes b nonzero).
+- one group of 4 lanes for each value v of B: lanes P with x and Res(X) x = v, an odd number of them, and lanes K
+  with k and Res(Y) k = 0, so c.k = 0.  The vectors of a group sum to 0.  A pair (v, c) would give 1 = c.(the sum of
+  the P lanes) = c.(the sum of the K lanes) = 0.
+- linear: the groups belong to a basis of B, one value each, and have one shape (the same functionals and kinds in
+  the same places).  The sum of the groups of some basis values refutes the sum of these values.  The values have
+  strictly increasing highest bits, so they are independent; B and 0 form a space of 2^G elements, so they span it.
+
+From the side of c the certificate is the same with the transposes: lanes E with Res(X) k = 0 exclude values c, and
+the groups refute each value c.  c = 0 is no value: c.x = 1 for a tight functional.
+
+rank Res(X) >= u(X) needs no elimination at the node.  Let p be the parent, and d = u_p(X) - rank_p(X) >= 0.  If the
+last assignment (a_p, b_p, c_p) does not change Res(X), the node has the rank and u of the parent: d = 0 is needed.
+If it changes Res(X) to Res_p(X) + b_p c_p^T, u drops by 1 and the rank changes by at most 1.  So d = 0 is enough;
+d = 1 needs a rank that does not drop, d = 2 a rank that grows.  Witness lanes show this from the residual of the node:
+- Wb1: w^T Res(X) = c_p^T and w.b_p = 1: then w^T Res_p(X) = 0, so b_p is not in the column space of the parent;
+- Wc1: Res(X) k = b_p and c_p.k = 1: c_p is not in the row space of the parent;
+- Wc0 and Wb0 together: Res(X) x = b_p with c_p.x = 0, and y^T Res(X) = c_p^T with y.b_p = 0: then b_p and c_p are
+  in the spaces of the parent, and c_p.x = 0.
+The rank does not drop with Wb1, Wc1, or Wc0 and Wb0; it grows with Wb1 and Wc1.  The root of a leaf has itself as
+its parent and no last assignment (a_p = 0): d = 0 is needed.
+
+The record of a certificate in the stream of a leaf, from bit 0: 1; the side (0: b, 1: c); nf (6 bits); m, the
+number of lanes (6 bits); G, the number of groups (4 bits); linear (1 bit); the values of the groups (9 bits each);
+the vectors of the lanes (9 bits each); five masks of m bits: the lanes P, Wb1, Wc1, Wb0, Wc0; and for each functional,
+X (9 bits) and the mask of its lanes (m bits).  Lanes 0 .. 4G-1 are the groups (the lanes that are not P are K), and
+the lanes after them that are not witness lanes are E.  A record 0 (one bit) asks for the count. -/
+
+/-- 1 at bit 512i, for i < 32 -/
+def W32 : Nat := (Nat.pow 2 16384 -ₙ 1) /ₙ ALL
+/-- bit 511j for j < 32: in x * SPR1, bit i of x (i < 32) goes to bit 512i, and no other bit reaches bit 512j -/
+def SPR1 : Nat := (Nat.pow 2 16352 -ₙ 1) /ₙ (Nat.pow 2 511 -ₙ 1)
+/-- bit 503j for j < 32: in x * SPR9, bits 9i .. 9i + 8 of x go to bits 512i .. 512i + 8; the copies do not overlap -/
+def SPR9 : Nat := (Nat.pow 2 16096 -ₙ 1) /ₙ (Nat.pow 2 503 -ₙ 1)
+/-- F18 in lanes 0 .. 31 -/
+def F18x32 : Nat := W32 *ₙ F18
+/-- bits 0, 512, 1024, 1536: the four lanes of a group -/
+def BLK4 : Nat := (Nat.pow 2 2048 -ₙ 1) /ₙ ALL
+/-- 511 in the first lane of each group: lanes 0, 4, .., 28 -/
+def BLK511 : Nat := 511 *ₙ ((Nat.pow 2 16384 -ₙ 1) /ₙ (Nat.pow 2 2048 -ₙ 1))
+
+/-- bit i of x at bit 512i, for i < 32 -/
+def spread1 (x : Nat) : Nat := (x *ₙ SPR1) &ₙ W32
+/-- bits 9i .. 9i + 8 of x in lane i, for i < 32 -/
+def spread9 (x : Nat) : Nat := (x *ₙ SPR9) &ₙ L511x32
+
+/-- lane i of rr holds nine rows of 18 bits (bits 0 .. 161), lane i of v a 9-bit vector: in lane i, the sum of the
+rows y with bit y of the vector.  Rows hold the rows of a residual (then the sum is v^T R) or its columns (R v). -/
+def lanesTimes (rr v : Nat) : Nat :=
+  let m := rr &ₙ (((v *ₙ MAG17) &ₙ F18x32) *ₙ 511)
+  let m := m ^ₙ (m >>ₙ 144)
+  let m := m ^ₙ (m >>ₙ 72)
+  let m := m ^ₙ (m >>ₙ 36)
+  let m := m ^ₙ (m >>ₙ 18)
+  m &ₙ L511x32
+
+/-- the parity of bits 0 .. 15 of each lane, at the start of the lane -/
+def lanesParity (x : Nat) : Nat :=
+  let x := x ^ₙ (x >>ₙ 1)
+  let x := x ^ₙ (x >>ₙ 2)
+  let x := x ^ₙ (x >>ₙ 4)
+  let x := x ^ₙ (x >>ₙ 8)
+  x &ₙ W32
+
+/-- the union of the sets in lanes 0 .. 31, in lane 0 -/
+def unionLanes (p : Nat) : Nat :=
+  let p := p |ₙ (p >>ₙ 8192)
+  let p := p |ₙ (p >>ₙ 4096)
+  let p := p |ₙ (p >>ₙ 2048)
+  let p := p |ₙ (p >>ₙ 1024)
+  (p |ₙ (p >>ₙ 512)) &ₙ ALL
+
+/-- all bits below the highest bit of v < 512, and that bit -/
+def smear9 (v : Nat) : Nat :=
+  let v := v |ₙ (v >>ₙ 1)
+  let v := v |ₙ (v >>ₙ 2)
+  let v := v |ₙ (v >>ₙ 4)
+  v |ₙ (v >>ₙ 8)
+
+/-- the functionals of a certificate, as `certFuncs` reads them -/
+structure CF where
+  err : Nat   -- 0 if every functional so far passes
+  rr : Nat    -- lane i: the residual of the functional of lane i (rows in bits 0 .. 161, columns in 162 .. 323)
+  cnt : Nat   -- the sum of the lane masks
+  orr : Nat   -- their union
+  used : Nat  -- bit 8X for each functional X
+
+/-- the nf functionals of a certificate, w = 9 + m bits each from the start of fl (wm = 2^w - 1): X and the mask of
+its lanes.  Each must have rank Res(X) >= u(X): dd holds d = u_p(X) - rank_p(X) at bit 8X (see the start of this
+section), xp has bit 8X if the last assignment changed Res(X), and the witness masks give the bonus.  Its residual
+fills its lanes.  The tests add to an error number with native operations only: 1 - (1 - x) is 1 for x > 0 and 0
+for x = 0, and d - bonus is 0 exactly when d <= bonus. -/
+def certFuncs (nd : KNode) (dd xp w wm wb1 wc1 wb0 wc0 : Nat) : Nat → Nat → CF → CF :=
+  fun nf => iter (σ := Nat) (β := CF → CF) nf (fun next fl f =>
+      let e := fl &ₙ wm
+      let x := e &ₙ 511
+      let cm := e >>ₙ 9
+      let s8 := 8 *ₙ x
+      let hb1 := 1 -ₙ (1 -ₙ (cm &ₙ wb1))
+      let hc1 := 1 -ₙ (1 -ₙ (cm &ₙ wc1))
+      next (fl >>ₙ w) ⟨f.err |ₙ (((dd >>ₙ s8) &ₙ 255) -ₙ ((xp >>ₙ s8) &ₙ 1) *ₙ
+          ((1 -ₙ (1 -ₙ (hb1 +ₙ hc1 +ₙ (cm &ₙ wb0) *ₙ (cm &ₙ wc0)))) +ₙ hb1 *ₙ hc1)),
+        f.rr |ₙ (((nd.res >>ₙ (324 *ₙ x)) &ₙ M324) *ₙ spread1 cm), f.cnt +ₙ cm, f.orr |ₙ cm, f.used |ₙ (1 <<ₙ s8)⟩)
+    (fun _ f => f)
+
+/-- the groups of a certificate, as `certGroups` reads them -/
+structure CG where
+  err : Nat
+  exp : Nat    -- the value of group k in its lanes P (lanes 4k .. 4k+3)
+  vals : Nat   -- the value of group k in lane 4k
+  prev : Nat   -- the value of the last group
+
+/-- the values of the G groups (9 bits each from bit 19 of rec): each in the set B (bs), in increasing order (with
+lin = 1: with increasing highest bits); pl: the lanes P (bit 512i) -/
+def certGroups (rec bs pl lin : Nat) : Nat → CG → CG :=
+  fun g => iter (σ := Nat) (β := CG → CG) g (fun next k s =>
+      let v := (rec >>ₙ (19 +ₙ 9 *ₙ k)) &ₙ 511
+      let sh := 2048 *ₙ k
+      next (k +ₙ 1) ⟨s.err |ₙ (1 -ₙ ((bs >>ₙ v) &ₙ 1)) |ₙ (((s.prev |ₙ (lin *ₙ smear9 s.prev)) +ₙ 1) -ₙ v),
+        s.exp |ₙ ((((pl >>ₙ sh) &ₙ BLK4) *ₙ v) <<ₙ sh), s.vals |ₙ (v <<ₙ sh), v⟩)
+    (fun _ s => s) 0
+
+/-- the length in bits of the record at the start of cs (a certificate; see above) -/
+def certLen (cs : Nat) : Nat :=
+  let nf := (cs >>ₙ 2) &ₙ 63
+  let m := (cs >>ₙ 8) &ₙ 63
+  let g := (cs >>ₙ 14) &ₙ 15
+  19 +ₙ 9 *ₙ g +ₙ 14 *ₙ m +ₙ nf *ₙ (9 +ₙ m)
+
+/-- the last tests of a certificate (see `certCheck`): 0 if all pass.  f: the functionals; s: the groups; v: the
+vectors; bs: the values that the lanes E leave; rowsM, colsM: the lanes that use the rows or the columns of their
+residual (M162 in each); grs: the lanes of the groups, wbs, wcs: the witness lanes of rows and of columns, wb1c: the
+witness lanes with an odd parity (bit 512i); target: the number of values that B must have -/
+def certTests (nd : KNode) (f : CF) (s : CG) (v bs rowsM colsM grs wbs wcs wb1c target lin g : Nat) : Nat :=
+  let rr := (f.rr &ₙ rowsM) |ₙ ((f.rr >>ₙ 162) &ₙ colsM)
+  let rg := rr &ₙ (grs *ₙ M162)
+  let x4 := v &ₙ (grs *ₙ 511)
+  let x4 := x4 ^ₙ (x4 >>ₙ 512)
+  let x4 := x4 ^ₙ (x4 >>ₙ 1024)
+  let e4 := s.exp ^ₙ (s.exp >>ₙ 512)
+  let e4 := e4 ^ₙ (e4 >>ₙ 1024)
+  (lanesTimes rr v ^ₙ (s.exp |ₙ (wbs *ₙ nd.lc) |ₙ (wcs *ₙ nd.lb))) |ₙ
+  (lanesParity (v &ₙ ((wbs *ₙ nd.lb) |ₙ (wcs *ₙ nd.lc))) ^ₙ wb1c) |ₙ
+  (x4 &ₙ BLK511) |ₙ ((e4 &ₙ BLK511) ^ₙ s.vals) |ₙ (pop512 bs ^ₙ target) |ₙ
+  (lin *ₙ (rg ^ₙ ((rg &ₙ (Nat.pow 2 2048 -ₙ 1)) *ₙ ((Nat.pow 2 (2048 *ₙ g) -ₙ 1) /ₙ (Nat.pow 2 2048 -ₙ 1)))))
+
+/-- does the certificate rec show that the term with first factor a has no candidate pair at the node?  (Without the
+symmetry of the root: the caller checks that.) -/
+def certCheck (t : KTarget) (nd : KNode) (a rec : Nat) : Bool :=
+  let side := (rec >>ₙ 1) &ₙ 1
+  let nf := (rec >>ₙ 2) &ₙ 63
+  let m := (rec >>ₙ 8) &ₙ 63
+  let g := (rec >>ₙ 14) &ₙ 15
+  let lin := (rec >>ₙ 18) &ₙ 1
+  let oV := 19 +ₙ 9 *ₙ g
+  let oM := oV +ₙ 9 *ₙ m
+  let mm := Nat.pow 2 m -ₙ 1
+  let pm := (rec >>ₙ oM) &ₙ mm
+  let wb1 := (rec >>ₙ (oM +ₙ m)) &ₙ mm
+  let wc1 := (rec >>ₙ (oM +ₙ 2 *ₙ m)) &ₙ mm
+  let wb0 := (rec >>ₙ (oM +ₙ 3 *ₙ m)) &ₙ mm
+  let wc0 := (rec >>ₙ (oM +ₙ 4 *ₙ m)) &ₙ mm
+  let gr := Nat.pow 2 (4 *ₙ g) -ₙ 1
+  let wl := wb1 |ₙ wc1 |ₙ wb0 |ₙ wc0
+  let el := mm ^ₙ gr ^ₙ wl
+  let wbs := spread1 (wb1 |ₙ wb0)
+  let rowsM := (bif side ==ₙ 0 then spread1 el |ₙ wbs else spread1 gr |ₙ wbs) *ₙ M162
+  let rep := gr /ₙ 15
+  let w := 9 +ₙ m
+  let xp := xsOf t nd.la
+  let f := certFuncs nd ((nd.u +ₙ xp) -ₙ nd.prk) xp w (Nat.pow 2 w -ₙ 1) wb1 wc1 wb0 wc0 nf (rec >>ₙ (oM +ₙ 5 *ₙ m))
+    ⟨0, 0, 0, 0, 0⟩
+  let v := spread9 ((rec >>ₙ oV) &ₙ (Nat.pow 2 (9 *ₙ m) -ₙ 1))
+  let bs := (ALL ^ₙ 1) ^ₙ ((ALL ^ₙ 1) &ₙ unionLanes (oddAll (v &ₙ (spread1 el *ₙ 511))))
+  let s := certGroups rec bs (spread1 pm) lin g ⟨0, 0, 0, 0⟩
+  (f.err |ₙ s.err |ₙ (1 -ₙ nf) |ₙ (m -ₙ 32) |ₙ ((4 *ₙ g) -ₙ m) |ₙ (g -ₙ 8) |ₙ (wl &ₙ gr) |ₙ
+    ((wb1 +ₙ wc1 +ₙ wb0 +ₙ wc0) ^ₙ wl) |ₙ ((pm &ₙ gr) ^ₙ pm) |ₙ (lin *ₙ (pm ^ₙ ((pm &ₙ 15) *ₙ rep))) |ₙ
+    (f.cnt ^ₙ mm) |ₙ (f.orr ^ₙ mm) |ₙ (f.used ^ₙ (f.used &ₙ xsOf t a)) |ₙ
+    certTests nd f s v bs rowsM ((spread1 mm *ₙ M162) ^ₙ rowsM) (spread1 gr) wbs (spread1 (wc1 |ₙ wc0))
+      (spread1 (wb1 |ₙ wc1)) (bif lin ==ₙ 1 then Nat.pow 2 g -ₙ 1 else g) lin g) ==ₙ 0
+
 /-! ## The depth-first search -/
 
 /-- the dead-node test over the unassigned terms: 0 when every term has a candidate, l + 1 for the first term l
@@ -646,13 +853,16 @@ def badInGroup (lf : KLeaf) (l key assigned keys : Nat) : Bool :=
       bif ((l2 <ₙ l) && (key <ₙ k2)) || ((l <ₙ l2) && (k2 <ₙ key)) then true else next (m ^ₙ lb))
     (fun _ => false) ((gmOf lf l &ₙ assigned) ^ₙ (1 <<ₙ l))
 
-/-- what a search returns and passes on: nodes, flags (1 found, 2 over the node limit, 4 a wrong hint), the killer
-table, and the hints that the scans record -/
+/-- what a search returns and passes on: nodes, flags (1 found, 2 over the node limit, 4 a wrong hint or
+certificate), the killer table, the hints that the scans record, and the certificates not yet read -/
 structure KOut where
   nodes : Nat
   flags : Nat
   killer : Nat
   hints : Nat   -- the hint of node i (in the order of the search) at bit 6i: see `nodeFollow`
+  cs : Nat      -- the records of the dead nodes still to come, in the order of the search: see `certCheck`
+                -- (in the compiled search that writes them: the records so far)
+  cpos : Nat    -- in the compiled search that writes the records: their length so far
 
 def setKiller (killer depth l : Nat) : Nat :=
   let sh := 6 *ₙ depth
@@ -685,12 +895,13 @@ Compiled code only: a node with no completion often has several terms with no ca
 one whose count costs the kernel least.  The search takes this choice as a function (`Improve`), so that the theorems,
 which pass `noImprove`, do not refer to this code (its loops would bring the axiom Quot.sound). -/
 
-/-- what a node that follows a dead hint records as its term, from the leaf, the node, the assigned terms, the
-symmetry of the root and the hinted term -/
-abbrev Improve := KLeaf → KNode → Nat → Bool → Nat → Nat
+/-- what a node that follows a dead hint records, from the leaf, the node, the assigned terms, the symmetry of the
+root and the hinted term: its term, and the record of its certificate (see `certCheck`) with its length (0 and 1: the
+count) -/
+abbrev Improve := KLeaf → KNode → Nat → Bool → Nat → Nat × Nat × Nat
 
-/-- the hinted term itself -/
-def noImprove : Improve := fun _ _ _ _ l => l
+/-- the hinted term itself, and the count -/
+def noImprove : Improve := fun _ _ _ _ l => (l, 0, 1)
 
 /-- the number of functionals of a set (bit 8X) -/
 def count8 (t : KTarget) (m : Nat) : Nat := Id.run do
@@ -722,7 +933,7 @@ where term l0 has none (ndAll: the node with the information of all its function
 depend on l0, so ../kernel/ckern.rs (hint_dead) gives the same with any killer table. -/
 def cheapestDead (t : KTarget) (lf : KLeaf) (nd : KNode) (assigned : Nat) (symScan : Bool) (l0 : Nat) : Nat := Id.run do
   let ndAll : KNode := ⟨nd.res, nd.u, nd.rk, infoLanes t nd.ec nd.er nd.stale nd.info, nd.tight, nd.slack, 0, nd.ec,
-    nd.er⟩
+    nd.er, nd.prk, nd.la, nd.lb, nd.lc⟩
   let mut best := l0
   let mut bc := ((deadCost t nd ndAll lf l0 (symScan && isSingle lf l0) (2 ^ 40) true).getD (2 ^ 40))
   for l in [0:lf.r] do
@@ -743,15 +954,24 @@ def nodeFollow (t : KTarget) (lf : KLeaf) (hs : Nat) (improve : Bool) (imp : Imp
     (out : KOut) : KOut :=
   let h := (hs >>ₙ (6 *ₙ out.nodes)) &ₙ 63
   let l := h >>ₙ 1
-  bif !((l <ₙ lf.r) && ((assigned >>ₙ l) &ₙ 1 ==ₙ 0)) then ⟨nodes, 4, out.killer, out.hints⟩ else
+  bif !((l <ₙ lf.r) && ((assigned >>ₙ l) &ₙ 1 ==ₙ 0)) then ⟨nodes, 4, out.killer, out.hints, out.cs, out.cpos⟩ else
   let symB := symScan && isSingle lf l
   bif h &ₙ 1 ==ₙ 1 then
-    let hints := bif improve then setHint out.hints out.nodes (2 *ₙ imp lf nd assigned symScan l +ₙ 1)
-      else out.hints
-    ⟨nodes, bif (count t nd (faOf lf l) 0 symB).1 ==ₙ 0 then 0 else 4, out.killer, hints⟩
+    bif improve then
+      let r := imp lf nd assigned symScan l
+      ⟨nodes, bif (count t nd (faOf lf l) 0 symB).1 ==ₙ 0 then 0 else 4, out.killer,
+        setHint out.hints out.nodes (2 *ₙ r.1 +ₙ 1), out.cs |ₙ (r.2.1 <<ₙ out.cpos), out.cpos +ₙ r.2.2⟩
+    else
+    let cs := out.cs
+    bif cs &ₙ 1 ==ₙ 1 then
+      let n := certLen cs
+      ⟨nodes, bif !symB && certCheck t nd (faOf lf l) (cs &ₙ (Nat.pow 2 n -ₙ 1)) then 0 else 4, out.killer,
+        out.hints, cs >>ₙ n, out.cpos⟩
+    else ⟨nodes, bif (count t nd (faOf lf l) 0 symB).1 ==ₙ 0 then 0 else 4, out.killer, out.hints, cs >>ₙ 1,
+      out.cpos⟩
   else
     let hints := bif improve then setHint out.hints out.nodes (2 *ₙ l) else out.hints
-    branch t lf sub nd l symB assigned keys depth ⟨nodes, 0, out.killer, hints⟩
+    branch t lf sub nd l symB assigned keys depth ⟨nodes, 0, out.killer, hints, out.cs, out.cpos⟩
 
 /-- one node; `sub` searches a child.  With `follow`, the node follows its hint in hs (the kernel; with `improve`,
 the compiled search that rewrites the hints of the dead nodes); otherwise it scans as Kern.lean does and records its
@@ -760,8 +980,10 @@ def nodeStep (t : KTarget) (lf : KLeaf) (maxnodes : Nat) (follow improve : Bool)
     (sub : KNode → Nat → Nat → Nat → KOut → KOut) (nd : KNode) (assigned keys depth : Nat) (out : KOut) : KOut :=
   bif !(out.flags ==ₙ 0) then out else
   let nodes := out.nodes +ₙ 1
-  bif maxnodes <ₙ nodes then ⟨nodes, 2, out.killer, out.hints⟩ else
-  bif assigned ==ₙ (Nat.pow 2 lf.r -ₙ 1) then ⟨nodes, bif nd.res ==ₙ 0 then 1 else 0, out.killer, out.hints⟩ else
+  bif maxnodes <ₙ nodes then ⟨nodes, 2, out.killer, out.hints, out.cs, out.cpos⟩ else
+  bif assigned ==ₙ (Nat.pow 2 lf.r -ₙ 1) then
+    ⟨nodes, bif nd.res ==ₙ 0 then 1 else 0, out.killer, out.hints, out.cs, out.cpos⟩
+  else
   let symScan := t.sym && (depth ==ₙ 0) && !(lf.single ==ₙ 0)
   bif follow then nodeFollow t lf hs improve imp sub nd assigned keys depth nodes symScan out else
   -- his scan takes the first term with the fewest candidates and stops at a term with none.  A node with such a
@@ -772,16 +994,17 @@ def nodeStep (t : KTarget) (lf : KLeaf) (maxnodes : Nat) (follow improve : Bool)
   let k := (out.killer >>ₙ (6 *ₙ depth)) &ₙ 63
   let kc := bif !symScan && (k <ₙ lf.r) && ((assigned >>ₙ k) &ₙ 1 ==ₙ 0) then count t nd (faOf lf k) 0 false
     else (1, nd)
-  bif kc.1 ==ₙ 0 then ⟨nodes, 0, out.killer, setHint out.hints hi (2 *ₙ k +ₙ 1)⟩ else
+  bif kc.1 ==ₙ 0 then ⟨nodes, 0, out.killer, setHint out.hints hi (2 *ₙ k +ₙ 1), out.cs, out.cpos⟩ else
   let d := deadScan t kc.2 lf assigned k symScan
   bif !(d.1 ==ₙ 0) then
-    ⟨nodes, 0, setKiller out.killer depth (d.1 -ₙ 1), setHint out.hints hi (2 *ₙ d.1 -ₙ 1)⟩ else
+    ⟨nodes, 0, setKiller out.killer depth (d.1 -ₙ 1), setHint out.hints hi (2 *ₙ d.1 -ₙ 1), out.cs, out.cpos⟩ else
   let sb := bif symScan then scanSym t d.2 lf else (INF, INF, d.2)
   let symNow := !(sb.1 ==ₙ INF)
   let sb := bif symNow then sb else scanPlain t sb.2.2 lf assigned
-  bif sb.1 ==ₙ INF then ⟨nodes, 0, out.killer, out.hints⟩ else
-  bif sb.2.1 ==ₙ 0 then ⟨nodes, 0, out.killer, setHint out.hints hi (2 *ₙ sb.1 +ₙ 1)⟩ else
-  branch t lf sub sb.2.2 sb.1 symNow assigned keys depth ⟨nodes, 0, out.killer, setHint out.hints hi (2 *ₙ sb.1)⟩
+  bif sb.1 ==ₙ INF then ⟨nodes, 0, out.killer, out.hints, out.cs, out.cpos⟩ else
+  bif sb.2.1 ==ₙ 0 then ⟨nodes, 0, out.killer, setHint out.hints hi (2 *ₙ sb.1 +ₙ 1), out.cs, out.cpos⟩ else
+  branch t lf sub sb.2.2 sb.1 symNow assigned keys depth
+    ⟨nodes, 0, out.killer, setHint out.hints hi (2 *ₙ sb.1), out.cs, out.cpos⟩
 
 /-- the search below a node, at most `fuel` levels deep: node, assigned terms, their pairs (18 bits a term), depth,
 what the search so far passes on -/
@@ -794,18 +1017,24 @@ def dfs (t : KTarget) (lf : KLeaf) (maxnodes : Nat) (follow improve : Bool) (imp
 /-- one instance (r terms, first factor l at bit 9l) with the killer table of the instances before it, by the scans
 (follow false: the result has the hints) or by the hints hs (follow true; with improve, the result has the hints with
 the dead terms that imp gives): what the search returns, and whether the hyperplane count failed -/
-def solveOne (t : KTarget) (r fa maxnodes killer : Nat) (follow improve : Bool) (imp : Improve) (hs : Nat) :
-    KOut × Bool :=
+def solveOne (t : KTarget) (r fa maxnodes killer : Nat) (follow improve : Bool) (imp : Improve) (hs : Nat)
+    (cs : Nat := 0) : KOut × Bool :=
   let lf := load t r fa
-  bif hpFail t lf.u then (⟨0, 0, killer, 0⟩, true) else
-  (dfs t lf maxnodes follow improve imp hs (r +ₙ 2) (mkNode t t.res0 lf.u t.rk0 t.info0 0 E0 E0) 0 0 0
-    ⟨0, 0, killer, 0⟩, false)
+  bif hpFail t lf.u then (⟨0, 0, killer, 0, cs, 0⟩, true) else
+  (dfs t lf maxnodes follow improve imp hs (r +ₙ 2) (mkNode t t.res0 lf.u t.rk0 t.info0 0 E0 E0 t.rk0 0 0 0) 0 0 0
+    ⟨0, 0, killer, 0, cs, 0⟩, false)
 
 /-- one instance (r terms, first factors fa) with the hints hs that the compiled search wrote: UNSAT with n nodes
 (hp: the hyperplane count fails).  This is the theorem of a leaf. -/
 def checkHint (t : KTarget) (r fa n : Nat) (hp : Bool) (hs : Nat) : Bool :=
   let o := solveOne t r fa (Nat.pow 2 62) KILL0 true false noImprove hs
   (o.2 == hp) && (o.1.flags ==ₙ 0) && (o.1.nodes ==ₙ n)
+
+/-- one instance (r terms, first factors fa) with the hints hs and the certificates cs (see `certCheck`): UNSAT with
+n nodes, and every certificate read.  This is the theorem of a leaf with certificates. -/
+def checkCert (t : KTarget) (r fa n : Nat) (hp : Bool) (hs cs : Nat) : Bool :=
+  let o := solveOne t r fa (Nat.pow 2 62) KILL0 true false noImprove hs cs
+  (o.2 == hp) && (o.1.flags ==ₙ 0) && (o.1.nodes ==ₙ n) && (o.1.cs ==ₙ 0)
 
 /-- one instance (r terms, first factors fa) that gets the killer table k0 from the instances before it, by the
 scans: UNSAT with n nodes (hp: the hyperplane count fails), and it leaves the killer table k1 (the theorems of a leaf

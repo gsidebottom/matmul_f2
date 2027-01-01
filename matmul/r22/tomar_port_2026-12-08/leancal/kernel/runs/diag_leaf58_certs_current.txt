@@ -1,0 +1,33 @@
+# set_option diagnostics true (threshold 500) on the theorem of leaf 58 with certificates (321 nodes: 278 certificates, 42 counts, 1 inner node); certCheck of the current version
+  [kernel] unfolded declarations (max: 9274, num: 30):
+    [kernel] Bool.casesOn ↦ 9274
+    [kernel] Bool.rec ↦ 9189
+    [kernel] cond.match_1 ↦ 7981
+    [kernel] cond ↦ 7016
+    [kernel] Nat.rec ↦ 5158
+    [kernel] spread1 ↦ 2892
+    [kernel] EAll.free ↦ 1390
+    [kernel] EAll.aug ↦ 1348
+    [kernel] EAll.sels ↦ 1348
+    [kernel] and ↦ 1289
+    [kernel] Bool.and.match_1 ↦ 1289
+    [kernel] OfNat.ofNat ↦ 1171
+    [kernel] Gath.nt ↦ 978
+    [kernel] not ↦ 965
+    [kernel] oddAll ↦ 953
+    [kernel] CF.cnt ↦ 947
+    [kernel] CF.err ↦ 947
+    [kernel] CF.orr ↦ 947
+    [kernel] CF.rr ↦ 947
+    [kernel] CF.used ↦ 947
+    [kernel] iter ↦ 915
+    [kernel] lgB ↦ 741
+    [kernel] Nat.blt ↦ 642
+    [kernel] s18 ↦ 640
+    [kernel] xsOf ↦ 618
+    [kernel] lgX ↦ 604
+    [kernel] faOf ↦ 599
+    [kernel] Gath.c0 ↦ 593
+    [kernel] laneOf ↦ 508
+    [kernel] mapOf ↦ 508
+  use `set_option diagnostics.threshold <num>` to control threshold for reporting counters

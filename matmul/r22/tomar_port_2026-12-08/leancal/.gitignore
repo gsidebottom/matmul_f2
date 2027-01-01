@@ -12,3 +12,4 @@
 /kernel/KLeaves_*.lean
 /kernel/KBase.lean
 /kernel/KPer_*.lean
+/kernel/KCert_*.lean

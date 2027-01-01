@@ -4,6 +4,7 @@ all instances.  Compiled code: the gate (leancal --knat) and the generator of th
 -/
 import Leancal.Kern
 import Leancal.KNat
+import Leancal.KCert
 
 namespace Leancal.KNat
 open Leancal
@@ -65,7 +66,14 @@ def solveAllK (kt : KTarget) (insts : Array (Array Nat)) (maxnodes : Nat) : Arra
 /-- the hints of one instance for the kernel: the hints that the scans recorded (hs), with the cheapest dead term at
 each dead node -/
 def improveHints (kt : KTarget) (inst : Array Nat) (maxnodes hs : Nat) : Nat :=
-  (solveOne kt inst.size (packInst inst) maxnodes KILL0 true true (cheapestDead kt) hs).1.hints
+  (solveOne kt inst.size (packInst inst) maxnodes KILL0 true true
+    (fun lf nd assigned symScan l => (cheapestDead kt lf nd assigned symScan l, 0, 1)) hs).1.hints
+
+/-- the hints of one instance with the certificates of emptiness (see `Cert.certify`), from the hints hs that the
+scans recorded: (hints, certificates, their length in bits) -/
+def certHints (kt : KTarget) (inst : Array Nat) (maxnodes hs : Nat) : Nat × Nat × Nat :=
+  let o := (solveOne kt inst.size (packInst inst) maxnodes KILL0 true true (Cert.certify kt) hs).1
+  (o.hints, o.cs, o.cpos)
 
 /-- the hints of the instances: those that the scans recorded (resK: the results of `solveAllK`), with the cheapest
 dead terms if improve -/
@@ -82,5 +90,12 @@ def natOfHex (s : String) : Nat :=
 /-- the instances by their hints, as the kernel theorems run them: no killer table -/
 def followAllK (kt : KTarget) (insts : Array (Array Nat)) (maxnodes : Nat) (hs : Array Nat) : Array (KOut × Bool) :=
   (insts.zip hs).map fun (inst, h) => solveOne kt inst.size (packInst inst) maxnodes KILL0 true false noImprove h
+
+/-- the instances by their hints and their certificates of emptiness (see `certCheck`), as the kernel theorems with
+certificates run them -/
+def followAllKC (kt : KTarget) (insts : Array (Array Nat)) (maxnodes : Nat) (hs cs : Array Nat) :
+    Array (KOut × Bool) :=
+  ((insts.zip hs).zip cs).map fun ((inst, h), c) =>
+    solveOne kt inst.size (packInst inst) maxnodes KILL0 true false noImprove h c
 
 end Leancal.KNat

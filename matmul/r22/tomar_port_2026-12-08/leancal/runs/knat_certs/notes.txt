@@ -1,0 +1,38 @@
+# 2026-12-15: notes on the certificates of emptiness (see the section of README.md)
+
+Before the certificates (the hints of 0956f9e), a dead node took about 2.2 ms in the kernel: the elimination of the
+columns of all lanes for its ranks, the elimination of its rows, the information of about 6 functionals, and the
+values that its count visits.  98% of the nodes of the first 100 leaves of family A are dead (4,301 of 4,379).
+
+The Python version of the writer (gen_certs.py) read a trace of the search by the hints (make_dump.py: the state of
+every dead node, and the ranks, u and residual of every inner node).  Leancal/KCert.lean writes the same records as
+gen_certs.py on the first 100 leaves of family A: the files of both are equal, line by line.
+
+The first 100 leaves of family A:
+- 4,033 of the 4,301 dead nodes get a certificate: 68,842 lanes (17.1 a certificate), 13,888 functionals (3.4),
+  6,190 groups, 1,712 linear certificates, 1,457,396 bits of records (and 268 records of one bit, the count).
+- the functionals of the certificates: 3,634 with no witness, 3,640 with Wc1, 2,895 with Wb1, 3,287 with Wb1 and Wc1,
+  432 with Wb0 and Wc0.
+- the 268 nodes without a certificate: 30 roots of a leaf (the symmetry applies to their terms; leaves of one node),
+  238 at depth 1 where every dead term leaves a space B0 of dimension 2 to 9 whose values no shape of at most 4 lanes
+  refutes (from either side).  In two of them that I looked at, the tight functionals have ranks 6 to 9 (left
+  kernels of dimension 0 to 3), and most values need a slack functional: c must lie in the row space of a slack
+  functional Y whose column space does not hold b.
+
+The writer, compiled: 25 s for the first 100 leaves (5.8 ms a dead node); on family B 95 ms a node alone (30 sets)
+and about 156 ms a node in the gate, 10 processes at once (a term of the full tensor has up to 256 tight
+functionals).  First versions took 138 s and 32 s: the preimages by 512 products, the witnesses computed for every
+candidate, and a count before each term.
+
+The kernel, first 100 leaves, one process at a time on a quiet machine (kernel/runs):
+- ab_certs: commit 0956f9e with the hints of ckern 9.54 and 9.56 s (1.2 GB); this version with the same theorems
+  9.66 and 9.73 s; this version with the certificates 3.31 and 3.32 s (0.6 GB).  (A run before the fix below gave
+  9.45 and 9.50 s, 9.56 and 9.57 s, 3.27 and 3.28 s.)
+- the first certCheck (with && and !) took 4.04 to 4.36 s; the version with one error number 3.18 to 3.28 s.
+- certs_parts: the variants that skip or double a part.
+
+A fix: the version before this one tested the functionals of a record with f.used & (xsOf t a ^ l8), a mask that ends
+at bit 8 xl.  A functional X >= xl reads a residual of 0, so its lanes E pass and exclude values.  The kind
+func-beyond of cert_negative.py (a functional with lanes E only renumbered 100 + i) passed that version (1 of 1) and
+fails this one, which tests f.used ^ (f.used & xsOf t a) = 0.  The writer never uses such a functional, so the
+certificates did not change.  The gate, the timings and the tests of these records ran with this version.

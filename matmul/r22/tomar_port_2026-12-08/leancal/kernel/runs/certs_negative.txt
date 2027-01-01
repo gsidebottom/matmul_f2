@@ -1,0 +1,9 @@
+# 2026-12-15: python3 kernel/runs/certs_negative.py kernel/KCert_0_100.lean CERTS NEG.lean; kernel/watch.sh 8 300 lake env lean NEG.lean
+# the theorem of leaf 2 passes; the four with a wrong record are refused; then the axioms (each message ends, after the long numbers, with "is false")
+KCert_neg3.lean:38:4116: error: Tactic `decide` proved that the 
+KCert_neg3.lean:41:4114: error: Tactic `decide` proved that the 
+KCert_neg3.lean:44:17137: error: Tactic `decide` proved that the
+KCert_neg3.lean:47:4119: error: Tactic `decide` proved that the 
+'kleaf_2' depends on axioms: [propext]
+'Leancal.KNat.checkCert' depends on axioms: [propext]
+watch: exit 1 after about 36 s, peak resident 1809520 kB

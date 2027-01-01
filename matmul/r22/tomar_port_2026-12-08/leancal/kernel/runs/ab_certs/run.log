@@ -1,0 +1,12 @@
+head 1 start 10:21:01; other busy: 
+head 1 end 10:21:11; watch: exit 0 after about 10 s, peak resident 1162624 kB; 	type checking 9.54s
+newhints 1 start 10:21:11; other busy: 
+newhints 1 end 10:21:22; watch: exit 0 after about 10 s, peak resident 1075088 kB; 	type checking 9.66s
+certs 1 start 10:21:22; other busy: 
+certs 1 end 10:21:28; watch: exit 0 after about 5 s, peak resident 594160 kB; 	type checking 3.31s
+head 2 start 10:21:28; other busy: 
+head 2 end 10:21:38; watch: exit 0 after about 10 s, peak resident 1158528 kB; 	type checking 9.56s
+newhints 2 start 10:21:38; other busy: 
+newhints 2 end 10:21:49; watch: exit 0 after about 10 s, peak resident 1048576 kB; 	type checking 9.73s
+certs 2 start 10:21:49; other busy: 
+certs 2 end 10:21:55; watch: exit 0 after about 5 s, peak resident 632304 kB; 	type checking 3.32s

@@ -1,0 +1,12 @@
+normal 1 start 08:53:34; other busy: 
+normal 1 end 08:53:41; watch: exit 0 after about 6 s, peak resident 717520 kB; type checking 	type checking 4.36s
+skip 1 start 08:53:41; other busy: 
+skip 1 end 08:53:45; watch: exit 0 after about 4 s, peak resident 598816 kB; type checking 	type checking 1.46s
+twice 1 start 08:53:45; other busy: 
+twice 1 end 08:53:55; watch: exit 0 after about 9 s, peak resident 745424 kB; type checking 	type checking 7.23s
+normal 2 start 08:53:55; other busy: /Applications/Claude.app/Contents/Frameworks/Claude(92.5) 
+normal 2 end 08:54:01; watch: exit 0 after about 6 s, peak resident 734160 kB; type checking 	type checking 4.35s
+skip 2 start 08:54:01; other busy: 
+skip 2 end 08:54:06; watch: exit 0 after about 4 s, peak resident 605776 kB; type checking 	type checking 1.5s
+twice 2 start 08:54:06; other busy: 
+twice 2 end 08:54:15; watch: exit 0 after about 9 s, peak resident 733024 kB; type checking 	type checking 7.44s

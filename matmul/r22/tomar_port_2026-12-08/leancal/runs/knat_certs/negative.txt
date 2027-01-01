@@ -1,0 +1,19 @@
+# 2026-12-15: python3 runs/knat_certs/cert_negative.py .lake/build/bin/leancal CERTS a100.a TMP inputs/q460.t
+# CERTS: the certificates of the first 100 leaves of family A (leancal --knat --improve --certs --certs-out); each kind
+# changes one record of the first leaf where it applies; the identity control must pass (1 of 1), every other kind must fail (0 of 1).
+# func-beyond: the version before this one (it tested used & (xs(a) ^ l8)) passed it, 1 of 1: a functional beyond xl
+# reads a zero residual, so its lanes E pass; this version tests that every functional is in xs(a).
+identity (must pass): leaf 2, record 0: exit 0; 1 of 1 instances
+func-beyond: leaf 2, record 4: exit 1; 0 of 1 instances
+witness-parity: leaf 2, record 0: exit 1; 0 of 1 instances
+group-order: leaf 4, record 147: exit 1; 0 of 1 instances
+e-vector: leaf 2, record 0: exit 1; 0 of 1 instances
+drop-e: leaf 2, record 0: exit 1; 0 of 1 instances
+value: leaf 2, record 0: exit 1; 0 of 1 instances
+side: leaf 2, record 0: exit 1; 0 of 1 instances
+func: leaf 2, record 0: exit 1; 0 of 1 instances
+drop-witness: leaf 2, record 0: exit 1; 0 of 1 instances
+lin: leaf 2, record 0: exit 1; 0 of 1 instances
+p-to-k: leaf 2, record 0: exit 1; 0 of 1 instances
+two-funcs: leaf 2, record 0: exit 1; 0 of 1 instances
+fewer-groups: leaf 2, record 7: exit 1; 0 of 1 instances
