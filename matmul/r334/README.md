@@ -3,6 +3,10 @@
 Greg (2026-12-20): "Yes, start the <3,3,4> pilot. Make it as fast and efficient as possible using NEON, SME, and GPU
 where applicable. Don't worry about verification to start."
 
+**Note (2027-01-01).** The bound 28 for <3,3,4> over F2 has an earlier claim by another method: W. Sun [5],
+3 December 2026. The route of this folder is a second one to the bound, by an exhaustive search given Tomar's
+table. See the section of 2027-01-01 below.
+
 ## What 28 needs
 
 Tomar proved R(<3,3,4>) >= 27 over F2 [1]. His split flattening shows that the ranks of the first factors of a
@@ -61,7 +65,9 @@ or another argument.
   Mac, which still runs: its records so far and its tools (see the section of 2026-12-26 to 2026-12-31 below).
 - `exp/wupeng/test_ours.py`, `exp/wupeng/mk_mod.py`, `runs/gate/wupeng_counting_2027-01-01.txt`,
   `runs/gate/wupeng_counting/test_ours.out`: the double counting of Wu and Peng [3] with the class bounds of our
-  route, one length higher (see the section of 2027-01-01 below).
+  route, one length higher (see the section of 2027-01-01 below). `exp/wupeng/wp_lp.py`, `exp/wupeng/wp_exact.py`,
+  `exp/wupeng/run_lp.sh` and the other files of `runs/gate/wupeng_counting/`: their relaxation for <3,4,4> as a
+  linear program, the outputs of its runs, and a witness at length 32 in exact arithmetic.
 - Not in the repository (they can be made again): the IP files (30 MB each for the points), the leaves (9.2 million
   of class 658 alone in the pilot, more than 1.8 billion in its full raise) and the binaries.
 
@@ -1927,8 +1933,24 @@ run took about 21,285 core-hours on Graviton cores.
 rank(<4,4,4>) >= 36 over F2, one more than his 31 and 35. Wu and Peng [3] claim 32 and 39 over F2. Their paper is a
 preprint of 5 December 2026 with a proof on paper and script checks, and it records 36 and 37 for <4,4,4> from
 Tomar's bounds 27 and 26 alone. A second preprint of theirs [4] claims 26, 32 and 37 for the three formats over
-every field (I read its abstract only). The new result of this work is the bound for <3,3,4>: neither preprint
-claims 28 there.
+every field (I read its abstract only). Neither preprint claims 28 for <3,3,4>.
+
+**The bound 28 has an earlier claim.** W. Sun [5] put a manuscript and a Lean 4 proof of rank(<3,3,4>) >= 28 over
+F2 into a public GitHub repository on 3 December 2026 (11 commits on that day; its citation file names him and
+Shanghai University). His argument is another one. It assumes a decomposition with 27 terms, which gives two binary
+codes of length 27, and it reaches a contradiction between two counts. It builds on Tomar's Lean proof for <3,3,3>
+and uses no large search. His README gives 32 for <3,4,4> and 36 for <4,4,4> as corollaries. So the route of this
+folder is a second proof of the bound, by an exhaustive search given Tomar's table, and not the first. The first
+version of this section (commit 94b2c1a) called the bound the new result of this work. That was wrong: I had looked
+at the papers that I knew, and I had not searched GitHub by the statement. The session that prepares the paper
+found the repository on 2027-01-01, and I then read its README and its citation file. Nobody here has checked his
+proof or built his Lean files.
+
+This folder has more than the bound: the bounds of 57 classes of quotients above the values of Tomar's table (the
+quotient by a point of rank two at 27, 18 classes of dimension 3 at 25, 35 classes of dimension 4 and 3 of
+dimension 5), the result that no decomposition of the quotient by a point of rank three with 26 terms has a small
+lift, and decompositions of that quotient with 26 terms. I know no earlier claim of these, and I have searched
+only the sources that this README names.
 
 **Their counting with our bounds gives no new bound.** Their proofs count pairs of tests with disjoint supports and
 take the class bounds of Tomar's table for <3,3,4> as input. Greg (2027-01-01) asked for a test of that counting
@@ -1946,12 +1968,31 @@ counts one length higher. The record is `runs/gate/wupeng_counting_2027-01-01.tx
 - Their rational witnesses at the lengths 32 and 39 pass every check of their verifier with our bounds too. A
   witness is a feasible point of their relaxation, and it shows that the relaxation cannot exclude a length. Their
   witness for <3,3,4> at length 27 fails with our bound 28, as it must.
-- One point is open. With the bound 28, a decomposition of <3,4,4> with 32 terms has no rectangular coefficient of
+- The bound 28 adds one constraint. A decomposition of <3,4,4> with 32 terms has no rectangular coefficient of
   rank one: such a coefficient and four pivots beside it would leave 32 - 5 = 27 terms for <3,3,4> (the first step
   of their proof, one length higher). Their checks do not contain this constraint, and their witness at length 32
   has 3.41 such coefficients in each rectangular slot. So that witness is not a feasible point of the relaxation
-  with this constraint added. Whether another one exists is not known: the linear program that made the witnesses
-  is not in their repository.
+  with this constraint added. The first version of this section called the point open. The relaxation with the
+  constraint has a feasible point too (next paragraph).
+
+**The linear program: length 32 stays feasible.** Greg (2027-01-01): "yes, write the linear program and test
+length 32". The program that made their witnesses is not in their repository. `exp/wupeng/wp_lp.py` writes their
+relaxation for <3,4,4> again as a linear program, from the checks of their verifier on the entries of one slot and
+of two slots: 2,028 variables and 21,750 rows at length 32. `exp/wupeng/wp_exact.py` makes a feasible point exact.
+
+- Control: their witness at length 32 fits every row, and the program with their constraints is feasible there.
+- Control: at length 31, which their paper proves impossible, the program has no feasible point. Without the
+  constraint on the coefficients of rank one it has one.
+- The test: at length 32, with our bounds and with no rectangular coefficient of rank one, the program is
+  feasible, also when no entry may need the three-slot part of their check.
+- A vertex of that program, solved again over the fractions, satisfies every row exactly. Written as a witness, it
+  passes their own check with our class bounds. Each rectangular slot of it has 32 coefficients of rank two and
+  none of rank one.
+
+So their counting does not exclude 32 terms for <3,4,4> with our bounds, and there is no bound 33 from it. The
+test covers the constraints that I could derive from our bounds; another use of the class bounds in their method
+is not excluded. `exp/wupeng/run_lp.sh` runs every case in 2 minutes. The outputs and the witness are in
+`runs/gate/wupeng_counting/`, and section 5 of the record has the details.
 
 Nothing of this test is a proof, and nothing of it is formally verified. The programs of [3] have the MIT license.
 The test needs a copy of their verifier with one changed line (the limits on equal projected coefficients as a
@@ -1970,3 +2011,5 @@ variable); `exp/wupeng/mk_mod.py` makes it, and it is not in this repository.
    doi:10.5281/zenodo.24816417.
 4. Q. Peng and P. Wu. "All-field lower bounds for three small matrix multiplication tensors." 2026.
    doi:10.5281/zenodo.24979806.
+5. W. Sun. "A lower bound of 28 for binary 3 x 3 by 3 x 4 matrix multiplication." 3 December 2026. Manuscript with
+   a Lean 4 formalization: [github.com/Lotus-in-Igne/rank334-f2](https://github.com/Lotus-in-Igne/rank334-f2).

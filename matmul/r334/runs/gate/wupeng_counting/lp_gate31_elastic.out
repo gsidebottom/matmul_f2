@@ -1,0 +1,12 @@
+2027-01-01 13:11:19
+case gate31: length 31, no rectangular coefficient of rank one: True
+caps of the rank-one tests of the square slot: {9: 0, 13: 0, 14: 4, 15: 4, 16: 1, 17: 1, 18: 1, 19: 1, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0}
+variables 1859 (one slot 170, two slots 1689), rows <= 20283, rows = 15, nonzeros 536517; built in 0.4 s
+entries of two slots that need entries of three slots in their check: 89
+HiGHS (highs, elastic): status 0 (Optimization terminated successfully. (HiGHS Status 7: Optimal)) in 90.5 s
+   least common violation t = 2.537630e-01; rows = violated by at most 7.276e-12
+RESULT gate31: NOT FEASIBLE (t > 0)
+   multipliers: sum 1.000000, rows with a multiplier above 1e-9: 91
+   the rows with the largest multipliers: [(('mass', (4, 4, 1, 3), (4, 3), 3), 0.15054), (('mass', (4, 4, 1, 5), (4, 3), 3), 0.15054), (('mass', (4, 4, 1, 4), (4, 3), 2), 0.13865), (('mass', (4, 4, 1, 6), (4, 3), 3), 0.07828), (('mass', (4, 4, 1, 7), (4, 3), 3), 0.06021), (('pos2', (4, 4, 1, 8), (4, 3), 2, 1), 0.05554), (('pos2', (4, 4, 1, 6), (4, 3), 2, 1), 0.0494), (('pos2', (4, 4, 1, 7), (4, 3), 2, 1), 0.04742), (('pos2', (4, 4, 1, 10), (4, 3), 2, 1), 0.03793), (('mass', (4, 4, 1, 8), (4, 3), 3), 0.02609), (('pos2', (4, 4, 1, 11), (4, 3), 2, 1), 0.02086), (('pos1', 3, 4, 2, 1), 0.01641)]
+rc 0
+2027-01-01 13:12:50

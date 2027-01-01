@@ -1,0 +1,18 @@
+2027-01-01 13:13:05
+length 32, limits (0, 6, 1, 2), caps {5: 72, 7: 24, 9: 0, 10: 16, 11: 12, 12: 12, 13: 6, 14: 6, 15: 4, 16: 4, 17: 1, 18: 1, 19: 1, 20: 1, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+HiGHS (dual simplex): status 0 (Optimization terminated successfully. (HiGHS Status 7: Optimal))
+vertex: 187 entries above 1e-7 (one slot 65, two slots 122); least slack -1.27e-09
+rows = 15; rows <= with an entry of the vertex 7694, of them active in floating point 548
+floating-point rank of the active rows 187 of 187 unknowns; equations among the candidates 15
+exact elimination: pivots 187, free entries 0, equations without a solution 0
+exact point: entries <= 0: 0; largest change from the floating-point vertex 2.15e-13
+exact check of the program: rows = violated 0 of 15, rows <= violated 0 of 21750
+witness: 189 entries, denominator with 100 digits, written to witness_344_32_ours.json
+Feasible rational histogram (3, 4, 4) length 32 nonzero entries 189
+THEIR CHECK (check_witness, our class bounds, limits (0, 6, 1, 2)): passed
+   slot 3x4: coefficients of rank 0, 1, 2, ..: 0 0 32 0
+   slot 4x4: coefficients of rank 0, 1, 2, ..: 0 739842427968515105787448728105676929261036622025149213146194020586550167971975537660399883663/41127374458196186099009792133747955324629078142733032168738616342542104290336047482964179216 0 576233554693762849380864620174257641127093878542307816253441702374797169318777981794453851249/41127374458196186099009792133747955324629078142733032168738616342542104290336047482964179216 0
+   slot 4x3: coefficients of rank 0, 1, 2, ..: 0 0 32 0
+RESULT: a feasible point of their relaxation at length 32 with no rectangular coefficient of rank one, in exact arithmetic
+rc 0
+2027-01-01 13:13:09

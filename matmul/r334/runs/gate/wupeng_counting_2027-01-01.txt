@@ -1,15 +1,24 @@
 Wu and Peng's double counting with the class bounds of our <3,3,4> route (2027-01-01)
 =====================================================================================
 
+Corrected on 2027-01-01 in the second commit of this record.  The first version (commit 94b2c1a) called one point
+open at length 32 of <3,4,4>.  The point is settled: section 5, which is new.  The sections 1 to 4 are as they
+were, except the paragraphs "Why" and "Result", one bullet of section 2 and the last paragraph of section 4.
+
 Why.  The route of this folder proves rank(<3,3,4>) >= 28 over F2, given Tomar's table.  By his substitution lemma
 that gives rank(<3,4,4>) >= 32 and rank(<4,4,4>) >= 36 over F2.  Wu and Peng ("Lower bounds of 32 and 39 for binary
 matrix multiplication", version 1.1.0, 5 December 2026) claim 32 and 39.  Their proofs count pairs of tests with
 disjoint supports and take the class bounds of Tomar's table for <3,3,4> as input.  Greg (2027-01-01), to my
 question whether to test their counting with our raised bounds: "yes, download their scripts and run the test".
+(The bound 28 for <3,3,4> has an earlier claim by another method: W. Sun, github.com/Lotus-in-Igne/rank334-f2,
+3 December 2026.  The README section of 2027-01-01 says more.  This record is about the class bounds of our route.)
 
 Result.  No new bound.  With our bounds their two counts give no contradiction one length higher (32 for <3,4,4>,
-39 for <4,4,4>), and their rational witnesses at those lengths pass every check of their verifier.  One point is
-open at length 32 (section 4).  Nothing here is a proof, and nothing of it is formally verified.
+39 for <4,4,4>), and their rational witnesses at those lengths pass every check of their verifier.  The bound 28
+adds one constraint at length 32 of <3,4,4>, and their witness violates it (section 4).  Their relaxation with that
+constraint added still has a feasible point: I made one in exact arithmetic, and it passes their own check
+(section 5).  So their counting, with every constraint that I could derive from our bounds, excludes neither 32
+terms for <3,4,4> nor 39 for <4,4,4>.  Nothing here is a proof, and nothing of it is formally verified.
 
 1. Inputs
 ---------
@@ -34,6 +43,7 @@ open at length 32 (section 4).  Nothing here is a proof, and nothing of it is fo
 - exp/wupeng/mk_mod.py makes a copy of their verifier in which the projected multiplicities of the witness check
   for <3,4,4> (1, 6, 2, 2 for the ranks 0 to 3 in their file) are a variable.  One line changes.  The copy is not
   in this repository.
+- exp/wupeng/wp_lp.py, exp/wupeng/wp_exact.py and exp/wupeng/run_lp.sh: the linear program of section 5.
 - I read their three scripts before the first run.  They compute and print, and the verifier reads the tables from
   a folder when one is given.  The runs had no network access (sandbox-exec with network denied) and used
   python3 -I.
@@ -91,16 +101,76 @@ counts.  With our bounds in the place of the table:
 - <4,4,4> at length 39, both witnesses: feasible.  <4,4,4> at length 37 and <3,3,3> at 21 and 22 do not use the
   table and stay feasible.
 
-The open point.  With the bound 28, a decomposition of <3,4,4> with 32 terms has no rectangular coefficient of rank
-one.  This is Step 1 of their proof of Theorem 4.1, one length higher: such a coefficient and four pivots beside it
-would leave 32 - 5 = 27 terms for <3,3,4>.  With the bound 27 the step does not hold at length 32, and their checks
-do not contain the constraint.  Their witness at length 32 has 3.4090 coefficients of rank one in each rectangular
-slot (and 28.5910 of rank two, none of rank three).  So that witness is not a feasible point of the relaxation with
-this constraint added.  Whether the relaxation with the constraint has another feasible point is not known.  The
-linear program that made the witnesses is not in their repository; to decide the question it must be written again
-from the checks of their verifier.  The constraint is linear in the histogram of one slot.
+The constraint that the bound 28 adds.  With the bound 28, a decomposition of <3,4,4> with 32 terms has no
+rectangular coefficient of rank one.  This is Step 1 of their proof of Theorem 4.1, one length higher: such a
+coefficient and four pivots beside it would leave 32 - 5 = 27 terms for <3,3,4>.  With the bound 27 the step does
+not hold at length 32, and their checks do not contain the constraint.  Their witness at length 32 has 3.4090
+coefficients of rank one in each rectangular slot (and 28.5910 of rank two, none of rank three).  So that witness
+is not a feasible point of the relaxation with this constraint added.  The linear program that made the witnesses
+is not in their repository.  The constraint is linear in the histogram of one slot.  The first version of this
+record left the question open at this place; section 5 answers it.
 
-5. What this does not cover
+5. The linear program (added 2027-01-01)
+----------------------------------------
+Greg (2027-01-01), to my question whether to write their linear program again and test length 32: "yes, write the
+linear program and test length 32".
+
+The program.  exp/wupeng/wp_lp.py writes their relaxation for <3,4,4> as a linear program, from the checks of
+check_witness in their verifier (read as a module).  A variable is an entry of their histograms: for a state (slot,
+rank, weight) the share of the tests of that rank that have that weight, and for two states of two slots the share
+of the pairs of tests with zero product that have those weights and disjoint supports.  Every assert of their check
+that is about entries of one slot or of two slots is a row, for every state and not only for the states of one
+witness: the shares of one rank sum to 1; the character sums of the histogram of one slot, and of the partners of a
+fixed test, are not negative; the numbers of coefficients of each rank (no coefficient of rank zero, and the ranks
+sum to at least the size of the flattening); the partners of a test are at most its own share; the caps on the
+full-rank partners of a rank-one test of the square slot, which come from the class bounds; and the dimension
+bounds on the partners of a test in the two other slots.  At length 32 the program has 2,028 variables (177 of one
+slot, 1,851 of two slots), 21,750 rows <= and 13 rows = (15 with the new constraint), about 600,000 nonzeros.
+The three-slot part of their check is not in the program.  So the program is weaker than their relaxation, never
+stronger: when it has no feasible point, their relaxation has none, and when it has one, that settles nothing
+until the point is a witness that their own check accepts.  89 entries of two slots are those for which their
+check asks for entries of three slots.  The option --notriple fixes them to 0; a feasible point is then a complete
+witness.
+
+The runs.  exp/wupeng/run_lp.sh runs every case into its own file (2 minutes on a free machine, on one or two
+threads; scipy 1.13.1 with its HiGHS solver, numpy 2.0.2, Python 3.9.6; no network access).  The outputs in
+runs/gate/wupeng_counting/ are those of 2027-01-01 13:11, run from the repository paths.  The first runs, of
+11:46 to 11:53 from a local folder, gave the same results and the same witness, byte for byte.
+- Control 1, lp_gate32.out: length 32 with their constraints (the limits 1, 6, 2, 2, Tomar's table).  Their
+  witness, put into the rows, violates none (the largest excess is 1e-12, and no entry of it is outside the
+  variables), and the program is feasible.
+- Control 2, lp_gate31_elastic.out: length 31 with their constraints (the limits 0, 3, 1, 1, least weight 7, no
+  rectangular coefficient of rank one).  Their paper proves that no decomposition with 31 terms exists.  The
+  program has NO feasible point.  The run has one more variable t by which every row <= may be violated, and the
+  least t is 0.2538 (in rows scaled to a largest coefficient of 1).  A plain feasibility run of this case ended
+  with a solver error after 69 seconds on 2027-01-01 at 11:46; the form with t gives the answer.
+- lp_gate31x_elastic.out: length 31 without the constraint on the coefficients of rank one: feasible (t = 0).  So
+  that constraint does the work at length 31.
+- The test, lp_test32.out: length 32 with our bounds, which means the caps from our class bounds with the limits
+  0, 6, 1, 2, and no rectangular coefficient of rank one.  FEASIBLE.  The caps are those of Tomar's table at this
+  length (72 at weight 5, 24 at weight 7, and so on: the same line in lp_gate32.out).
+- lp_test32b.out, the limits 0, 5, 1, 2: feasible.  lp_test32_elastic_notriple.out, the test with no entry that
+  needs three slots: feasible (t = 0).
+
+The witness in exact arithmetic.  exp/wupeng/wp_exact.py takes a vertex of the last program from the dual simplex
+method of HiGHS: 187 entries, 65 of one slot and 122 of two slots.  548 rows <= hold with equality at the vertex,
+and with the 15 rows = they have the rank 187.  The script solves the rows = and a choice of those rows <= that
+gives the rank 187 as equations over the fractions (Gauss-Jordan elimination: 187 pivots, no entry is left free,
+no equation without a solution).  It then checks the point in exact arithmetic: every entry is positive, and 0
+of the 15 rows = and 0 of the 21,750 rows <= are violated.  The point in their format is
+runs/gate/wupeng_counting/witness_344_32_ours.json: 189 entries with the two zero tests, none of three slots, and a
+common denominator of 100 digits.  It passes THEIR check_witness with our class bounds and the limits 0, 6, 1, 2
+(in the copy of their verifier that mk_mod.py makes; the three-slot part of the check has nothing to check).  Its
+numbers of coefficients, in exact arithmetic: each rectangular slot has 32 coefficients of rank two and none of
+rank one or three; the square slot has 17.989 of rank one and 14.011 of rank three.  The output is exact.out.
+
+What this shows.  Their relaxation has a feasible point at length 32 with the constraint that the bound 28 adds,
+and with the limits and caps that our class bounds justify (section 3).  So their counting does not exclude 32
+terms for <3,4,4> with our bounds, for the reason for which their own witnesses show that it does not with Tomar's
+table.  The witness is no decomposition, and it says nothing about the rank of <3,4,4>.  The test does not exclude
+that the class bounds can be used in their method in another way than the ways tested here.
+
+6. What this does not cover
 ---------------------------
 - Their arguments on the labels of the terms at length 39 (their Section 6.2 and 6.3).  Our bounds enter some of
   them (the quotient of <3,4,4> by a point), and I did not work them through.

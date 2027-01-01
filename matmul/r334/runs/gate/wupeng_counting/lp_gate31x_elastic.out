@@ -1,0 +1,10 @@
+2027-01-01 13:12:50
+case gate31x: length 31, no rectangular coefficient of rank one: False
+caps of the rank-one tests of the square slot: {9: 0, 13: 0, 14: 4, 15: 4, 16: 1, 17: 1, 18: 1, 19: 1, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0}
+variables 1859 (one slot 170, two slots 1689), rows <= 20283, rows = 13, nonzeros 536373; built in 0.4 s
+entries of two slots that need entries of three slots in their check: 89
+HiGHS (highs, elastic): status 0 (Optimization terminated successfully. (HiGHS Status 7: Optimal)) in 2.9 s
+   least common violation t = 0.000000e+00; rows = violated by at most 7.276e-12
+RESULT gate31x: FEASIBLE (t = 0 within 1e-7)
+rc 0
+2027-01-01 13:12:55

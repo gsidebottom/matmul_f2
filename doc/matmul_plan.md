@@ -15,6 +15,65 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **<3,3,4>: THE BOUND 28 IS NOT NEW (AN EARLIER CLAIM: W. SUN, 3 DECEMBER 2026); THE POINT AT LENGTH 32 OF <3,4,4> THAT
+  THE ENTRY BELOW CALLS OPEN IS SETTLED, NEGATIVE; THE MAC'S RAISE OF CLASS 619 IS STOPPED (2027-01-01 11:40 to 13:30;
+  Greg, to my question whether to write Wu and Peng's linear program again: "yes, write the linear program and test
+  length 32. Can you also create a new sub-session for me to start work on the paper.", and to my question whether to
+  commit the programs and to correct the record, the README section and this log on both points: "yes, commit and push;
+  and let's stop the run as we found out that our result is not new.").** This entry corrects the entry below in two
+  places. **The earlier claim.** The session for the paper, started at 11:40, found in its first turn the GitHub
+  repository Lotus-in-Igne/rank334-f2: W. Sun (Shanghai University, as its citation file says), "A lower bound of 28 for
+  binary 3 x 3 by 3 x 4 matrix multiplication", a manuscript and a Lean 4 proof (theorem `Lower28.bilinear_rank_ge_28`).
+  The repository was created on 2026-12-03 at 11:09 UTC and has 11 commits, the last at 12:40 UTC on that day, and no
+  license. I read its README and its citation file through the GitHub API. The argument is another one than ours: a
+  decomposition with 27 terms gives two binary codes of length 27, and two counts of one number contradict each other.
+  It builds on Tomar's Lean proof for <3,3,3> (his Zenodo record 23304899) and uses no large search; 32 for <3,4,4> and
+  36 for <4,4,4> are corollaries there too. Nobody here has checked that proof or built its Lean files (the archives
+  that it needs have about 1.05 GB). So our route is a second proof of the bound, by an exhaustive search given Tomar's
+  table. What was wrong on our side: the entry below and the README section of 94b2c1a said that the new result is the
+  bound for <3,3,4>, the commit message of 94b2c1a says it too, and I told Greg on 2026-12-20 and twice on 2027-01-01
+  that nobody had claimed 28. I had looked at the papers that I knew and had not searched GitHub by the statement. A
+  `git grep` over the tracked text files for statements that call the bound new found those two places only. The README
+  now has a note at its top, a paragraph in its section of 2027-01-01 and the reference [5]. What this folder has beyond
+  the bound: the bounds of 57 classes of quotients above the values of Tomar's table, no small lift of a decomposition
+  with 26 terms of the quotient by a point of rank three, and decompositions of that quotient with 26 terms; I know no
+  earlier claim of these and searched only the sources that the README names. **The point at length 32.** The bound 28
+  adds the constraint "no rectangular coefficient of rank one" at length 32 of <3,4,4>, and Wu and Peng's witness
+  violates it (entry below). `matmul/r334/exp/wupeng/wp_lp.py` writes their relaxation again as a linear program, from
+  the checks of their verifier on the entries of one slot and of two slots: 2,028 variables, 21,750 rows <= and 13 or 15
+  rows = at length 32. It is weaker than their relaxation, never stronger. Controls: their witness at 32 fits every row
+  (largest excess 1e-12), and the program with their constraints is feasible there; at length 31 with their constraints,
+  which their paper proves impossible, the program has no feasible point (least common violation 0.2538; a plain
+  feasibility run had ended with a solver error after 69 s, so this run has one more variable for the violation); at 31
+  without the constraint on the coefficients of rank one it is feasible. The test: length 32 with our bounds (the limits
+  0, 6, 1, 2 and the caps from our class bounds, which equal those of Tomar's table at this length) and no rectangular
+  coefficient of rank one: FEASIBLE, also with the limits 0, 5, 1, 2 and with no entry that needs the three-slot part of
+  their check. `exp/wupeng/wp_exact.py` solves a vertex again over the fractions (187 entries; the 548 rows <= that hold
+  with equality and the 15 rows = have the rank 187): 0 of the 15 rows = and 0 of the 21,750 rows <= are violated in
+  exact arithmetic, and the point as a witness (189 entries, a common denominator of 100 digits) passes THEIR
+  check_witness with our class bounds. Each rectangular slot of it has 32 coefficients of rank two and none of rank one;
+  the square slot has 17.989 of rank one and 14.011 of rank three. So their counting with our bounds gives no 33 for
+  <3,4,4>, and with the entry below no new bound for <3,4,4> or <4,4,4>. The test covers the constraints that I could
+  derive from our bounds; another use of the class bounds in their method is not excluded. My estimate for Greg was half
+  a day, and the first answer took 35 minutes. `exp/wupeng/run_lp.sh` runs every case in 2 minutes; its run of 13:11
+  from the repository paths gave the results of the first runs (11:46 to 11:53) and the same witness byte for byte
+  (SHA-256 868d5e1b...b906). The outputs and the witness are in `runs/gate/wupeng_counting/`, and the record
+  `runs/gate/wupeng_counting_2027-01-01.txt` has a new section 5. **The Mac's raise of class 619 is stopped.** At
+  13:05:58, on Greg's word above: first the waiting end phase and the leaf script with its one-leaf search, then SIGTERM
+  to the search and to the leaf checker at the same moment. The frozen run script and the queue wrote their last lines
+  and ended, and the GPU logger ended by its stop file at 13:07. Every process of the run has ended, and every file is
+  kept. State: 38,611 of 40,666 jobs done (the ten jobs that ran start again on a resume); 6.31e9 leaves checked in the
+  three runs (198,223,792 + 3,442,876,048 + 2,672,066,311), none with a completion; 749 leaves over the limit of 900 s,
+  682 of them decided, all UNSAT, and 67 without a verdict. So this run did NOT raise class 619; the verified run on the
+  AWS machine did, as it was reported. CPU time of the search and the leaf checks of class 619, measured by the run
+  script: 192,912 + 2,358,079 + 2,925,634 s = 1,521.3 CPU-hours. The Mac's whole route up to the stop: about 3,370
+  CPU-hours (2,436 measured; the rest from wall times: plane 658 about 250, the hard leaves of class 619 about 635,
+  those of class 707 about 45) and about 156 GPU-hours (13.4 measured by the logger, mean load 90.2%; the rest estimated
+  as in `runs/gate/class619_mac_2026-12-31.txt`). The final records of the stopped run are not in this commit; they are
+  local in `runs/raise4/c619_L24/` (STOPPED_2027-01-01.txt) and `runs/scratch_keep_2027-01-01/stop619/`. Not done: a
+  check of Sun's proof; the final records of the Mac's run in the repository (the README's section of 2026-12-31 still
+  says that the run goes on); the records of the verified run, which are still on the AWS machine.
+
 - **<3,3,4>: WHAT THE BOUND 28 GIVES FOR <3,4,4> AND <4,4,4> (32 AND 36 OVER F2, NOT NEW), AND WU AND PENG'S DOUBLE
   COUNTING WITH OUR CLASS BOUNDS: NO NEW BOUND, ONE POINT OPEN (2027-01-01 09:45 to 11:20; Greg, who plans a session
   for a paper on the <3,3,4> result: "What is the 3x3x4 rank bound that we prove? Does it prove anything new for
@@ -53,7 +112,8 @@ the substitution game), stays in logic.*
   doi:10.5281/zenodo.24711114; schemes over F3 with a symmetry of order 13, doi:10.5281/zenodo.24734990), and none
   claims 28 for <3,3,4> over F2. Not done: the linear program of their relaxation with the new constraint, their
   arguments on the labels of the terms at length 39, a reading of the second preprint, and any check of their
-  proofs.
+  proofs. **Corrected by the entry above: the bound 28 for <3,3,4> is not new (an earlier claim of 3 December
+  2026), and the point that this entry calls open is settled.**
 
 - **<3,3,4>: THE VERIFIED RUN ON THE AWS MACHINE ENDED WITH PROVED, SO RANK >= 28 OVER F2 HOLDS GIVEN TOMAR'S TABLE;
   THE MAC'S RAISE OF CLASS 619 RUNS ON AS AN UNVERIFIED REPEAT; A SNAPSHOT OF ITS RECORDS AND TOOLS FOR SAFE KEEPING

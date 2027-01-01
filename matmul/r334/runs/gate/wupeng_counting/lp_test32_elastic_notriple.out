@@ -1,0 +1,11 @@
+2027-01-01 13:13:01
+case test32: length 32, no rectangular coefficient of rank one: True
+caps of the rank-one tests of the square slot: {5: 72, 7: 24, 9: 0, 10: 16, 11: 12, 12: 12, 13: 6, 14: 6, 15: 4, 16: 4, 17: 1, 18: 1, 19: 1, 20: 1, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+variables 2028 (one slot 177, two slots 1851), rows <= 21750, rows = 15, nonzeros 600963; built in 0.4 s
+entries of two slots that need entries of three slots in their check: 89
+   --notriple: these entries are fixed to 0, so a feasible point needs no entry of three slots
+HiGHS (highs, elastic): status 0 (Optimization terminated successfully. (HiGHS Status 7: Optimal)) in 2.1 s
+   least common violation t = 0.000000e+00; rows = violated by at most 7.276e-12
+RESULT test32: FEASIBLE (t = 0 within 1e-7)
+rc 0
+2027-01-01 13:13:05
