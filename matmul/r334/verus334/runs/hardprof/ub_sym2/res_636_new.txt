@@ -1,0 +1,3 @@
+SAT ub_c636_r24.txt | r 24 | nodes 27914 1.059s | rule nodes 50 listed 127 c-drops 133 | completions 336 classes 2 [76b18c5abb453fff ddfb29317e58ffbf] | known class ddfb29317e58ffbf FOUND
+TOTAL jobs 1 sat 1 aborted 0 problems 0 nodes 27914 thread-seconds 1.1 (26355 nodes/s a thread) wall 1.1s | rule nodes 50 listed 127 c-drops 133
+rc 0

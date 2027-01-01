@@ -1,0 +1,16 @@
+SAT f1 | r 24 | nodes 496195 10.251s | rule nodes 1 listed 1 c-drops 0 | completions 3360 classes 1 [8b113412263b60d5] | known class 8b113412263b60d5 FOUND
+SAT f2 | r 24 | nodes 321 0.005s | rule nodes 1 listed 1 c-drops 0 | completions 1 classes 1 [3b64da89bbdd4018] | known class 3b64da89bbdd4018 FOUND
+SAT f3 | r 24 | nodes 481 0.005s | rule nodes 1 listed 1 c-drops 0 | completions 1 classes 1 [877003d2c3ecd8db] | known class 877003d2c3ecd8db FOUND
+SAT f4 | r 24 | nodes 537447 10.327s | rule nodes 1 listed 1 c-drops 0 | completions 3360 classes 1 [c991630353b668ba] | known class c991630353b668ba FOUND
+SAT f5 | r 24 | nodes 199196 2.443s | rule nodes 1 listed 1 c-drops 0 | completions 560 classes 1 [04b6dfe323b6bda5] | known class 04b6dfe323b6bda5 FOUND
+SAT f6 | r 24 | nodes 481 0.006s | rule nodes 1 listed 1 c-drops 0 | completions 1 classes 1 [a4b27cbc5f4cfaaa] | known class a4b27cbc5f4cfaaa FOUND
+SAT f7 | r 24 | nodes 321 0.005s | rule nodes 1 listed 1 c-drops 0 | completions 1 classes 1 [7315e7ba95bcce75] | known class 7315e7ba95bcce75 FOUND
+SAT f8 | r 24 | nodes 542491 10.391s | rule nodes 1 listed 1 c-drops 0 | completions 3360 classes 1 [d4e45791111fe97a] | known class d4e45791111fe97a FOUND
+SAT f9 | r 24 | nodes 199196 2.408s | rule nodes 1 listed 1 c-drops 0 | completions 560 classes 1 [062512f2ff53b795] | known class 062512f2ff53b795 FOUND
+SAT f10 | r 24 | nodes 339 0.005s | rule nodes 1 listed 2 c-drops 1 | completions 1 classes 1 [df6f4d2abca0e4b3] | known class df6f4d2abca0e4b3 FOUND
+SAT f11 | r 24 | nodes 13282 1.674s | rule nodes 1 listed 1 c-drops 0 | completions 560 classes 1 [b61118dcaaecc732] | known class b61118dcaaecc732 FOUND
+SAT f12 | r 24 | nodes 312 0.005s | rule nodes 1 listed 1 c-drops 0 | completions 1 classes 1 [f145846c13650691] | known class f145846c13650691 FOUND
+SAT f13 | r 24 | nodes 484 0.005s | rule nodes 1 listed 1 c-drops 0 | completions 1 classes 1 [d7e083676a46d790] | known class d7e083676a46d790 FOUND
+SAT f14 | r 24 | nodes 484 0.005s | rule nodes 1 listed 1 c-drops 0 | completions 1 classes 1 [db3f15431370816c] | known class db3f15431370816c FOUND
+SAT f15 | r 24 | nodes 339 0.005s | rule nodes 1 listed 2 c-drops 1 | completions 1 classes 1 [27cf8ff5fb20ca2f] | known class 27cf8ff5fb20ca2f FOUND
+TOTAL jobs 15 sat 15 aborted 0 problems 0 nodes 1991369 thread-seconds 37.5 (53048 nodes/s a thread) wall 10.4s | rule nodes 15 listed 17 c-drops 2 | leaves where the rule fired 15 of them sat 15 | completions 11769

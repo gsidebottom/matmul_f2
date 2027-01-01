@@ -1,0 +1,12 @@
+# bash rebuild_check.sh OUTDIR (2027-01-01; rustc 1.94.0 (4a4ef493e 2026-03-02))
+symtest.rs -> symtest2: rustc code 0, 0 warnings or errors; sha256 of the program here 58dc0b5e0494663024e35c400cebc9a3f9acc58a809331db87de61cc186f1744
+  bytes that differ: 48 in runs [(1944, 16), (714101, 32)]
+  LC_UUID payload at (1944, 1960) ; code signature at (713984, 719704) ; segments [('__PAGEZERO', 0, 0), ('__TEXT', 0, 491520), ('__DATA_CONST', 491520, 524288), ('__DATA', 524288, 540672), ('__LINKEDIT', 540672, 719704)]
+  in the identifier: 16; in the code signature: 32; elsewhere: 0
+  identifier A 23c173cd2cb93d0683300a0feaa4f33d B 502065a11dcd39d5b381eb2ac292f95a
+symtest3.rs -> symtest3: rustc code 0, 0 warnings or errors; sha256 of the program here f678c232094d6c1759a1af013598f3527dc1fc99b8c81b6678ac7f5a89eff28e
+  bytes that differ: 48 in runs [(1944, 16), (732245, 32)]
+  LC_UUID payload at (1944, 1960) ; code signature at (732128, 737976) ; segments [('__PAGEZERO', 0, 0), ('__TEXT', 0, 507904), ('__DATA_CONST', 507904, 540672), ('__DATA', 540672, 557056), ('__LINKEDIT', 557056, 737976)]
+  in the identifier: 16; in the code signature: 32; elsewhere: 0
+  identifier A 81167f46a6ed3830b813bf0906185293 B 33a37deb8f01346dbb28578ba8d7ef42
+programs that differ outside the build identifier and the code signature: 0

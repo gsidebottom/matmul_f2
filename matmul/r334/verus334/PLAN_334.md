@@ -566,6 +566,40 @@ Each is mine and can be changed; the reasons are measurable.
 
 ## Status
 
+- 2027-01-01 14:30: **the gate runs of the group rule that waited for
+  the end of the Mac's run of class 619, and the first runs again with
+  the program of the recorded source** (`runs/hardprof`, `RESULTS.md`
+  there, "The reruns of 2027-01-01"; unverified experiments, no file of
+  the verified search changes, Verus did not run).  Why now: the main
+  session stopped the Mac's raise of class 619 by hand at 13:05 on
+  Greg's word ("let's stop the run as we found out that our result is
+  not new"; the earlier claim of the bound 28 is in `../README.md`),
+  and Greg had said on 2026-12-29 "yes, stop them and rerun after the
+  main run ends".
+  - Two scripts (`rerun_2027-01-01.sh`, 13:13 to 13:36, and
+    `rerun2_2027-01-01.sh`, 13:39 to 14:12), every step with code 0,
+    at nice 10 on the free machine; the flipped leaves on 8 threads
+    (the limit of 4 threads of risk 5 was for the days of the raise).
+  - The 42 pieces and the first gate (14 known completions, the
+    variants old and new) with `symtest2`: every result line as in the
+    first runs (`cmp_sym2.py`, which reports each of four planted
+    faults): 152,667,663 and 43,655,073 nodes (0.286), 521.2 and 138.3
+    thread-seconds on the free machine.  `rebuild_check.sh`: the two
+    gate programs built again from the recorded sources equal the
+    programs that ran in every byte of code and data (48 bytes of
+    build identifier and signature differ).  This closes the gap of
+    the entry below (a program 12 minutes older than its source).
+  - The 100 flipped leaves of class 639, six variants on the free
+    machine: 98 leaves ended in every variant, no leaf differs, the
+    other two are over 300 s in every variant.  The 15 flipped leaves
+    of class 637, six variants: every leaf ended, no leaf differs; the
+    test mode changes no search there, so its three variants are no
+    further test for that class.
+  - The variants now agree on 238 leaves with a completion.  Not
+    done: a proof of the rule, anything of it in the verified search.
+  - No file of this folder calls the bound 28 new (searched on
+    2027-01-01).  The records of the run on the AWS machine are still
+    not on the Mac.
 - 2026-12-31 22:45: **the profile of the hard leaves of class 619 and a
   group rule for the completion search, as unverified experiments**
   (`runs/hardprof`, `RESULTS.md` there; the work of 2026-12-28 and

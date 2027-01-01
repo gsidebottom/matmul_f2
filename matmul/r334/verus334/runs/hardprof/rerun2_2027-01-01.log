@@ -1,0 +1,5 @@
+2027-01-01 13:39:05 start pid 29173; GTH 8; load 4.12 3.94 15.36; symtest3 sha256 f678c232094d6c17; the two input files sha256 d0e7abe6ea86aa09
+2027-01-01 14:12:13 1 class 639 in flips/c639b rc 0; load 5.02 5.68 7.39
+2027-01-01 14:12:24 2 class 637 s_old rc 0; load 4.86 5.63 7.35
+2027-01-01 14:12:24 3 cmp_leaves: ALL DIRS: leaves that differ or are not verified: 0
+2027-01-01 14:12:24 ALLDONE rc 0 0; load 4.86 5.63 7.35

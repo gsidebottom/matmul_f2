@@ -1,0 +1,8 @@
+c637 old rc 0 11 s: TOTAL jobs 15 sat 15 aborted 0 problems 0 nodes 1991450 thread-seconds 37.1 (53620 nodes/s a thread) wall 10.3s | rule nodes 0 listed 0 c-drops 0 | leaves where the rule fired 0 of them sat 0 | completions 11769
+c637 new rc 0 10 s: TOTAL jobs 15 sat 15 aborted 0 problems 0 nodes 1991432 thread-seconds 37.4 (53314 nodes/s a thread) wall 10.4s | rule nodes 6 listed 8 c-drops 2 | leaves where the rule fired 6 of them sat 6 | completions 11769
+c637 root rc 0 11 s: TOTAL jobs 15 sat 15 aborted 0 problems 0 nodes 1991369 thread-seconds 37.5 (53048 nodes/s a thread) wall 10.4s | rule nodes 15 listed 17 c-drops 2 | leaves where the rule fired 15 of them sat 15 | completions 11769
+c637 s_new rc 0 11 s: TOTAL jobs 15 sat 15 aborted 0 problems 0 nodes 1991432 thread-seconds 37.8 (52741 nodes/s a thread) wall 10.5s | rule nodes 6 listed 8 c-drops 2 | leaves where the rule fired 6 of them sat 6 | completions 11769
+c637 s_root rc 0 10 s: TOTAL jobs 15 sat 15 aborted 0 problems 0 nodes 1991369 thread-seconds 38.1 (52274 nodes/s a thread) wall 10.6s | rule nodes 15 listed 17 c-drops 2 | leaves where the rule fired 15 of them sat 15 | completions 11769
+done old new root s_new s_root
+c637 s_old rc 0 11 s: TOTAL jobs 15 sat 15 aborted 0 problems 0 nodes 1991450 thread-seconds 37.6 (52963 nodes/s a thread) wall 10.5s | rule nodes 0 listed 0 c-drops 0 | leaves where the rule fired 0 of them sat 0 | completions 11769
+done s_old

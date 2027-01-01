@@ -1,2 +1,6 @@
 c639 old rc 0 684 s: TOTAL jobs 100 sat 100 aborted 4 problems 0 nodes 20385990 thread-seconds 1564.7 (13029 nodes/s a thread) wall 683.5s | rule nodes 0 listed 0 c-drops 0 | leaves where the rule fired 0 of them sat 0 | completions 282177
 c639 new rc 0 684 s: TOTAL jobs 100 sat 100 aborted 4 problems 0 nodes 20338999 thread-seconds 1567.8 (12973 nodes/s a thread) wall 684.2s | rule nodes 896 listed 2200 c-drops 2060 | leaves where the rule fired 82 of them sat 82 | completions 281303
+c639 root rc 0 333 s: TOTAL jobs 100 sat 100 aborted 2 problems 0 nodes 25292859 thread-seconds 1184.5 (21354 nodes/s a thread) wall 333.5s | rule nodes 914 listed 2218 c-drops 2060 | leaves where the rule fired 100 of them sat 100 | completions 374160
+c639 s_new rc 0 331 s: TOTAL jobs 100 sat 100 aborted 2 problems 0 nodes 25797097 thread-seconds 1165.4 (22135 nodes/s a thread) wall 330.4s | rule nodes 899 listed 2206 c-drops 2064 | leaves where the rule fired 82 of them sat 82 | completions 369437
+c639 s_root rc 0 330 s: TOTAL jobs 100 sat 100 aborted 2 problems 0 nodes 25771385 thread-seconds 1161.1 (22195 nodes/s a thread) wall 330.0s | rule nodes 917 listed 2224 c-drops 2064 | leaves where the rule fired 100 of them sat 100 | completions 368937
+done root s_new s_root

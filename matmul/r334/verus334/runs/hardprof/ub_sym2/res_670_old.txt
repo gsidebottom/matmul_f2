@@ -1,0 +1,3 @@
+SAT ub_c670_r24.txt | r 24 | nodes 435 0.005s | rule nodes 0 listed 0 c-drops 0 | completions 1 classes 1 [5b42f348fddb5854] | known class 5b42f348fddb5854 FOUND
+TOTAL jobs 1 sat 1 aborted 0 problems 0 nodes 435 thread-seconds 0.0 (85215 nodes/s a thread) wall 0.0s | rule nodes 0 listed 0 c-drops 0
+rc 0

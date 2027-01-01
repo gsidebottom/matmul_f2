@@ -1,0 +1,16 @@
+# PRE=ubs QUIET=1 python3 cmp_leaves.py flips/c639 flips/c637 (2027-01-01)
+== flips/c639: 100 leaves
+  old     leaves    100 SAT    96 UNSAT      0 ABORT    4 HYPER   0 nodes     20385990 secs    1564.7 rule-leaves     0 completions    282177
+  new     leaves    100 SAT    96 UNSAT      0 ABORT    4 HYPER   0 nodes     20338999 secs    1567.8 rule-leaves    82 completions    281303
+  root    leaves    100 SAT    98 UNSAT      0 ABORT    2 HYPER   0 nodes     25292859 secs    1184.5 rule-leaves   100 completions    374160
+  s_new   leaves    100 SAT    98 UNSAT      0 ABORT    2 HYPER   0 nodes     25797097 secs    1165.4 rule-leaves    82 completions    369437
+  s_root  leaves    100 SAT    98 UNSAT      0 ABORT    2 HYPER   0 nodes     25771385 secs    1161.1 rule-leaves   100 completions    368937
+  leaves that differ: 0; SAT leaves where the rule fired: {'new': 82, 'root': 98, 's_new': 82, 's_root': 98}; SAT leaves compared with old: {'new': 96, 'root': 96, 's_new': 96, 's_root': 96}
+== flips/c637: 15 leaves
+  old     leaves     15 SAT    15 UNSAT      0 ABORT    0 HYPER   0 nodes      1991450 secs      37.1 rule-leaves     0 completions     11769
+  new     leaves     15 SAT    15 UNSAT      0 ABORT    0 HYPER   0 nodes      1991432 secs      37.4 rule-leaves     6 completions     11769
+  root    leaves     15 SAT    15 UNSAT      0 ABORT    0 HYPER   0 nodes      1991369 secs      37.5 rule-leaves    15 completions     11769
+  s_new   leaves     15 SAT    15 UNSAT      0 ABORT    0 HYPER   0 nodes      1991432 secs      37.8 rule-leaves     6 completions     11769
+  s_root  leaves     15 SAT    15 UNSAT      0 ABORT    0 HYPER   0 nodes      1991369 secs      38.1 rule-leaves    15 completions     11769
+  leaves that differ: 0; SAT leaves where the rule fired: {'root': 15, 's_root': 15, 'new': 6, 's_new': 6}; SAT leaves compared with old: {'new': 15, 'root': 15, 's_new': 15, 's_root': 15}
+ALL DIRS: leaves that differ or are not verified: 0

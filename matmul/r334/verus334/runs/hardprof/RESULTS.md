@@ -111,7 +111,7 @@ whose first factors all occur more than once (no root rule applies there), with 
   at few nodes.  A real run would want more leaves with completions (e.g. every leaf of some classes at their rank).
 - The verified search would need the rule and its proof in Verus.
 
-# The gates on plane classes (2026-12-28 night to 2026-12-29; not complete)
+# The gates on plane classes (2026-12-28 night to 2026-12-29; completed on 2027-01-01, see "The reruns of 2027-01-01")
 
 Greg (2026-12-28): "yes, run the stronger gates on the plane classes".  The gates of the evening test the rule on 14
 leaves with a completion, where it fires at few nodes.  These run the all-completions mode on more leaves with a
@@ -164,13 +164,63 @@ made from a known decomposition by random flips.  Everything is in `planes/`; at
 - Class 639: the variants root, s_new and s_root.  Class 637: all five variants.  They were stopped at 09:28 on
   2026-12-29 (`flips/chain2.txt`): at background priority (Greg: "yes, move them to background priority") the search
   got about 1% of a core, and the limit of a leaf is wall-clock time.  Greg: "yes, stop them and rerun after the main
-  run ends".
+  run ends".  Done on 2027-01-01: "The reruns of 2027-01-01" below.
 - The flips reach few leaves for most classes, so only classes 595 and 639 have 100 flipped leaves.
 - The rule is not proved.  With these runs the variants agree on about 220 leaves with a completion (7, 8, 96 and 96,
   and the 14 of the evening); the rule fired in 5, 4, 35 and 82 of them with the search's own branching order, and in
   94 of the leaves of class 595 in the test mode.
 
-# Files (2026-12-31)
+# The reruns of 2027-01-01
+
+The main session stopped the Mac's raise of class 619 by hand on 2027-01-01 at 13:05 (Greg: "let's stop the run as
+we found out that our result is not new"), so the runs that waited for its end were made (Greg, 2026-12-29: "yes,
+stop them and rerun after the main run ends").  `rerun_2027-01-01.sh` ran from 13:13 to 13:36 and
+`rerun2_2027-01-01.sh` from 13:39 to 14:12, every step with code 0, all at nice 10 with no other heavy job on the
+machine (the logs have the load).  The pieces and gate 2 ran on 4 threads and 4 processes as in their first runs, the
+flipped leaves on 8 threads: the limit of 4 threads was for the days of the raise.
+
+1. **The 42 pieces with `symtest2`** (`pieces2_off.txt`, `pieces2_on.txt`): per piece the verdict, the node count
+   and the three counters of the rule are those of the first runs.  152,667,663 nodes without the rule and
+   43,655,073 with it (0.286); the rule applied at 123 nodes.  On the free machine 521.2 and 138.3 thread-seconds
+   (0.265), 175.8 s and 42.5 s of wall time on 4 threads.
+2. **Gate 2 with `symtest2`, the variants old and new** (`ub_sym2/`; class 20, whose search did not end, is left
+   out): each of the 28 result lines has the verdict, the node count, the counters, the number of completions, the
+   list of classes and the found known class of the first run.  `cmp_ub.py ub_sym2`: 14 classes agree
+   (`ub_sym2/cmp_ub.txt`).
+3. `cmp_sym2.py` makes the comparisons of 1 and 2 (`cmp_sym2.txt`: 0 lines differ or are missing).  It reports each
+   of four faults planted on copies, with exit code 1: one node count of a piece, one class hash, a missing result
+   file, a pieces file without its TOTAL line.  So on these inputs `symtest`, the program of the first runs that was
+   built 12 minutes before the recorded source, gave what the recorded source gives.
+4. **Class 639, the variants root, s_new and s_root** on the 100 flipped leaves (`planes/flips/c639`, beside old and
+   new of 2026-12-29): 98 leaves ended in each, f35 and f78 went over 300 s, and no leaf differs
+   (`planes/cmp_2027-01-01.txt`).  Old and new of 2026-12-29, which ran beside the raise of class 619, had also lost
+   f17 and f6 to the limit, so these two leaves had no run without the rule.
+5. **Class 639 once more, six variants on the free machine** (`planes/flips/c639b`, copies of the same two input
+   files): 98 leaves ended in every variant, f35 and f78 went over 300 s in every variant, and no leaf differs
+   (`planes/cmp_b_2027-01-01.txt`): each of the five other variants has the classes of old on 98 leaves.  f17 and f6
+   have the same 5 classes in all six (3.48 million nodes, 170 to 180 s a leaf).  The rule fired in 82 leaves (new,
+   s_new) and in all 100 (root, s_root).  The test mode changed the node count of 38 of the 98 leaves, in each of the
+   pairs old and s_old, new and s_new, root and s_root.  The classes of the five runs in `planes/flips/c639` are
+   those of old here on all 486 pairs of a leaf and a variant that ended in both.
+6. **Class 637, its 15 flipped leaves, six variants** (`planes/flips/c637`): every leaf ended in every variant, each
+   with one class, 11,769 completions a variant, and no leaf differs.  The rule fired in 6 leaves (new) and in all 15
+   (root), at one node of a leaf.  The test mode changed no node count: s_old, s_new and s_root repeat old, new and
+   root node for node, so the three test-mode variants are no further test for this class.
+
+With these runs the variants agree on 238 leaves with a completion: 7 of class 621, 8 of class 663, 96 of class 595,
+98 of class 639, 15 of class 637 and the 14 known completions.  With the search's own branching order the rule fired
+in 5, 4, 35, 82 and 6 of the leaves of the five classes, and with the rule at the root too in all 98 and all 15 of
+classes 639 and 637.
+
+Not done: a proof of the rule (its argument is on paper), anything of it in the verified search, class 20, and the
+leaves over their limits (2 of class 639; 4 to 19 of class 595, by variant; leaf 565427 of class 663 in the test
+mode).
+
+`rerun_2027-01-01.sh` wrote the log lines of its steps 3 and 4 and of the comparison of the leaves into
+`planes/rerun_2027-01-01.log`: its log path was relative, and it had changed its folder.  The two files together are
+its log.
+
+# Files (2026-12-31 and 2027-01-01)
 
 - In the repository: the sources, the scripts, the result files under 300 kB and the small inputs (the targets
   `qS_c*.t`, the leaf files of class 621 and of the 9 leaves of class 663 that the results name, the flipped leaves).
@@ -183,5 +233,15 @@ made from a known decomposition by random flips.  Everything is in `planes/`; at
 - Builds: the line at the head of each source.  `symtest2` is `symtest.rs` as it is here (built at 20:48 on
   2026-12-28) and `symtest3` is `symtest3.rs`, both with this `ccore_sym.rs`.  `symtest`, which ran `run_pieces.sh`
   (gate 1 and the measurement on the 42 pieces) and `run_ub.sh` (the variants old and new of gate 2), was built at
-  20:36 from a state of `patch_sym.py` and `symtest.rs` 12 minutes older, which is not kept.  Not done: those two
-  runs again with `symtest2`.
+  20:36 from a state of `patch_sym.py` and `symtest.rs` 12 minutes older, which is not kept.  Those two runs were
+  made again with `symtest2` on 2027-01-01, with the same results (above).
+- The programs against their sources (2027-01-01): `rebuild_check.sh` built `symtest.rs` and `symtest3.rs` again with
+  their build lines (rustc 1.94.0).  Each result has the size of `symtest2` or `symtest3` and differs from it in 48
+  bytes: the build identifier (LC_UUID, 16 bytes) and the hash of its page in the code signature (32 bytes).  Every
+  byte of code and data is equal (`rebuild_check.txt`).  `machocmp.py` reports one changed byte of code in a copy.
+- The reruns of 2027-01-01, all in the repository: the two scripts with their logs, `cmp_sym2.py` and `cmp_sym2.txt`,
+  `pieces2_*`, `ub_sym2/`, `planes/flips/c637/ubs_*`, `planes/flips/c639/ubs_root.*`, `ubs_s_new.*` and `ubs_s_root.*`
+  there, `planes/flips/c639b/`, `planes/cmp_2027-01-01.txt` and `planes/cmp_b_2027-01-01.txt`.  On 2027-01-01 the
+  commands of `cmp_sym2.txt`, `ub_sym2/cmp_ub.txt` and `planes/cmp_b_2027-01-01.txt` gave these files again.
+  `planes/cmp_2026-12-31.txt` and `planes/cmp_2027-01-01.txt` are the outputs of their hours: their commands now also
+  print the variants that ran later (root, s_new and s_root of class 639, s_old of class 637).

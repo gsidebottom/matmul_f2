@@ -1,0 +1,3 @@
+SAT ub_c658_r26.txt | r 26 | nodes 4286373 85.013s | rule nodes 0 listed 0 c-drops 0 | completions 20160 classes 3 [50b800a0c8af53f6 77bc8626423cbbe7 afd06b3066e6e2e8] | known class afd06b3066e6e2e8 FOUND
+TOTAL jobs 1 sat 1 aborted 0 problems 0 nodes 4286373 thread-seconds 85.0 (50420 nodes/s a thread) wall 85.0s | rule nodes 0 listed 0 c-drops 0
+rc 0
