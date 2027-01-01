@@ -1,0 +1,108 @@
+2027-01-01 16:50:33
+wrote caps.tsv (710 classes)
+
+The caps at length 32 with our bounds (28 - lb) against the caps at length 31 with the bounds that Wu and
+Peng read from Tomar's table (27 - lb), by the dimension of the class.  "exact": the lower bound equals a
+known upper bound, so no raise of the class is possible.
+dim classes | our bounds: cap -1, same, +1 | with the survey: -1, same, +1 | exact (ours) | exact (survey)
+  0       1 |    0    1    0 |    0    1    0 |    0 |    0
+  1       3 |    0    1    2 |    0    1    2 |    1 |    1
+  2      17 |    0    2   15 |    0    2   15 |    0 |    0
+  3      95 |    0   20   75 |   24   36   35 |    8 |   16
+  4     239 |    4   31  204 |    4   31  204 |   18 |   18
+  5     239 |    0    3  236 |    0    3  236 |   79 |   79
+  6      95 |    0    0   95 |    0    0   95 |   55 |   55
+  7      17 |    0    0   17 |    0    0   17 |   16 |   16
+  8       3 |    0    0    3 |    0    0    3 |    3 |    3
+  9       1 |    0    0    1 |    0    0    1 |    1 |    1
+all     710 |    4   58  648 |   28   74  608 |  181 |  189
+
+The classes of dimension 0, 1 and 2 (the whole tensor, the points, the lines):
+class dim basis      (n1,n2,n3) | lb: base wp cert ours survey | upper | cap27 (wp) cap28 (ours)
+  689   2 1,2        (3, 0, 0)  |   22  22   23   23     23 |    28 |     5          5
+  690   2 1,8        (3, 0, 0)  |   22  22   23   23     23 |    28 |     5          5
+  691   2 1,10       (1, 2, 0)  |   23  24   24   24     24 |    29 |     3          4
+  692   2 1,16       (2, 1, 0)  |   22  23   23   23     23 |    28 |     4          5
+  693   2 1,20       (1, 2, 0)  |   23  24   24   24     24 |    28 |     3          4
+  694   2 1,80       (1, 2, 0)  |   23  24   24   24     24 |    28 |     3          4
+  695   2 1,84       (1, 0, 2)  |   23  24   24   24     24 |    28 |     3          4
+  696   2 1,160      (1, 1, 1)  |   23  24   24   24     24 |    28 |     3          4
+  697   2 10,19      (0, 3, 0)  |   23  24   24   24     24 |    29 |     3          4
+  698   2 10,20      (0, 3, 0)  |   24  24   24   24     24 |    29 |     3          4
+  699   2 10,68      (0, 3, 0)  |   24  24   24   24     24 |    28 |     3          4
+  700   2 10,80      (0, 3, 0)  |   24  24   24   24     24 |    29 |     3          4
+  701   2 10,84      (0, 1, 2)  |   24  24   24   24     24 |    29 |     3          4
+  702   2 10,96      (0, 2, 1)  |   23  24   24   24     24 |    28 |     3          4
+  703   2 10,258     (0, 3, 0)  |   24  24   24   24     24 |    28 |     3          4
+  704   2 10,275     (0, 1, 2)  |   24  24   24   24     24 |    28 |     3          4
+  705   2 84,163     (0, 0, 3)  |   23  24   24   24     24 |    28 |     3          4
+  706   1 1          (1, 0, 0)  |   24  24   24   24     24 |    29 |     3          4
+  707   1 10         (0, 1, 0)  |   24  26   26   27     27 |    29 |     1          1
+  708   1 84         (0, 0, 1)  |   24  26   26   26     26 |    26 |     1          2
+  709   0 -          (0, 0, 0)  |   26  27   27   28     28 |    29 |     0          0
+
+The planes (dimension 3) with a bound below 24 in our table, and the exact planes:
+  594 1,2,4        (7, 0, 0)  | wp 19 ours 20 survey 20 | upper 20 | cap27 8 cap28 8 (survey 8)
+  595 1,2,8        (5, 2, 0)  | wp 21 ours 21 survey 22 | upper 22 | cap27 6 cap28 7 (survey 6)
+  596 1,2,12       (3, 4, 0)  | wp 22 ours 22 survey 23 | upper 24 | cap27 5 cap28 6 (survey 5)
+  597 1,2,32       (4, 3, 0)  | wp 21 ours 21 survey 21 | upper 22 | cap27 6 cap28 7 (survey 7)
+  598 1,2,80       (3, 4, 0)  | wp 22 ours 22 survey 22 | upper 23 | cap27 5 cap28 6 (survey 6)
+  599 1,2,84       (3, 0, 4)  | wp 22 ours 22 survey 22 | upper 24 | cap27 5 cap28 6 (survey 6)
+  600 1,2,96       (3, 2, 2)  | wp 22 ours 22 survey 22 | upper 23 | cap27 5 cap28 6 (survey 6)
+  601 1,8,20       (3, 4, 0)  | wp 22 ours 22 survey 22 | upper 23 | cap27 5 cap28 6 (survey 6)
+  602 1,8,64       (7, 0, 0)  | wp 19 ours 20 survey 20 | upper 20 | cap27 8 cap28 8 (survey 8)
+  603 1,8,66       (3, 4, 0)  | wp 22 ours 22 survey 23 | upper 24 | cap27 5 cap28 6 (survey 5)
+  604 1,8,84       (3, 0, 4)  | wp 22 ours 22 survey 22 | upper 24 | cap27 5 cap28 6 (survey 6)
+  605 1,8,128      (4, 3, 0)  | wp 21 ours 21 survey 21 | upper 22 | cap27 6 cap28 7 (survey 7)
+  606 1,8,132      (3, 2, 2)  | wp 22 ours 22 survey 22 | upper 23 | cap27 5 cap28 6 (survey 6)
+  607 1,10,16      (3, 4, 0)  | wp 22 ours 22 survey 22 | upper 26 | cap27 5 cap28 6 (survey 6)
+  608 1,10,20      (1, 6, 0)  | wp 22 ours 22 survey 24 | upper 26 | cap27 5 cap28 6 (survey 4)
+  609 1,10,32      (2, 5, 0)  | wp 22 ours 22 survey 23 | upper 24 | cap27 5 cap28 6 (survey 5)
+  611 1,10,80      (1, 6, 0)  | wp 22 ours 22 survey 24 | upper 26 | cap27 5 cap28 6 (survey 4)
+  612 1,10,84      (1, 2, 4)  | wp 22 ours 22 survey 22 | upper 26 | cap27 5 cap28 6 (survey 6)
+  614 1,10,128     (2, 5, 0)  | wp 22 ours 22 survey 23 | upper 24 | cap27 5 cap28 6 (survey 5)
+  616 1,10,160     (1, 4, 2)  | wp 22 ours 22 survey 24 | upper 25 | cap27 5 cap28 6 (survey 4)
+  617 1,10,256     (2, 3, 2)  | wp 22 ours 22 survey 23 | upper 24 | cap27 5 cap28 6 (survey 5)
+  618 1,10,258     (1, 6, 0)  | wp 24 ours 24 survey 24 | upper 24 | cap27 3 cap28 4 (survey 4)
+  619 1,10,272     (1, 4, 2)  | wp 24 ours 25 survey 25 | upper 25 | cap27 3 cap28 3 (survey 3)
+  620 1,16,36      (3, 4, 0)  | wp 21 ours 21 survey 22 | upper 24 | cap27 6 cap28 7 (survey 6)
+  621 1,16,96      (2, 5, 0)  | wp 22 ours 22 survey 22 | upper 22 | cap27 5 cap28 6 (survey 6)
+  622 1,16,98      (2, 1, 4)  | wp 22 ours 22 survey 23 | upper 24 | cap27 5 cap28 6 (survey 5)
+  623 1,16,100     (2, 3, 2)  | wp 22 ours 22 survey 23 | upper 23 | cap27 5 cap28 6 (survey 5)
+  624 1,16,192     (3, 4, 0)  | wp 21 ours 21 survey 22 | upper 24 | cap27 6 cap28 7 (survey 6)
+  625 1,16,196     (2, 3, 2)  | wp 22 ours 22 survey 23 | upper 23 | cap27 5 cap28 6 (survey 5)
+  626 1,16,228     (2, 3, 2)  | wp 22 ours 22 survey 23 | upper 24 | cap27 5 cap28 6 (survey 5)
+  627 1,16,256     (3, 3, 1)  | wp 21 ours 21 survey 22 | upper 22 | cap27 6 cap28 7 (survey 6)
+  628 1,16,258     (2, 4, 1)  | wp 22 ours 22 survey 23 | upper 24 | cap27 5 cap28 6 (survey 5)
+  629 1,16,266     (2, 2, 3)  | wp 22 ours 22 survey 23 | upper 24 | cap27 5 cap28 6 (survey 5)
+  630 1,20,38      (1, 6, 0)  | wp 22 ours 22 survey 24 | upper 26 | cap27 5 cap28 6 (survey 4)
+  631 1,20,96      (1, 4, 2)  | wp 22 ours 22 survey 24 | upper 25 | cap27 5 cap28 6 (survey 4)
+  632 1,20,100     (1, 6, 0)  | wp 23 ours 23 survey 23 | upper 24 | cap27 4 cap28 5 (survey 5)
+  633 1,20,102     (1, 2, 4)  | wp 22 ours 22 survey 24 | upper 26 | cap27 5 cap28 6 (survey 4)
+  634 1,20,136     (1, 4, 2)  | wp 22 ours 22 survey 24 | upper 25 | cap27 5 cap28 6 (survey 4)
+  635 1,20,160     (1, 4, 2)  | wp 22 ours 22 survey 24 | upper 25 | cap27 5 cap28 6 (survey 4)
+  636 1,20,196     (1, 6, 0)  | wp 23 ours 23 survey 23 | upper 24 | cap27 4 cap28 5 (survey 5)
+  637 1,20,224     (1, 4, 2)  | wp 22 ours 22 survey 24 | upper 24 | cap27 5 cap28 6 (survey 4)
+  638 1,20,258     (1, 5, 1)  | wp 22 ours 22 survey 24 | upper 25 | cap27 5 cap28 6 (survey 4)
+  639 1,20,264     (1, 5, 1)  | wp 22 ours 22 survey 24 | upper 24 | cap27 5 cap28 6 (survey 4)
+  640 1,20,266     (1, 3, 3)  | wp 22 ours 22 survey 24 | upper 25 | cap27 5 cap28 6 (survey 4)
+  641 1,80,152     (1, 6, 0)  | wp 22 ours 22 survey 24 | upper 26 | cap27 5 cap28 6 (survey 4)
+  642 1,80,156     (1, 2, 4)  | wp 22 ours 22 survey 24 | upper 26 | cap27 5 cap28 6 (survey 4)
+  643 1,80,160     (1, 4, 2)  | wp 22 ours 22 survey 24 | upper 25 | cap27 5 cap28 6 (survey 4)
+  644 1,80,164     (1, 4, 2)  | wp 22 ours 22 survey 24 | upper 24 | cap27 5 cap28 6 (survey 4)
+  645 1,80,264     (1, 5, 1)  | wp 22 ours 22 survey 24 | upper 25 | cap27 5 cap28 6 (survey 4)
+  646 1,80,266     (1, 3, 3)  | wp 22 ours 22 survey 24 | upper 25 | cap27 5 cap28 6 (survey 4)
+  647 1,84,160     (1, 2, 4)  | wp 22 ours 22 survey 24 | upper 25 | cap27 5 cap28 6 (survey 4)
+  648 1,84,266     (1, 1, 5)  | wp 22 ours 22 survey 24 | upper 25 | cap27 5 cap28 6 (survey 4)
+  649 1,160,304    (1, 3, 3)  | wp 22 ours 22 survey 23 | upper 25 | cap27 5 cap28 6 (survey 5)
+  650 1,160,306    (1, 3, 3)  | wp 22 ours 22 survey 24 | upper 26 | cap27 5 cap28 6 (survey 4)
+  651 1,160,312    (1, 3, 3)  | wp 22 ours 22 survey 24 | upper 26 | cap27 5 cap28 6 (survey 4)
+  652 1,160,314    (1, 3, 3)  | wp 22 ours 22 survey 24 | upper 26 | cap27 5 cap28 6 (survey 4)
+  653 1,160,316    (1, 3, 3)  | wp 22 ours 22 survey 24 | upper 24 | cap27 5 cap28 6 (survey 4)
+  663 10,68,160    (0, 7, 0)  | wp 24 ours 24 survey 24 | upper 24 | cap27 3 cap28 4 (survey 4)
+  666 10,68,178    (0, 7, 0)  | wp 24 ours 24 survey 24 | upper 24 | cap27 3 cap28 4 (survey 4)
+  670 10,68,305    (0, 6, 1)  | wp 24 ours 24 survey 24 | upper 24 | cap27 3 cap28 4 (survey 4)
+  676 10,84,163    (0, 1, 6)  | wp 22 ours 22 survey 22 | upper 28 | cap27 5 cap28 6 (survey 6)
+  688 84,163,286   (0, 0, 7)  | wp 22 ours 22 survey 22 | upper 28 | cap27 5 cap28 6 (survey 6)
+rc 0
+2027-01-01 16:50:44

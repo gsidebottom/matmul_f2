@@ -1,0 +1,13 @@
+2027-01-01 17:11:15
+case gate31 (the constraints of Wu and Peng at length 31): length 31; 1859 unknowns, 9 of them fixed to 0; 20283 rows <=, 15 rows =
+certificate cert_gate31.txt: 30 rows
+(a) every multiplier of a row <= is >= 0
+(b) the combined coefficient is >= 0 on each of the 1850 unknowns that are not fixed (245 of them occur, 19 with the coefficient 0)
+(c) the combined right side is -267262685064404518669/765562937489038529003520, about -3.491061e-04, which is < 0
+the multipliers are fractions of at most 40 digits (numerator and denominator together)
+rows that the certificate uses, by kind: {'cap': 8, 'dims': 4, 'mass': 11, 'n0': 1, 'n1': 1, 'norm': 4, 'pos1': 1}
+fixed unknowns with a negative combined coefficient (the exclusions that the certificate needs): 9
+   tests of rank 1 of the 4x4 slot: the weights [3, 4, 5, 6, 7, 8, 10, 11, 12]
+RESULT: the certificate HOLDS: the program of case gate31 has no feasible point
+rc 0
+2027-01-01 17:11:27

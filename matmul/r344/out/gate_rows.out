@@ -1,0 +1,9 @@
+2027-01-01 17:19:12
+case D: 2028 unknowns, 14 fixed, 21742 rows <= (2 of them from the labels), 16 rows =, 601073 coefficients: the same tags in the same order; the largest difference of a coefficient or a right side is 0.0e+00 of the largest coefficient of its row
+case K: 2028 unknowns, 13 fixed, 21744 rows <= (2 of them from the labels), 16 rows =, 601099 coefficients: the same tags in the same order; the largest difference of a coefficient or a right side is 0.0e+00 of the largest coefficient of its row
+case B: 2028 unknowns, 13 fixed, 21745 rows <= (3 of them from the labels), 16 rows =, 601110 coefficients: the same tags in the same order; the largest difference of a coefficient or a right side is 0.0e+00 of the largest coefficient of its row
+case main: 2028 unknowns, 4 fixed, 21750 rows <= (0 of them from the labels), 15 rows =, 600963 coefficients: the same tags in the same order; the largest difference of a coefficient or a right side is 0.0e+00 of the largest coefficient of its row
+case D_x5x6: 2028 unknowns, 12 fixed, 21741 rows <= (1 of them from the labels), 15 rows =, 600900 coefficients: the same tags in the same order; the largest difference of a coefficient or a right side is 0.0e+00 of the largest coefficient of its row
+GATE passed: the programs of rows344.py and of lp344.py are the same for these cases
+rc 0
+2027-01-01 17:19:34

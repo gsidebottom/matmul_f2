@@ -1,0 +1,15 @@
+2027-01-01 17:09:14
+case D (the refined rules of words.py): length 32; 2028 unknowns, 14 of them fixed to 0; 21742 rows <=, 16 rows =
+certificate cert_D.txt: 511 rows
+(a) every multiplier of a row <= is >= 0
+(b) the combined coefficient is >= 0 on each of the 2014 unknowns that are not fixed (2014 of them occur, 91 with the coefficient 0)
+(c) the combined right side is a fraction, about -1.065864e-05, which is < 0
+the multipliers are fractions of at most 62 digits (numerator and denominator together)
+rows that the certificate uses, by kind: {'cap': 9, 'dims': 19, 'mass': 140, 'n0': 2, 'n1': 1, 'norm': 5, 'pos1': 36, 'pos2': 296, 'x1': 1, 'x3': 1, 'x5': 1}
+fixed unknowns with a negative combined coefficient (the exclusions that the certificate needs): 14
+   tests of rank 1 of the 3x4 slot: the weights [4, 5, 6]
+   tests of rank 1 of the 4x4 slot: the weights [3, 4, 5, 6, 7, 8, 9, 10, 12]
+   tests of rank 2 of the 4x4 slot: the weights [6, 7]
+RESULT: the certificate HOLDS: the program of case D has no feasible point
+rc 0
+2027-01-01 17:09:26

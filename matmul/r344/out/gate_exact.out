@@ -1,0 +1,16 @@
+2027-01-01 17:42:21
+the schoolbook decomposition (48 terms): its histograms, as fractions, satisfy every row of the program real48 exactly:
+   51870 rows <=, 13 rows =, 5748 unknowns (299 not 0); 17 s
+   rows <= by kind (number, of them with equality): {'pos1': (637, 123), 'flat': (3, 3), 'mass': (1126, 890), 'pos2': (46328, 34580), 'dims': (3708, 3227), 'cap': (68, 52)}
+   moment equals the direct count, as fractions: slot 3x4: coefficients by rank 0 48 0 0, pairs by the rank of the sum 72 480 576 0
+   moment equals the direct count, as fractions: slot 4x4: coefficients by rank 0 48 0 0 0, pairs by the rank of the sum 48 432 648 0 0
+   40 random sets of multipliers: the checker rejects 40; its combined coefficients and right side agree with the rows at the point for each
+the schoolbook decomposition with one block by Strassen (47 terms): its histograms, as fractions, satisfy every row of the program real47 exactly:
+   49613 rows <=, 13 rows =, 5459 unknowns (850 not 0); 9 s
+   rows <= by kind (number, of them with equality): {'pos1': (624, 47), 'flat': (3, 3), 'mass': (1096, 554), 'pos2': (44206, 19180), 'dims': (3618, 2456), 'cap': (66, 36)}
+   moment equals the direct count, as fractions: slot 3x4: coefficients by rank 0 46 1 0, pairs by the rank of the sum 56 424 593 8
+   moment equals the direct count, as fractions: slot 4x4: coefficients by rank 0 46 1 0 0, pairs by the rank of the sum 38 378 653 12 0
+   40 random sets of multipliers: the checker rejects 40; its combined coefficients and right side agree with the rows at the point for each
+GATE passed: both programs have a feasible point in exact arithmetic, so no certificate exists for them
+rc 0
+2027-01-01 17:42:51

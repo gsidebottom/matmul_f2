@@ -1,0 +1,615 @@
+2027-01-01 16:50:44
+GATE 1: length 31, their base bounds, limits (0,3,1,1), least weight 7: {9: 0, 13: 0, 14: 4, 15: 4, 16: 1, 17: 1, 18: 1, 19: 1}
+   equal to Table 1 of Wu and Peng; upper count 225 * 4 = 900 < 1136
+GATE 2: length 32, their bounds with the 58 of our route, limits (0,6,1,2), least weight 5: {5: 72, 7: 24, 9: 0, 10: 16, 11: 12, 12: 12, 13: 6, 14: 6, 15: 4, 16: 4, 17: 1, 18: 1, 19: 1, 20: 1, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+   equal to the caps of the main session's test (matmul/r334/runs/gate/wupeng_counting/lp_test32.out)
+   weight 5: 1 classes; the classes with most partners:
+      class 706 dim 1 (n1,n2,n3)=(1, 0, 0) lb 24 upper 29, 72 invertible in the annihilator, kernels (1,0)
+   weight 7: 2 classes; the classes with most partners:
+      class 689 dim 2 (n1,n2,n3)=(3, 0, 0) lb 22 upper 28, 24 invertible in the annihilator, kernels (1,0)
+      class 690 dim 2 (n1,n2,n3)=(3, 0, 0) lb 22 upper 28, 24 invertible in the annihilator, kernels (1,0)
+   weight 9: 2 classes; the classes with most partners:
+      class 594 dim 3 (n1,n2,n3)=(7, 0, 0) lb 19 upper 20, 0 invertible in the annihilator, kernels (1,1)
+      class 602 dim 3 (n1,n2,n3)=(7, 0, 0) lb 19 upper 20, 0 invertible in the annihilator, kernels (2,0)
+   weight 10: 128 classes; the classes with most partners:
+      class 620 dim 3 (n1,n2,n3)=(3, 4, 0) lb 21 upper 24, 16 invertible in the annihilator, kernels (1,0)
+      class 624 dim 3 (n1,n2,n3)=(3, 4, 0) lb 21 upper 24, 16 invertible in the annihilator, kernels (1,0)
+      class 627 dim 3 (n1,n2,n3)=(3, 3, 1) lb 21 upper 22, 14 invertible in the annihilator, kernels (1,0)
+   weight 11: 241 classes; the classes with most partners:
+      class 383 dim 4 (n1,n2,n3)=(3, 12, 0) lb 20 upper 24, 12 invertible in the annihilator, kernels (1,0)
+      class 390 dim 4 (n1,n2,n3)=(3, 12, 0) lb 20 upper 24, 12 invertible in the annihilator, kernels (1,0)
+      class 477 dim 4 (n1,n2,n3)=(2, 11, 2) lb 20 upper 20, 12 invertible in the annihilator, kernels (1,0)
+   weight 12: 335 classes; the classes with most partners:
+      class 383 dim 4 (n1,n2,n3)=(3, 12, 0) lb 20 upper 24, 12 invertible in the annihilator, kernels (1,0)
+      class 390 dim 4 (n1,n2,n3)=(3, 12, 0) lb 20 upper 24, 12 invertible in the annihilator, kernels (1,0)
+      class 477 dim 4 (n1,n2,n3)=(2, 11, 2) lb 20 upper 20, 12 invertible in the annihilator, kernels (1,0)
+
+=== A. our bounds, the classes 689 and 690 at 22 (as Wu and Peng read them): length 32, options {'kernels': True}
+limits on equal projected first factors of rank 1, 2, 3: [5, 1, 2]
+possible weights: [5, 7, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
+caps (most full-rank partners in one rectangular slot): {5: 72, 7: 24, 11: 6, 12: 6, 13: 4, 14: 4, 15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+upper count of Wu and Peng (225 times the largest cap of a weight that can have a partner): 16200
+weight 5: 1 classes, dimensions [1], cap 72
+    class 706 dim 1 (n1,n2,n3)=(1, 0, 0) lb 24 upper 29, 72 invertible in the annihilator, kernels (1,0); e = 1  TIGHT
+weight 7: 2 classes, dimensions [2], cap 24
+    class 689 dim 2 (n1,n2,n3)=(3, 0, 0) lb 22 upper 28, 24 invertible in the annihilator, kernels (1,0); e = 1  TIGHT
+    class 690 dim 2 (n1,n2,n3)=(3, 0, 0) lb 22 upper 28, 24 invertible in the annihilator, kernels (1,0); e = 1  TIGHT
+weight 11: 1 classes, dimensions [4], cap 6
+    class 379 dim 4 (n1,n2,n3)=(6, 9, 0) lb 18 upper 20, 6 invertible in the annihilator, kernels (1,0); e = 1  TIGHT
+weight 12: 45 classes, dimensions [4, 5], cap 6
+    class 355 dim 4 (n1,n2,n3)=(9, 6, 0) lb 18 upper 20, 0 invertible in the annihilator, kernels (1,1); e = 2, second kernel 4
+    class 356 dim 4 (n1,n2,n3)=(7, 4, 4) lb 18 upper 20, 0 invertible in the annihilator, kernels (1,1); e = 2, second kernel 4
+    class 379 dim 4 (n1,n2,n3)=(6, 9, 0) lb 18 upper 20, 6 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 116 dim 5 (n1,n2,n3)=(13, 18, 0) lb 16 upper 16, 0 invertible in the annihilator, kernels (1,1); e = 1, second kernel 3
+    class 117 dim 5 (n1,n2,n3)=(13, 18, 0) lb 14 upper 16, 0 invertible in the annihilator, kernels (2,1); e = 2, second kernel 4
+    class 118 dim 5 (n1,n2,n3)=(9, 14, 8) lb 17 upper 20, 0 invertible in the annihilator, kernels (1,1); e = 1, second kernel 4
+    class 119 dim 5 (n1,n2,n3)=(11, 16, 4) lb 16 upper 16, 0 invertible in the annihilator, kernels (1,1); e = 1, second kernel 3
+    class 120 dim 5 (n1,n2,n3)=(9, 14, 8) lb 16 upper 16, 0 invertible in the annihilator, kernels (1,1); e = 1, second kernel 3
+    class 121 dim 5 (n1,n2,n3)=(7, 12, 12) lb 17 upper 20, 0 invertible in the annihilator, kernels (1,1); e = 1, second kernel 4
+    class 122 dim 5 (n1,n2,n3)=(7, 12, 12) lb 17 upper 20, 0 invertible in the annihilator, kernels (1,1); e = 1, second kernel 4
+    class 123 dim 5 (n1,n2,n3)=(13, 18, 0) lb 16 upper 16, 0 invertible in the annihilator, kernels (2,0); e = 4
+    class 125 dim 5 (n1,n2,n3)=(10, 15, 6) lb 16 upper 16, 0 invertible in the annihilator, kernels (1,0); e = 2
+    class 127 dim 5 (n1,n2,n3)=(9, 14, 8) lb 17 upper 20, 0 invertible in the annihilator, kernels (2,0); e = 5
+    class 133 dim 5 (n1,n2,n3)=(11, 16, 4) lb 16 upper 16, 0 invertible in the annihilator, kernels (2,0); e = 4
+    class 136 dim 5 (n1,n2,n3)=(9, 18, 4) lb 16 upper 16, 2 invertible in the annihilator, kernels (1,0); e = 2
+    class 138 dim 5 (n1,n2,n3)=(8, 17, 6) lb 16 upper 16, 2 invertible in the annihilator, kernels (1,0); e = 2
+    class 139 dim 5 (n1,n2,n3)=(9, 14, 8) lb 16 upper 16, 0 invertible in the annihilator, kernels (2,0); e = 4
+    class 141 dim 5 (n1,n2,n3)=(7, 20, 4) lb 18 upper 20, 4 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 149 dim 5 (n1,n2,n3)=(6, 11, 14) lb 18 upper 20, 0 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 152 dim 5 (n1,n2,n3)=(7, 16, 8) lb 18 upper 20, 2 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 154 dim 5 (n1,n2,n3)=(6, 15, 10) lb 18 upper 20, 2 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 155 dim 5 (n1,n2,n3)=(8, 17, 6) lb 16 upper 16, 2 invertible in the annihilator, kernels (1,0); e = 2
+    class 156 dim 5 (n1,n2,n3)=(7, 16, 8) lb 18 upper 20, 2 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 158 dim 5 (n1,n2,n3)=(6, 15, 10) lb 18 upper 20, 2 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 159 dim 5 (n1,n2,n3)=(6, 15, 10) lb 18 upper 20, 2 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 160 dim 5 (n1,n2,n3)=(7, 16, 8) lb 16 upper 16, 2 invertible in the annihilator, kernels (1,0); e = 2
+    class 161 dim 5 (n1,n2,n3)=(5, 14, 12) lb 18 upper 20, 2 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 164 dim 5 (n1,n2,n3)=(7, 20, 4) lb 18 upper 20, 4 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 166 dim 5 (n1,n2,n3)=(6, 19, 6) lb 18 upper 20, 4 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 178 dim 5 (n1,n2,n3)=(4, 21, 6) lb 18 upper 20, 6 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 180 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0); e = 2
+    class 181 dim 5 (n1,n2,n3)=(4, 17, 10) lb 18 upper 20, 4 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 183 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0); e = 2
+    class 184 dim 5 (n1,n2,n3)=(4, 17, 10) lb 18 upper 20, 4 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 185 dim 5 (n1,n2,n3)=(6, 15, 10) lb 18 upper 20, 2 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 188 dim 5 (n1,n2,n3)=(6, 15, 10) lb 18 upper 20, 2 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 192 dim 5 (n1,n2,n3)=(7, 12, 12) lb 17 upper 20, 0 invertible in the annihilator, kernels (2,0); e = 5
+    class 194 dim 5 (n1,n2,n3)=(4, 21, 6) lb 18 upper 20, 6 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 195 dim 5 (n1,n2,n3)=(7, 12, 12) lb 17 upper 20, 0 invertible in the annihilator, kernels (2,0); e = 5
+    class 203 dim 5 (n1,n2,n3)=(4, 17, 10) lb 18 upper 20, 4 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 205 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0); e = 2
+    class 206 dim 5 (n1,n2,n3)=(4, 17, 10) lb 18 upper 20, 4 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 209 dim 5 (n1,n2,n3)=(6, 19, 6) lb 18 upper 20, 4 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 218 dim 5 (n1,n2,n3)=(6, 15, 10) lb 18 upper 20, 2 invertible in the annihilator, kernels (1,0); e = 2  TIGHT
+    class 320 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0); e = 2
+weight 13: 19 classes, dimensions [5], cap 4
+    most partners: class 180 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 183 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 205 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+weight 14: 69 classes, dimensions [5, 6], cap 4
+    most partners: class 180 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 183 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 205 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+weight 15: 33 classes, dimensions [5, 6, 7], cap 1
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 4 dim 7 (n1,n2,n3)=(25, 78, 24) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,2)
+weight 16: 33 classes, dimensions [5, 6, 7, 8], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 17: 27 classes, dimensions [5, 6, 7, 8, 9], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 18: 25 classes, dimensions [5, 6, 7, 8, 9], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 19: 24 classes, dimensions [6, 7, 8, 9], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 20: 15 classes, dimensions [6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 21: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 22: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 23: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 24: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 25: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 26: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 27: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 28: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 29: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 30: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 31: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 32: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+
+=== B. our bounds (689 and 690 at 23, as printed): length 32, options {'kernels': True}
+limits on equal projected first factors of rank 1, 2, 3: [5, 1, 2]
+possible weights: [5, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
+caps (most full-rank partners in one rectangular slot): {5: 72, 11: 6, 13: 4, 14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+upper count of Wu and Peng (225 times the largest cap of a weight that can have a partner): 16200
+weight 5: 1 classes, dimensions [1], cap 72
+    class 706 dim 1 (n1,n2,n3)=(1, 0, 0) lb 24 upper 29, 72 invertible in the annihilator, kernels (1,0); e = 1  TIGHT
+weight 11: 1 classes, dimensions [4], cap 6
+    class 379 dim 4 (n1,n2,n3)=(6, 9, 0) lb 18 upper 20, 6 invertible in the annihilator, kernels (1,0); e = 1  TIGHT
+weight 13: 19 classes, dimensions [5], cap 4
+    most partners: class 180 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 183 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 205 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+weight 14: 24 classes, dimensions [5, 6], cap 1
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 21 dim 6 (n1,n2,n3)=(21, 42, 0) lb 12 upper 12, 0 invertible in the annihilator, kernels (1,2)
+    most partners: class 22 dim 6 (n1,n2,n3)=(17, 38, 8) lb 12 upper 12, 0 invertible in the annihilator, kernels (2,1)
+weight 15: 33 classes, dimensions [5, 6, 7], cap 1
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 4 dim 7 (n1,n2,n3)=(25, 78, 24) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,2)
+weight 16: 33 classes, dimensions [5, 6, 7, 8], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 17: 27 classes, dimensions [5, 6, 7, 8, 9], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 18: 25 classes, dimensions [5, 6, 7, 8, 9], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 19: 15 classes, dimensions [6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 20: 15 classes, dimensions [6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 21: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 22: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 23: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 24: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 25: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 26: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 27: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 28: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 29: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 30: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 31: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 32: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+
+=== B0. as B without the rule (kernels): length 32, options {}
+limits on equal projected first factors of rank 1, 2, 3: [5, 1, 2]
+possible weights: [5, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
+caps (most full-rank partners in one rectangular slot): {5: 72, 9: 0, 11: 6, 13: 4, 14: 4, 15: 1, 16: 1, 17: 1, 18: 1, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+upper count of Wu and Peng (225 times the largest cap of a weight that can have a partner): 16200
+weight 5: 1 classes, dimensions [1], cap 72
+    class 706 dim 1 (n1,n2,n3)=(1, 0, 0) lb 24 upper 29, 72 invertible in the annihilator, kernels (1,0); e = 1  TIGHT
+weight 9: 2 classes, dimensions [3], cap 0
+    class 594 dim 3 (n1,n2,n3)=(7, 0, 0) lb 20 upper 20, 0 invertible in the annihilator, kernels (1,1); e = 1  TIGHT
+    class 602 dim 3 (n1,n2,n3)=(7, 0, 0) lb 20 upper 20, 0 invertible in the annihilator, kernels (2,0); e = 1  TIGHT
+weight 11: 5 classes, dimensions [4], cap 6
+    class 355 dim 4 (n1,n2,n3)=(9, 6, 0) lb 18 upper 20, 0 invertible in the annihilator, kernels (1,1); e = 1  TIGHT
+    class 356 dim 4 (n1,n2,n3)=(7, 4, 4) lb 18 upper 20, 0 invertible in the annihilator, kernels (1,1); e = 1  TIGHT
+    class 360 dim 4 (n1,n2,n3)=(9, 6, 0) lb 18 upper 20, 0 invertible in the annihilator, kernels (2,0); e = 1  TIGHT
+    class 379 dim 4 (n1,n2,n3)=(6, 9, 0) lb 18 upper 20, 6 invertible in the annihilator, kernels (1,0); e = 1  TIGHT
+    class 391 dim 4 (n1,n2,n3)=(7, 4, 4) lb 18 upper 20, 0 invertible in the annihilator, kernels (2,0); e = 1  TIGHT
+weight 13: 16 classes, dimensions [5], cap 4
+    most partners: class 180 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 183 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 205 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+weight 14: 66 classes, dimensions [5, 6], cap 4
+    most partners: class 180 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 183 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 205 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+weight 15: 21 classes, dimensions [5, 6, 7], cap 1
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 4 dim 7 (n1,n2,n3)=(25, 78, 24) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,2)
+weight 16: 24 classes, dimensions [5, 6, 7, 8], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 17: 23 classes, dimensions [6, 7, 8], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 18: 24 classes, dimensions [6, 7, 8, 9], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 19: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 20: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 21: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 22: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 23: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 24: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 25: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 26: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 27: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 28: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 29: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 30: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 31: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 32: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+
+=== C. with the survey bounds (not verified): length 32, options {'kernels': True}
+limits on equal projected first factors of rank 1, 2, 3: [5, 1, 2]
+possible weights: [5, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
+caps (most full-rank partners in one rectangular slot): {5: 72, 11: 6, 13: 4, 14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+upper count of Wu and Peng (225 times the largest cap of a weight that can have a partner): 16200
+weight 5: 1 classes, dimensions [1], cap 72
+    class 706 dim 1 (n1,n2,n3)=(1, 0, 0) lb 24 upper 29, 72 invertible in the annihilator, kernels (1,0); e = 1  TIGHT
+weight 11: 1 classes, dimensions [4], cap 6
+    class 379 dim 4 (n1,n2,n3)=(6, 9, 0) lb 18 upper 20, 6 invertible in the annihilator, kernels (1,0); e = 1  TIGHT
+weight 13: 19 classes, dimensions [5], cap 4
+    most partners: class 180 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 183 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 205 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+weight 14: 24 classes, dimensions [5, 6], cap 1
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 21 dim 6 (n1,n2,n3)=(21, 42, 0) lb 12 upper 12, 0 invertible in the annihilator, kernels (1,2)
+    most partners: class 22 dim 6 (n1,n2,n3)=(17, 38, 8) lb 12 upper 12, 0 invertible in the annihilator, kernels (2,1)
+weight 15: 33 classes, dimensions [5, 6, 7], cap 1
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 4 dim 7 (n1,n2,n3)=(25, 78, 24) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,2)
+weight 16: 33 classes, dimensions [5, 6, 7, 8], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 17: 27 classes, dimensions [5, 6, 7, 8, 9], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 18: 25 classes, dimensions [5, 6, 7, 8, 9], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 19: 15 classes, dimensions [6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 20: 15 classes, dimensions [6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 21: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 22: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 23: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 24: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 25: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 26: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 27: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 28: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 29: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 30: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 31: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 32: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+
+=== D. our bounds with the class 706 at 25 (the raise by its caps, raise_ip.py): length 32, options {'kernels': True}
+limits on equal projected first factors of rank 1, 2, 3: [3, 1, 2]
+possible weights: [11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
+caps (most full-rank partners in one rectangular slot): {11: 6, 13: 4, 14: 1, 15: 1, 16: 1, 17: 1, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+upper count of Wu and Peng (225 times the largest cap of a weight that can have a partner): 1350
+weight 11: 1 classes, dimensions [4], cap 6
+    class 379 dim 4 (n1,n2,n3)=(6, 9, 0) lb 18 upper 20, 6 invertible in the annihilator, kernels (1,0); e = 1  TIGHT
+weight 13: 16 classes, dimensions [5], cap 4
+    most partners: class 180 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 183 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 205 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+weight 14: 21 classes, dimensions [5, 6], cap 1
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 21 dim 6 (n1,n2,n3)=(21, 42, 0) lb 12 upper 12, 0 invertible in the annihilator, kernels (1,2)
+    most partners: class 22 dim 6 (n1,n2,n3)=(17, 38, 8) lb 12 upper 12, 0 invertible in the annihilator, kernels (2,1)
+weight 15: 30 classes, dimensions [5, 6, 7], cap 1
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 4 dim 7 (n1,n2,n3)=(25, 78, 24) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,2)
+weight 16: 33 classes, dimensions [5, 6, 7, 8], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 17: 27 classes, dimensions [5, 6, 7, 8, 9], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 18: 16 classes, dimensions [5, 6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 19: 15 classes, dimensions [6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 20: 15 classes, dimensions [6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 21: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 22: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 23: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 24: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 25: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 26: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 27: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 28: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 29: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 30: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 31: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 32: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+CHECK: without the rule (kernels), and with the weight 9 excluded by S21, case D has the same possible weights and the same caps
+
+=== E. class 706 at 25, the survey bounds, and a projected first factor of rank 3 at most once (not verified): length 32, options {'kernels': True, 'mult3': 1}
+limits on equal projected first factors of rank 1, 2, 3: [3, 1, 1]
+possible weights: [11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
+caps (most full-rank partners in one rectangular slot): {11: 6, 13: 4, 14: 1, 15: 1, 16: 1, 17: 1, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+upper count of Wu and Peng (225 times the largest cap of a weight that can have a partner): 1350
+weight 11: 1 classes, dimensions [4], cap 6
+    class 379 dim 4 (n1,n2,n3)=(6, 9, 0) lb 18 upper 20, 6 invertible in the annihilator, kernels (1,0); e = 1  TIGHT
+weight 13: 16 classes, dimensions [5], cap 4
+    most partners: class 180 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 183 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+    most partners: class 205 dim 5 (n1,n2,n3)=(6, 19, 6) lb 16 upper 16, 4 invertible in the annihilator, kernels (1,0)
+weight 14: 21 classes, dimensions [5, 6], cap 1
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 21 dim 6 (n1,n2,n3)=(21, 42, 0) lb 12 upper 12, 0 invertible in the annihilator, kernels (1,2)
+    most partners: class 22 dim 6 (n1,n2,n3)=(17, 38, 8) lb 12 upper 12, 0 invertible in the annihilator, kernels (2,1)
+weight 15: 30 classes, dimensions [5, 6, 7], cap 1
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 4 dim 7 (n1,n2,n3)=(25, 78, 24) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,2)
+weight 16: 33 classes, dimensions [5, 6, 7, 8], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 17: 27 classes, dimensions [5, 6, 7, 8, 9], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 18: 16 classes, dimensions [5, 6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 19: 15 classes, dimensions [6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 20: 15 classes, dimensions [6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 21: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 22: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 23: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 24: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 25: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 26: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 27: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 28: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 29: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 30: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 31: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 32: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+
+=== control: length 31, the bounds that Wu and Peng read (strong): length 31, options {'kernels': True}
+limits on equal projected first factors of rank 1, 2, 3: [3, 1, 1]
+possible weights: [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+caps (most full-rank partners in one rectangular slot): {13: 0, 14: 1, 15: 1, 16: 1, 17: 0, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0}
+upper count of Wu and Peng (225 times the largest cap of a weight that can have a partner): 225
+weight 13: 1 classes, dimensions [5], cap 0
+    most partners: class 117 dim 5 (n1,n2,n3)=(13, 18, 0) lb 14 upper 16, 0 invertible in the annihilator, kernels (2,1)
+weight 14: 11 classes, dimensions [5, 6], cap 1
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 21 dim 6 (n1,n2,n3)=(21, 42, 0) lb 12 upper 12, 0 invertible in the annihilator, kernels (1,2)
+    most partners: class 22 dim 6 (n1,n2,n3)=(17, 38, 8) lb 12 upper 12, 0 invertible in the annihilator, kernels (2,1)
+weight 15: 22 classes, dimensions [5, 6, 7], cap 1
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 4 dim 7 (n1,n2,n3)=(25, 78, 24) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,2)
+weight 16: 25 classes, dimensions [5, 6, 7, 8], cap 1
+    most partners: class 3 dim 8 (n1,n2,n3)=(21, 154, 80) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 14 dim 7 (n1,n2,n3)=(15, 76, 36) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+    most partners: class 56 dim 6 (n1,n2,n3)=(12, 37, 14) lb 12 upper 12, 1 invertible in the annihilator, kernels (1,0)
+weight 17: 15 classes, dimensions [5, 6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 18: 14 classes, dimensions [6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 19: 14 classes, dimensions [6, 7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 20: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 21: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 22: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 23: 6 classes, dimensions [7, 8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+    most partners: class 2 dim 8 (n1,n2,n3)=(25, 142, 88) lb 8 upper 8, 0 invertible in the annihilator, kernels (2,1)
+weight 24: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 25: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 26: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 27: 2 classes, dimensions [8, 9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+    most partners: class 1 dim 8 (n1,n2,n3)=(33, 150, 72) lb 4 upper 4, 0 invertible in the annihilator, kernels (3,2)
+weight 28: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 29: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 30: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+weight 31: 1 classes, dimensions [9], cap 0
+    most partners: class 0 dim 9 (n1,n2,n3)=(49, 294, 168) lb 0 upper 0, 0 invertible in the annihilator, kernels (4,3)
+rc 0
+2027-01-01 16:50:55

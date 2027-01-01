@@ -1,0 +1,24 @@
+2027-01-01 14:32:02
+the class lookup: 490 values of the invariant, gate passed
+class 708, leaf 1 with a completion (E = <84>): 26 terms, 6374 subspaces above E; least slack (cap - terms inside): {'ours': (1, 2, 1), 'survey': (1, 2, 1)}  ok
+class 708, leaf 2 with a completion (E = <84>): 26 terms, 6534 subspaces above E; least slack (cap - terms inside): {'ours': (1, 2, 1), 'survey': (1, 2, 1)}  ok
+class 708, leaf 3 with a completion (E = <84>): 26 terms, 6561 subspaces above E; least slack (cap - terms inside): {'ours': (1, 2, 1), 'survey': (1, 2, 1)}  ok
+class 708, leaf 4 with a completion (E = <84>): 26 terms, 6543 subspaces above E; least slack (cap - terms inside): {'ours': (1, 2, 1), 'survey': (1, 2, 1)}  ok
+class 20, ub_c20_r18.txt (18 terms): 18 terms, 4 subspaces above E; least slack (cap - terms inside): {'ours': (0, 8, 6), 'survey': (0, 8, 6)}  ok
+class 595, ub_c595_r22.txt (22 terms): 22 terms, 216 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 4), 'survey': (0, 4, 4)}  ok
+class 618, ub_c618_r24.txt (24 terms): 24 terms, 207 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 2), 'survey': (0, 4, 2)}  ok
+class 621, ub_c621_r22.txt (22 terms): 22 terms, 87 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 2), 'survey': (0, 4, 2)}  ok
+class 623, ub_c623_r23.txt (23 terms): 23 terms, 196 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 3), 'survey': (0, 4, 3)}  ok
+class 627, ub_c627_r22.txt (22 terms): 22 terms, 142 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 2), 'survey': (0, 4, 2)}  ok
+class 632, ub_c632_r24.txt (24 terms): 24 terms, 94 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 4), 'survey': (0, 4, 4)}  ok
+class 636, ub_c636_r24.txt (24 terms): 24 terms, 67 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 4), 'survey': (0, 4, 4)}  ok
+class 637, ub_c637_r24.txt (24 terms): 24 terms, 52 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 4), 'survey': (0, 4, 4)}  ok
+class 639, ub_c639_r24.txt (24 terms): 24 terms, 67 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 4), 'survey': (0, 4, 4)}  ok
+class 653, ub_c653_r24.txt (24 terms): 24 terms, 41 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 4), 'survey': (0, 4, 4)}  ok
+class 658, ub_c658_r26.txt (26 terms): 26 terms, 193 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 4), 'survey': (0, 4, 4)}  ok
+class 663, ub_c663_r24.txt (24 terms): 24 terms, 41 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 4), 'survey': (0, 4, 4)}  ok
+class 666, ub_c666_r24.txt (24 terms): 24 terms, 41 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 4), 'survey': (0, 4, 4)}  ok
+class 670, ub_c670_r24.txt (24 terms): 24 terms, 41 subspaces above E; least slack (cap - terms inside): {'ours': (0, 4, 4), 'survey': (0, 4, 4)}  ok
+GATE passed: every real profile meets every cap
+rc 0
+2027-01-01 14:32:27

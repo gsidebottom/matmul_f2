@@ -1,0 +1,14 @@
+2027-01-01 17:19:00
+case K (the refined rules of words.py): length 32; 2028 unknowns, 13 of them fixed to 0; 21744 rows <=, 16 rows =
+certificate cert_K_lean.txt: 531 rows
+(a) every multiplier of a row <= is >= 0
+(b) the combined coefficient is >= 0 on each of the 2015 unknowns that are not fixed (2011 of them occur, 119 with the coefficient 0)
+(c) the combined right side is a fraction, about -4.543062e-06, which is < 0
+the multipliers are fractions of at most 63 digits (numerator and denominator together)
+rows that the certificate uses, by kind: {'cap': 10, 'dims': 19, 'mass': 132, 'n1': 1, 'norm': 6, 'pos1': 39, 'pos2': 323, 'x5': 1}
+fixed unknowns with a negative combined coefficient (the exclusions that the certificate needs): 11
+   tests of rank 1 of the 3x4 slot: the weights [4, 5, 6]
+   tests of rank 1 of the 4x4 slot: the weights [3, 4, 5, 6, 7, 8, 10, 12]
+RESULT: the certificate HOLDS: the program of case K has no feasible point
+rc 0
+2027-01-01 17:19:12

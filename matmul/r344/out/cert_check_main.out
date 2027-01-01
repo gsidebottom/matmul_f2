@@ -1,0 +1,6 @@
+2027-01-01 17:15:53
+case main (the rules of Wu and Peng with our 58 bounds): length 32; 2028 unknowns, 4 of them fixed to 0; 21750 rows <=, 15 rows =
+certificate attempt_main.txt: 962 rows
+RESULT: the certificate is REJECTED: (c) fails: the right side is 1.050e-05
+rc 1
+2027-01-01 17:16:05

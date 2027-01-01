@@ -1,0 +1,14 @@
+2027-01-01 17:11:27
+case gate31, certificate cert_gate31.txt with 30 rows: holds
+one multiplier removed: the checker rejects 30 of the 30 changed certificates (by the test (a) 0, (b) 29, (c) 1) and accepts 0
+one multiplier doubled: the checker rejects 14 of the 30 changed certificates (by the test (a) 0, (b) 13, (c) 1) and accepts 16
+one multiplier halved: the checker rejects 30 of the 30 changed certificates (by the test (a) 0, (b) 29, (c) 1) and accepts 0
+one multiplier negated: the checker rejects 30 of the 30 changed certificates (by the test (a) 24, (b) 5, (c) 1) and accepts 0
+   (a second computation of each verdict, from the combined coefficients, agrees for every row)
+the multiplier of the row eq 0 ('norm', 3, 4, 1) raised by 1: rejected ((c) fails: the right side is 9.997e-01)
+a row with the tag of another row: rejected (the row eq 0 is not the row ('norm', 3, 4, 2))
+a row that occurs twice: rejected (the row eq 0 occurs twice)
+a row number that does not exist: rejected (the row eq 1000000000 is not the row ('norm', 3, 4, 1))
+GATE passed: the checker accepts the certificate and rejects the changed ones as listed
+rc 0
+2027-01-01 17:11:39

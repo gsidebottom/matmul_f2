@@ -1,0 +1,28 @@
+2027-01-01 17:42:21
+case D (refined rules): length 32
+limits on equal projected first factors of rank 1, 2, 3: [3, 1, 2]
+caps of the rank-one tests of the square slot (a weight that is not listed is not possible): {11: 6, 13: 4, 14: 1, 15: 1, 16: 1, 17: 1, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+rows from the labels: ['x1', 'x2', 'x3', 'x5', 'x6', 'x7']
+variables 2028, rows <= 21742 (2 added), rows = 16; built in 0.4 s
+HiGHS (highs): status 0 (Optimization terminated successfully. (HiGHS Status 7: Optimal)) in 10.7 s
+   least common violation t = 1.182345e-02; rows = violated by at most 7.276e-12
+RESULT D: NOT FEASIBLE (t > 0)
+   multipliers: sum 1.000000, rows with a multiplier above 1e-9: 520
+   the rows with the largest multipliers:
+      0.11261 ('mass', (4, 4, 1, 6), (4, 3), 2)
+      0.08121 ('mass', (4, 4, 1, 4), (4, 3), 3)
+      0.07442 ('mass', (4, 4, 1, 8), (4, 3), 2)
+      0.07196 ('mass', (4, 4, 1, 10), (4, 3), 2)
+      0.06024 ('mass', (4, 4, 1, 4), (4, 3), 2)
+      0.03763 ('pos2', (4, 4, 1, 4), (4, 3), 2, 2)
+      0.03332 ('pos2', (4, 4, 1, 4), (4, 3), 2, 1)
+      0.02962 ('pos2', (4, 4, 1, 8), (4, 3), 2, 1)
+      0.02894 ('pos2', (4, 4, 1, 8), (4, 3), 2, 2)
+      0.02802 ('pos2', (4, 4, 1, 6), (4, 3), 2, 2)
+      0.02640 ('pos2', (4, 4, 1, 6), (4, 3), 2, 1)
+      0.01977 ('pos2', (4, 4, 1, 4), (4, 3), 2, 26)
+      0.01940 ('pos2', (4, 4, 1, 6), (4, 3), 2, 25)
+      0.01918 ('pos2', (4, 4, 1, 6), (4, 3), 2, 24)
+      0.01795 ('pos2', (4, 4, 1, 4), (4, 3), 2, 27)
+rc 0
+2027-01-01 17:42:42

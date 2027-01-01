@@ -1,0 +1,38 @@
+2027-01-01 14:09:13
+GATE (Sun, Proposition 12): a label of rank 0, 1, 2 is zero on 14, 2, 4 of the 14 pencils
+   the sum over the pencils is 102 + 2k, and 2 (102 + 2k) - 14 * 15 = 4k - 6
+   at length n: D >= 4k + 642 - 24 n (the paper session's formula; 4k - 6 at n = 27)
+
+V = the annihilator of D' = E11: 72 tests of rank 3, 150 of rank 2, 33 of rank 1
+
+1. The 255 labels by the class of the line <D', M>.  "cap": how many of the 27 outer terms can have one
+   label, 24 - lb (five terms have D' itself, and e = 1).
+class (n1,n2,n3) | labels | lb: wp printed ours | cap: wp ours | N3 | N2
+  689 (3, 0, 0) |      3 |     22      23   23 |       2    1 | [24] | [78]
+  690 (3, 0, 0) |      3 |     22      23   23 |       2    1 | [24] | [78]
+  691 (1, 2, 0) |      9 |     24      24   24 |       0    0 | [40] | [70]
+  692 (2, 1, 0) |     36 |     23      23   23 |       1    1 | [32] | [74]
+  693 (1, 2, 0) |     36 |     24      24   24 |       0    0 | [40] | [70]
+  694 (1, 2, 0) |     36 |     24      24   24 |       0    0 | [40] | [70]
+  695 (1, 0, 2) |     36 |     24      24   24 |       0    0 | [32] | [82]
+  696 (1, 1, 1) |     96 |     24      24   24 |       0    0 | [36] | [76]
+
+3. The first count with the bounds as Wu and Peng read them (689 and 690 at 22):
+   labels that an outer term can have: 42 different, 48 with their multiplicities; 27 outer terms
+   tests of rank 3: D3 >= sum over the terms of N3 - 72 (n - 15) = 5 * 72 + (sum over the outer terms) - 1224
+      the sum over the outer terms is between 768 and 864, so the bound is between -96 and 0
+   tests of rank 2: D2 >= 5 * 150 + (sum over the outer terms of N2) - 1950
+      the sum over the outer terms is between 1998 and 2046, so the bound is between 798 and 846 (5.32 to 5.64 a test)
+4. The second count: the most tests of rank 3 of V that are zero on r independent allowed labels
+   r = 1, 2, 3, 4: [32, 16, 8, 4]
+
+3. The first count with our bounds (689 and 690 at 23):
+   labels that an outer term can have: 42 different, 42 with their multiplicities; 27 outer terms
+   tests of rank 3: D3 >= sum over the terms of N3 - 72 (n - 15) = 5 * 72 + (sum over the outer terms) - 1224
+      the sum over the outer terms is between 816 and 864, so the bound is between -48 and 0
+   tests of rank 2: D2 >= 5 * 150 + (sum over the outer terms of N2) - 1950
+      the sum over the outer terms is between 1998 and 2022, so the bound is between 798 and 822 (5.32 to 5.48 a test)
+4. The second count: the most tests of rank 3 of V that are zero on r independent allowed labels
+   r = 1, 2, 3, 4: [32, 16, 8, 4]
+rc 0
+2027-01-01 14:09:20

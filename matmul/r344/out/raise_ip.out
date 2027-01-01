@@ -1,0 +1,374 @@
+2027-01-01 14:09:49
+GATE: the invariant has 490 values on the 710 classes; with the group for the classes that share a value, every representative and 400 random images of representatives get their class (7 s)
+
+=== class 706 (dimension 1, basis [1]), level 24, with our bounds (689 and 690 at 23); its bound there is 24, a decomposition with 32 terms is known
+labels that a term can have: 42, with multiplicities 42; 24 are needed
+subspaces of dimension 3 above E spanned by such labels: 689, of them with a cap below the labels inside: 0
+   (bound of the class, labels inside): number  []
+subspaces of dimension 4 above E spanned by such labels: 5475, of them with a cap below the labels inside: 585
+   (bound of the class, labels inside): number  [((18, 7), 12), ((20, 5), 180), ((20, 6), 9), ((22, 3), 384)]
+the most labels that meet these 585 caps: 21 (HiGHS, integers); the linear relaxation gives 28.00
+   one choice of 21: [(2, 1), (4, 1), (6, 1), (18, 1), (26, 1), (36, 1), (44, 1), (54, 1), (62, 1), (64, 1), (72, 1), (130, 1), (146, 1), (194, 1), (260, 1), (292, 1), (324, 1), (364, 1), (390, 1), (438, 1), (510, 1)]
+   "at least 21": SAT (CaDiCaL; the model meets every cap); formula: 483 variables, 1512 clauses
+   "at least 22": UNSAT (CaDiCaL); drat-trim on its proof (346198 bytes): s VERIFIED
+RESULT: at most 21 labels meet the caps (certified); 24 are needed: EXCLUDED, so the class 706 has the bound 25
+   a rank-one test of weight 5 of the square slot of <3,4,4> needs 27 labels: EXCLUDED
+
+=== class 706 (dimension 1, basis [1]), level 24, with our bounds with the classes 689 and 690 at 22 (as Wu and Peng read them); its bound there is 24, a decomposition with 32 terms is known
+labels that a term can have: 42, with multiplicities 48; 24 are needed
+subspaces of dimension 3 above E spanned by such labels: 689, of them with a cap below the labels inside: 47
+   (bound of the class, labels inside): number  [((20, 3), 2), ((21, 2), 9), ((21, 3), 36)]
+subspaces of dimension 4 above E spanned by such labels: 5475, of them with a cap below the labels inside: 699
+   (bound of the class, labels inside): number  [((18, 4), 6), ((18, 5), 36), ((18, 7), 12), ((20, 4), 72), ((20, 5), 180), ((20, 6), 9), ((22, 3), 384)]
+the most labels that meet these 746 caps: 22 (HiGHS, integers); the linear relaxation gives 28.00
+   one choice of 22: [(8, 1), (24, 1), (26, 1), (40, 1), (44, 1), (56, 1), (62, 1), (64, 2), (72, 1), (128, 1), (130, 1), (144, 1), (146, 1), (256, 1), (260, 1), (288, 1), (292, 1), (384, 1), (390, 1), (432, 1), (438, 1)]
+   "at least 22": SAT (CaDiCaL; the model meets every cap); formula: 620 variables, 4035 clauses
+   "at least 23": UNSAT (CaDiCaL); drat-trim on its proof (759687 bytes): s VERIFIED
+RESULT: at most 22 labels meet the caps (certified); 24 are needed: EXCLUDED, so the class 706 has the bound 25
+   a rank-one test of weight 5 of the square slot of <3,4,4> needs 27 labels: EXCLUDED
+
+=== class 706 (dimension 1, basis [1]), level 24, with the bounds as Wu and Peng read them from Tomar's table alone; its bound there is 24, a decomposition with 32 terms is known
+labels that a term can have: 42, with multiplicities 48; 24 are needed
+subspaces of dimension 3 above E spanned by such labels: 689, of them with a cap below the labels inside: 47
+   (bound of the class, labels inside): number  [((19, 3), 2), ((21, 2), 9), ((21, 3), 36)]
+subspaces of dimension 4 above E spanned by such labels: 5475, of them with a cap below the labels inside: 315
+   (bound of the class, labels inside): number  [((18, 4), 6), ((18, 5), 36), ((18, 7), 12), ((20, 4), 72), ((20, 5), 180), ((20, 6), 9)]
+the most labels that meet these 362 caps: 36 (HiGHS, integers); the linear relaxation gives 36.00
+   one choice of 36: [(16, 1), (18, 1), (24, 1), (26, 1), (32, 1), (36, 1), (40, 1), (44, 1), (48, 1), (54, 1), (56, 1), (62, 1), (128, 1), (130, 1), (144, 1), (146, 1), (192, 1), (194, 1), (216, 1), (218, 1), (256, 1), (260, 1), (288, 1), (292, 1), (320, 1), (324, 1), (360, 1), (364, 1), (384, 1), (390, 1), (432, 1), (438, 1), (448, 1), (454, 1), (504, 1), (510, 1)]
+RESULT: not excluded by these caps (no certificate made)
+
+=== class 706 (dimension 1, basis [1]), level 24, with the survey bounds (not verified); its bound there is 24, a decomposition with 32 terms is known
+labels that a term can have: 42, with multiplicities 42; 24 are needed
+subspaces of dimension 3 above E spanned by such labels: 689, of them with a cap below the labels inside: 36
+   (bound of the class, labels inside): number  [((22, 3), 36)]
+subspaces of dimension 4 above E spanned by such labels: 5475, of them with a cap below the labels inside: 585
+   (bound of the class, labels inside): number  [((18, 7), 12), ((20, 5), 180), ((20, 6), 9), ((22, 3), 384)]
+the most labels that meet these 621 caps: 21 (HiGHS, integers); the linear relaxation gives 28.00
+   one choice of 21: [(2, 1), (4, 1), (6, 1), (16, 1), (24, 1), (36, 1), (44, 1), (48, 1), (56, 1), (130, 1), (146, 1), (194, 1), (218, 1), (256, 1), (288, 1), (320, 1), (360, 1), (390, 1), (438, 1), (454, 1), (510, 1)]
+   "at least 21": SAT (CaDiCaL; the model meets every cap); formula: 483 variables, 1548 clauses
+   "at least 22": UNSAT (CaDiCaL); drat-trim on its proof (113350 bytes): s VERIFIED
+RESULT: at most 21 labels meet the caps (certified); 24 are needed: EXCLUDED, so the class 706 has the bound 25
+   a rank-one test of weight 5 of the square slot of <3,4,4> needs 27 labels: EXCLUDED
+
+=== class 689 (dimension 2, basis [1, 2]), level 22, with our bounds (689 and 690 at 23); its bound there is 23, a decomposition with 28 terms is known
+labels that a term can have: 34, with multiplicities 35; 22 are needed
+subspaces of dimension 4 above E spanned by such labels: 421, of them with a cap below the labels inside: 39
+   (bound of the class, labels inside): number  [((20, 3), 39)]
+subspaces of dimension 5 above E spanned by such labels: 2269, of them with a cap below the labels inside: 48
+   (bound of the class, labels inside): number  [((16, 6), 18), ((16, 7), 6), ((20, 3), 6), ((20, 5), 18)]
+the most labels that meet these 87 caps: 14 (HiGHS, integers); the linear relaxation gives 16.00
+   one choice of 14: [(4, 2), (16, 1), (24, 1), (36, 1), (44, 1), (64, 1), (192, 1), (260, 1), (288, 1), (360, 1), (388, 1), (432, 1), (504, 1)]
+   "at least 14": SAT (CaDiCaL; the model meets every cap); formula: 329 variables, 831 clauses
+   "at least 15": UNSAT (CaDiCaL); drat-trim on its proof (175426 bytes): s VERIFIED
+RESULT: at most 14 labels meet the caps (certified); 22 are needed: EXCLUDED, so the class 689 has the bound 23
+
+=== class 689 (dimension 2, basis [1, 2]), level 22, with our bounds with the classes 689 and 690 at 22 (as Wu and Peng read them); its bound there is 22, a decomposition with 28 terms is known
+labels that a term can have: 34, with multiplicities 35; 22 are needed
+subspaces of dimension 4 above E spanned by such labels: 421, of them with a cap below the labels inside: 39
+   (bound of the class, labels inside): number  [((20, 3), 39)]
+subspaces of dimension 5 above E spanned by such labels: 2269, of them with a cap below the labels inside: 48
+   (bound of the class, labels inside): number  [((16, 6), 18), ((16, 7), 6), ((20, 3), 6), ((20, 5), 18)]
+the most labels that meet these 87 caps: 14 (HiGHS, integers); the linear relaxation gives 16.00
+   one choice of 14: [(4, 2), (16, 1), (24, 1), (36, 1), (44, 1), (64, 1), (192, 1), (260, 1), (288, 1), (360, 1), (388, 1), (432, 1), (504, 1)]
+   "at least 14": SAT (CaDiCaL; the model meets every cap); formula: 329 variables, 831 clauses
+   "at least 15": UNSAT (CaDiCaL); drat-trim on its proof (175426 bytes): s VERIFIED
+RESULT: at most 14 labels meet the caps (certified); 22 are needed: EXCLUDED, so the class 689 has the bound 23
+
+=== class 689 (dimension 2, basis [1, 2]), level 22, with the bounds as Wu and Peng read them from Tomar's table alone; its bound there is 22, a decomposition with 28 terms is known
+labels that a term can have: 34, with multiplicities 36; 22 are needed
+subspaces of dimension 4 above E spanned by such labels: 421, of them with a cap below the labels inside: 51
+   (bound of the class, labels inside): number  [((18, 3), 12), ((20, 3), 39)]
+subspaces of dimension 5 above E spanned by such labels: 2269, of them with a cap below the labels inside: 88
+   (bound of the class, labels inside): number  [((14, 7), 4), ((16, 5), 36), ((16, 6), 18), ((16, 7), 6), ((20, 3), 6), ((20, 5), 18)]
+the most labels that meet these 139 caps: 15 (HiGHS, integers); the linear relaxation gives 17.00
+   one choice of 15: [(4, 3), (36, 1), (44, 1), (52, 1), (60, 1), (72, 1), (128, 1), (192, 1), (216, 1), (256, 1), (288, 1), (320, 1), (432, 1)]
+   "at least 15": SAT (CaDiCaL; the model meets every cap); formula: 351 variables, 1053 clauses
+   "at least 16": UNSAT (CaDiCaL); drat-trim on its proof (288432 bytes): s VERIFIED
+RESULT: at most 15 labels meet the caps (certified); 22 are needed: EXCLUDED, so the class 689 has the bound 23
+
+=== class 689 (dimension 2, basis [1, 2]), level 22, with the survey bounds (not verified); its bound there is 23, a decomposition with 28 terms is known
+labels that a term can have: 25, with multiplicities 26; 22 are needed
+subspaces of dimension 4 above E spanned by such labels: 244, of them with a cap below the labels inside: 0
+   (bound of the class, labels inside): number  []
+subspaces of dimension 5 above E spanned by such labels: 1138, of them with a cap below the labels inside: 18
+   (bound of the class, labels inside): number  [((20, 4), 18)]
+the most labels that meet these 18 caps: 14 (HiGHS, integers); the linear relaxation gives 14.00
+   one choice of 14: [(4, 2), (36, 1), (44, 1), (52, 1), (60, 1), (384, 1), (388, 1), (432, 1), (436, 1), (448, 1), (452, 1), (504, 1), (508, 1)]
+   "at least 14": SAT (CaDiCaL; the model meets every cap); formula: 194 variables, 411 clauses
+   "at least 15": UNSAT (CaDiCaL); drat-trim on its proof (14975 bytes): s VERIFIED
+RESULT: at most 14 labels meet the caps (certified); 22 are needed: EXCLUDED, so the class 689 has the bound 23
+
+=== class 690 (dimension 2, basis [1, 8]), level 22, with our bounds (689 and 690 at 23); its bound there is 23, a decomposition with 28 terms is known
+labels that a term can have: 34, with multiplicities 35; 22 are needed
+subspaces of dimension 4 above E spanned by such labels: 421, of them with a cap below the labels inside: 39
+   (bound of the class, labels inside): number  [((20, 3), 39)]
+subspaces of dimension 5 above E spanned by such labels: 2269, of them with a cap below the labels inside: 48
+   (bound of the class, labels inside): number  [((16, 6), 18), ((16, 7), 6), ((20, 3), 6), ((20, 5), 18)]
+the most labels that meet these 87 caps: 14 (HiGHS, integers); the linear relaxation gives 16.00
+   one choice of 14: [(4, 1), (6, 1), (36, 1), (48, 1), (64, 2), (192, 1), (194, 1), (208, 1), (210, 1), (260, 1), (292, 1), (390, 1), (454, 1)]
+   "at least 14": SAT (CaDiCaL; the model meets every cap); formula: 329 variables, 831 clauses
+   "at least 15": UNSAT (CaDiCaL); drat-trim on its proof (68044 bytes): s VERIFIED
+RESULT: at most 14 labels meet the caps (certified); 22 are needed: EXCLUDED, so the class 690 has the bound 23
+
+=== class 690 (dimension 2, basis [1, 8]), level 22, with our bounds with the classes 689 and 690 at 22 (as Wu and Peng read them); its bound there is 22, a decomposition with 28 terms is known
+labels that a term can have: 34, with multiplicities 35; 22 are needed
+subspaces of dimension 4 above E spanned by such labels: 421, of them with a cap below the labels inside: 39
+   (bound of the class, labels inside): number  [((20, 3), 39)]
+subspaces of dimension 5 above E spanned by such labels: 2269, of them with a cap below the labels inside: 48
+   (bound of the class, labels inside): number  [((16, 6), 18), ((16, 7), 6), ((20, 3), 6), ((20, 5), 18)]
+the most labels that meet these 87 caps: 14 (HiGHS, integers); the linear relaxation gives 16.00
+   one choice of 14: [(4, 1), (6, 1), (36, 1), (48, 1), (64, 2), (192, 1), (194, 1), (208, 1), (210, 1), (260, 1), (292, 1), (390, 1), (454, 1)]
+   "at least 14": SAT (CaDiCaL; the model meets every cap); formula: 329 variables, 831 clauses
+   "at least 15": UNSAT (CaDiCaL); drat-trim on its proof (68044 bytes): s VERIFIED
+RESULT: at most 14 labels meet the caps (certified); 22 are needed: EXCLUDED, so the class 690 has the bound 23
+
+=== class 690 (dimension 2, basis [1, 8]), level 22, with the bounds as Wu and Peng read them from Tomar's table alone; its bound there is 22, a decomposition with 28 terms is known
+labels that a term can have: 34, with multiplicities 36; 22 are needed
+subspaces of dimension 4 above E spanned by such labels: 421, of them with a cap below the labels inside: 51
+   (bound of the class, labels inside): number  [((18, 3), 12), ((20, 3), 39)]
+subspaces of dimension 5 above E spanned by such labels: 2269, of them with a cap below the labels inside: 88
+   (bound of the class, labels inside): number  [((14, 7), 4), ((16, 5), 36), ((16, 6), 18), ((16, 7), 6), ((20, 3), 6), ((20, 5), 18)]
+the most labels that meet these 139 caps: 15 (HiGHS, integers); the linear relaxation gives 17.00
+   one choice of 15: [(16, 1), (18, 1), (32, 1), (36, 1), (48, 1), (54, 1), (64, 3), (192, 1), (194, 1), (288, 1), (292, 1), (448, 1), (454, 1)]
+   "at least 15": SAT (CaDiCaL; the model meets every cap); formula: 351 variables, 1053 clauses
+   "at least 16": UNSAT (CaDiCaL); drat-trim on its proof (98172 bytes): s VERIFIED
+RESULT: at most 15 labels meet the caps (certified); 22 are needed: EXCLUDED, so the class 690 has the bound 23
+
+=== class 690 (dimension 2, basis [1, 8]), level 22, with the survey bounds (not verified); its bound there is 23, a decomposition with 28 terms is known
+labels that a term can have: 25, with multiplicities 26; 22 are needed
+subspaces of dimension 4 above E spanned by such labels: 244, of them with a cap below the labels inside: 0
+   (bound of the class, labels inside): number  []
+subspaces of dimension 5 above E spanned by such labels: 1138, of them with a cap below the labels inside: 18
+   (bound of the class, labels inside): number  [((20, 4), 18)]
+the most labels that meet these 18 caps: 14 (HiGHS, integers); the linear relaxation gives 14.00
+   one choice of 14: [(64, 2), (128, 1), (130, 1), (192, 1), (194, 1), (288, 1), (292, 1), (352, 1), (356, 1), (384, 1), (432, 1), (448, 1), (496, 1)]
+   "at least 14": SAT (CaDiCaL; the model meets every cap); formula: 194 variables, 411 clauses
+   "at least 15": UNSAT (CaDiCaL); drat-trim on its proof (9460 bytes): s VERIFIED
+RESULT: at most 14 labels meet the caps (certified); 22 are needed: EXCLUDED, so the class 690 has the bound 23
+
+=== class 618 (dimension 3, basis [1, 10, 258]), level 24, with our bounds (689 and 690 at 23); its bound there is 24, a decomposition with 24 terms is known
+labels that a term can have: 63, with multiplicities 113; 24 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 501
+   (bound of the class, labels inside): number  [((16, 3), 15), ((18, 3), 31), ((19, 3), 50), ((20, 3), 299), ((21, 3), 106)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 1395
+   (bound of the class, labels inside): number  [((12, 7), 35), ((16, 7), 434), ((17, 7), 8), ((18, 7), 592), ((19, 7), 176), ((20, 7), 150)]
+the most labels that meet these 1896 caps: 37 (HiGHS, integers); the linear relaxation gives 41.93
+   one choice of 37: [(2, 3), (6, 1), (16, 1), (18, 1), (34, 1), (38, 1), (48, 1), (50, 1), (52, 1), (54, 1), (66, 2), (84, 1), (96, 1), (98, 1), (100, 1), (102, 1), (130, 1), (132, 1), (144, 1), (146, 1), (178, 1), (180, 1), (192, 1), (194, 2), (196, 1), (198, 1), (210, 1), (224, 1), (226, 1), (228, 1), (230, 1), (240, 1), (246, 1)]
+RESULT: not excluded by these caps (no certificate made)
+
+=== class 618 (dimension 3, basis [1, 10, 258]), level 24, with our bounds with the classes 689 and 690 at 22 (as Wu and Peng read them); its bound there is 24, a decomposition with 24 terms is known
+labels that a term can have: 63, with multiplicities 113; 24 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 501
+   (bound of the class, labels inside): number  [((16, 3), 15), ((18, 3), 31), ((19, 3), 50), ((20, 3), 299), ((21, 3), 106)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 1395
+   (bound of the class, labels inside): number  [((12, 7), 35), ((16, 7), 434), ((17, 7), 8), ((18, 7), 592), ((19, 7), 176), ((20, 7), 150)]
+the most labels that meet these 1896 caps: 37 (HiGHS, integers); the linear relaxation gives 41.93
+   one choice of 37: [(2, 3), (6, 1), (16, 1), (18, 1), (34, 1), (38, 1), (48, 1), (50, 1), (52, 1), (54, 1), (66, 2), (84, 1), (96, 1), (98, 1), (100, 1), (102, 1), (130, 1), (132, 1), (144, 1), (146, 1), (178, 1), (180, 1), (192, 1), (194, 2), (196, 1), (198, 1), (210, 1), (224, 1), (226, 1), (228, 1), (230, 1), (240, 1), (246, 1)]
+RESULT: not excluded by these caps (no certificate made)
+
+=== class 618 (dimension 3, basis [1, 10, 258]), level 24, with the bounds as Wu and Peng read them from Tomar's table alone; its bound there is 24, a decomposition with 24 terms is known
+labels that a term can have: 63, with multiplicities 143; 24 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 651
+   (bound of the class, labels inside): number  [((16, 3), 15), ((18, 3), 41), ((19, 3), 52), ((20, 3), 421), ((21, 3), 122)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 1395
+   (bound of the class, labels inside): number  [((12, 7), 35), ((16, 7), 434), ((17, 7), 8), ((18, 7), 592), ((19, 7), 176), ((20, 7), 150)]
+the most labels that meet these 2046 caps: 37 (HiGHS, integers); the linear relaxation gives 41.93
+   one choice of 37: [(2, 3), (6, 1), (16, 1), (18, 1), (32, 1), (34, 1), (38, 1), (48, 1), (50, 1), (52, 1), (54, 1), (66, 1), (70, 1), (86, 1), (96, 1), (98, 1), (100, 1), (128, 1), (130, 1), (132, 1), (134, 1), (144, 1), (146, 1), (162, 1), (164, 1), (178, 1), (180, 1), (194, 1), (196, 1), (208, 1), (210, 1), (224, 1), (230, 1), (240, 1), (246, 1)]
+RESULT: not excluded by these caps (no certificate made)
+
+=== class 618 (dimension 3, basis [1, 10, 258]), level 24, with the survey bounds (not verified); its bound there is 24, a decomposition with 24 terms is known
+labels that a term can have: 63, with multiplicities 113; 24 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 501
+   (bound of the class, labels inside): number  [((16, 3), 15), ((18, 3), 31), ((19, 3), 50), ((20, 3), 299), ((21, 3), 106)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 1395
+   (bound of the class, labels inside): number  [((12, 7), 35), ((16, 7), 434), ((17, 7), 8), ((18, 7), 592), ((19, 7), 176), ((20, 7), 150)]
+the most labels that meet these 1896 caps: 37 (HiGHS, integers); the linear relaxation gives 41.93
+   one choice of 37: [(2, 3), (6, 1), (16, 1), (18, 1), (34, 1), (38, 1), (48, 1), (50, 1), (52, 1), (54, 1), (66, 2), (84, 1), (96, 1), (98, 1), (100, 1), (102, 1), (130, 1), (132, 1), (144, 1), (146, 1), (178, 1), (180, 1), (192, 1), (194, 2), (196, 1), (198, 1), (210, 1), (224, 1), (226, 1), (228, 1), (230, 1), (240, 1), (246, 1)]
+RESULT: not excluded by these caps (no certificate made)
+
+=== class 595 (dimension 3, basis [1, 2, 8]), level 22, with our bounds (689 and 690 at 23); its bound there is 21, a decomposition with 22 terms is known
+labels that a term can have: 63, with multiplicities 138; 22 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 631
+   (bound of the class, labels inside): number  [((14, 3), 1), ((16, 3), 198), ((17, 3), 6), ((18, 3), 216), ((19, 3), 32), ((20, 3), 178)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 1395
+   (bound of the class, labels inside): number  [((12, 7), 241), ((15, 7), 28), ((16, 7), 954), ((18, 7), 130), ((20, 7), 42)]
+the most labels that meet these 2026 caps: 36 (HiGHS, integers); the linear relaxation gives 38.00
+   one choice of 36: [(4, 2), (32, 1), (36, 1), (48, 1), (52, 1), (64, 2), (128, 1), (144, 1), (176, 1), (180, 1), (192, 1), (208, 1), (240, 1), (244, 1), (256, 1), (260, 1), (272, 1), (288, 1), (292, 1), (320, 1), (324, 1), (336, 1), (352, 1), (356, 1), (384, 1), (388, 1), (432, 1), (436, 1), (448, 1), (452, 1), (480, 1), (484, 1), (496, 1), (500, 1)]
+RESULT: not excluded by these caps (no certificate made)
+
+=== class 595 (dimension 3, basis [1, 2, 8]), level 22, with our bounds with the classes 689 and 690 at 22 (as Wu and Peng read them); its bound there is 21, a decomposition with 22 terms is known
+labels that a term can have: 63, with multiplicities 138; 22 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 631
+   (bound of the class, labels inside): number  [((14, 3), 1), ((16, 3), 198), ((17, 3), 6), ((18, 3), 216), ((19, 3), 32), ((20, 3), 178)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 1395
+   (bound of the class, labels inside): number  [((12, 7), 241), ((15, 7), 28), ((16, 7), 954), ((18, 7), 130), ((20, 7), 42)]
+the most labels that meet these 2026 caps: 36 (HiGHS, integers); the linear relaxation gives 38.00
+   one choice of 36: [(4, 2), (32, 1), (36, 1), (48, 1), (52, 1), (64, 2), (128, 1), (144, 1), (176, 1), (180, 1), (192, 1), (208, 1), (240, 1), (244, 1), (256, 1), (260, 1), (272, 1), (288, 1), (292, 1), (320, 1), (324, 1), (336, 1), (352, 1), (356, 1), (384, 1), (388, 1), (432, 1), (436, 1), (448, 1), (452, 1), (480, 1), (484, 1), (496, 1), (500, 1)]
+RESULT: not excluded by these caps (no certificate made)
+
+=== class 595 (dimension 3, basis [1, 2, 8]), level 22, with the bounds as Wu and Peng read them from Tomar's table alone; its bound there is 21, a decomposition with 22 terms is known
+labels that a term can have: 63, with multiplicities 138; 22 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 631
+   (bound of the class, labels inside): number  [((14, 3), 1), ((16, 3), 198), ((17, 3), 6), ((18, 3), 248), ((20, 3), 178)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 1395
+   (bound of the class, labels inside): number  [((12, 7), 241), ((15, 7), 28), ((16, 7), 954), ((18, 7), 130), ((20, 7), 42)]
+the most labels that meet these 2026 caps: 36 (HiGHS, integers); the linear relaxation gives 38.00
+   one choice of 36: [(4, 2), (32, 1), (36, 1), (48, 1), (52, 1), (64, 2), (128, 1), (144, 1), (176, 1), (180, 1), (192, 1), (208, 1), (240, 1), (244, 1), (256, 1), (260, 1), (276, 1), (288, 1), (292, 1), (320, 1), (324, 1), (340, 1), (352, 1), (356, 1), (384, 1), (388, 1), (416, 1), (420, 1), (432, 1), (436, 1), (448, 1), (452, 1), (496, 1), (500, 1)]
+RESULT: not excluded by these caps (no certificate made)
+
+=== class 595 (dimension 3, basis [1, 2, 8]), level 22, with the survey bounds (not verified); its bound there is 22, a decomposition with 22 terms is known
+labels that a term can have: 63, with multiplicities 138; 22 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 631
+   (bound of the class, labels inside): number  [((14, 3), 1), ((16, 3), 198), ((17, 3), 6), ((18, 3), 216), ((19, 3), 32), ((20, 3), 178)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 1395
+   (bound of the class, labels inside): number  [((12, 7), 241), ((15, 7), 28), ((16, 7), 954), ((18, 7), 130), ((20, 7), 42)]
+the most labels that meet these 2026 caps: 36 (HiGHS, integers); the linear relaxation gives 38.00
+   one choice of 36: [(4, 2), (32, 1), (36, 1), (48, 1), (52, 1), (64, 2), (128, 1), (144, 1), (176, 1), (180, 1), (192, 1), (208, 1), (240, 1), (244, 1), (256, 1), (260, 1), (272, 1), (288, 1), (292, 1), (320, 1), (324, 1), (336, 1), (352, 1), (356, 1), (384, 1), (388, 1), (432, 1), (436, 1), (448, 1), (452, 1), (480, 1), (484, 1), (496, 1), (500, 1)]
+RESULT: not excluded by these caps (no certificate made)
+
+=== class 594 (dimension 3, basis [1, 2, 4]), level 19, with our bounds (689 and 690 at 23); its bound there is 20, a decomposition with 20 terms is known
+labels that a term can have: 63, with multiplicities 63; 19 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 245
+   (bound of the class, labels inside): number  [((17, 3), 245)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 951
+   (bound of the class, labels inside): number  [((15, 7), 294), ((16, 7), 657)]
+the most labels that meet these 1196 caps: 21 (HiGHS, integers); the linear relaxation gives 27.00
+   one choice of 21: [(8, 1), (16, 1), (24, 1), (32, 1), (40, 1), (48, 1), (56, 1), (64, 1), (72, 1), (128, 1), (144, 1), (192, 1), (216, 1), (256, 1), (288, 1), (320, 1), (360, 1), (384, 1), (432, 1), (448, 1), (504, 1)]
+   "at least 21": SAT (CaDiCaL; the model meets every cap); formula: 945 variables, 31157 clauses
+   "at least 22": UNSAT (CaDiCaL); drat-trim on its proof (127807893 bytes): s VERIFIED
+RESULT: at most 21 labels meet the caps (certified); 19 are needed: not excluded by these caps
+
+=== class 594 (dimension 3, basis [1, 2, 4]), level 19, with our bounds with the classes 689 and 690 at 22 (as Wu and Peng read them); its bound there is 20, a decomposition with 20 terms is known
+labels that a term can have: 63, with multiplicities 63; 19 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 245
+   (bound of the class, labels inside): number  [((17, 3), 245)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 951
+   (bound of the class, labels inside): number  [((15, 7), 294), ((16, 7), 657)]
+the most labels that meet these 1196 caps: 21 (HiGHS, integers); the linear relaxation gives 27.00
+   one choice of 21: [(8, 1), (16, 1), (24, 1), (32, 1), (40, 1), (48, 1), (56, 1), (64, 1), (72, 1), (128, 1), (144, 1), (192, 1), (216, 1), (256, 1), (288, 1), (320, 1), (360, 1), (384, 1), (432, 1), (448, 1), (504, 1)]
+   "at least 21": SAT (CaDiCaL; the model meets every cap); formula: 945 variables, 31157 clauses
+   "at least 22": UNSAT (CaDiCaL); drat-trim on its proof (127807893 bytes): s VERIFIED
+RESULT: at most 21 labels meet the caps (certified); 19 are needed: not excluded by these caps
+
+=== class 594 (dimension 3, basis [1, 2, 4]), level 19, with the bounds as Wu and Peng read them from Tomar's table alone; its bound there is 19, a decomposition with 20 terms is known
+labels that a term can have: 63, with multiplicities 63; 19 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 245
+   (bound of the class, labels inside): number  [((17, 3), 245)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 951
+   (bound of the class, labels inside): number  [((15, 7), 294), ((16, 7), 657)]
+the most labels that meet these 1196 caps: 21 (HiGHS, integers); the linear relaxation gives 27.00
+   one choice of 21: [(8, 1), (16, 1), (24, 1), (32, 1), (40, 1), (48, 1), (56, 1), (64, 1), (72, 1), (128, 1), (144, 1), (192, 1), (216, 1), (256, 1), (288, 1), (320, 1), (360, 1), (384, 1), (432, 1), (448, 1), (504, 1)]
+   "at least 21": SAT (CaDiCaL; the model meets every cap); formula: 945 variables, 31157 clauses
+   "at least 22": UNSAT (CaDiCaL); drat-trim on its proof (127807893 bytes): s VERIFIED
+RESULT: at most 21 labels meet the caps (certified); 19 are needed: not excluded by these caps
+
+=== class 594 (dimension 3, basis [1, 2, 4]), level 19, with the survey bounds (not verified); its bound there is 20, a decomposition with 20 terms is known
+labels that a term can have: 63, with multiplicities 63; 19 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 245
+   (bound of the class, labels inside): number  [((17, 3), 245)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 951
+   (bound of the class, labels inside): number  [((15, 7), 294), ((16, 7), 657)]
+the most labels that meet these 1196 caps: 21 (HiGHS, integers); the linear relaxation gives 27.00
+   one choice of 21: [(8, 1), (16, 1), (24, 1), (32, 1), (40, 1), (48, 1), (56, 1), (64, 1), (72, 1), (128, 1), (144, 1), (192, 1), (216, 1), (256, 1), (288, 1), (320, 1), (360, 1), (384, 1), (432, 1), (448, 1), (504, 1)]
+   "at least 21": SAT (CaDiCaL; the model meets every cap); formula: 945 variables, 31157 clauses
+   "at least 22": UNSAT (CaDiCaL); drat-trim on its proof (127807893 bytes): s VERIFIED
+RESULT: at most 21 labels meet the caps (certified); 19 are needed: not excluded by these caps
+
+=== class 602 (dimension 3, basis [1, 8, 64]), level 19, with our bounds (689 and 690 at 23); its bound there is 20, a decomposition with 20 terms is known
+labels that a term can have: 63, with multiplicities 63; 19 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 245
+   (bound of the class, labels inside): number  [((17, 3), 245)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 951
+   (bound of the class, labels inside): number  [((15, 7), 294), ((16, 7), 657)]
+the most labels that meet these 1196 caps: 21 (HiGHS, integers); the linear relaxation gives 27.00
+   one choice of 21: [(2, 1), (4, 1), (6, 1), (16, 1), (18, 1), (32, 1), (36, 1), (48, 1), (54, 1), (128, 1), (130, 1), (144, 1), (146, 1), (256, 1), (260, 1), (288, 1), (292, 1), (384, 1), (390, 1), (432, 1), (438, 1)]
+   "at least 21": SAT (CaDiCaL; the model meets every cap); formula: 945 variables, 31157 clauses
+   "at least 22": UNSAT (CaDiCaL); drat-trim on its proof (86262939 bytes): s VERIFIED
+RESULT: at most 21 labels meet the caps (certified); 19 are needed: not excluded by these caps
+
+=== class 602 (dimension 3, basis [1, 8, 64]), level 19, with our bounds with the classes 689 and 690 at 22 (as Wu and Peng read them); its bound there is 20, a decomposition with 20 terms is known
+labels that a term can have: 63, with multiplicities 63; 19 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 245
+   (bound of the class, labels inside): number  [((17, 3), 245)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 951
+   (bound of the class, labels inside): number  [((15, 7), 294), ((16, 7), 657)]
+the most labels that meet these 1196 caps: 21 (HiGHS, integers); the linear relaxation gives 27.00
+   one choice of 21: [(2, 1), (4, 1), (6, 1), (16, 1), (18, 1), (32, 1), (36, 1), (48, 1), (54, 1), (128, 1), (130, 1), (144, 1), (146, 1), (256, 1), (260, 1), (288, 1), (292, 1), (384, 1), (390, 1), (432, 1), (438, 1)]
+   "at least 21": SAT (CaDiCaL; the model meets every cap); formula: 945 variables, 31157 clauses
+   "at least 22": UNSAT (CaDiCaL); drat-trim on its proof (86262939 bytes): s VERIFIED
+RESULT: at most 21 labels meet the caps (certified); 19 are needed: not excluded by these caps
+
+=== class 602 (dimension 3, basis [1, 8, 64]), level 19, with the bounds as Wu and Peng read them from Tomar's table alone; its bound there is 19, a decomposition with 20 terms is known
+labels that a term can have: 63, with multiplicities 63; 19 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 245
+   (bound of the class, labels inside): number  [((17, 3), 245)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 951
+   (bound of the class, labels inside): number  [((15, 7), 294), ((16, 7), 657)]
+the most labels that meet these 1196 caps: 21 (HiGHS, integers); the linear relaxation gives 27.00
+   one choice of 21: [(2, 1), (4, 1), (6, 1), (16, 1), (18, 1), (32, 1), (36, 1), (48, 1), (54, 1), (128, 1), (130, 1), (144, 1), (146, 1), (256, 1), (260, 1), (288, 1), (292, 1), (384, 1), (390, 1), (432, 1), (438, 1)]
+   "at least 21": SAT (CaDiCaL; the model meets every cap); formula: 945 variables, 31157 clauses
+   "at least 22": UNSAT (CaDiCaL); drat-trim on its proof (86262939 bytes): s VERIFIED
+RESULT: at most 21 labels meet the caps (certified); 19 are needed: not excluded by these caps
+
+=== class 602 (dimension 3, basis [1, 8, 64]), level 19, with the survey bounds (not verified); its bound there is 20, a decomposition with 20 terms is known
+labels that a term can have: 63, with multiplicities 63; 19 are needed
+subspaces of dimension 5 above E spanned by such labels: 651, of them with a cap below the labels inside: 245
+   (bound of the class, labels inside): number  [((17, 3), 245)]
+subspaces of dimension 6 above E spanned by such labels: 1395, of them with a cap below the labels inside: 951
+   (bound of the class, labels inside): number  [((15, 7), 294), ((16, 7), 657)]
+the most labels that meet these 1196 caps: 21 (HiGHS, integers); the linear relaxation gives 27.00
+   one choice of 21: [(2, 1), (4, 1), (6, 1), (16, 1), (18, 1), (32, 1), (36, 1), (48, 1), (54, 1), (128, 1), (130, 1), (144, 1), (146, 1), (256, 1), (260, 1), (288, 1), (292, 1), (384, 1), (390, 1), (432, 1), (438, 1)]
+   "at least 21": SAT (CaDiCaL; the model meets every cap); formula: 945 variables, 31157 clauses
+   "at least 22": UNSAT (CaDiCaL); drat-trim on its proof (86262939 bytes): s VERIFIED
+RESULT: at most 21 labels meet the caps (certified); 19 are needed: not excluded by these caps
+
+=== class 379 (dimension 4, basis [1, 2, 32, 256]), level 18, with our bounds (689 and 690 at 23); its bound there is 18, a decomposition with 20 terms is known
+labels that a term can have: 16, with multiplicities 34; 18 are needed
+subspaces of dimension 6 above E spanned by such labels: 50, of them with a cap below the labels inside: 11
+   (bound of the class, labels inside): number  [((16, 3), 11)]
+subspaces of dimension 7 above E spanned by such labels: 50, of them with a cap below the labels inside: 26
+   (bound of the class, labels inside): number  [((8, 7), 9), ((12, 4), 11), ((12, 7), 6)]
+the most labels that meet these 37 caps: 22 (HiGHS, integers); the linear relaxation gives 22.00
+   one choice of 22: [(4, 4), (8, 2), (16, 2), (24, 2), (64, 2), (72, 2), (128, 2), (144, 2), (192, 2), (216, 2)]
+   "at least 22": SAT (CaDiCaL; the model meets every cap); formula: 298 variables, 25964 clauses
+   "at least 23": UNSAT (CaDiCaL); drat-trim on its proof (28993 bytes): s VERIFIED
+RESULT: at most 22 labels meet the caps (certified); 18 are needed: not excluded by these caps
+
+=== class 379 (dimension 4, basis [1, 2, 32, 256]), level 18, with our bounds with the classes 689 and 690 at 22 (as Wu and Peng read them); its bound there is 18, a decomposition with 20 terms is known
+labels that a term can have: 16, with multiplicities 34; 18 are needed
+subspaces of dimension 6 above E spanned by such labels: 50, of them with a cap below the labels inside: 11
+   (bound of the class, labels inside): number  [((16, 3), 11)]
+subspaces of dimension 7 above E spanned by such labels: 50, of them with a cap below the labels inside: 26
+   (bound of the class, labels inside): number  [((8, 7), 9), ((12, 4), 11), ((12, 7), 6)]
+the most labels that meet these 37 caps: 22 (HiGHS, integers); the linear relaxation gives 22.00
+   one choice of 22: [(4, 4), (8, 2), (16, 2), (24, 2), (64, 2), (72, 2), (128, 2), (144, 2), (192, 2), (216, 2)]
+   "at least 22": SAT (CaDiCaL; the model meets every cap); formula: 298 variables, 25964 clauses
+   "at least 23": UNSAT (CaDiCaL); drat-trim on its proof (28993 bytes): s VERIFIED
+RESULT: at most 22 labels meet the caps (certified); 18 are needed: not excluded by these caps
+
+=== class 379 (dimension 4, basis [1, 2, 32, 256]), level 18, with the bounds as Wu and Peng read them from Tomar's table alone; its bound there is 18, a decomposition with 20 terms is known
+labels that a term can have: 16, with multiplicities 34; 18 are needed
+subspaces of dimension 6 above E spanned by such labels: 50, of them with a cap below the labels inside: 11
+   (bound of the class, labels inside): number  [((16, 3), 11)]
+subspaces of dimension 7 above E spanned by such labels: 50, of them with a cap below the labels inside: 26
+   (bound of the class, labels inside): number  [((8, 7), 9), ((12, 4), 11), ((12, 7), 6)]
+the most labels that meet these 37 caps: 22 (HiGHS, integers); the linear relaxation gives 22.00
+   one choice of 22: [(4, 4), (8, 2), (16, 2), (24, 2), (64, 2), (72, 2), (128, 2), (144, 2), (192, 2), (216, 2)]
+   "at least 22": SAT (CaDiCaL; the model meets every cap); formula: 298 variables, 25964 clauses
+   "at least 23": UNSAT (CaDiCaL); drat-trim on its proof (28993 bytes): s VERIFIED
+RESULT: at most 22 labels meet the caps (certified); 18 are needed: not excluded by these caps
+
+=== class 379 (dimension 4, basis [1, 2, 32, 256]), level 18, with the survey bounds (not verified); its bound there is 18, a decomposition with 20 terms is known
+labels that a term can have: 16, with multiplicities 34; 18 are needed
+subspaces of dimension 6 above E spanned by such labels: 50, of them with a cap below the labels inside: 11
+   (bound of the class, labels inside): number  [((16, 3), 11)]
+subspaces of dimension 7 above E spanned by such labels: 50, of them with a cap below the labels inside: 26
+   (bound of the class, labels inside): number  [((8, 7), 9), ((12, 4), 11), ((12, 7), 6)]
+the most labels that meet these 37 caps: 22 (HiGHS, integers); the linear relaxation gives 22.00
+   one choice of 22: [(4, 4), (8, 2), (16, 2), (24, 2), (64, 2), (72, 2), (128, 2), (144, 2), (192, 2), (216, 2)]
+   "at least 22": SAT (CaDiCaL; the model meets every cap); formula: 298 variables, 25964 clauses
+   "at least 23": UNSAT (CaDiCaL); drat-trim on its proof (28993 bytes): s VERIFIED
+RESULT: at most 22 labels meet the caps (certified); 18 are needed: not excluded by these caps
+480 s
+rc 0
+2027-01-01 14:17:49

@@ -1,0 +1,20 @@
+started 2027-01-01 17:08:54
+as expected       cert_check_D: RESULT: the certificate HOLDS: the program of case D has no feasible point
+as expected       cert_gates_D: GATE passed: the checker accepts the certificate and rejects the changed ones as listed
+as expected       cert_gates_D: one multiplier removed: the checker rejects 511 of the 511 changed certificates (by the test (a) 0, (b) 510, (c) 1) and accepts 0
+as expected       cert_check_gate31: RESULT: the certificate HOLDS: the program of case gate31 has no feasible point
+as expected       cert_gates_gate31: GATE passed: the checker accepts the certificate and rejects the changed ones as listed
+as expected       gate_exact: GATE passed: both programs have a feasible point in exact arithmetic, so no certificate exists for them
+as expected       cert_find_real47: RESULT: the program is FEASIBLE in floating point (t = 0 within 1e-7): no certificate
+as expected       no file out/cert_real47.txt
+as expected       cert_find_real48: RESULT: the program is FEASIBLE in floating point (t = 0 within 1e-7): no certificate
+as expected       no file out/cert_real48.txt
+as expected       cert_find_B: RESULT: the program is FEASIBLE in floating point; the attempt has (a) and (b) and the right side 9.388979e-06, which is >= 0; cert_check.py must reje
+as expected       cert_check_B: RESULT: the certificate is REJECTED: (c) fails: the right side is 9.389e-06
+as expected       cert_find_main: RESULT: the program is FEASIBLE in floating point; the attempt has (a) and (b) and the right side 1.050484e-05, which is >= 0; cert_check.py must reje
+as expected       cert_check_main: RESULT: the certificate is REJECTED: (c) fails: the right side is 1.050e-05
+as expected       cert_check_K: RESULT: the certificate HOLDS: the program of case K has no feasible point
+as expected       cert_check_K_lean: RESULT: the certificate HOLDS: the program of case K has no feasible point
+as expected       gate_rows: GATE passed: the programs of rows344.py and of lp344.py are the same for these cases
+ALL AS EXPECTED
+ended 2027-01-01 17:19:34

@@ -1,0 +1,20 @@
+2027-01-01 14:32:32
+the schoolbook decomposition: 48 terms, multiplied out: equal to the tensor of <3,4,4>
+   rows <= : 51870, largest violation (divided by the largest coefficient of the row) 1.601e-16 at ('pos1', 4, 4, 3, 0)
+   rows =  : 13, largest violation 1.110e-16
+   rows by kind (number, of them met with equality): {'pos1': (637, 123), 'flat': (3, 3), 'mass': (1126, 890), 'pos2': (46328, 34580), 'dims': (3708, 3227), 'cap': (68, 52)}
+   GATE passed: the histograms of this real decomposition satisfy every row of the program
+   square slot: coefficients by rank [0, 48, 0, 0, 0], pairs by the rank of the sum [48, 432, 648, 0, 0] (moment: the same)
+   rectangular slots, mean of the two: coefficients by rank [0.0, 48.0, 0.0, 0.0], pairs by the rank of the sum [72.0, 480.0, 576.0, 0.0] (moment: the same)
+   the identity of S29 on the full-rank tests of the 3x4 slot: sum of weights 64512, sum of squares 1732608 = 48 * 64512 - 1363968
+the schoolbook decomposition with one block by Strassen: 47 terms, multiplied out: equal to the tensor of <3,4,4>
+   rows <= : 49613, largest violation (divided by the largest coefficient of the row) 2.315e-16 at ('pos1', 4, 4, 1, 0)
+   rows =  : 13, largest violation 2.220e-16
+   rows by kind (number, of them met with equality): {'pos1': (624, 47), 'flat': (3, 3), 'mass': (1096, 554), 'pos2': (44206, 19180), 'dims': (3618, 2456), 'cap': (66, 36)}
+   GATE passed: the histograms of this real decomposition satisfy every row of the program
+   square slot: coefficients by rank [0, 46, 1, 0, 0], pairs by the rank of the sum [38, 378, 653, 12, 0] (moment: the same)
+   rectangular slots, mean of the two: coefficients by rank [0.0, 46.0, 1.0, 0.0], pairs by the rank of the sum [56.0, 424.0, 593.0, 8.0] (moment: the same)
+   the identity of S29 on the full-rank tests of the 3x4 slot: sum of weights 63072, sum of squares 1644352 = 47 * 63072 - 1320032
+ALL GATES passed
+rc 0
+2027-01-01 14:32:35

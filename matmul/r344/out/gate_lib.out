@@ -1,0 +1,11 @@
+2027-01-01 14:08:37
+group of order 28224 built in 3.0 s
+orbit sizes by dimension: [1, 511, 43435, 788035, 3309747, 3309747, 788035, 43435, 511, 1]
+GATE 1 passed: the 710 orbits have the sizes of Wu and Peng, total 8283458
+GATE 2 passed: their verifier gives the cap 4 at length 31, and 1136 > 900
+GATE 3 passed: the transposes of the survey classes are as its file says; 282 classes are their own transposes, 428 are in pairs
+pairs of transposed classes with different bounds in the reading of Wu and Peng: 0 []
+the same with our bounds: 0 []
+all gates passed in 12.5 s
+rc 0
+2027-01-01 14:08:50
