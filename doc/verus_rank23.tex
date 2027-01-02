@@ -464,7 +464,7 @@ term, so it cancels in the sum~\eqref{eq:scheme}.}
 \end{figure}
 
 \paragraph{The best bounds that we know of.} Table~\ref{tab:bounds}
-lists them for six multiplication shapes, in December 2026. The rank does not change
+lists them for six multiplication shapes, as of 1 January 2027. The rank does not change
 when $n$, $m$ and $p$ change places. The rank can depend on the field:
 \begin{itemize}
 \item A lower bound over $\mathbb{Q}$ need not hold over $\FF$.
@@ -475,8 +475,10 @@ when $n$, $m$ and $p$ change places. The rank can depend on the field:
 \end{itemize}
 Each lower bound in the table is proved for $\FF$ or for every field.
 Each upper bound is a scheme with integer coefficients, which also holds
-over $\FF$, or a scheme over $\FF$. The README~\cite{matmulf2} gives the
-sources of the rows for $\mm334$, $\mm344$ and $\mm444$.
+over $\FF$, or a scheme over $\FF$. From the 28 for $\mm334$, Sun derives
+32 for $\mm344$ and 36 for $\mm444$ on paper~\cite{sun334}. The
+README~\cite{matmulf2} gives the sources of the rows for $\mm334$, $\mm344$
+and $\mm444$.
 
 \begin{table}[H]
 \centering
@@ -487,19 +489,19 @@ Multiplication shape & Lower bound & Upper bound \\
 \midrule
 $\mm222$ & 7 \cite{hopcroft} & 7 \cite{strassen} \\
 $\mm333$ & 23 \cite{tomar23} & 23 \cite{laderman} \\
-$\mm334$ & 27 \cite{tomar35} & 29 \cite{fawzi} \\
-$\mm344$ & 32 \cite{wupeng}, 31 \cite{tomar35} & 38 \cite{fawzi} \\
+$\mm334$ & 28 \cite{sun334} & 29 \cite{fawzi} \\
+$\mm344$ & 32 \cite{wupeng,sun334}, 31 \cite{tomar35} & 38 \cite{fawzi} \\
 $\mm336$ & 34 \cite{blaser03} & 42 \cite{kauers336} \\
 $\mm444$ & 39 \cite{wupeng}, 35 \cite{tomar35} & 47 \cite{fawzi} \\
 \bottomrule
 \end{tabular}
 \caption{The best bounds on the rank over $\FF$ that we know of. Where a
 cell has two lower bounds, the second is the best bound checked in Lean.
-Tomar's 23, 27, 31 and 35 are checked in Lean~4. Wu and Peng's 32 and 39
-are proofs on paper, and programs in Python and C++ check their finite
-steps. Hopcroft and Kerr's 7 and Bl\"aser's 34 are proofs on paper, and
-Section~\ref{sec:ex222} proves the 7 again with the verified code.
-Bl\"aser's 34, for $\mm363$, holds over every field.}
+Tomar's 23, 31 and 35 and Sun's 28 are checked in Lean~4, and the other
+lower bounds are proofs on paper. Programs in Python and C++ check the
+finite steps of Wu and Peng's 32 and 39. Section~\ref{sec:ex222} proves the
+7 again with the verified code. Bl\"aser's 34, for $\mm363$, holds over
+every field.}
 \label{tab:bounds}
 \end{table}
 
@@ -512,7 +514,7 @@ proof that the rest of this note needs.
 
 \paragraph{Instances and completions.} Each search of the route fixes
 the tensor that its schemes must give, its \emph{target}. This is
-$\mm333$ or one of its quotients, which the next paragraph defines. An
+$\mm333$ or one of its quotients, which this section defines below. An
 \emph{instance} is a target and a list of first factors
 $a_1,\dots,a_r$. The instances of one search differ only in their first
 factors. A \emph{completion} of the instance gives each term a second
@@ -523,14 +525,28 @@ The \emph{completion search} decides if an instance has a completion.
 Its program in Tomar's proof is \code{tsolve4}. Our program for the same
 search is \ckern{}, which is short for completion kernel.
 
-\paragraph{Quotients and capacities.} The first factors of $\mm333$ are
-the vectors of a space of dimension 9. Let $E$ be a subspace of this
-space. The \emph{quotient} of the tensor by $E$ is the tensor that reads
-each first factor only modulo $E$. A term whose first factor is in $E$
-becomes zero in the quotient. Figure~\ref{fig:quot} shows both on
-$\mm222$. Its first factors form a space of dimension 4, and
-$E = \{0,\ x_{00}+x_{11}\}$ is a subspace of dimension 1, since $v + v = 0$
-over $\FF$.
+\paragraph{Spaces and subspaces.} Here a \emph{space} is a set of vectors
+of bits that contains 0 and is closed under addition. This means that the
+sum of each two of its vectors is in the set too. A \emph{subspace} is a
+space inside a larger one. A space of \emph{dimension} $d$ has $2^d$
+vectors. The first factors of $\mm333$ have 9 bits, so they form a space
+of dimension 9, with 512 vectors. This note calls a subspace of dimension
+1, 2 or 3 a \emph{point}, a \emph{line} or a \emph{plane}.
+
+\paragraph{Quotients and capacities.} Let $E$ be a subspace of the space
+of the first factors. Modulo $E$ works like modulo 5 for integers.
+Modulo 5, each multiple of 5 counts as zero, and an integer keeps only
+its remainder. Modulo $E$, each vector of $E$ counts as zero. The
+\emph{quotient} of the tensor by $E$ is the tensor that reads each first
+factor only modulo $E$. A term whose first factor is in $E$ becomes zero
+in the quotient.
+
+Figure~\ref{fig:quot} shows both on $\mm222$. Its first factors form a
+space of dimension 4, with 16 vectors. The set
+$E = \{0,\ x_{00}+x_{11}\}$ is closed under addition, since $v + v = 0$
+over $\FF$. Thus it is a subspace, and its dimension is 1. Modulo this
+$E$, $x_{00}$ replaces $x_{11}$ in each first factor. The quotient is then
+the product $XY$ for only those matrices $X$ with $x_{00} = x_{11}$.
 
 \begin{figure}[H]
 \centering
@@ -596,10 +612,10 @@ are those of Figure~\ref{fig:term}.}
 \label{fig:quot}
 \end{figure}
 
-Assume that each scheme of the quotient by $E$ has $b$ terms or more.
-Then a scheme of $\mm333$ with $r$ terms has a maximum of $r - b$ first
+Assume that each scheme of the quotient by $E$ has $l$ terms or more.
+Then a scheme of $\mm333$ with $r$ terms has a maximum of $r - l$ first
 factors in $E$. This number is the \emph{capacity} of $E$. A table of
-Rudich and Rousseau~\cite{rudich} gives such a bound $b$ for each of 496
+Rudich and Rousseau~\cite{rudich} gives such a bound $l$ for each of 496
 classes of subspaces. Two subspaces are in one class when a symmetry of
 the tensor maps one to the other.
 
@@ -620,8 +636,9 @@ classes: 88 by an enumeration and 23 by a monotonicity argument. The
 enumeration for a class takes a subspace $E$ of the class and a
 number~$R$:
 \begin{itemize}
-\item A \emph{label} is a nonzero coset of $E$. A first factor that is
-  not in $E$ has one label.
+\item A \emph{coset} of $E$ holds all the vectors that are equal modulo
+  $E$. A \emph{label} is a nonzero coset, which is a coset other than $E$
+  itself. A first factor that is not in $E$ has one label.
 \item A \emph{row} is a set of labels with a capacity. A row comes from
   a subspace above $E$.
 \item A \emph{solution} gives a number of terms to each label, $R$ terms
@@ -2276,7 +2293,7 @@ $\mm nmp$, the three factors have $nm$, $mp$ and $pn$ bits.
 $\mm222$ & 4, 4, 4 & 7 & yes & nothing: Section~\ref{sec:ex222} \\
 $\mm223$ & 4, 6, 6 & 11 & yes & nothing: Section~\ref{sec:ex223} \\
 $\mm333$ & 9, 9, 9 & 23 & yes & nothing more: this note, from two premises with Lean proofs (Section~\ref{sec:open}) \\
-$\mm334$ & 9, 12, 12 & 27 to 29 & no
+$\mm334$ & 9, 12, 12 & 28 or 29 & no
  & second and third factors of 12 bits, with masks of 4,096 bits; a symmetry
    group of 20,160 matrices; the proofs again for these sizes; Tomar's table of
    710 classes for this multiplication shape~\cite{tomar35} \\
@@ -2304,14 +2321,22 @@ The work for a larger multiplication shape has three kinds:
 \item \emph{Proofs.} The proofs follow the code. The rules of the
   kernel are statements about vectors over $\FF$, and their proofs have
   the same form for wider vectors. The proofs about masks of 512 bits,
-  rows of 9 bits and the table of 168 matrices use these sizes. We did
-  not measure the work for new sizes.
+  rows of 9 bits and the table of 168 matrices use these sizes. For
+  $\mm334$, the repository~\cite{matmulf2} has wider code with its proofs,
+  in \path{matmul/r334/verus334} at commit 49e9f84. This note does not
+  describe that code.
 \item \emph{Mathematics.} The mathematics of the route is different for each multiplication shape. It
   needs a table of classes with their bounds, the capacities and a
   split into cases. For $\mm334$, Tomar's proof of the bound 27 has a
   table of 710 classes~\cite{tomar35}.
 \end{itemize}
-We did not measure the run time of the search for a larger multiplication shape.
+This note gives no run time of the search for a larger multiplication shape.
+
+A proof can also use another method. Sun's proof of the bound 28 for
+$\mm334$ needs no large search~\cite{sun334}. It assumes a scheme with 27
+terms and counts one sum in two ways, and the two counts contradict each
+other. It takes the 23 and class bounds for $\mm333$ from Tomar's Lean
+proof.
 
 \subsection{How the code finds a scheme}
 
@@ -2361,7 +2386,8 @@ best bounds for $\mm444$ over $\FF$ are 39 and 47
 \end{itemize}
 A different method changes a known scheme step by step. The flip
 graph of Kauers and Moosbauer~\cite{kauers} is such a method. The
-repository has no search of this kind yet.
+repository has a search of this kind for quotients of $\mm334$, and none
+for $\mm444$.
 
 \section{The mathematics of the route in Verus}
 \label{sec:raise}
@@ -3252,9 +3278,15 @@ A. Fawzi, M. Balog, A. Huang et al.
 \newblock \url{https://doi.org/10.1038/s41586-022-05172-4}
 
 \bibitem{wupeng}
-Wu and Peng.
+P. Wu and Q. Peng.
 \newblock Lower bounds of 32 and 39 for binary matrix multiplication.
 \newblock 2026. \url{https://hexagonmath.org/2612.00461v1}
+
+\bibitem{sun334}
+W. Sun.
+\newblock A lower bound of 28 for binary $3\times 3$ by $3\times 4$ matrix multiplication.
+\newblock Manuscript and Lean~4 proof, 3 December 2026.
+\newblock \url{https://github.com/Lotus-in-Igne/rank334-f2}
 
 \bibitem{rudich}
 I. Rudich and L.-M. Rousseau.
@@ -3494,7 +3526,12 @@ flattening & $\operatorname{vec}(T)$: the entries of a tensor $T$ as a vector, i
 target & the tensor that the schemes of a search must give: $\mm333$ or one of its quotients \\
 instance & a target tensor and a list of first factors \\
 completion & second and third factors, each not zero, that make an instance a scheme \\
+space & a set of vectors of bits that contains 0 and is closed under addition; with dimension $d$ it has $2^d$ vectors \\
+point, line, plane & a subspace of dimension 1, 2 or 3 \\
+span & the smallest space that contains the given vectors \\
 $E$ & a subspace of the space of first factors; the quotient by $E$ reads first factors modulo $E$ \\
+modulo $E$ & with each vector of $E$ counted as zero \\
+coset & all the vectors that are equal modulo $E$ \\
 label & a nonzero coset of $E$ \\
 kill & a functional $X$ kills a subspace $S$ when $X(s) = 0$ for each element $s$ of $S$ \\
 capacity & the most first factors that a subspace can hold in a scheme with 22 terms and distinct first factors \\

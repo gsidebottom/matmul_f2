@@ -21,13 +21,13 @@ call n x m x p the multiplication shape of this product.
   <3,4,3> and <4,3,3> have the same rank, and so do <3,4,4>, <4,3,4>
   and <4,4,3>.
 
-The best bounds over F2 that we know of, in December 2026:
+The best bounds over F2 that we know of, as of 1 January 2027:
 
 | Multiplication shape, and its permutations | Lower bound | Upper bound |
 |---|---|---|
 | <3,3,3> | 23 [2] | 23 [1] |
-| <3,3,4> | 27 [5] | 29 [7] |
-| <3,4,4> | 32 [6], 31 [5] | 38 [7] |
+| <3,3,4> | 28 [13] | 29 [7] |
+| <3,4,4> | 32 [6] [13], 31 [5] | 38 [7] |
 | <3,3,6> | 34 [11] | 42 [12] |
 | <4,4,4> | 39 [6], 35 [5] | 47 [7] |
 
@@ -46,11 +46,16 @@ The best bounds over F2 that we know of, in December 2026:
 - Tomar [5] proved 27 for <3,3,4> with two searches of half an hour each
   on 180 vCPUs, and from it 31 for <3,4,4> and 35 for <4,4,4>. Wu and
   Peng [6] raised the last two to 32 and 39 by a counting argument that
-  uses his table of 710 classes for <3,3,4>. Tomar's bounds are checked
-  in Lean 4. Wu and Peng's argument is a proof on paper, and Python and
-  C++ programs check its finite steps; no proof assistant checks it.
-  Where a lower bound has two entries in the table, the second is the
-  best bound checked in Lean.
+  uses his table of 710 classes for <3,3,4>.
+- Sun [13] raised the 27 for <3,3,4> to 28, by another counting argument
+  that needs no large search. It takes the 23 and class bounds for
+  <3,3,3> from Tomar's Lean proof. On paper, the 28 gives 32 for <3,4,4>
+  and 36 for <4,4,4>.
+- Tomar's bounds and Sun's 28 are checked in Lean 4. Wu and Peng's
+  argument is a proof on paper, and Python and C++ programs check its
+  finite steps; no proof assistant checks it. Where a lower bound has
+  two entries in the table, the second is the best bound checked in
+  Lean.
 - The upper bounds 29 and 38 come from schemes with integer
   coefficients, which also hold over F2. The 47 for <4,4,4> is a scheme
   over F2. Fawzi et al. [7] list all three.
@@ -75,7 +80,7 @@ cores and a GPU.
    his published run. That run also wrote certificates and checked them
    in Lean, which these programs do not do yet (see "What this is not").
 2. The next targets are three multiplication shapes in the table above
-   whose rank is not known: <3,3,4> (27 to 29), <3,4,4> (32 to 38) and
+   whose rank is not known: <3,3,4> (28 or 29), <3,4,4> (32 to 38) and
    <4,4,4> (39 to 47), for lower bounds and for shorter schemes.
 
 The programs here use Tomar's mathematics, his tables and his exact
@@ -91,11 +96,13 @@ work.
   nonzero 3 x 3 matrices as for <3,3,3>. Tomar's table of 710 classes
   for <3,3,4> [5] takes the place of the table of 496 classes. The
   completion search needs the other two factors in dimension 12 instead
-  of 9.
+  of 9. The folder [matmul/r334](matmul/r334/README.md) has programs for
+  this multiplication shape and the records of their runs.
 - <4,4,4>: the first factors are the 65,535 nonzero 4 x 4 matrices.
   These programs do not reach that size as they are.
-- Schemes: the searches here only refute. A search for shorter schemes,
-  for example by flips and reductions [10], is not here yet.
+- Schemes: most searches here only refute. `matmul/r334/exp/flipub.rs`
+  searches for schemes by flips and reductions [10], for quotients of
+  <3,3,4>.
 
 ## What is here
 
@@ -280,7 +287,7 @@ The first commit is a copy from the `logic` repository at its commit
 5. T. S. Tomar. "The rank of 4x4 matrix multiplication over F2 is at
    least 35." 2026.
    [hexagonmath.org/2611.00372v2](https://hexagonmath.org/2611.00372v2)
-6. Wu and Peng. "Lower bounds of 32 and 39 for binary matrix
+6. P. Wu and Q. Peng. "Lower bounds of 32 and 39 for binary matrix
    multiplication." 2026.
    [hexagonmath.org/2612.00461v1](https://hexagonmath.org/2612.00461v1)
 7. A. Fawzi, M. Balog, A. Huang et al. "Discovering faster matrix
@@ -301,3 +308,6 @@ The first commit is a copy from the `logic` repository at its commit
 12. M. Kauers and J. Moosbauer. "Some New Non-Commutative Matrix
     Multiplication Algorithms of Size (n,m,6)." 2023.
     [arXiv:2306.00882](https://arxiv.org/abs/2306.00882)
+13. W. Sun. "A lower bound of 28 for binary 3x3 by 3x4 matrix
+    multiplication." Manuscript and Lean 4 proof, 3 December 2026.
+    [github.com/Lotus-in-Igne/rank334-f2](https://github.com/Lotus-in-Igne/rank334-f2)

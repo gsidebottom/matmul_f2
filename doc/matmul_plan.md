@@ -15,6 +15,44 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE PAPER AND THE README: SUN'S BOUND 28 FOR <3,3,4>, AND SPACE,
+  SUBSPACE AND MODULO E DEFINED (2027-01-01, 17:40 to 19:20; the session
+  forked from the matmul_f2 session)**: doc/verus_rank23.tex and
+  README.md. (1) Greg, reading Section 2.2, asked what a subspace E, a
+  quotient and modulo mean beside the integer ones (2026-12-30), and
+  what spaces and subspaces are. Section 2.2 has a new paragraph that
+  defines space (a set of vectors of bits that contains 0 and is closed
+  under addition), subspace, dimension, point, line and plane; the
+  paragraph on quotients explains modulo E beside modulo 5, and its
+  example says that x00 replaces x11 for E = {0, x00 + x11}, so that the
+  quotient is the product XY for only the X with x00 = x11. A label is
+  now defined from a coset. Five rows more in the table of names. (2)
+  Greg (17:40): "we already use b in "the second factor b", we should
+  use a different symbol here": the bound of a quotient is l, as in
+  Section 9. Left as it is: k, the number of first factors of rank one,
+  is also an index in y_jk. (3) Greg (17:40): "I think the 3,3,4 line in
+  the table needs an update as the lower bound is proven 28 now", with
+  the address of W. Sun's paper (github.com/Lotus-in-Igne/rank334-f2, 3
+  December 2026): Table 3, Section 8 and the README give 28 for <3,3,4>
+  and cite Sun; 32 for <3,4,4> cites Sun beside Wu and Peng (on paper,
+  from the 28), so Tomar's 31 stays the best bound checked in Lean
+  there; <4,4,4> does not change (Sun's 36 is below 39). Section 8 and
+  the README say what the method is: a counting argument without a large
+  search, which takes the 23 and class bounds for <3,3,3> from Tomar's
+  Lean proof. (4) Sentences that our own <3,3,4> work has overtaken: the
+  paper now points to the wider verified code in matmul/r334/verus334
+  (49e9f84), and both texts say that the repository has a flip search
+  for quotients of <3,3,4> (matmul/r334/exp/flipub.rs). Read of Sun's
+  proof: the paper, the final Lean theorem, the audit transcript, and a
+  scan of the 90 Lean files for sorry, added axioms and native_decide
+  (none). NOT done: a build of that proof (it needs 1.05 GB of Tomar's
+  compiled files). Our own verified proof of the 28 is not cited,
+  because its record files are not in the repository; it must never be
+  called new. Web searches found no newer bound for <3,4,4> or <4,4,4>;
+  the 33 of matmul/r344 is a conjecture and is in neither text. Build:
+  46 pages, xdvipdfmx, no overfull line, no undefined reference; the STE
+  check flags nothing new. Greg (19:11): "Yes, commit and push".
+
 - **<3,3,4>: THE FINAL RECORDS OF THE MAC'S RAISE OF CLASS 619, WHICH WAS STOPPED ON 2027-01-01 WITHOUT A RESULT
   (2027-01-01 16:45 to 17:15; Greg, to my question whether to commit the final records of the stopped run with corrected
   versions of the README section and of the snapshot record of 12-31: "Yes").** The stop itself is in the entry below.
