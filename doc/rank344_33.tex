@@ -1,0 +1,1408 @@
+% rank344_33: a proof that the rank of 3x4x4 matrix multiplication over F2 is at least 33,
+% conditional on a table of class bounds of <3,3,4>.
+% Build: tectonic -C doc/rank344_33.tex   (packages from the cache only)
+% Draft of 2027-01-01.
+% The rows of Table 5 and of Appendix A are the output of doc/rank344_33_table.py --tex.
+% The prose follows the writing rules of Simplified Technical English
+% (ASD-STE100): sentences of 25 words at most, six sentences at most in a
+% paragraph, the active voice, simple tenses, lists for complex text, one name
+% for one thing.  Check: python3 ~/projects/and_i_try/doc/ste_check.py FILE -v
+\documentclass[10pt]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{3em}
+\usepackage{listings}
+\lstdefinestyle{framed}{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!35},
+  xleftmargin=4.4pt,
+  xrightmargin=4.4pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+}
+\lstnewenvironment{Shell}{\lstset{style=framed}}{}
+\newcommand{\FF}{\mathbb{F}_2}
+\newcommand{\mm}[3]{\langle #1,#2,#3\rangle}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Mat}[2]{M_{#1\times #2}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\T}{T_{334}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\tp}{^{\mathsf T}}
+% a passage that rests on a record that is not in the repository yet
+\newcommand{\rep}[1]{\textcolor{red!75!black}{#1}}
+% a numbered statement
+\newcounter{stmt}
+\newcommand{\stmt}[3]{\par\medskip\noindent\refstepcounter{stmt}\label{#2}\textbf{#1~\thestmt.} \emph{#3}\par\medskip}
+\newcommand{\pf}{\par\noindent\emph{Proof.} }
+\newcommand{\qed}{\hfill$\square$\par\medskip}
+
+\title{\bfseries The Rank of $3\times 4\times 4$ Matrix Multiplication over $\FF$\\
+  is at Least 33: a Count with the Labels of the Terms\\
+  and an Exact Linear Certificate}
+\author{Greg Sidebottom}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-3em}
+\begin{center}
+\itshape This is a draft of a research note from the matmul\_f2
+repository~\cite{matmulf2}. Its date is 2027-01-01.
+\end{center}
+
+\section*{Abstract}
+
+The tensor $\mm344$ is the table of the product of a $3\times 4$ matrix
+and a $4\times 4$ matrix. Its rank over the field with two elements,
+$\FF$, is at most 38~\cite{smirnov}. Tomar proved that it is at least
+31~\cite{tomar35}. The best lower bound so far is 32, by Wu and
+Peng~\cite{wupeng}. The bound 32 is also a corollary of the bound 28 for
+$\mm334$~\cite{sun}.
+
+This note gives a proof of the bound 33. The proof has a premise: a
+table of lower bounds for 710 quotients of $\mm334$. The table is
+Tomar's table with six changed values. Four of the six come from runs of
+Rust code verified with Verus~\cite{verus,matmulf2}. Two come from the
+rank of $\mm234$.
+
+The proof has three parts. The first part is a set of lemmas about the
+labels of the terms of a decomposition with 32 terms. The second part is
+a finite lookup in the table. The third part is a linear program in the
+weight counts of the decomposition. An exact certificate shows that the
+program has no solution.
+
+\paragraph{The state of this draft.} Two independent programs checked
+each computed part. No second person and no proof assistant has checked
+the proofs on paper yet. A passage in \rep{red} rests on a record that
+is not in the repository yet. Section~\ref{sec:rests} lists what the
+result rests on.
+
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{The result}
+
+A \emph{decomposition} of $\mm344$ with $n$ terms is a way to multiply
+a $3\times 4$ matrix by a $4\times 4$ matrix with $n$ multiplications.
+It does not use commutativity. The \emph{rank} is the least $n$. Section~\ref{sec:setting} has the definitions.
+
+\stmt{Theorem}{thm:main}{Let $B$ be the table of
+Section~\ref{sec:premise}. Suppose that each of the 710 classes of
+subspaces has the bound of $B$. Then each decomposition of $\mm344$
+over $\FF$ has at least 33 terms.}
+
+The premise is about the smaller tensor $\mm334$. It says that 710
+restrictions of $\mm334$ have at least a given rank. Its strongest parts
+are these:
+\begin{itemize}
+\item $\mm334$ has rank at least 28;
+\item $\mm334$ modulo a matrix of rank one, two or three has rank at
+  least 25, 27 or 26;
+\item $\mm234$ has rank at least 20.
+\end{itemize}
+Section~\ref{sec:premise} gives the source of each value.
+
+\stmt{Corollary}{cor:main}{If the table $B$ holds, then the rank of
+$\mm344$ over $\FF$ is at least 33 and at most 38.}
+
+\subsection{Earlier bounds}
+
+Table~\ref{tab:history} has the lower bounds for $\mm344$ over $\FF$
+that we know.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+Bound & Source & Method \\
+\midrule
+29 & Wang~\cite{wang} & a search over restrictions, with certificates \\
+31 & Tomar~\cite{tomar35} & substitution from the bound 27 for $\mm334$, with a Lean proof \\
+32 & Wu and Peng~\cite{wupeng} & a double count with Tomar's table \\
+32 & Sun~\cite{sun}, and~\cite{matmulf2} & substitution from the bound 28 for $\mm334$ \\
+33 & this note & labels, class bounds and a linear certificate \\
+\bottomrule
+\end{tabular}
+\caption{Lower bounds for the rank of $\mm344$ over $\FF$. The upper
+bound is 38~\cite{smirnov}.}
+\label{tab:history}
+\end{table}
+
+We searched for an earlier claim of the bound 33 on 1 January 2027 and
+found none. The search had five queries on the web by the statement. It
+also read the repositories of Tomar, of Wu and Peng and of Sun.
+
+\subsection{The idea of the proof}
+
+Let $p$ be a nonzero vector of $\FF^4$. Look only at the $3\times 4$
+matrices $X$ with $Xp = 0$. On them the product is a product of format
+$\mm334$, and four terms of a decomposition can go
+(Lemma~\ref{lem:restr}). A decomposition with 32 terms thus gives one of
+$\mm334$ with 28 terms. That is the least number that the premise
+allows. So the small decomposition has no spare term.
+
+This has consequences for each term. A term has three matrices, its
+\emph{labels}. The table of the premise limits how many labels can lie
+in a given subspace after the restriction. Sun used labels in this way
+in his proof of the bound 28 for $\mm334$~\cite{sun}. His two counts do
+not carry over to $\mm344$. The lemmas of Section~\ref{sec:labels} do.
+
+The lemmas give facts about weights. A \emph{test} is a matrix of one
+of the three spaces. Its \emph{weight} is the number of terms that it
+meets. The lemmas exclude eight weights for a test of rank one of the
+$4\times 4$ space. They also limit the pairs of labels whose sum has
+rank one.
+
+The last step is global. The numbers of tests by rank and weight obey
+linear rules. Wu and Peng wrote such rules and showed that their rules
+allow 32 terms~\cite{wupeng}. With the facts of the lemmas the rules
+have no solution. An exact certificate proves this
+(Proposition~\ref{prop:cert}).
+
+\subsection{The computed parts}
+
+Two statements of this note are finite computations.
+\begin{itemize}
+\item Proposition~\ref{prop:caps} is a lookup in the table $B$. It reads
+  51 classes.
+\item Proposition~\ref{prop:cert} is a certificate for a linear program:
+  a list of 531 rows with one fraction each. A checker adds the rows and
+  finds a contradiction.
+\end{itemize}
+Two programs that share no code checked each of the two. The premise
+itself rests on larger computations. Section~\ref{sec:rests} separates
+the three kinds of evidence: proofs on paper, checked computations and
+the premise.
+
+\section{The setting}
+\label{sec:setting}
+
+\subsection{Decompositions, labels and tests}
+
+All matrices are over $\FF$. $\Mat{a}{b}$ is the space of the
+$a\times b$ matrices. For two matrices of one shape,
+$\ip{A}{X} = \sum_{j,k} A_{jk}X_{jk}$.
+
+The tensor $\mm344$ is the form $\tr(XYZ)$ with $X \in \Mat34$,
+$Y \in \Mat44$ and $Z \in \Mat43$. The three spaces are the
+\emph{slots}. Slot $X$ and slot $Z$ are the \emph{rectangular} slots,
+and slot $Y$ is the \emph{square} slot.
+
+A \emph{decomposition} with $n$ terms is a set $\Omega$ of $n$ terms.
+Term $i$ has three matrices $A_i \in \Mat34$, $B_i \in \Mat44$ and
+$C_i \in \Mat43$, its \emph{labels}, and
+\begin{equation}
+\label{eq:dec}
+\tr(XYZ) \;=\; \sum_{i\in\Omega} \ip{A_i}{X}\,\ip{B_i}{Y}\,\ip{C_i}{Z}
+\qquad\text{for all } X, Y, Z .
+\end{equation}
+
+\paragraph{The transposition.} The terms $(C_i\tp, B_i\tp, A_i\tp)$ are
+a decomposition too, because $\tr(XYZ) = \tr(Z\tp Y\tp X\tp)$. We call
+it the \emph{transpose} of $\Omega$. It exchanges the two rectangular
+slots. So each statement below about slot $X$ and the first labels has
+a \emph{twin} about slot $Z$ and the third labels.
+
+\paragraph{Tests.} A \emph{test} is a matrix of one slot. A term is
+\emph{active} on a test when its label of that slot has the pairing 1
+with the test. The \emph{support} of a test is the set of the active
+terms, and its \emph{weight} is their number. A term is \emph{silent}
+on a space of tests when it is active on none of them.
+
+For a set $I$ of terms, $\cD_X(I)$ is the space of the tests of slot
+$X$ whose support is disjoint from $I$. $\cD_Y(I)$ and $\cD_Z(I)$ are
+the same for the two other slots. A test with an empty support is zero,
+by~\eqref{eq:dec}.
+
+\subsection{Contractions and weights}
+
+Fix a test of one slot. Then~\eqref{eq:dec} is a bilinear form in the
+two other slots. This form is the \emph{contraction} at the test.
+
+\stmt{Lemma}{lem:contr}{A test of rank $r$ has the contraction of
+Table~\ref{tab:contr}.}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lclclc@{}}
+\toprule
+Test & Rank & Kernel in one slot & Dimension & Kernel in the other slot & Dimension \\
+\midrule
+$X$ of slot $X$ & $4r$ & the $Y$ with $XY = 0$ & $4(4-r)$ & the $Z$ with $ZX = 0$ & $4(3-r)$ \\
+$Y$ of slot $Y$ & $3r$ & the $X$ with $XY = 0$ & $3(4-r)$ & the $Z$ with $YZ = 0$ & $3(4-r)$ \\
+$Z$ of slot $Z$ & $4r$ & the $X$ with $ZX = 0$ & $4(3-r)$ & the $Y$ with $YZ = 0$ & $4(4-r)$ \\
+\bottomrule
+\end{tabular}
+\caption{The contraction at a test of rank $r$: its rank and its two
+kernels.}
+\label{tab:contr}
+\end{table}
+
+\pf Take the test $X$ with ones at the places $(1,1)$ to $(r,r)$ and
+zeros elsewhere. Then $\tr(XYZ) = \sum_{j\le r}\sum_{k\le 4} Y_{jk}Z_{kj}$.
+These are $4r$ products of different coordinates. So the rank is $4r$,
+and the kernels are as the table says. Each test of rank $r$ is the
+image of this one under a change of the two bases, which keeps the form.
+The two other rows are the same computation. \qed
+
+\stmt{Lemma}{lem:weights}{Let a test have the support $I$, the weight
+$w$ and a contraction of rank $\rho$. Let $d_1$ and $d_2$ be the
+dimensions of the two other slots. Let $E_1$ and $E_2$ be the spaces of
+their tests with a support disjoint from $I$. Then
+\begin{enumerate}[label=(\alph*)]
+\item $\rho \le w$;
+\item $(d_1 - \dim E_1) + (d_2 - \dim E_2) \le \rho + w$;
+\item $E_1$ and $E_2$ lie in the two kernels of the contraction.
+\end{enumerate}}
+
+\pf By~\eqref{eq:dec} the contraction is the sum, over the $w$ terms of
+$I$, of the products of two linear forms. This gives (a).
+
+Let $G$ be a matrix with $w$ rows: the labels of the terms of $I$ in
+the first of the two other slots. Let $H$ be the same for the second.
+The contraction is $G\tp H$. $E_1$ is the kernel of $G$, so
+$\rk G = d_1 - \dim E_1$, and the same holds for $H$. Sylvester's
+inequality $\rk(G\tp H) \ge \rk G + \rk H - w$ gives (b).
+
+A test of $E_1$ is in the kernel of $G$, so it is in the kernel of
+$G\tp H$. This gives (c). \qed
+
+Two cases of (b) and (c) have a name below. Let $p, q, v \in \FF^4$ and
+$u \in \FF^3$ be nonzero.
+\begin{align}
+\label{eq:syl-square}
+&\text{For the test } p q\tp \text{ of slot } Y: &
+21 &\le w + \dim\cD_X(I) + \dim\cD_Z(I), \\
+\label{eq:syl-rect}
+&\text{for the test } u v\tp \text{ of slot } X: &
+24 &\le w + \dim\cD_Y(I) + \dim\cD_Z(I).
+\end{align}
+In~\eqref{eq:syl-square}, $\cD_X(I)$ lies in the space of the $X$ with
+$Xp = 0$, and $\cD_Z(I)$ lies in the space of the $Z$ with
+$q\tp Z = 0$. Each of the two spaces has dimension 9.
+In~\eqref{eq:syl-rect}, $\cD_Y(I)$ lies in the space of the $Y$ with
+$v\tp Y = 0$, of dimension 12. $\cD_Z(I)$ lies in the space of the $Z$
+with $Zu = 0$, of dimension 8.
+
+By (a), a nonzero test of rank $r$ of a rectangular slot has a weight
+of $4r$ or more. In the square slot the weight is $3r$ or more.
+
+\subsection{The substitution lemma}
+
+\stmt{Lemma}{lem:subst}{Let $\cU$ be a subspace of one slot, the first
+slot of this lemma. Let $\cT$ be a subspace of another slot, the second
+slot. Suppose that the form~\eqref{eq:dec} is zero when its first
+argument is in $\cU$ and its second argument is in $\cT$. Let $S$ be a
+set of terms that are silent on $\cU$. Let $e$ be the dimension of the space of the tests of
+$\cT$ whose support lies inside $S$. Then the form, with its argument of
+the first slot in $\cU$, has a decomposition with
+\begin{equation}
+\label{eq:subst}
+n - |S| - \dim\cT + e
+\end{equation}
+terms. Each of these terms is a term of $\Omega$ outside $S$. It keeps
+its label of the first slot, restricted to $\cU$, and its label of the
+third slot. Its new label of the second slot is zero on $\cT$.}
+
+\pf Say the first slot is slot $X$ and the second is slot $Y$. For
+$X \in \cU$ the terms of $S$ are zero. Let $t_i$ be the product of
+$A_i$, restricted to $\cU$, and $C_i$, for $i$ outside $S$. For
+$Y \in \cT$ the sum of the $\ip{B_i}{Y}\, t_i$ over $i$ outside $S$ is
+zero.
+
+Let $R$ be the space of the vectors $(\ip{B_i}{Y})_{i \notin S}$ for
+$Y \in \cT$. The map from $\cT$ onto $R$ has a kernel of dimension $e$,
+so $\dim R = \dim\cT - e$. Choose a set $P$ of $\dim R$ terms outside
+$S$ on which $R$ projects bijectively. For each $j \in P$ let
+$r^{(j)} \in R$ have the entry 1 at $j$ and 0 at the other terms of
+$P$. It gives $t_j$ as the sum of the $r^{(j)}_i t_i$ over the $i$
+outside $S$ and $P$.
+
+Put this into~\eqref{eq:dec}. The term $i$ outside $S$ and $P$ gets the
+second label $B_i + \sum_{j\in P} r^{(j)}_i B_j$. For $Y \in \cT$ the
+vector of $Y$ in $R$ is the sum of its entries at $P$ times the
+$r^{(j)}$. So the new label is zero on $Y$. \qed
+
+We call $P$ the set of the \emph{pivots}.
+
+\subsection{Restrictions to $\mm334$}
+
+$\T$ is the form $\tr(ABC)$ with $A \in \Mat33$, $B \in \Mat34$ and
+$C \in \Mat43$. It is the tensor $\mm334$.
+
+\stmt{Lemma}{lem:restr}{Let $p$ and $v$ be nonzero vectors of $\FF^4$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\cU$ be the space of the $X$ with $Xp = 0$, and let $\cT$ be
+  the space of the $Y = p w\tp$ with $w \in \FF^4$. The form is zero on
+  $\cU$ and $\cT$. With $X$ in $\cU$ and $Y$ modulo $\cT$ it is a copy
+  of $\T$, and $\cU$ is the slot of $A$.
+\item Let $\cU$ be the space of the $Y$ with $v\tp Y = 0$, and let $\cT$
+  be the space of the $X = u v\tp$ with $u \in \FF^3$. The form is zero
+  on $\cU$ and $\cT$. With $Y$ in $\cU$ and $X$ modulo $\cT$ it is a
+  copy of $\T$, and $\cU$ is the slot of $B$.
+\end{enumerate}}
+
+\pf (a) For $Xp = 0$ we have $X p w\tp = 0$. Let $p$ be the last unit
+vector. Then $X$ has a zero last column. So $XY$ uses the first three
+rows of $Y$ only, and these are $Y$ modulo $\cT$. The form is
+$\tr(X'Y'Z)$ with $X' \in \Mat33$ and $Y' \in \Mat34$.
+
+(b) For $v\tp Y = 0$ we have $u v\tp Y = 0$. Let $v$ be the last unit
+vector. Then $Y$ has a zero last row, and $XY$ uses the first three
+columns of $X$ only. These are $X$ modulo $\cT$. \qed
+
+The twin of (a) is (a) for the transpose of $\Omega$. In the words of
+$\Omega$ it has the space of the $Z$ with $q\tp Z = 0$ and the tests
+$w q\tp$.
+
+\stmt{Lemma}{lem:hyper}{Let $H$ be a hyperplane of $\Mat34$. The form
+$\T$ with $B$ in $H$ has a rank of at least the rank of $\T$ minus 3.}
+
+\pf The matrices of rank one span $\Mat34$, so one of them, $B_1$, is
+outside $H$. Let $\lambda$ be the linear form on $\Mat34$ with the
+kernel $H$. Then $B + \lambda(B)B_1$ is in $H$, and
+$\T(A,B,C) = \T(A, B + \lambda(B)B_1, C) + \lambda(B)\,\T(A,B_1,C)$.
+A decomposition of the restricted form with $r$ terms gives $r$ terms
+for the first part. The second part is $\lambda(B)$ times a bilinear
+form of rank 3. So $\T$ has a decomposition with $r + 3$ terms. \qed
+
+\subsection{Projections}
+
+Let $p$ be a nonzero vector of $\FF^4$. The \emph{projection} of
+$A \in \Mat34$ along $p$ is the class of $A$ modulo the matrices
+$u p\tp$. These matrices are the ones with the pairing 0 with every $X$
+with $Xp = 0$. So the projection is the restriction of the label $A$ to
+the slot of Lemma~\ref{lem:restr}(a). It is a $3\times 3$ matrix: it is
+$A$ as a map on the vectors $x$ with $p\tp x = 0$.
+
+For the twins, the projection of a third label $C$ along a vector $q$
+is the projection of $C\tp$ along $q$.
+
+\stmt{Lemma}{lem:proj}{Two labels have the same projection along $p$
+exactly if their sum is some $u p\tp$. The rank of the projection of $A$
+along $p$ is:
+\begin{itemize}
+\item for $A$ of rank 1: 0 for one vector $p$, and 1 for the 14 others;
+\item for $A$ of rank 2: 1 for 3 vectors $p$, and 2 for the 12 others;
+\item for $A$ of rank 3: 2 for 7 vectors $p$, and 3 for the 8 others.
+\end{itemize}}
+
+\pf The rank of the projection is 3 minus the dimension of the space of
+the $x$ with $Ax = 0$ and $p\tp x = 0$. The kernel of $A$ has dimension
+$4 - \rk A$. It lies in the hyperplane $p\tp x = 0$ exactly if $p$ is in
+the row space of $A$. Then the rank of the projection is $\rk A - 1$.
+For the other vectors $p$ the hyperplane cuts one dimension from the
+kernel, and the rank is $\rk A$. The row space of $A$ has 1, 3 or 7
+nonzero vectors. \qed
+
+\section{The premise: class bounds of $\mm334$}
+\label{sec:premise}
+
+\subsection{Quotients and classes}
+
+Let $W$ be a subspace of $\Mat33$. Its \emph{annihilator} $W^\perp$ is
+the space of the $A$ with $\ip{D}{A} = 0$ for each $D$ in $W$. The
+\emph{quotient} of $\T$ by $W$ is $\T$ with $A$ in $W^\perp$, and
+$r(W)$ is its rank: the least number of terms of a decomposition of
+this form. Tomar writes $T \bmod W$~\cite{tomar35}.
+
+The maps $(A, B, C) \mapsto (PAQ,\, Q^{-1}B,\, CP^{-1})$ with invertible
+$P$ and $Q$ keep $\T$. So $r(W)$ is the same for all images of $W$
+under this group of 28,224 maps. The subspaces of $\Mat33$ fall into 710
+classes under the group~\cite{tomar35}. We use the numbers of the
+classes of his archive. A matrix of $\Mat33$ is the integer with the
+bit $3j + k$ for the entry $(j,k)$, counted from 0.
+
+\subsection{The table}
+
+\stmt{Definition}{def:table}{The table $B$ gives a number $B(c)$ for
+each class $c$. It is the column \code{cert\_lb} of the file
+\code{table\_v2.tsv} of Tomar's archive~\cite{tomar35}. The SHA-256
+value of the file starts with \code{06915f50549de210}. Where the column
+has no value, $B$ is 0. Six values are changed:
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Class & 709 & 707 & 706 & 689 & 594 & 602 \\
+\midrule
+$B$ & 28 & 27 & 25 & 23 & 20 & 20 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The table \emph{holds} when $r(W) \ge B(c)$ for each subspace $W$ of
+each class $c$. We write $B(W)$ for the value of the class of $W$.}
+
+Table~\ref{tab:B} has the values that the proofs on paper use. The
+computed step reads the values of 51 classes
+(Appendix~\ref{app:classes}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Class & Subspace & $B$ \\
+\midrule
+709 & the zero space: the quotient is $\T$ itself & 28 \\
+706 & the span of a matrix of rank one & 25 \\
+708 & the span of a matrix of rank three & 26 \\
+707 & the span of a matrix of rank two & 27 \\
+689, 690, 692 & three of the 17 classes of dimension 2 & 23 \\
+691, 693 to 705 & the 14 other classes of dimension 2 & 24 \\
+594 & the matrices with two zero rows: the quotient is $\mm234$ & 20 \\
+602 & the matrices with two zero columns: the quotient is $\mm324$ & 20 \\
+the 93 others of dimension 3 & & 21 or more \\
+355, 356, 360, 379, 391 & five of the 239 classes of dimension 4 & 18 \\
+the 234 others of dimension 4 & & 19 or more \\
+\bottomrule
+\end{tabular}
+\caption{The values of the table $B$ that the proofs on paper use.}
+\label{tab:B}
+\end{table}
+
+The proofs on paper use four facts from the table.
+\begin{description}[leftmargin=2.2em,labelwidth=1.6em]
+\item[F1] $B(709) = 28$, and the three classes of dimension 1 have 25,
+  26 and 27.
+\item[F2] Each class of dimension 2 has a bound of 23 or more.
+\item[F3] Each class of dimension 3 has a bound of 20 or more.
+\item[F4] Each class of dimension 4 has a bound of 18 or more.
+\end{description}
+
+\subsection{The cap inequality}
+
+The next lemma is the tool for all that follows. Take a decomposition
+$\Omega$ of $\mm344$ with $n$ terms.
+
+\stmt{Lemma}{lem:cap}{Suppose that the table $B$ holds. Let $p$ be a
+nonzero vector of $\FF^4$ and $W$ a subspace of $\Mat33$. Let $J$ be a
+set of terms whose first labels have their projections along $p$ in
+$W$. Let $e$ be the dimension of the space of the tests $p w\tp$ of
+slot $Y$ whose support lies inside $J$. Then
+\begin{equation}
+\label{eq:cap}
+|J| \;\le\; n - 4 - B(W) + e \qquad\text{and}\qquad 3e \le |J| .
+\end{equation}
+The twin holds for the third labels, a vector $q$ and the tests
+$w q\tp$.}
+
+\pf Let $\cU$ be the space of the $X$ with $Xp = 0$ that are in the
+annihilator of $W$. The terms of $J$ are silent on $\cU$.
+Lemma~\ref{lem:subst} with Lemma~\ref{lem:restr}(a) gives a
+decomposition of the quotient of $\T$ by $W$ with $n - |J| - 4 + e$
+terms. So this number is at least $r(W)$, which is at least $B(W)$.
+
+For the second part let $E$ be the space of those tests, of dimension
+$e$. For $Y = p w\tp$ the form is $(w\tp Z)(Xp)$. With $Y$ in $E$ it has
+a flattening of rank $3e$: the $3e$ coordinates of the $w\tp Z$ occur.
+Only the terms of $J$ are active on $E$. So $3e \le |J|$. \qed
+
+\subsection{Where the table comes from}
+\label{sec:sources}
+
+Table~\ref{tab:sources} has the source of each value of $B$.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}p{0.22\textwidth}rp{0.62\textwidth}@{}}
+\toprule
+Classes & Number & Source \\
+\midrule
+Dimension 2 to 8, with a value in Tomar's Lean table & 701 & His Lean proof~\cite{tomar35}. The value of $B$ is the value of his Lean table. \\[2pt]
+708 & 1 & His Lean proof: the search for the matrix of rank three. \\[2pt]
+709 and 707 & 2 & \rep{The run of the verified search of $\mm334$~\cite{matmulf2}, given his table. Its records are not in the repository yet.} Sun's Lean proof also gives the 28 of class 709~\cite{sun}. \\[2pt]
+706, 689 and 690 & 3 & A second and a third run of the same verified program, given values of his Lean table (commits 5ef540b and bfbd07c of~\cite{matmulf2}). \\[2pt]
+594 and 602 & 2 & The rank of $\mm234$ over $\FF$ is 20~\cite{dambrosio,yang,tsyganov}. Sun's Lean proof also has this value~\cite{sun}. \\[2pt]
+The whole space & 1 & The bound 0. \\
+\bottomrule
+\end{tabular}
+\caption{The sources of the 710 values of the table $B$.}
+\label{tab:sources}
+\end{table}
+
+\paragraph{The verified program.} The program is Rust code, and the
+tool Verus~\cite{verus} proves its contract before it runs. The contract
+has a premise: each class has the bound of the table that the program
+reads. Its conclusion is that each class has the bound of the table
+that the program returns. \rep{The first run proved the bound 28 for
+$\T$ and returned a table with 57 raised bounds. One of them is 27 for
+class 707.}
+
+\paragraph{The second run.} It raised class 706 from 24 to 25 and the
+classes 689 and 690 from 22 to 23. Each of the three searches ended
+without a leaf. The run also raised class 412 from 21 to 22, which the
+raise of class 706 needs.
+
+The table of the second run has three values on paper: 22 for the
+classes 689 and 690, and 24 for class 706. Each follows from a larger
+class of Tomar's Lean table, because $r(W) \ge r(W')$ when $W$ lies in
+$W'$. The larger classes are 596, 601 and 691.
+
+\paragraph{The third run.} A third run has a step for a containment:
+a class gets the bound of a larger class. The verified code checks the
+map between the two classes. With this step the run derives the three
+values from the classes 596, 601 and 691. Its premise is 605 values of
+Tomar's Lean table and no other value, and it gave the same four
+raises.
+
+\paragraph{The rank of $\mm234$.} Hopcroft and Kerr gave 20
+multiplications~\cite{hopcroftkerr}. The lower bound 20 has three
+sources from 2026. D'Ambrosio proves it over $\FF$~\cite{dambrosio}.
+Yang proves it over every field~\cite{yang}. Tsyganov, Parkina, Samsonov
+and Rakhuba prove it over every field, with a Lean~4
+proof~\cite{tsyganov}. We did not check these proofs.
+
+\section{Lemmas about the labels}
+\label{sec:labels}
+
+From here on, $\Omega$ is a decomposition of $\mm344$ with 32 terms, and
+the table $B$ holds. Each lemma has a twin, by the transposition.
+
+\stmt{Lemma}{lem:silent}{Let $p$ be a nonzero vector of $\FF^4$. No
+first label has the form $u p\tp$ with $u \in \FF^3$. So each first
+label has rank 2 or 3.}
+
+\pf Let $J$ be the set of the terms with such a first label. Their
+projections along $p$ are zero. By~\eqref{eq:cap} with $W = 0$ and F1,
+$|J| \le 32 - 4 - 28 + e = e$ and $3e \le |J|$. So $e = 0$ and $J$ is
+empty. A label of rank 0 or 1 has the form $u p\tp$. \qed
+
+\stmt{Lemma}{lem:second}{Let $v$ be a nonzero vector of $\FF^4$. At
+most one term has a second label of the form $v w\tp$ with
+$w \in \FF^4$.}
+
+\pf Let $S$ be the set of these terms. They are silent on the space
+$\cU$ of the $Y$ with $v\tp Y = 0$. Let $e$ be the dimension of the
+space of the tests $u v\tp$ with a support inside $S$.
+Lemma~\ref{lem:subst} with Lemma~\ref{lem:restr}(b) gives a
+decomposition of $\T$ with $32 - |S| - 3 + e$ terms. By F1 this is at
+least 28, so $|S| \le 1 + e$.
+
+A nonzero test $u v\tp$ has a weight of 4 or more. So the supports of
+those tests form a binary code of length $|S|$, dimension $e$ and least
+weight 4 or more. For $e \ge 1$ such a code has a length of $e + 3$ or
+more, by the Singleton bound. This is against $|S| \le 1 + e$. So
+$e = 0$ and $|S| \le 1$. \qed
+
+\stmt{Lemma}{lem:five}{A test of rank one of the square slot has a
+weight of 5 or more.}
+
+\pf Let the test be $p q\tp$ with the support $I$. Suppose that
+$\cD_X(I)$ is the whole space of the $X$ with $Xp = 0$. Then each term
+of $I$ is silent on that space, so its first label is some $u p\tp$.
+This is against Lemma~\ref{lem:silent}.
+
+So $\dim\cD_X(I) \le 8$. The twin gives $\dim\cD_Z(I) \le 8$.
+By~\eqref{eq:syl-square}, $w \ge 21 - 16$. \qed
+
+\stmt{Lemma}{lem:limits}{Let $p$ be a nonzero vector of $\FF^4$. Take
+the projections of the 32 first labels along $p$.
+\begin{itemize}
+\item None is zero.
+\item A matrix of rank one occurs at most 3 times.
+\item A matrix of rank two occurs at most once.
+\item A matrix of rank three occurs at most twice.
+\end{itemize}
+The 32 first labels are different matrices.}
+
+\pf The first item is Lemma~\ref{lem:silent}. Let $D$ be a nonzero
+matrix, and let $J$ be the set of the terms with the projection $D$.
+By~\eqref{eq:cap} with $W$ the span of $D$,
+$|J| \le 28 - B(W) + e$ and $3e \le |J|$. If $e \ge 1$, then a test
+$p w\tp$ has its support inside $J$, and $|J| \ge 5$ by
+Lemma~\ref{lem:five}.
+
+By F1, $B(W)$ is 25, 27 or 26 for $D$ of rank 1, 2 or 3.
+\begin{itemize}
+\item Rank 1: $3e \le |J| \le 3 + e$ gives $e \le 1$ and $|J| \le 4$. So
+  $e = 0$ and $|J| \le 3$.
+\item Rank 2: $3e \le |J| \le 1 + e$ gives $e = 0$ and $|J| \le 1$.
+\item Rank 3: $3e \le |J| \le 2 + e$ gives $e \le 1$ and $|J| \le 3$. So
+  $e = 0$ and $|J| \le 2$.
+\end{itemize}
+Two equal first labels have rank 2 or 3. By Lemma~\ref{lem:proj} some
+$p$ gives them a projection of rank two. That projection then occurs
+twice, against the third item. \qed
+
+\stmt{Lemma}{lem:pairs}{Let $n_2$ and $n_3$ be the numbers of the first
+labels of rank 2 and of rank 3. The number of the pairs of first labels
+whose sum has rank one is at most $3 n_2 + 4 n_3$.}
+
+\pf Let $A_i + A_j$ have rank one. Then $A_i + A_j = u p\tp$ for one
+nonzero vector $p$, and the two labels have the same projection $D$
+along $p$. So each such pair lies in one \emph{cluster}: the set of the
+labels with one projection $D$ along one vector $p$.
+
+By Lemma~\ref{lem:limits}, a cluster with $D$ of rank 2 has one label
+and no pair. A cluster with $D$ of rank 1 has at most 3 labels. No
+label has rank 1, so by Lemma~\ref{lem:proj} its labels have rank 2.
+Each label of rank 2 is in 3 such clusters. A cluster with $s \le 3$ labels has
+$s(s-1)/2 \le s$ pairs. So these clusters have at most $3 n_2$ pairs.
+
+A cluster with $D$ of rank 3 has at most 2 labels. Its labels have
+rank 3, and each label of rank 3 is in 8 such clusters. A cluster with
+$s \le 2$ labels has at most $s/2$ pairs. So these clusters have at
+most $4 n_3$ pairs. \qed
+
+\stmt{Lemma}{lem:seven}{A test of rank one of a rectangular slot has a
+weight of 7 or more.}
+
+\pf Let the test be $X_0 = u v\tp$ of slot $X$, with the support $I$ of
+size $w \ge 4$. Suppose that $\cD_Z(I)$ is the whole space of the $Z$
+with $Zu = 0$. Then the third label of a term of $I$ is some $z u\tp$,
+of rank 0 or 1. This is against the twin of Lemma~\ref{lem:silent}. So
+$\dim\cD_Z(I) \le 7$.
+
+Suppose that $\cD_Y(I)$ is the whole space of the $Y$ with
+$v\tp Y = 0$. Then each of the $w \ge 4$ terms of $I$ has a second
+label of the form $v x\tp$, against Lemma~\ref{lem:second}. So
+$\dim\cD_Y(I) \le 11$. By~\eqref{eq:syl-rect}, $w \ge 24 - 11 - 7 = 6$.
+
+Now let $w = 6$. Then $\cD_Y(I)$ has dimension 11,
+by~\eqref{eq:syl-rect} and the two limits. It is a hyperplane
+$H$ of the space of the $Y$ with $v\tp Y = 0$, which is the slot of $B$
+of Lemma~\ref{lem:restr}(b). The six terms of $I$ are silent on $H$.
+
+Let $e$ be the dimension of the space of the tests $u' v\tp$ with a
+support inside $I$. Lemma~\ref{lem:subst} gives a decomposition of $\T$,
+with $B$ in $H$, with $32 - 6 - 3 + e$ terms. By Lemma~\ref{lem:hyper}
+and F1 this is at least 25, so $e \ge 2$.
+
+So two independent tests $u_1 v\tp$ and $u_2 v\tp$ have their supports
+inside $I$. Each has a weight of 6 or more, by the first part of this
+proof. So each support is $I$. Then the test $(u_1 + u_2)v\tp$ is not
+zero and has an empty support. This is not possible. \qed
+
+\section{The weights of a rank-one test of the square slot}
+\label{sec:weights}
+
+\subsection{The rules}
+
+Let $Y_0 = p q\tp$ be a test of rank one of the square slot, with the
+support $I$ and the weight $w$. We use these names in this section.
+\begin{itemize}
+\item $W$ is the span of the projections along $p$ of the first labels
+  of the terms of $I$, and $k = \dim W$.
+\item $W'$ is the span of the projections along $q$ of the third labels
+  of the terms of $I$, and $k' = \dim W'$.
+\item $e$ is the dimension of the space of the tests $p x\tp$ with a
+  support inside $I$. $e'$ is the same for the tests $x q\tp$. Both are
+  1 or more, because $Y_0$ is such a test.
+\end{itemize}
+
+\stmt{Lemma}{lem:rules}{The following hold.
+\begin{enumerate}[label=(\roman*)]
+\item $\cD_X(I)$ is the annihilator of $W$ in the space of the $X$ with
+  $Xp = 0$. Its dimension is $9 - k$. The twin holds for $\cD_Z(I)$,
+  $W'$ and $k'$.
+\item $k \ge 1$, $k' \ge 1$ and $k + k' \le w - 3$.
+\item $B(W) \le 28 - w + e$ and $B(W') \le 28 - w + e'$.
+\item Let $x$ be a vector other than $0$ and $q$, and let the test
+  $p x\tp$ have its support $S$ inside $I$. Then $S$ and $I \setminus S$
+  are the supports of two tests of rank one of the square slot.
+\item $3e \le w$ and $3e' \le w$.
+\end{enumerate}}
+
+\pf (i) $\cD_X(I)$ is the space of the $X$ with the pairing 0 with each
+first label of $I$. It lies in the space of the $X$ with $Xp = 0$
+(Lemma~\ref{lem:weights}). On that space a first label acts as its
+projection.
+
+(ii) $k \ge 1$ by Lemma~\ref{lem:silent}. With~\eqref{eq:syl-square}
+and (i), $21 \le w + (9 - k) + (9 - k')$. (iii) and (v)
+are~\eqref{eq:cap} with $J = I$. (iv) The test $p(x + q)\tp$ has the
+support $I \setminus S$, and $x + q$ is not zero. \qed
+
+\subsection{Eight weights that do not occur}
+
+\stmt{Proposition}{prop:noweights}{No test of rank one of the square
+slot has a weight of 3, 4, 5, 6, 7, 8, 10 or 12.}
+
+\pf Lemma~\ref{lem:five} excludes 3 and 4. Let $w \le 9$. Then
+$e = e' = 1$: by (iv) a second test would cut $I$ into two supports of
+5 or more terms each. So (iii) reads $B(W) \le 29 - w$ and
+$B(W') \le 29 - w$.
+\begin{itemize}
+\item $w = 5$: (ii) gives $k = k' = 1$, and $B(W) \le 24$. This is
+  against F1.
+\item $w = 6$: (ii) gives $k = 1$ or $k' = 1$, with a bound of 23 or
+  less. This is against F1.
+\item $w = 7$ and $w = 8$: (ii) gives $k \le 2$ or $k' \le 2$, with a
+  bound of 22 or less. This is against F1 and F2.
+\end{itemize}
+
+$w = 10$: if $e \ge 2$, then by (iv) $I$ is the union of two supports
+of 5 terms each, and 5 is excluded. So $e = 1$, and $e' = 1$ in the
+same way. Then $B(W) \le 19$ and $B(W') \le 19$. By (ii) one of $k$,
+$k'$ is 3 or less. This is against F1 to F3.
+
+$w = 12$: if $e \ge 2$, then $I$ is the union of two supports with $a$
+and $12 - a$ terms, and $5 \le a \le 7$. Each of these weights is
+excluded. So $e = e' = 1$, and the two bounds are 17 or less. By (ii)
+one of $k$, $k'$ is 4 or less. This is against F1 to F4. \qed
+
+So the \emph{possible} weights are 9, 11 and the numbers from 13 on.
+
+\subsection{The caps}
+
+A test of a rectangular slot has \emph{full rank} when its rank is 3.
+For a subspace $W$ of $\Mat33$, $\nu_3(W)$ is the number of the matrices
+of rank three in its annihilator.
+
+\stmt{Lemma}{lem:e}{$e \le E(w)$ and $e' \le E(w)$, where $E(w) = 1$
+for $w = 9, 11, 13, 14, 15, 16, 17, 19$, and $E(w) = 2$ for $w = 18$
+and $w = 20$.}
+
+\pf Let $e \ge 2$. By (iv) $w = a + (w - a)$ with two possible weights,
+each 9 or more. So $w \ge 18$. For $w = 19$ the pairs are $(9, 10)$ and
+$(8, 11)$, and 10 and 8 are not possible. So $e = 1$ for the eight
+weights of the first list.
+
+For $w = 18$ the only pair is $(9, 9)$. For $w = 20$ the only pair is
+$(9, 11)$. So each support $S$ of (iv) has an odd number of terms.
+
+Suppose $e \ge 3$. Then two vectors $x_1$, $x_2$ exist such that $q$,
+$x_1$, $x_2$ are independent and the tests $p x_1\tp$, $p x_2\tp$ have
+their supports $S_1$, $S_2$ inside $I$. The test $p(x_1 + x_2)\tp$ has
+the support $S_1 \triangle S_2$. Now
+$|S_1| + |S_2| + |S_1 \triangle S_2|$ is even, and it is a sum of three
+odd numbers. This is not possible. The same holds for $e'$. \qed
+
+\stmt{Proposition}{prop:caps}{Let $w$ be a weight from 9 to 20 other
+than 10 and 12. The number of the full-rank tests of slot $X$ with a
+support disjoint from $I$ is at most the cap $c(w)$ of
+Table~\ref{tab:caps}. The same holds for slot $Z$.}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}rrrrrlr@{}}
+\toprule
+$w$ & $E(w)$ & $t(w)$ & $k_{\min}(w)$ & Admissible classes & Their dimensions & $c(w)$ \\
+\midrule
+9 & 1 & 20 & 3 & 2 & 3 & 0 \\
+11 & 1 & 18 & 4 & 5 & 4 & 6 \\
+13 & 1 & 16 & 5 & 16 & 5 & 4 \\
+14 & 1 & 15 & 5 & 14 & 5, 6 & 1 \\
+15 & 1 & 14 & 5 & 21 & 5, 6, 7 & 1 \\
+16 & 1 & 13 & 6 & 20 & 6, 7 & 1 \\
+17 & 1 & 12 & 6 & 23 & 6, 7, 8 & 1 \\
+18 & 2 & 12 & 6 & 24 & 6, 7, 8, 9 & 1 \\
+19 & 1 & 10 & 7 & 6 & 7, 8, 9 & 0 \\
+20 & 2 & 10 & 7 & 6 & 7, 8, 9 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{The caps. $t(w) = 28 - w + E(w)$. $k_{\min}(w)$ is the least
+dimension of a class of dimension 1 or more with a bound of $t(w)$ or
+less. A class is admissible when its bound is $t(w)$ or less and its
+dimension is $w - 3 - k_{\min}(w)$ or less. $c(w)$ is the largest
+$\nu_3$ of an admissible class.}
+\label{tab:caps}
+\end{table}
+
+\pf By Lemma~\ref{lem:rules}(i), the tests of slot $X$ with a support
+disjoint from $I$ are the matrices of the annihilator of $W$. A test of
+this space has full rank exactly if it has rank three as a $3\times 3$
+matrix. So their number is $\nu_3(W)$.
+
+By Lemma~\ref{lem:rules}(iii) and Lemma~\ref{lem:e}, $B(W) \le t(w)$ and
+$B(W') \le t(w)$. So $k' \ge k_{\min}(w)$, and by
+Lemma~\ref{lem:rules}(ii), $k \le w - 3 - k_{\min}(w)$. Thus the class
+of $W$ is admissible, and $\nu_3(W) \le c(w)$. For slot $Z$ exchange $W$
+and $W'$.
+
+Table~\ref{tab:caps} is a finite computation on the table $B$ and on
+the 710 representatives of the classes. Appendix~\ref{app:classes} lists
+the 51 admissible classes with their values. Section~\ref{sec:checks}
+names the programs that made and checked the table. \qed
+
+\section{The linear program}
+\label{sec:lp}
+
+\subsection{Counts}
+
+A slot $S$ is one of $X$, $Y$, $Z$. Its matrices have the shape
+$a\times b$, and $c$ is the third dimension: $(a, b, c)$ is $(3,4,4)$,
+$(4,4,3)$ or $(4,3,4)$. A \emph{state} is a pair $(i, w)$ of a rank
+$i \ge 1$ and a weight $w$. We use these counts of the decomposition
+$\Omega$, with $n = 32$.
+\begin{itemize}
+\item $h^S(i,w)$ is the number of the tests of slot $S$ in the state
+  $(i,w)$.
+\item $M^S_r(d)$ is the number of the sets of $d$ terms whose labels of
+  slot $S$ have a sum of rank $r$.
+\item A \emph{partner} of a test $x$ of slot $S$ is a test of another
+  slot whose support is disjoint from the support of $x$. Take the pairs
+  of a test $x$ of slot $S$ and a partner $y$ of $x$ in slot $S'$.
+  $P^{SS'}(i,w;\,j,v)$ is the number of these pairs with $x$ in the
+  state $(i,w)$ and $y$ in the state $(j,v)$.
+\end{itemize}
+By the definition, $P^{SS'}(i,w;\,j,v) = P^{S'S}(j,v;\,i,w)$.
+
+By Lemma~\ref{lem:weights}(c), the partners of $x$ in slot $S'$ lie in
+the kernel of the contraction at $x$. Table~\ref{tab:contr} shows that
+this kernel is a copy of a space of matrices. Its shape is the
+\emph{kernel shape}.
+
+Take a test $X$ of rank $i$. Its kernel in slot $Y$ is the space of the
+$Y$ whose columns lie in the kernel of $X$. So the kernel shape is
+$(4 - i)\times 4$. The copy keeps the rank. The five other cases are
+alike.
+
+\subsection{Two sums}
+
+Fix a shape $a\times b$. $N_r$ is the number of its matrices of rank
+$r$. For two ranks $r$ and $i$ let
+\[
+\chi_r(i) \;=\; \sum_{A:\ \rk A = r} (-1)^{\ip{A}{X}}
+\qquad\text{for a matrix } X \text{ of rank } i .
+\]
+The sum does not depend on the choice of $X$, and $\chi_r(0) = N_r$.
+For numbers $m$, $d$ and $w$ let
+\[
+K_d(m; w) \;=\; \sum_{t} (-1)^t \binom{w}{t}\binom{m-w}{d-t} .
+\]
+
+\stmt{Lemma}{lem:count}{Let $m$ linear forms on a space be given, and
+let a vector $y$ have the value 1 on exactly $w$ of them. For a set of
+$d$ of the forms let $\ell$ be their sum. Then the sum of
+$(-1)^{\ell(y)}$ over all these sets is $K_d(m; w)$. For a slot $S$ of
+shape $a\times b$,
+\begin{equation}
+\label{eq:moment}
+2^{ab}\, M^S_r(d) \;=\; N_r \binom{n}{d} \;+\;
+\sum_{i\ge 1}\sum_{w} \chi_r(i)\, K_d(n; w)\, h^S(i,w) .
+\end{equation}}
+
+\pf For the first part choose $t$ of the $w$ forms with the value 1 and
+$d - t$ of the others.
+
+For the second part let $L$ be the sum of the labels of a set of $d$
+terms. $L$ has rank $r$ exactly if $L = A$ for one matrix $A$ of rank
+$r$. The number of such $A$ is $2^{-ab}$ times the sum of
+$(-1)^{\ip{A + L}{X}}$ over these $A$ and all $X$. Sum over the sets.
+For a fixed $X$ the sum over $A$ is $\chi_r(\rk X)$, and the sum over
+the sets is $K_d(n; \wt X)$ by the first part. The test $X = 0$ gives
+the first term. \qed
+
+\subsection{The rows}
+
+Each row below is a linear condition on the counts. Table~\ref{tab:rows}
+lists the eight kinds.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lp{0.80\textwidth}@{}}
+\toprule
+Kind & The row \\
+\midrule
+\code{norm} & $\sum_w h^S(i,w) = N_i$ for each slot $S$ and rank $i$ \\[2pt]
+\code{pos1} & $M^S_r(d) \ge 0$ for each slot, rank $r$ and number $d$, written with~\eqref{eq:moment} \\[2pt]
+\code{n1} & $M^S_1(1) = 0$ for a rectangular slot \\[2pt]
+\code{x5} & $M^S_1(2) \le 3\, M^S_2(1) + 4\, M^S_3(1)$ for a rectangular slot \\[2pt]
+\code{mass} & $\sum_v P^{SS'}(i,w;\,j,v) \le \nu_j\, h^S(i,w)$, where $\nu_j$ is the number of the matrices of rank $j$ of the kernel shape \\[2pt]
+\code{pos2} & $\nu_r \binom{n-w}{d}\, h^S(i,w) + \sum_{j\ge 1}\sum_v \chi_r(j)\, K_d(n-w; v)\, P^{SS'}(i,w;\,j,v) \ge 0$, with $\nu_r$ and $\chi_r$ of the kernel shape \\[2pt]
+\code{dims} & $\alpha\, T' + \beta\, T'' \ge \mu\, h^S(i,w)$, where $T' = h^S(i,w) + \sum_{j,v} P^{SS'}(i,w;\,j,v)$, $T''$ is the same for the third slot $S''$, and $\mu$ is the number of~\eqref{eq:mu} \\[2pt]
+\code{cap} & $\sum_v P^{YS'}(1,w;\,3,v) \le c(w)\, h^Y(1,w)$ for a rectangular slot $S'$ and the weights $w$ of Table~\ref{tab:caps} \\
+\bottomrule
+\end{tabular}
+\caption{The eight kinds of rows. $S$ is a slot, $(i,w)$ is a state of
+$S$, and $S'$ is another slot. The rows \code{dims} exist for nine
+pairs $(\alpha, \beta)$: $(1,0)$, $(0,1)$, $(1,1)$, $(1,2)$, $(2,1)$,
+$(1,4)$, $(4,1)$, $(1,8)$ and $(8,1)$.}
+\label{tab:rows}
+\end{table}
+
+Three sets of counts are zero. We call them the \emph{excluded
+weights}.
+\begin{itemize}
+\item $h^Y(1,w) = 0$ for $w = 3, 4, 5, 6, 7, 8, 10, 12$
+  (Proposition~\ref{prop:noweights}).
+\item $h^X(1,w) = 0$ and $h^Z(1,w) = 0$ for $w = 4, 5, 6$
+  (Lemma~\ref{lem:seven} and its twin).
+\end{itemize}
+
+\stmt{Lemma}{lem:rows1}{The rows \code{norm}, \code{pos1}, \code{n1} and
+\code{x5} hold.}
+
+\pf \code{norm} counts the tests of rank $i$. $M^S_r(d)$ is a number of
+sets, so it is 0 or more. $M^S_1(1)$ is the number of the labels of rank
+one, which is zero by Lemma~\ref{lem:silent}. \code{x5} is
+Lemma~\ref{lem:pairs}: $M^S_1(2)$ is the number of the pairs whose sum
+has rank one, and $M^S_2(1)$ and $M^S_3(1)$ are $n_2$ and $n_3$. \qed
+
+For the rows of two slots fix a test $x$ of slot $S$ with the support
+$I$, the weight $w$ and the rank $i$. Let $D'$ be the space of its
+partners in slot $S'$, and $D''$ the same for the third slot $S''$. Let
+$d'$ and $d''$ be the dimensions of the two slots. Let $\kappa'$ and
+$\kappa''$ be the dimensions of the two kernels, and $\rho$ the rank of
+the contraction. Let
+\begin{equation}
+\label{eq:mu}
+\mu \;=\; \min\, \bigl(\alpha\, 2^{e} + \beta\, 2^{f}\bigr)
+\end{equation}
+over the pairs of whole numbers $(e,f)$ with
+$d' - w \le e \le \kappa'$, $d'' - w \le f \le \kappa''$ and
+$e + f \ge d' + d'' - \rho - w$.
+
+\stmt{Lemma}{lem:rows2}{The rows \code{mass}, \code{pos2}, \code{dims}
+and \code{cap} hold.}
+
+\pf It is enough to prove each row for one test $x$ and then to add
+over the tests of one state.
+
+\code{mass}: the partners of rank $j$ are matrices of rank $j$ of the
+kernel.
+
+\code{pos2}: $D'$ is a subspace of the kernel. Write $\ell_D$ for the
+sum of the labels of slot $S'$ of a set $D$ of terms. For $y$ in $D'$
+the terms of $I$ are not active. So by Lemma~\ref{lem:count} the sum of
+$(-1)^{\ip{\ell_D}{y}}$ over the sets $D$ of $d$ terms outside $I$ is
+$K_d(n - w; \wt y)$.
+
+Thus
+\[
+\sum_{y \in D'} \chi_r(\rk y)\, K_d(n-w; \wt y)
+\;=\; \sum_{A,\,D}\ \sum_{y\in D'} (-1)^{\ip{A + \ell_D}{y}} ,
+\]
+where $A$ runs over the matrices of rank $r$ of the kernel shape. Such
+a matrix is a linear form on the kernel, by the pairing. The inner sum
+is $|D'|$ or 0. So the left side is 0 or more. Its part for
+$y = 0$ is $\nu_r\binom{n-w}{d}$.
+
+\code{dims}: let $e = \dim D'$ and $f = \dim D''$. $D'$ is the space of
+the tests with the pairing 0 with $w$ labels, so $e \ge d' - w$. It
+lies in the kernel, so $e \le \kappa'$. The same holds for $f$.
+Lemma~\ref{lem:weights}(b) gives $e + f \ge d' + d'' - \rho - w$.
+
+So $\alpha\, 2^{e} + \beta\, 2^{f} \ge \mu$. And $2^{e}$ is the number
+of the partners of $x$ in slot $S'$, with the zero test.
+
+\code{cap}: this is Proposition~\ref{prop:caps}. \qed
+
+\subsection{The mean of a decomposition and its transpose}
+
+The program of the next section has one set of unknowns for the two
+rectangular slots. This is right for the following reason.
+
+\stmt{Lemma}{lem:mean}{Let $m$ be the mean of the counts of $\Omega$ and
+of the counts of its transpose. Then $m$ satisfies each row of
+Table~\ref{tab:rows}, and it is zero at the excluded weights. Also
+\[
+m^X = m^Z, \qquad m^{XY} = m^{ZY}, \qquad
+m^{XZ}(i,w;\,j,v) = m^{XZ}(j,v;\,i,w) .
+\]}
+
+\pf The transpose is a decomposition with 32 terms. So its counts
+satisfy each row, and they are zero at the excluded weights. Each row
+is linear, so the mean satisfies it.
+
+A test $X$ of the transpose has the support of the test $X\tp$ of slot
+$Z$ of $\Omega$. So the counts of slot $X$ of the transpose are the
+counts of slot $Z$ of $\Omega$, and the reverse. Its counts for the
+slots $X$ and $Y$ are the counts of $\Omega$ for the slots $Z$ and $Y$.
+Its count $P^{XZ}(i,w;\,j,v)$ is the count $P^{XZ}(j,v;\,i,w)$ of
+$\Omega$. \qed
+
+\subsection{The program and its certificate}
+\label{sec:program}
+
+The \emph{program} has these unknowns, each 0 or more:
+\begin{itemize}
+\item one for each state of a rectangular slot, and one for each state
+  of the square slot;
+\item one for each pair of a state of a rectangular slot and a state of
+  the square slot;
+\item one for each unordered pair of states of a rectangular slot.
+\end{itemize}
+Its rows are the rows of Table~\ref{tab:rows} for the three slots. The
+program uses the unknowns of slot $X$ for slot $Z$ too, as
+Lemma~\ref{lem:mean} allows. The unknowns at the excluded weights are
+fixed to 0. The repository has the program with each unknown and each
+row divided by a positive number. It has 2,028 unknowns.
+
+\stmt{Proposition}{prop:cert}{The program has no solution.}
+
+\pf The file \path{matmul/r344/out/cert_K_lean.txt} of~\cite{matmulf2}
+names 531 rows of the program and gives a fraction for each: its
+\emph{multiplier}. Write each inequality of Table~\ref{tab:rows} with
+``$\le$''. The fractions have these properties.
+\begin{enumerate}[label=(\alph*)]
+\item The multiplier of each inequality is 0 or more.
+\item Multiply each row by its multiplier and add. The result has a
+  coefficient of 0 or more at each unknown that is not fixed to 0.
+\item The right side of the result is negative.
+\end{enumerate}
+Let a solution exist. By (a) it satisfies the result. Its left side is
+then 0 or more by (b), and its right side is negative by (c). This is
+not possible.
+
+The three properties are a finite computation with fractions.
+Section~\ref{sec:checks} names the two programs that made it. \qed
+
+Table~\ref{tab:certuse} shows what the certificate uses.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Kind & Rows with a multiplier & Statement that gives the row \\
+\midrule
+\code{norm} & 6 & a count \\
+\code{pos1} & 39 & Lemma~\ref{lem:count} \\
+\code{n1} & 1 & Lemma~\ref{lem:silent} \\
+\code{x5} & 1 & Lemma~\ref{lem:pairs} \\
+\code{mass} & 132 & a count \\
+\code{pos2} & 323 & Lemma~\ref{lem:rows2} \\
+\code{dims} & 19 & Lemma~\ref{lem:weights} \\
+\code{cap} & 10 & Proposition~\ref{prop:caps}, for each weight of Table~\ref{tab:caps} \\
+\midrule
+all & 531 & \\
+\bottomrule
+\end{tabular}
+\caption{The rows of the certificate by kind. The certificate needs
+each of the eleven excluded weights: the result of (b) has a negative
+coefficient at each of them.}
+\label{tab:certuse}
+\end{table}
+
+\subsection{The proof of Theorem~\ref{thm:main}}
+
+Let the table $B$ hold, and let $\Omega$ be a decomposition of $\mm344$
+with $n$ terms. Lemma~\ref{lem:subst} with an empty set $S$ and
+Lemma~\ref{lem:restr}(a) gives a decomposition of $\T$ with $n - 4$
+terms. So $n \ge 32$ by F1.
+
+Let $n = 32$. Then the lemmas of Sections~\ref{sec:labels}
+and~\ref{sec:weights} hold for $\Omega$ and for its transpose. By
+Lemma~\ref{lem:mean} the mean $m$ of their counts satisfies each row of
+the program and is zero at the excluded weights.
+
+Divide each entry of $m$ by the positive number of its unknown. The
+result is a solution of the program. This is against
+Proposition~\ref{prop:cert}. So $n \ge 33$. \qed
+
+\section{What the result rests on}
+\label{sec:rests}
+
+\subsection{Three kinds of evidence}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}p{0.30\textwidth}p{0.62\textwidth}@{}}
+\toprule
+Part & Evidence \\
+\midrule
+The premise: the table $B$ & Lean proofs, runs of verified Rust code, and results of other authors (Table~\ref{tab:sources}) \\[2pt]
+Lemmas~\ref{lem:contr} to~\ref{lem:mean} and Proposition~\ref{prop:noweights} & Proofs in this note \\[2pt]
+Proposition~\ref{prop:caps}, the table of caps & A computation on the table $B$, made by three programs \\[2pt]
+Proposition~\ref{prop:cert}, the certificate & A computation with fractions, made by two programs \\
+\bottomrule
+\end{tabular}
+\caption{The parts of the proof and their evidence.}
+\label{tab:evidence}
+\end{table}
+
+\subsection{The programs that check the computed parts}
+\label{sec:checks}
+
+All files are in the repository~\cite{matmulf2}.
+
+\paragraph{The table of caps.} Three programs give Table~\ref{tab:caps}.
+\begin{itemize}
+\item \path{doc/rank344_33_table.py} applies the rule of the caption of
+  Table~\ref{tab:caps} and prints the table and
+  Appendix~\ref{app:classes}.
+\item \path{matmul/r344/words.py} made the caps of the program. Its
+  rules are finer than Lemma~\ref{lem:rules}, and its caps are the same.
+\item \path{matmul/r344/check/weights_check.py} is a second program for
+  those finer rules, with its own lookup of the classes.
+\end{itemize}
+
+\paragraph{The certificate.} A solver for linear programs proposed the
+multipliers in floating point. A program then made them fractions and
+repaired them in exact arithmetic
+(\path{matmul/r344/cert_find.py}). Neither is part of the check. Two
+programs test the properties (a), (b) and (c) of
+Proposition~\ref{prop:cert}.
+\begin{itemize}
+\item \path{matmul/r344/cert_check.py} takes the rows from the program
+  that was written for the relaxation of Wu and Peng
+  (\path{matmul/r334/exp/wupeng/wp_lp.py}).
+\item \path{matmul/r344/check/cert_recheck.py} builds each row again
+  from the formulas of Section~\ref{sec:lp}. It has its own rank
+  function, its own sums $\chi_r(i)$ by a loop over all matrices of a
+  shape, and its own sums $K_d(m;w)$. It shares no code with the first
+  program.
+\end{itemize}
+Both build a larger program: the program of
+Section~\ref{sec:program} with four more kinds of rows and two more
+excluded weights. It has 21,744 rows with ``$\le$'' and 16 rows with
+``$=$''. A comparison finds each row of the two builds equal: each
+coefficient and each right side, as fractions. The certificate names
+its rows by their numbers in the larger program, and it uses none of
+the added parts.
+
+Both programs accept the certificate. Both reject it after a change of
+one multiplier and after the removal of one row.
+
+\paragraph{A second text for the rows.} The repository has a second
+text with a proof for each kind of row (\path{matmul/r344/ROWS.md}). It
+does not share text or code with Section~\ref{sec:lp}, and the two
+agree. Its program \path{matmul/r344/gate_proofs.py} builds the rows a
+third time, from its own formulas. It also tests the facts of the proofs
+on three real decompositions.
+
+\paragraph{Controls with known answers.} A checker that accepts is not
+a test by itself. So the checks have controls.
+\begin{itemize}
+\item At the lengths 48 and 47 real decompositions exist. Their counts
+  satisfy each row of the kinds \code{norm}, \code{pos1}, \code{mass},
+  \code{pos2} and \code{dims} for those lengths, as fractions. So no
+  certificate exists there, and none comes out.
+\item At the length 31, with the rules of Wu and Peng, a certificate
+  comes out and the first checker accepts it. Their paper proves that
+  no decomposition with 31 terms exists~\cite{wupeng}.
+\end{itemize}
+
+\subsection{What is not checked}
+
+\begin{itemize}
+\item \emph{The proofs on paper.} The proofs of
+  Sections~\ref{sec:setting} to~\ref{sec:lp} are new. No second person
+  and no proof assistant has checked them.
+\item \emph{The results of other authors.} We did not check Tomar's
+  Lean proof, and we did not check the proofs of the rank of $\mm234$.
+\item \emph{The first run of the verified program.} \rep{Its record
+  files are not in the repository yet.}
+\item \emph{The form of a bound.} Tomar's Lean statement for a subspace
+  $W$ is about $\T$ itself: each decomposition has at least $B(W)$ terms
+  with a first label outside $W$. A decomposition of the quotient with
+  $r$ terms extends to one of $\T$ by terms with a first label in $W$.
+  So his statement gives $r \ge B(W)$. This step is on paper.
+\end{itemize}
+
+\subsection{The margin}
+
+The linear program is close to feasible. Without one of the following
+parts, floating-point runs find a solution.
+\begin{itemize}
+\item The bound 25 of class 706. With 24 a test of weight 5 is
+  possible.
+\item The bound 23 of the classes 689 and 690. With 22 a test of
+  weight 7 is possible.
+\item The bound 20 of the classes 594 and 602. With 19 a test of
+  weight 10 is possible.
+\item The row \code{x5}, or the excluded weights of
+  Lemma~\ref{lem:seven}.
+\end{itemize}
+So an error in one value of the premise, or in one lemma, can remove
+the result. This is the reason for the separate checks of
+Section~\ref{sec:checks}.
+
+\section{Related work and what is open}
+\label{sec:open}
+
+\paragraph{Sun's proof of 28 for $\mm334$.} Sun proves the bound 28
+with two binary codes from the labels, restriction bounds and two
+counts of one number~\cite{sun}. Lemma~\ref{lem:subst} is his
+substitution lemma in a general form. Lemmas~\ref{lem:silent}
+and~\ref{lem:five} are the analogs of two of his steps. His two counts
+give no contradiction for $\mm344$ at 32 terms: the first count has a
+margin of zero or less there~\cite{matmulf2}.
+
+\paragraph{The count of Wu and Peng.} Wu and Peng prove 32 with a count
+of pairs of tests with disjoint supports and with Tomar's
+table~\cite{wupeng}. They also give a relaxation and a point of it at
+32 terms, which shows the limit of that count. The rows \code{norm},
+\code{pos1}, \code{mass}, \code{pos2}, \code{dims} and \code{cap} are
+rows of their relaxation. The rows \code{n1} and \code{x5} and the
+excluded weights come from the labels.
+
+\paragraph{What the method needs from $\mm334$.} The proof needs two
+bounds of the first run of the verified program: 28 for class 709 and
+27 for class 707. The bound 27 for the matrix of rank two gives the
+third item of Lemma~\ref{lem:limits}. Sun's proof gives 28 and not this
+value. All other values of the premise come from Tomar's Lean table,
+from the two later runs and from the rank of $\mm234$.
+
+\paragraph{Open points.}
+\begin{itemize}
+\item \emph{A reading of the proofs.} A second person or a proof
+  assistant must check Sections~\ref{sec:setting} to~\ref{sec:lp}.
+\item \emph{34.} At 33 terms the restriction of
+  Lemma~\ref{lem:restr}(a) leaves 29 terms, one more than the premise
+  needs. Then Lemma~\ref{lem:silent} fails, and each cap is larger. We
+  have no argument for 34.
+\item \emph{$\mm444$.} Substitution from 33 gives 37 for $\mm444$. Wu
+  and Peng claim 39~\cite{wupeng}.
+\item \emph{The rank of $\mm334$.} If it is 29, then substitution alone
+  gives 33, and this note is not needed.
+\end{itemize}
+
+\appendix
+
+\section{The classes behind the caps}
+\label{app:classes}
+
+Table~\ref{tab:classes} lists each class that is admissible for a
+weight of Table~\ref{tab:caps}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrl@{\qquad}rrrrl@{\qquad}rrrrl@{}}
+\toprule
+Class & Dim. & $B$ & $\nu_3$ & Weights & Class & Dim. & $B$ & $\nu_3$ & Weights & Class & Dim. & $B$ & $\nu_3$ & Weights \\
+\midrule
+594 & 3 & 20 & 0 & 9 & 160 & 5 & 16 & 2 & 13 & 59 & 6 & 15 & 0 & 14 \\
+602 & 3 & 20 & 0 & 9 & 180 & 5 & 16 & 4 & 13 & 4 & 7 & 8 & 0 & 15--20 \\
+355 & 4 & 18 & 0 & 11 & 183 & 5 & 16 & 4 & 13 & 5 & 7 & 8 & 0 & 15--20 \\
+356 & 4 & 18 & 0 & 11 & 205 & 5 & 16 & 4 & 13 & 6 & 7 & 12 & 0 & 15--18 \\
+360 & 4 & 18 & 0 & 11 & 320 & 5 & 16 & 4 & 13 & 7 & 7 & 8 & 0 & 15--20 \\
+379 & 4 & 18 & 6 & 11 & 21 & 6 & 12 & 0 & 14--18 & 8 & 7 & 12 & 0 & 15--18 \\
+391 & 4 & 18 & 0 & 11 & 22 & 6 & 12 & 0 & 14--18 & 9 & 7 & 12 & 0 & 15--18 \\
+116 & 5 & 16 & 0 & 13 & 24 & 6 & 12 & 0 & 14--18 & 10 & 7 & 12 & 0 & 15--18 \\
+117 & 5 & 14 & 0 & 13--15 & 25 & 6 & 12 & 0 & 14--18 & 11 & 7 & 12 & 0 & 15--18 \\
+119 & 5 & 16 & 0 & 13 & 27 & 6 & 15 & 0 & 14 & 14 & 7 & 12 & 1 & 15--18 \\
+120 & 5 & 16 & 0 & 13 & 29 & 6 & 12 & 0 & 14--18 & 15 & 7 & 12 & 0 & 15--18 \\
+123 & 5 & 16 & 0 & 13 & 30 & 6 & 15 & 0 & 14 & 18 & 7 & 12 & 0 & 15--18 \\
+125 & 5 & 16 & 0 & 13 & 32 & 6 & 12 & 0 & 14--18 & 1 & 8 & 4 & 0 & 17--20 \\
+133 & 5 & 16 & 0 & 13 & 34 & 6 & 12 & 0 & 14--18 & 2 & 8 & 8 & 0 & 17--20 \\
+136 & 5 & 16 & 2 & 13 & 40 & 6 & 15 & 0 & 14 & 3 & 8 & 12 & 1 & 17--18 \\
+138 & 5 & 16 & 2 & 13 & 50 & 6 & 12 & 0 & 14--18 & 0 & 9 & 0 & 0 & 18--20 \\
+139 & 5 & 16 & 0 & 13 & 56 & 6 & 12 & 1 & 14--18 & & & & & \\
+155 & 5 & 16 & 2 & 13 & & & & & & & & & & \\
+\bottomrule
+\end{tabular}
+\caption{The 51 admissible classes. The first four columns are the
+number of the class, its dimension, its bound in $B$ and the number
+$\nu_3$. The last column has the weights for which the class is
+admissible. $\nu_3$ is the number of the matrices of rank three in the
+annihilator. Each of these bounds is a
+value of Tomar's Lean table, but for the classes 594 and 602.}
+\label{tab:classes}
+\end{table}
+
+\section{How to run the checks}
+\label{app:run}
+
+The commands run from the top folder of the
+repository~\cite{matmulf2}. \code{IN} is the folder with the two tables
+of Tomar's archive. \code{WP} is the folder of the programs of Wu and
+Peng, which only the comparison of the rows reads.
+
+\begin{Shell}
+# the table of caps and Appendix A (2 seconds)
+python3 -E doc/rank344_33_table.py IN --tex
+
+# the certificate on the rows that cert_recheck.py builds (2 seconds)
+python3 -I matmul/r344/check/cert_recheck.py matmul/r344/out/cert_K_lean.txt \
+    --caps 9:0,11:6,13:4,14:1,15:1,16:1,17:1,18:1,19-32:0 --limits 3,1,2 --no-x7
+
+# the same certificate on the rows of the first program
+python3 -I matmul/r344/cert_check.py WP IN K matmul/r344/out/cert_K_lean.txt
+
+# all checks of the second program, with the comparison of the rows (30 seconds)
+bash matmul/r344/check/run_cert_recheck.sh WP IN
+\end{Shell}
+
+The option \code{--limits 3,1,2} gives the numbers of
+Lemma~\ref{lem:limits}. The option \code{--no-x7} leaves out the two
+excluded weights that the certificate does not need. The SHA-256 value
+of the certificate file starts with \code{a983b4332e3ad1c1}.
+
+\begin{thebibliography}{99}
+
+\bibitem{matmulf2}
+G. Sidebottom.
+\newblock matmul\_f2: tools for bounds on the rank of matrix multiplication over $\FF$.
+\newblock \url{https://github.com/gsidebottom/matmul_f2}, 2026.
+\newblock The analysis of $\mm344$ is in \path{matmul/r344} (commits e76365f and 9c5876c). The verified program is in \path{matmul/r334/verus334}, with the records of its second and third run in \path{runs/caps} and \path{runs/mono} (commits 5ef540b and bfbd07c).
+
+\bibitem{tomar35}
+T. S. Tomar.
+\newblock The rank of $4\times 4$ matrix multiplication over $\FF$ is at least 35.
+\newblock 2026. \url{https://hexagonmath.org/2611.00372v2}, \url{https://doi.org/10.5281/zenodo.24645831}.
+\newblock Programs and Lean proof: \url{https://github.com/tejasvi/rank444-f2} and \url{https://doi.org/10.5281/zenodo.23761132}
+
+\bibitem{wupeng}
+P. Wu and Q. Peng.
+\newblock Lower bounds of 32 and 39 for binary matrix multiplication.
+\newblock Version 1.1.0, 5 December 2026. \url{https://hexagonmath.org/2612.00461v1}, \url{https://doi.org/10.5281/zenodo.24836644}.
+\newblock Programs: \url{https://github.com/zxcipo753/binary-matmul-lower-bounds}
+
+\bibitem{sun}
+W. Sun.
+\newblock A lower bound of 28 for binary $3\times 3$ by $3\times 4$ matrix multiplication.
+\newblock Manuscript and Lean 4 proof, 3 December 2026.
+\newblock \url{https://github.com/Lotus-in-Igne/rank334-f2}
+
+\bibitem{smirnov}
+A. V. Smirnov.
+\newblock The bilinear complexity and practical algorithms for matrix multiplication.
+\newblock \emph{Computational Mathematics and Mathematical Physics} 53:1781--1795, 2013.
+\newblock \url{https://doi.org/10.1134/S0965542513120129}
+
+\bibitem{verus}
+A. Lattuada, T. Hance, C. Cho, M. Brun, I. Subasinghe, Y. Zhou, J. Howell, B. Parno and C. Hawblitzel.
+\newblock Verus: Verifying Rust Programs using Linear Ghost Types.
+\newblock \emph{Proceedings of the ACM on Programming Languages} 7(OOPSLA1):286--315, 2023.
+\newblock \url{https://doi.org/10.1145/3586037}
+
+\bibitem{wang}
+C. Wang.
+\newblock Automated Lower Bounds for Tensor Rank over Finite Fields.
+\newblock 2026. \url{https://arxiv.org/abs/2603.07280}
+
+\bibitem{hopcroftkerr}
+J. E. Hopcroft and L. R. Kerr.
+\newblock On minimizing the number of multiplications necessary for matrix multiplication.
+\newblock \emph{SIAM Journal on Applied Mathematics} 20(1):30--36, 1971.
+\newblock \url{https://doi.org/10.1137/0120004}
+
+\bibitem{dambrosio}
+I. D'Ambrosio.
+\newblock The exact $\FF$-rank of $2\times 3$ by $3\times 4$ matrix multiplication.
+\newblock Preprint, 11 August 2026. \url{https://doi.org/10.5281/zenodo.21895176}
+
+\bibitem{yang}
+J. Yang.
+\newblock New lower bounds on tensor rank of $(n,2,m)$ matrix multiplication with GPT-6.
+\newblock Version 3, 12 October 2026. \url{https://arxiv.org/abs/2609.14393}
+
+\bibitem{tsyganov}
+A. Tsyganov, U. Parkina, S. Samsonov and M. Rakhuba.
+\newblock A lower bound for $\langle 3,2,m\rangle$ matrix multiplication.
+\newblock 18 September 2026. \url{https://arxiv.org/abs/2609.22054}
+
+\end{thebibliography}
+
+\end{document}
