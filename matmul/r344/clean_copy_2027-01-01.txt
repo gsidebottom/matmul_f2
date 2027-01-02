@@ -1,0 +1,55 @@
+A run of both drivers from a clean copy of commit cc1479a (2027-01-01)
+
+Greg: "run run_all.sh and run_cert.sh from a clean copy".
+
+The copy.  "git archive cc1479a" of matmul/r344 and of the five inputs that its scripts read in matmul/r334
+(exp/wupeng/wp_lp.py, runs/gate/wupeng_counting/test_ours.out, gate/low_planes.txt, runs/ub,
+runs/gate/point708_completions_2026-12-25.txt), unpacked into a new folder outside the repository: 109 files.  The
+folder out/ of the copy was renamed to out_committed/ before the runs, so every output had to be made again.  WP
+and IN were the repository of Wu and Peng (commit 82f799d) and the folder of Tomar's two tables, as in every run.
+The header of compare_out.sh has the commands.
+
+The runs, side by side, each step at nice 10, without network access, with its time limit of 20 minutes:
+  run_all.sh    19:52:19 to 20:18:09   exit status 0
+  run_cert.sh   19:52:20 to 20:03:56   exit status 0, and every line of its list as expected ("ALL AS EXPECTED")
+The exit codes of the 46 steps are those of the commit: 40 times 0; 1 for the checks of the two attempts (cases B
+and main), which must reject; 3 for the four runs of cert_find.py on programs that are feasible.
+
+1. compare_out.sh out out_committed: the new outputs against those of the commit
+
+DIFFERENT: raise_ip.out (8 lines; < committed, > new)
+< === class 706 (dimension 1, basis [1]), level 24, with our bounds (689 and 690 at 23); its bound there is 24, a decomposition with 32 terms is known
+> === class 706 (dimension 1, basis [1]), level 24, with our bounds (689 and 690 at 23); its bound there is 24, a decomposition with 29 terms is known
+< === class 706 (dimension 1, basis [1]), level 24, with our bounds with the classes 689 and 690 at 22 (as Wu and Peng read them); its bound there is 24, a decomposition with 32 terms is known
+> === class 706 (dimension 1, basis [1]), level 24, with our bounds with the classes 689 and 690 at 22 (as Wu and Peng read them); its bound there is 24, a decomposition with 29 terms is known
+< === class 706 (dimension 1, basis [1]), level 24, with the bounds as Wu and Peng read them from Tomar's table alone; its bound there is 24, a decomposition with 32 terms is known
+> === class 706 (dimension 1, basis [1]), level 24, with the bounds as Wu and Peng read them from Tomar's table alone; its bound there is 24, a decomposition with 29 terms is known
+< === class 706 (dimension 1, basis [1]), level 24, with the survey bounds (not verified); its bound there is 24, a decomposition with 32 terms is known
+> === class 706 (dimension 1, basis [1]), level 24, with the survey bounds (not verified); its bound there is 24, a decomposition with 29 terms is known
+54 committed outputs: 7 equal byte for byte, 46 equal but for dates and durations, 1 missing or different
+exit status 1
+
+The files that are equal byte for byte: the four certificates (cert_D.txt, cert_K.txt, cert_K_lean.txt,
+cert_gate31.txt), the two attempts (attempt_B.txt, attempt_main.txt) and caps.tsv.
+
+The one difference.  Four header lines of raise_ip.out name the known upper bound of the class 706: 32 in the
+commit, 29 in this run.  The committed file was made at 14:09 on 2027-01-01.  At 16:48 lib344.py got the rule that
+no class has an upper bound above 29, because T334 mod W is a restriction of T334, and Smirnov's decomposition has
+29 terms.  caps.py and words.py ran again then; raise_ip.py, which prints the same number, did not.  So the
+committed file was older than the committed script.  No other line of the file differs: every number of labels,
+every model and every proof of S27 is as in the commit.
+
+2. The same comparison after out/raise_ip.out of the repository was replaced by the file of this run
+   (compare_out.sh, the folder out of the clean run, the folder out of the repository)
+
+54 committed outputs: 8 equal byte for byte, 46 equal but for dates and durations, 0 missing or different
+exit status 0
+
+3. A control of compare_out.sh: the outputs of the run with words.out removed and five.out made empty, against the
+   outputs of the commit
+
+MISSING OR EMPTY in the new run: five.out
+DIFFERENT: raise_ip.out (8 lines; < committed, > new)
+MISSING OR EMPTY in the new run: words.out
+54 committed outputs: 7 equal byte for byte, 44 equal but for dates and durations, 3 missing or different
+exit status 1

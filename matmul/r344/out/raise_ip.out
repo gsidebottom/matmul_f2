@@ -1,7 +1,7 @@
-2027-01-01 14:09:49
+2027-01-01 19:53:26
 GATE: the invariant has 490 values on the 710 classes; with the group for the classes that share a value, every representative and 400 random images of representatives get their class (7 s)
 
-=== class 706 (dimension 1, basis [1]), level 24, with our bounds (689 and 690 at 23); its bound there is 24, a decomposition with 32 terms is known
+=== class 706 (dimension 1, basis [1]), level 24, with our bounds (689 and 690 at 23); its bound there is 24, a decomposition with 29 terms is known
 labels that a term can have: 42, with multiplicities 42; 24 are needed
 subspaces of dimension 3 above E spanned by such labels: 689, of them with a cap below the labels inside: 0
    (bound of the class, labels inside): number  []
@@ -14,7 +14,7 @@ the most labels that meet these 585 caps: 21 (HiGHS, integers); the linear relax
 RESULT: at most 21 labels meet the caps (certified); 24 are needed: EXCLUDED, so the class 706 has the bound 25
    a rank-one test of weight 5 of the square slot of <3,4,4> needs 27 labels: EXCLUDED
 
-=== class 706 (dimension 1, basis [1]), level 24, with our bounds with the classes 689 and 690 at 22 (as Wu and Peng read them); its bound there is 24, a decomposition with 32 terms is known
+=== class 706 (dimension 1, basis [1]), level 24, with our bounds with the classes 689 and 690 at 22 (as Wu and Peng read them); its bound there is 24, a decomposition with 29 terms is known
 labels that a term can have: 42, with multiplicities 48; 24 are needed
 subspaces of dimension 3 above E spanned by such labels: 689, of them with a cap below the labels inside: 47
    (bound of the class, labels inside): number  [((20, 3), 2), ((21, 2), 9), ((21, 3), 36)]
@@ -27,7 +27,7 @@ the most labels that meet these 746 caps: 22 (HiGHS, integers); the linear relax
 RESULT: at most 22 labels meet the caps (certified); 24 are needed: EXCLUDED, so the class 706 has the bound 25
    a rank-one test of weight 5 of the square slot of <3,4,4> needs 27 labels: EXCLUDED
 
-=== class 706 (dimension 1, basis [1]), level 24, with the bounds as Wu and Peng read them from Tomar's table alone; its bound there is 24, a decomposition with 32 terms is known
+=== class 706 (dimension 1, basis [1]), level 24, with the bounds as Wu and Peng read them from Tomar's table alone; its bound there is 24, a decomposition with 29 terms is known
 labels that a term can have: 42, with multiplicities 48; 24 are needed
 subspaces of dimension 3 above E spanned by such labels: 689, of them with a cap below the labels inside: 47
    (bound of the class, labels inside): number  [((19, 3), 2), ((21, 2), 9), ((21, 3), 36)]
@@ -37,7 +37,7 @@ the most labels that meet these 362 caps: 36 (HiGHS, integers); the linear relax
    one choice of 36: [(16, 1), (18, 1), (24, 1), (26, 1), (32, 1), (36, 1), (40, 1), (44, 1), (48, 1), (54, 1), (56, 1), (62, 1), (128, 1), (130, 1), (144, 1), (146, 1), (192, 1), (194, 1), (216, 1), (218, 1), (256, 1), (260, 1), (288, 1), (292, 1), (320, 1), (324, 1), (360, 1), (364, 1), (384, 1), (390, 1), (432, 1), (438, 1), (448, 1), (454, 1), (504, 1), (510, 1)]
 RESULT: not excluded by these caps (no certificate made)
 
-=== class 706 (dimension 1, basis [1]), level 24, with the survey bounds (not verified); its bound there is 24, a decomposition with 32 terms is known
+=== class 706 (dimension 1, basis [1]), level 24, with the survey bounds (not verified); its bound there is 24, a decomposition with 29 terms is known
 labels that a term can have: 42, with multiplicities 42; 24 are needed
 subspaces of dimension 3 above E spanned by such labels: 689, of them with a cap below the labels inside: 36
    (bound of the class, labels inside): number  [((22, 3), 36)]
@@ -371,4 +371,4 @@ the most labels that meet these 37 caps: 22 (HiGHS, integers); the linear relaxa
 RESULT: at most 22 labels meet the caps (certified); 18 are needed: not excluded by these caps
 480 s
 rc 0
-2027-01-01 14:17:49
+2027-01-01 20:01:26

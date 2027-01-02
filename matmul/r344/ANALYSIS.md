@@ -1062,6 +1062,8 @@ did not find the 32 of Wu and Peng either, so their reach is limited.
 | `gate_proofs.py` | the gate of `ROWS.md`: its formulas against the rows of the programs, its facts on three real decompositions, thirteen planted faults |
 | `out/cert_D.txt`, `out/cert_K.txt`, `out/cert_K_lean.txt`, `out/cert_gate31.txt` | the certificates; a line is a row with its multiplier |
 | `check/` | the scripts and the output of the check of the paper session |
+| `compare_out.sh` | compares the outputs of a new run with those of a commit, without dates and durations |
+| `clean_copy_2027-01-01.txt` | the record of a run of both drivers from a clean copy of commit cc1479a |
 
 The scripts read three things outside this folder. The repository of Wu and Peng [2] at commit 82f799d and the two
 tables of Tomar's archive [3] are arguments. The records of `matmul/r334` [10] are read in place:
@@ -1077,6 +1079,17 @@ minutes on one thread, the second about 14 minutes. The plain Python scripts run
 `cert_check.py` is one of them. `lp344.py`, `gate_real.py`, `raise_ip.py`, `cert_find.py`, `cert_lean.py`,
 `gate_exact.py`, `gate_rows.py` and `gate_proofs.py` need numpy or scipy and run with `python3 -E`. `raise_ip.py` also needs PySAT
 and calls `cadical` and `drat-trim`. Each run has no network access.
+
+**A run from a clean copy.** Both drivers ran on 2027-01-01 from a clean copy of commit cc1479a: the folder and
+the five inputs that it reads in `matmul/r334`. The folder `out/` of the copy was set aside first, so every output
+had to be made again (`clean_copy_2027-01-01.txt`). Both drivers ended with the status 0, and `run_cert.sh` had
+every line as expected. `compare_out.sh` compared the 54 outputs with those of the commit, without dates and
+durations.
+- 53 outputs were the same. Seven of them were equal byte for byte, the four certificates among them.
+- One differed, `out/raise_ip.out`, in four header lines: the known upper bound of the class 706 was 32 in the
+  commit and is 29 in the run. The committed file was older than the rule of `lib344.py` that no class has an
+  upper bound above 29 (section 5.3). No number of labels, no model and no proof of S27 differs. The file of the
+  clean run is in `out/` now.
 
 Not done:
 - a reading of the proofs of this document and of `ROWS.md` by a person;
