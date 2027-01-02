@@ -626,9 +626,9 @@ tensor act on the first factors as a group of 56,448 elements. An
 search lists one set of each orbit. The completion search then shows that no set $F$ has a
 completion.
 
-Tomar splits the search into three cases by the number $k$ of first
-factors of rank one in $F$: case I ($k\le 12$), case I$'$ ($k = 13$)
-and case II ($k\ge 14$).
+Tomar splits the search into three cases by the number $N$ of first
+factors of rank one in $F$: case I ($N\le 12$), case I$'$ ($N = 13$)
+and case II ($N\ge 14$).
 
 \paragraph{Class raises.} The capacities of the table are not small
 enough for this search. Thus Tomar first raises the bound of 111
@@ -2820,11 +2820,14 @@ in one step, and each other class goes up by one.}
 \item \code{row\_mask} without the cosets of the labels.
 \end{itemize}
 
-\paragraph{Limits.} The ladder has not run on the 21 large classes and
-the point yet. Their IPs take about 159 CPU-hours
-(Table~\ref{tab:cost88}). Class 479 waits too, because its bound comes
-by monotonicity from the large class 420. The driver of the ladder is
-not verified, and it calls the steps one by one.
+\paragraph{The large classes.} The ladder on the small classes leaves out
+the 21 large classes and the point, whose IPs take about 159 CPU-hours
+(Table~\ref{tab:cost88}). It also leaves out class 479, because the bound
+of this class comes by monotonicity from the large class 420. The driver
+of these runs is not verified, and it calls the steps one by one. The one
+verified call of Section~\ref{sec:costcall} runs all 111 steps in
+verified code. There, each of the 111 classes gets the bound of Tomar's
+table.
 
 \subsection{Capacities and the kept table}
 \label{sec:reduce}
@@ -2843,9 +2846,10 @@ kept table when each subspace holds at most its capacity of them.
 \paragraph{Capacities.} The search counts first factors in subspaces.
 Thus this part states capacities, not bounds (Listing~\ref{lst:caps}).
 The schemes of a capacity have $r$ terms, no zero factor and pairwise
-distinct first factors (\code{dec\_distinct}). The capacity $k$ of a
-subspace (\code{cap\_ok}) says that each such scheme has $k$ or fewer
-first factors in it. Verus proves four facts about capacities:
+distinct first factors (\code{dec\_distinct}). The capacity $q$ of a
+subspace (\code{cap\_ok}) says that each such scheme has $q$ or fewer
+first factors in it. The code calls this number \code{k}. Verus proves
+four facts about capacities:
 \begin{itemize}
 \item \emph{A bound gives a capacity} (\code{lemma\_cap\_of\_lb}): the
   bound $l$ gives the capacity $r - l$. This is lemma cap of
@@ -2858,10 +2862,10 @@ first factors in it. Verus proves four facts about capacities:
 \item \emph{Transport} (\code{lemma\_cap\_transport}): a symmetry
   carries a capacity from a subspace to each subspace of its class.
 \item \emph{The closure classes}, Tomar's Section~6.1
-  (\code{theorem\_closure}). Take a subspace and a number $k$. Assume
-  that each set of more than $k$ of its elements has too many elements in
+  (\code{theorem\_closure}). Take a subspace and a number $q$. Assume
+  that each set of more than $q$ of its elements has too many elements in
   some smaller subspace: more than the capacity of that subspace. Then
-  the subspace has the capacity $k$. The proof counts the first factors
+  the subspace has the capacity $q$. The proof counts the first factors
   by a pigeonhole argument.
 \end{itemize}
 
@@ -2912,8 +2916,9 @@ factors has at most one first factor in the plane.
 
 The bound 18 of class 452 gives only the capacity 4. The verified
 function \code{closure\_class} checks each set of two or more of the 7
-elements, and it gives the plane the capacity 1. Class 485 is one of the
-21 large classes, so this capacity waits for their ladder too.
+elements, and it gives the plane the capacity 1. This needs the bound 21
+of class 485, which is one of the 21 large classes. In the one verified
+call, the ladder proves that bound first.
 
 \paragraph{The type condition.} In case II, the route keeps Tomar's
 type condition, his Definition~6.1(c). The \emph{type} of a set of first

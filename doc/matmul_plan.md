@@ -15,6 +15,29 @@ the substitution game), stays in logic.*
 
 ## 0. Log
 
+- **THE PAPER: k IS ONLY THE INDEX, AND TWO SENTENCES LEFT FROM BEFORE
+  THE ONE VERIFIED CALL CORRECTED (2027-01-01, 19:15 to 19:22; the
+  session forked from the matmul_f2 session)**: doc/verus_rank23.tex.
+  (1) Greg, to my question whether to give the two other uses of k their
+  own letters: "yes, give k its own letters and rebuild the PDF". The
+  number of first factors of rank one is N (the three cases in Section
+  2.2: N <= 12, N = 13, N >= 14; Tomar's paper writes k), and the
+  capacity of a subspace is q (Section 9.4; the code of cap_ok writes k,
+  and the text says so). N and q have no other use in the paper; r1 was
+  not free (the first number of a box), and h is the unit of hours. (2)
+  Section 9.3 said that the ladder had not run on the 21 large classes
+  and the point, and Section 9.4 that the capacity of closure class 452
+  waits for the ladder of class 485. Both sentences were older than the
+  one verified call of 2026-12-18 to 20 and contradicted Section 7.5; I
+  had missed them in the revision of 8c5eb48. They now say that this
+  call runs all 111 steps in verified code, each class with the bound of
+  Tomar's table, and the ladder before the closure classes. Checked in
+  runs/r6/run_1218_205354.out: 111 steps (88 raises by an IP, 23 by
+  monotonicity), every final bound equal to the table, classes 420, 485
+  and 479 among them, the point last. Build: 46 pages, xdvipdfmx, no
+  overfull line, no undefined reference; the STE check flags nothing
+  new. Greg (19:20): "yes, commit and push".
+
 - **THE PAPER AND THE README: SUN'S BOUND 28 FOR <3,3,4>, AND SPACE,
   SUBSPACE AND MODULO E DEFINED (2027-01-01, 17:40 to 19:20; the session
   forked from the matmul_f2 session)**: doc/verus_rank23.tex and
