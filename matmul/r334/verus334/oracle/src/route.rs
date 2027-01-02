@@ -1,9 +1,10 @@
 //! What the drivers prepare for the steps of the verified ladder (not verified): the table, the inputs of a raise
-//! from its IP file, the symmetry of a step by the transposition, and the witnesses of the last step.
+//! from its IP file, the symmetry of a step by the transposition or by a containment, and the witnesses of the last
+//! step.
 
 use crate::ipfile::{read_ipfile, Ip};
 pub use crate::lpo::{LpOpt, LpOracle, SpillShared};
-use crate::sym334::{group_wits, mtr, row_wits, rref, Classes, Gl3, G};
+use crate::sym334::{group_wits, mtr, row_wits, rref, span, Classes, Gl3, G};
 use mm334_verified::ip_build::build;
 use mm334_verified::kstate::Opt;
 use mm334_verified::ladder::SymW;
@@ -142,6 +143,27 @@ pub fn tr_sym(c: usize, c2: usize, bases: &[Vec<u16>], cl: &Classes, gl: &Gl3) -
         Some((c3, g)) if c3 == c2 => Some(G { p: g.p, q: g.q, tr: true }.symw(gl)),
         _ => None,
     }
+}
+
+/// The symmetry of a step by a containment: a map a -> P a Q that sends every vector of the basis of C into the span
+/// of the basis of C2, so that the representative of C lies in a subspace of class C2.  When no map a -> P a Q does
+/// it, a map a -> P a^T Q.  None when there is no such map of either kind.
+pub fn mono_sym(c: usize, c2: usize, bases: &[Vec<u16>], gl: &Gl3) -> Option<SymW> {
+    let mut inside = [false; 512];
+    for v in span(&bases[c2]) {
+        inside[v as usize] = true;
+    }
+    for tr in [false, true] {
+        for &p in gl.list.iter() {
+            for &q in gl.list.iter() {
+                let g = G { p, q, tr };
+                if bases[c].iter().all(|&v| inside[g.act(v) as usize]) {
+                    return Some(g.symw(gl));
+                }
+            }
+        }
+    }
+    None
 }
 
 /// The witnesses of the last step: for every nonzero matrix a, kind 0 with a column and a row whose product it is,

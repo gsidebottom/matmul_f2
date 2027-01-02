@@ -1,7 +1,7 @@
 # Three raises without a leaf, by the caps of the class table (2027-01-01)
 
-The paper session asked for them for its analysis of <3,4,4> over F2 (`matmul/r344`, not in the repository on this
-day). Its question to Greg: "Want me to ask the analysis session to build the exact certificate, and the Verus session
+The paper session asked for them for its analysis of <3,4,4> over F2 (`matmul/r344`, in the repository since commit
+e76365f of this day). Its question to Greg: "Want me to ask the analysis session to build the exact certificate, and the Verus session
 to run the three raises in the verified program?" Greg: "Yes".
 
 **Result.** The verified driver `rank334` raised class 689 and class 690 from 22 to 23, and class 706 from 24 to
@@ -112,7 +112,8 @@ the IPs give them none: their rows have the cap L.
   (`Ladder::mono` in `../../src/ladder.rs`: a symmetry maps the representative of class c into the representative
   of class c2, so class c gets the bound of c2). The driver offers it only for the transposition (`tr`). A route
   step for a containment needs a change of the driver alone, which is not verified code. It was not made: the
-  paper session asked for no change of the program without a word first.
+  paper session asked for no change of the program without a word first. Made later on this day, on Greg's word:
+  `../mono` has the step, its gate, and these raises with the three values as steps.
 - No comparison with the record of the run on the AWS machine, which raised class 412 too: that record is not on
   the Mac.
 - No run on Linux. The leaf counts do not depend on the machine.

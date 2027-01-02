@@ -1,0 +1,10 @@
+# the table: --set 690=0, or the smallest table set_min.txt
+# the three values that ../caps set, as steps: a containment gives each class the bound of a class above it
+mono 689 596
+mono 690 601
+mono 706 691
+# the four raises of ../caps
+raise 689 c689_L22.txt
+raise 690 c690_L22.txt
+raise 412 a_c412_L21.txt
+raise 706 c706_L24.txt

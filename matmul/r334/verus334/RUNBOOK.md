@@ -60,7 +60,11 @@ fails at once.
 
 Every step ends with one line in the log and in the record: `RAISED class C (bound B now)` with its counts, `NO
 LIFT class C (no small lift of N now)` for the raise in lift mode, `BOUND class C by the transposition`, or `NOT
-RAISED` (`NOT PROVED no lift of` in lift mode) with the stage that failed. A leaf count of a plane raise must be the
+RAISED` (`NOT PROVED no lift of` in lift mode) with the stage that failed. Since 2027-01-01 a route may also have
+the step `mono C C2`: class C gets the bound of class C2 when a map a -> P a Q, or a -> P a^T Q, sends the
+representative of C into the representative of C2. Its line is `BOUND class C by a containment in class C2`; when
+there is no such map, the route stops with a line that says so. The route of the whole run has no such step
+(`runs/mono` has its gate and a route that uses it). A leaf count of a plane raise must be the
 count of `../RUNBOOK.md`, section 6.2. The count `failed cuts` should be 0; a number above 0 is a fault of the
 oracle (it costs time, not soundness) and should be reported.
 

@@ -566,6 +566,35 @@ Each is mine and can be changed; the reasons are measurable.
 
 ## Status
 
+- 2027-01-01 18:35: **a route step for a containment in the driver,
+  and the three raises with it** (`runs/mono`, `README.md` there;
+  Greg: "yes, add the containment step to the driver").  The step
+  `mono C C2` of `rank334`: class C gets the bound of class C2 when a
+  map a -> P a Q, or a -> P a^T Q, sends the representative of C into
+  the representative of C2.  48 lines in `oracle/src/route.rs`
+  (`mono_sym` finds the map) and `oracle/src/bin/rank334.rs`; the
+  driver is not verified, and no file of the verified crate changes:
+  `Ladder::mono` took a containment before.  Verus after the runs:
+  1,471 verified, 0 errors.
+  - Gate (`runs/mono/gate.sh`, 8 checks passed): the classes 689, 690
+    and 706 get 22, 22 and 24 from the classes 596, 601 and 691; a
+    containment that needs the transposition; one that gives nothing
+    new; three that do not hold stop the route with no bound; `tr`
+    keeps its words.  The gates of S4 and S9d passed again with the
+    changed driver (their records have the new date).
+  - The route `mono 689 596`, `mono 690 601`, `mono 706 691` and the
+    four raises of `runs/caps` (the same IP files), 4 threads: call A
+    with Tomar's table and only `--set 690=0`, call B with the
+    smallest table (605 classes of dimension 2 to 8 at their
+    `cert_lb`, every other class 0).  Both: 689 and 690 RAISED to 23
+    with no job, 412 RAISED to 22 (61,130 leaves), 706 RAISED to 25
+    (one job, 4 nodes, no leaf).
+  - So the three values that `runs/caps` set by hand are steps of the
+    verified call, and the premise is Tomar's table without its value
+    for class 690 (A), or 605 of its values alone (B).
+  - Not done: the step in `raise_v`; a run on Linux with the changed
+    driver; the 4 compiler warnings of `oracle/src/lpo.rs`, which are
+    older than this change.
 - 2027-01-01 16:50: **three raises without a leaf in the verified
   program, for the analysis of <3,4,4>** (`runs/caps`, `README.md`
   there).  The paper session asked for them; Greg's word to its

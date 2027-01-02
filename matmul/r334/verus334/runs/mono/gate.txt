@@ -1,0 +1,11 @@
+the gate of the route step mono, 2027-01-01 18:11
+rank334 sha256 9a8b34753279396e6f9aaebd419269ae44d173a5608afaa4c2e1a230d19681db
+ok   1 the classes 689, 690 and 706 get 22, 22 and 24 from the classes 596, 601 and 691; above the table at the end: 689=22,690=22,706=24
+ok   2 class 689 gets the 22 of class 601, in which only its transpose lies
+ok   3 class 707 in class 691: the step passes, the bound stays 26, nothing is above the table
+ok   4 class 596 in class 689: no map, the route stops, nothing is above the table
+ok   4 class 691 in class 689: no map, the route stops, nothing is above the table
+ok   4 class 707 in class 689: no map, the route stops, nothing is above the table
+ok   5 tr 660 673: BOUND class 660 by the transposition (bound 24 now)
+ok   6 mono 710 0: the program stops before the call
+MONO GATE PASSED

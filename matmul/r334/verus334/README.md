@@ -80,7 +80,7 @@ there builds the drivers.
 
 | Program | What it does |
 |---|---|
-| `oracle/target/release/rank334 TABLE ROUTE` | the one call on a route file: a raise, a step by the transposition or the last step a line |
+| `oracle/target/release/rank334 TABLE ROUTE` | the one call on a route file: a raise, a step by the transposition, a step by a containment (`mono`, since 2027-01-01) or the last step a line |
 | `oracle/target/release/raise_v TABLE STEP..` | steps of the verified ladder, each `IP_FILE:CLASS` or `tr:C:C2` |
 | `oracle/target/release/ipsearch IP FRONTIER JOBS` | the profile search alone on jobs of a frontier file |
 | `target/release/examples/ksolve_v` | the completion search alone on a file of leaves (`--pieces NT B`: as hard leaves, in pieces on NT threads) |

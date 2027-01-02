@@ -11,6 +11,8 @@
 //!   lift CLASS IP_FILE      the raise of a point class by its IP at the size R in lift mode: no R terms modulo the
 //!                           point have a small lift (stage S9c; the rule for equal first factors is off there)
 //!   tr C C2                 class C gets the bound of class C2 by the transposition
+//!   mono C C2               class C gets the bound of class C2 by a containment: a map a -> P a Q (or a -> P a^T Q)
+//!                           sends the representative of C into the representative of C2
 //!   last C2 C3              the last step, with the classes of the two points of rank two and three (both at 27)
 //!   lastfine C2 C3          the finer last step (stage S9d): C2 at 27, C3 at 26 and no small lift of 26 terms
 //!
@@ -33,7 +35,7 @@
 #![forbid(unsafe_code)]
 
 use mm334_oracle::lpo::{LpOpt, LpOracle};
-use mm334_oracle::route::{last_wits, raise_in, read_table, row_dims, tr_sym, RunOpt};
+use mm334_oracle::route::{last_wits, mono_sym, raise_in, read_table, row_dims, tr_sym, RunOpt};
 use mm334_oracle::sym334::{Classes, Gl3};
 use mm334_verified::ip_entry::IpReport;
 use mm334_verified::ip_run::JobPlan;
@@ -46,6 +48,7 @@ enum Step {
     Raise(usize, String),
     Lift(usize, String),
     Tr(usize, usize),
+    Mono(usize, usize),
     Last(usize, usize),
     LastFine(usize, usize),
 }
@@ -133,6 +136,14 @@ impl Script<LpOracle> for Route {
                     StepIn::Stop
                 }
             },
+            Step::Mono(c, c2) => match mono_sym(*c, *c2, &self.bases, &self.gl) {
+                Some(w) => StepIn::Mono { c: *c, c2: *c2, w },
+                None => {
+                    let (c, c2) = (*c, *c2);
+                    self.say(&format!("step {}: no map a -> P a Q or a -> P a^T Q sends the representative of class {} into the representative of class {}", i, c, c2));
+                    StepIn::Stop
+                }
+            },
             Step::Last(c2, c3) => {
                 let (syms, kind, wa, wb) = last_wits(&self.cl, &self.gl);
                 StepIn::Last { syms, kind, wa, wb, c2: *c2, c3: *c3 }
@@ -191,7 +202,13 @@ impl Script<LpOracle> for Route {
                 rep.open.len(),
                 secs
             ),
-            1 => format!("step {}: {} class {} by the transposition (bound {} now); {:.1} s", step, if ok { "BOUND" } else { "NO BOUND" }, c, bound, secs),
+            1 => {
+                let how = match self.steps.get(step) {
+                    Some(Step::Mono(_, c2)) => format!("by a containment in class {}", c2),
+                    _ => "by the transposition".to_string(),
+                };
+                format!("step {}: {} class {} {} (bound {} now); {:.1} s", step, if ok { "BOUND" } else { "NO BOUND" }, c, how, bound, secs)
+            }
             _ => format!("step {}: the last step {}; {:.1} s", step, if ok { "passed" } else { "FAILED" }, secs),
         };
         self.say(&line);
@@ -372,6 +389,11 @@ fn main() {
                 let c: usize = f[1].parse().unwrap();
                 dims[bases[c].len()] = true;
                 steps.push(Step::Tr(c, f[2].parse().unwrap()));
+            }
+            "mono" => {
+                let (c, c2): (usize, usize) = (f[1].parse().unwrap(), f[2].parse().unwrap());
+                assert!(c < bases.len() && c2 < bases.len(), "a class of the route that is not in the table: {}", ln);
+                steps.push(Step::Mono(c, c2));
             }
             "lift" => {
                 let c: usize = f[1].parse().unwrap();
