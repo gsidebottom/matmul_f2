@@ -1,11 +1,12 @@
 #!/bin/bash
-# run_cert.sh WP IN : the exact certificates of ANALYSIS.md, section 8.4, with their gates, one step after another
-# (about 12 minutes on one thread; each step at nice 10, without network access, with a time limit of 20 minutes;
-# each output in out/).
+# run_cert.sh WP IN : the exact certificates of ANALYSIS.md, section 8.4, with their gates, and the gate of the
+# proofs of the rows (ROWS.md), one step after another (about 14 minutes on one thread; each step at nice 10,
+# without network access, with a time limit of 20 minutes; each output in out/).
 #   WP   the unpacked repository of Wu and Peng (verify_rectangular_bootstrap.py)
 #   IN   the folder with seeded334.tsv and table_v2.tsv of Tomar's search archive
 # cert_check.py, cert_gates.py and rows344.py use the standard library only and run with -I.  The scripts that
-# call HiGHS or count with numpy (cert_find.py, cert_lean.py, gate_exact.py, gate_rows.py) run with -E.
+# call HiGHS or count with numpy (cert_find.py, cert_lean.py, gate_exact.py, gate_rows.py, gate_proofs.py) run
+# with -E.
 # The script ends with the list of what each step must show and what it shows, and with the status 0 only if every
 # line is as expected.
 set -u
@@ -15,7 +16,7 @@ cd "$HERE" || exit 2
 mkdir -p out
 # a gate must start clean: no output of an earlier run is left
 rm -f out/cert_*.txt out/attempt_*.txt out/cert_find_*.out out/cert_check_*.out out/cert_gates_*.out \
-      out/cert_lean_*.out out/gate_exact.out out/gate_rows.out out/run_cert.out
+      out/cert_lean_*.out out/gate_exact.out out/gate_rows.out out/gate_proofs.out out/run_cert.out
 date '+started %Y-%m-%d %H:%M:%S' > out/run_cert.out
 
 find_()    { PYFLAG=-E ./run.sh "cert_find_$1" cert_find.py "$WP" "$IN" "$1" "$2" > /dev/null; }
@@ -49,6 +50,9 @@ PYFLAG=-E ./run.sh cert_lean_K cert_lean.py "$WP" "$IN" K out/cert_K_lean.txt > 
 check_ K_lean K out/cert_K_lean.txt
 # 6. the rows in fractions are the rows that lp344.py gives to HiGHS
 PYFLAG=-E ./run.sh gate_rows gate_rows.py "$WP" "$IN" > /dev/null
+# 7. the proofs of the rows (ROWS.md): their formulas are the rows of the programs, and their facts hold on real
+#    decompositions
+PYFLAG=-E ./run.sh gate_proofs gate_proofs.py "$WP" "$IN" > /dev/null
 
 # what each step must show
 bad=0
@@ -77,6 +81,7 @@ absent() {   # absent FILE : the file must not exist
   expect cert_check_K '^RESULT: the certificate HOLDS'
   expect cert_check_K_lean '^RESULT: the certificate HOLDS'
   expect gate_rows '^GATE passed'
+  expect gate_proofs '^GATE passed'
   if [ $bad = 0 ]; then echo "ALL AS EXPECTED"; else echo "SOME LINE IS NOT AS EXPECTED"; fi
   date '+ended %Y-%m-%d %H:%M:%S'
 } >> out/run_cert.out         # no pipe here: a pipe would run the lines in a subshell and lose the status

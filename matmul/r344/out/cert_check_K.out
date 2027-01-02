@@ -1,4 +1,4 @@
-2027-01-01 17:16:31
+2027-01-01 18:46:17
 case K (the refined rules of words.py): length 32; 2028 unknowns, 13 of them fixed to 0; 21744 rows <=, 16 rows =
 certificate cert_K.txt: 505 rows
 (a) every multiplier of a row <= is >= 0
@@ -12,4 +12,4 @@ fixed unknowns with a negative combined coefficient (the exclusions that the cer
    tests of rank 2 of the 4x4 slot: the weights [6, 7]
 RESULT: the certificate HOLDS: the program of case K has no feasible point
 rc 0
-2027-01-01 17:16:43
+2027-01-01 18:46:29

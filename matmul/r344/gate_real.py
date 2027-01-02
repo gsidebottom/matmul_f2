@@ -8,7 +8,8 @@ decomposition, as Wu and Peng state them.  The main session gated the program on
 This gate is independent of those.  It takes two real decompositions of <3,4,4>:
   - the schoolbook decomposition with 48 terms (every label has rank one);
   - the schoolbook decomposition with Strassen's seven products in the place of the eight terms of one 2x2x2
-    block: 47 terms, labels of rank one and two, and no symmetry under the exchange of the rectangular slots.
+    block: 47 terms, labels of rank one and two.  (Its histograms are the same as those of its transposed image,
+    as gate_proofs.py found: it is no test of the exchange of the two rectangular slots.  gate_proofs.py has one.)
 Each is multiplied out and compared with the tensor first.  Then the script computes the histograms of one slot and
 of two slots, puts them into the rows of the program built for that length, and reports the largest violation.
 The program uses one histogram for the two rectangular slots, so the script takes the mean of the two.

@@ -1,4 +1,4 @@
-2027-01-01 14:32:32
+2027-01-01 18:36:42
 the schoolbook decomposition: 48 terms, multiplied out: equal to the tensor of <3,4,4>
    rows <= : 51870, largest violation (divided by the largest coefficient of the row) 1.601e-16 at ('pos1', 4, 4, 3, 0)
    rows =  : 13, largest violation 1.110e-16
@@ -17,4 +17,4 @@ the schoolbook decomposition with one block by Strassen: 47 terms, multiplied ou
    the identity of S29 on the full-rank tests of the 3x4 slot: sum of weights 63072, sum of squares 1644352 = 47 * 63072 - 1320032
 ALL GATES passed
 rc 0
-2027-01-01 14:32:35
+2027-01-01 18:36:46

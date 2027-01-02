@@ -1,4 +1,4 @@
-2027-01-01 17:16:43
+2027-01-01 18:46:29
 case K (the refined rules of words.py): length 32; 2028 unknowns, 13 of them fixed to 0; 21744 rows <=, 16 rows =
 rows by kind: {'cap': 20, 'dims': 2268, 'flat': 3, 'mass': 646, 'n0': 3, 'n1': 2, 'norm': 10, 'pos1': 429, 'pos2': 18376, 'x1': 1, 'x3': 1, 'x5': 1}
 the whole program: least common violation 1.347257e-05 (12 s)
@@ -7,13 +7,13 @@ the whole program: least common violation 1.347257e-05 (12 s)
    without the rows x3: still not feasible, violation 1.337e-05 (5 s)
    without the rows flat: still not feasible, violation 1.347e-05 (8 s)
    without the rows x5: FEASIBLE: every certificate needs this part (1 s)
-   without the rows n1: FEASIBLE: every certificate needs this part (2 s)
+   without the rows n1: FEASIBLE: every certificate needs this part (1 s)
    without the rows n0: still not feasible, violation 1.343e-05 (9 s)
    without the rows cap: FEASIBLE: every certificate needs this part (1 s)
    without the rows dims: FEASIBLE: every certificate needs this part (0 s)
    without the rows pos1: FEASIBLE: every certificate needs this part (1 s)
    without the rows pos2: FEASIBLE: every certificate needs this part (0 s)
-   without the exclusion of (4, 4, 2, 7): still not feasible, violation 8.871e-06 (11 s)
+   without the exclusion of (4, 4, 2, 7): still not feasible, violation 8.871e-06 (10 s)
    without the exclusion of (4, 4, 2, 6): still not feasible, violation 8.016e-06 (7 s)
    without the exclusion of (4, 4, 1, 12): FEASIBLE: every certificate needs this part (0 s)
    without the exclusion of (4, 4, 1, 10): FEASIBLE: every certificate needs this part (0 s)
@@ -29,7 +29,7 @@ the whole program: least common violation 1.347257e-05 (12 s)
 2. one after another:
    the rows x1: out, violation now 1.347e-05 (8 s)
    the rows x3: out, violation now 1.337e-05 (5 s)
-   the rows flat: out, violation now 1.337e-05 (8 s)
+   the rows flat: out, violation now 1.337e-05 (7 s)
    the rows n0: out, violation now 1.333e-05 (9 s)
    the exclusion of (4, 4, 2, 7): out, violation now 8.770e-06 (6 s)
    the exclusion of (4, 4, 2, 6): out, violation now 7.892e-06 (11 s)
@@ -38,7 +38,7 @@ parts that are out: ['the rows x1', 'the rows x3', 'the rows flat', 'the rows n0
 exact, before the repair: 480 rows; right side -7.891781e-06; 236 unknowns with a negative combined coefficient, the least -1.581e-17
 exact repair: 135 raises, the largest 2.423e-17; right side now -7.891781e-06
 pruning: 1 rows removed, 531 rows left; right side -4.543062e-06
-wrote cert_K_lean.txt: 531 rows, 42709 bytes; 136 s in all
+wrote cert_K_lean.txt: 531 rows, 42709 bytes; 134 s in all
 RESULT: a certificate is written; cert_check.py decides whether it holds
 rc 0
-2027-01-01 17:19:00
+2027-01-01 18:48:43

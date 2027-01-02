@@ -3,8 +3,10 @@
 An analysis of 2027-01-01. Nothing in this document is a proof of a new bound. The document proves lemmas on
 paper, reports computations with their scripts and outputs, and ends with a route and a verdict.
 
-A second pass on the same day added three things.
+A second pass on the same day added four things.
 - Section 8.4 has an exact certificate for the linear program of section 8 (S32), with its checker and its gates.
+- `ROWS.md` has a proof for each kind of row of that program (S33 to S45), with a gate. It continues the
+  numbering of this document: the statements S33 to S45 and the displays from (20) on are there.
 - The session that prepares the paper on <3,3,4> checked the document. Its results are marked "the check of the
   paper session". Its scripts and their output are in `check/`.
 - The session that builds the verified search of <3,3,4> ran the three raises of S27 in the verified program
@@ -52,11 +54,11 @@ count of that kind exclude a decomposition of <3,4,4> over F2 with 32 terms? The
 3. So rank(<3,4,4>) >= 33 over F2 is a conjecture with a concrete route to a proof (S31). No long search is part
    of the route.
 
-**What is missing for a proof.** The certificate proves that the program has no feasible point. It does not
-prove that each row of the program holds for every decomposition with 32 terms. Two things are missing:
-- a written proof of each kind of row that the certificate uses; section 8.4 lists the kinds;
-- a second reading by a person, or a formal version, of the lemmas S11 to S21 and of the rules of `words.py`.
-  They give the caps, the excluded weights and the rows from the labels.
+**What is missing for a proof.** The certificate proves that the program has no feasible point (S32). `ROWS.md`
+proves that each row of the program holds for every decomposition with 32 terms (S45), given the lemmas S11 to
+S21. So every step of the route has a written argument now, and every computed step has a gate. One thing is
+missing: a reading of the chain by a person, or a formal version. No person has read the lemmas, the rules of
+`words.py` or the proofs of the rows. Until then the bound 33 stays the conjecture S31.
 
 The three raises are done in the verified program, up to three premises on paper (section 7.2). Section 10 has
 the steps.
@@ -542,7 +544,7 @@ feasible point.
 |---|---|---|---|---|
 | At most one silent factor on each Q_v | S11: no silent first or third label. S12: at most one silent second label | rank(<3,3,4>) >= 28 | yes | limits n - 32 and n - 31 |
 | Pure weights are 4 or at least 8 | S13 to S22: the weights 5, 11, 13, 14, .. | the class table; <2,3,4> exact | partly: no gap above 13 | the budget 28 - w + e against lb; 0 at the weights 5, 9, 11, 13 |
-| A word of least weight exists (Proposition 7) | a rank-one test of weight 5 exists | section 8 | yes for the program (exact certificate, S32); its rows are not proved here | least violation 0.012 |
+| A word of least weight exists (Proposition 7) | a rank-one test of weight 5 exists | section 8 | yes for the program (exact certificate, S32); `ROWS.md` proves its rows | least violation 0.012 |
 | Its support: four labels u t^T | S23: five labels with one projection of rank one | lb(706) = 24 | yes | tight |
 | The labels outside are distinct | S24: 42 possible labels, each at most once | the line bounds | yes | 24 - lb of the line |
 | The count over the pencils | S25 | labels by class | no | 0 or less; 1280 - 40 n |
@@ -792,7 +794,8 @@ numerator and the denominator together.
 
 **What S32 says, and what it does not say.** It says that the program, as `rows344.py` builds it, has no
 feasible point. So the result "NOT feasible" of S28 does not rest on HiGHS or on floating point any more. It does
-not say that each row of the program holds for every decomposition with 32 terms. That is step 2 of section 10.
+not say that each row of the program holds for every decomposition with 32 terms. That is step 2 of section 10,
+and `ROWS.md` has it.
 
 **The checker.** `cert_check.py` reads a case and a certificate file. It builds the rows with `rows344.py` and
 tests (19) with the fractions of Python. Its test function has 23 lines. It uses the standard library only, runs
@@ -902,6 +905,12 @@ uses. With `cert_K_lean` that is:
 It does not need S17, S21, the row x1 or the row x3. S12 stays in the list of the lemmas: the proof of S16
 uses it.
 
+`ROWS.md` has these proofs, for every kind of row of the program and not only for the kinds of this list (S33 to
+S45). Its gate `gate_proofs.py` adds a third real decomposition, with 48 terms, whose slots X and Z have different
+data. The point of that decomposition satisfies every row of the program of length 48 exactly. The two
+decompositions of the table above have the same data in both rectangular slots. So they do not test the use of
+one histogram for the two slots, and the third one does.
+
 ## 9. Comparison with Wu and Peng's proof of 32: the caps
 
 Their proof at length 31 restricts to a decomposition of <3,3,4> with 27 terms and reads Tomar's table. The cap of
@@ -960,12 +969,12 @@ The route to a proof, with S11 to S21 as its lemmas:
 | Step | Work | State on 2027-01-01 |
 |---|---|---|
 | 1 | An exact certificate for the linear program: the multipliers of the rows as fractions, and a check in exact arithmetic. | Done for the cases D and K: S32, section 8.4. |
-| 2 | A written proof of each kind of row that the certificate uses. Section 8.4 lists them: five kinds of the relaxation of [2], the rows `n1`, `cap` and x5, and the excluded weights. | Open; days of work on paper. The paper session read the two programs and reports a short argument for each kind of row of the relaxation. So the step does not need [2] as an authority. The arguments are not written out. |
+| 2 | A written proof of each kind of row of the program: the kinds of the relaxation of [2], the rows `n1`, `cap`, x1, x3 and x5, and the excluded weights. | Written: `ROWS.md`, S33 to S45. The proofs do not use [2] as an authority. The gate `gate_proofs.py` compares the formulas of the proofs with the rows of the programs, checks the facts of the proofs on three real decompositions, and fails on each of thirteen planted faults. No second reader yet. |
 | 3 | The three raises of S27 with the verified program of `matmul/r334/verus334`. | Done, up to three premises on paper: section 7.2. A step of the verified program for a containment would remove the premises. |
 | 4 | A wider margin. The lift test of class 708 for a remainder of rank 2 in the verified program gives case I (0.159). The verified run covers the ranks 1 and 0 only [10]. | Open, and not needed for the route. The cost is one pass over the leaves of class 708 at level 26 in lift mode. |
 | 5 | A second reading of S11 to S21 and of the rules of `words.py` by a person, then a formal version if wanted. | Open; days. The paper session derived S1 to S21 again and found no error. |
 
-No step is a long search. The risks are in step 2 and step 5: an error in a row of the program or in a lemma of
+No step is a long search. The risks are in step 2 and step 5: an error in the proof of a row or in a lemma of
 this document.
 
 **The check of the paper session (2027-01-01).** Its notes and `check/` have the details.
@@ -990,7 +999,7 @@ Both readers are sessions of one assistant. No person and no proof assistant has
 - The raises of section 7: the class 706 at 25 and the classes 689 and 690 at 23.
 - rank(<2,3,4>) = 20 as an exact value [5], [6], [13], as the bound of the classes 594 and 602. With 19 the
   program is feasible (case L).
-- The rows of the relaxation of Wu and Peng [2], as the main session wrote them [10]. They are not proved here.
+- The rows of the relaxation of Wu and Peng [2], as the main session wrote them [10]. `ROWS.md` proves each kind.
 - The lemmas of this document. They are proved on paper. One second reading by the paper session found no error.
 - The certificate of S32 and its checker.
 
@@ -1030,7 +1039,9 @@ did not find the 32 of Wu and Peng either, so their reach is limited.
 | `gate_exact.py` | two programs with a feasible point in exact arithmetic; the function `moment`; the arithmetic of the checker |
 | `gate_rows.py` | the rows of `rows344.py` against the rows of `lp344.py` |
 | `run.sh`, `run_all.sh` | one script, and all of them but the certificates; `out/` has their outputs |
-| `run_cert.sh` | the certificates and their gates; `out/run_cert.out` compares each result with its known answer |
+| `run_cert.sh` | the certificates and their gates, and the gate of `ROWS.md`; `out/run_cert.out` compares each result with its known answer |
+| `ROWS.md` | S33 to S45: what each kind of row of the program says, and its proof |
+| `gate_proofs.py` | the gate of `ROWS.md`: its formulas against the rows of the programs, its facts on three real decompositions, thirteen planted faults |
 | `out/cert_D.txt`, `out/cert_K.txt`, `out/cert_K_lean.txt`, `out/cert_gate31.txt` | the certificates; a line is a row with its multiplier |
 | `check/` | the scripts and the output of the check of the paper session |
 
@@ -1044,13 +1055,13 @@ tables of Tomar's archive [3] are arguments. The records of `matmul/r334` [10] a
     ./run_cert.sh WP IN
 
 WP is the folder of [2], IN the folder with `seeded334.tsv` and `table_v2.tsv`. The first run takes about 35
-minutes on one thread, the second about 12 minutes. The plain Python scripts run with `python3 -I`; the checker
+minutes on one thread, the second about 14 minutes. The plain Python scripts run with `python3 -I`; the checker
 `cert_check.py` is one of them. `lp344.py`, `gate_real.py`, `raise_ip.py`, `cert_find.py`, `cert_lean.py`,
-`gate_exact.py` and `gate_rows.py` need numpy and scipy and run with `python3 -E`. `raise_ip.py` also needs PySAT
+`gate_exact.py`, `gate_rows.py` and `gate_proofs.py` need numpy or scipy and run with `python3 -E`. `raise_ip.py` also needs PySAT
 and calls `cadical` and `drat-trim`. Each run has no network access.
 
 Not done:
-- a written proof of each kind of row of the program (step 2);
+- a reading of `ROWS.md` by a second reader;
 - a check of the proofs of [2], [5], [6] and [13];
 - a reading of the proofs of this document by a person;
 - any formal verification of this document. The raises of section 7.2 are the one part that a verified program

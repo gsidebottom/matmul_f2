@@ -1,0 +1,56 @@
+2027-01-01 18:49:16
+B. the rules of section 6.2 of ROWS.md, written again from its displays
+   case K: limits [3, 1, 2]; possible weights [9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]; caps {9: 0, 11: 6, 13: 4, 14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+   case D: limits [3, 1, 2]; possible weights [11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]; caps {11: 6, 13: 4, 14: 1, 15: 1, 16: 1, 17: 1, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0, 32: 0}
+A. the rows of the displays (20), (24), (27) to (33) of ROWS.md against the program of rows344.py
+   case K: 2028 keys with their denominators, 13 fixed keys, 21744 rows <= and 16 rows = with 601099 coefficients: the rows of the displays are the rows of the program
+   case D: 2028 keys with their denominators, 14 fixed keys, 21742 rows <= and 16 rows = with 601073 coefficients: the rows of the displays are the rows of the program
+   (the caps and the limits of the two programs are the ones of B)
+   case real47: 5459 keys with their denominators, 0 fixed keys, 49613 rows <= and 13 rows = with 2318391 coefficients: the rows of the displays are the rows of the program
+   38 s
+C. the schoolbook decomposition, 48 terms: the facts of the proofs
+   every test of every slot: weight >= c i; 2^e tests with a disjoint support on each side, and (e, f) meets (32); the ranks and the weights of the partners; mass; the left side of (25) is >= 0 and a multiple of |D| for every s and d
+   each slot: (23) for every r and d against a sum over the subsets; flat; no zero label
+   12 tests for each slot and side: a basis of D, the product of S35 (b), and the left side of (25) = |D| times the direct count, for every s and d
+   the 225 rank-one tests of the square slot: their partners in slot X, by rank, are the matrices of the annihilator of W as the class table has them, 2^(9-k) tests in all; the same for slot Z and W'; (9), (11), (12) at this length; 6 classes occur
+D. the transposition
+   the data of the transposed decomposition are (26); the point (21) is the point that gate_exact.py puts into the rows, and it is the same for the transposed decomposition
+   this decomposition and its transposed image have the same data: it is no test of the exchange of (26)
+   2 s
+C. the schoolbook decomposition with one block by Strassen, 47 terms: the facts of the proofs
+   every test of every slot: weight >= c i; 2^e tests with a disjoint support on each side, and (e, f) meets (32); the ranks and the weights of the partners; mass; the left side of (25) is >= 0 and a multiple of |D| for every s and d
+   each slot: (23) for every r and d against a sum over the subsets; flat; no zero label
+   12 tests for each slot and side: a basis of D, the product of S35 (b), and the left side of (25) = |D| times the direct count, for every s and d
+   the 225 rank-one tests of the square slot: their partners in slot X, by rank, are the matrices of the annihilator of W as the class table has them, 2^(9-k) tests in all; the same for slot Z and W'; (9), (11), (12) at this length; 16 classes occur
+D. the transposition
+   the data of the transposed decomposition are (26); the point (21) is the point that gate_exact.py puts into the rows, and it is the same for the transposed decomposition
+   this decomposition and its transposed image have the same data: it is no test of the exchange of (26)
+   2 s
+C. the last one with one first label split in two, 48 terms: the facts of the proofs
+   every test of every slot: weight >= c i; 2^e tests with a disjoint support on each side, and (e, f) meets (32); the ranks and the weights of the partners; mass; the left side of (25) is >= 0 and a multiple of |D| for every s and d
+   each slot: (23) for every r and d against a sum over the subsets; flat; no zero label
+   12 tests for each slot and side: a basis of D, the product of S35 (b), and the left side of (25) = |D| times the direct count, for every s and d
+   the 225 rank-one tests of the square slot: their partners in slot X, by rank, are the matrices of the annihilator of W as the class table has them, 2^(9-k) tests in all; the same for slot Z and W'; (9), (11), (12) at this length; 20 classes occur
+D. the transposition
+   the data of the transposed decomposition are (26); the point (21) is the point that gate_exact.py puts into the rows, and it is the same for the transposed decomposition
+   this decomposition and its transposed image have DIFFERENT data: the slots X and Z differ, so the exchange of (26) and the mean of (21) are tested
+   its point satisfies every row of the program of length 48 exactly: 51870 rows <= (8251 with equality), 13 rows =
+   6 s
+E. controls: each planted fault must make its check fail (the last decomposition, with 48 terms)
+   one coefficient of the row ('pos2', (4, 4, 2, 7), (4, 3), 0, 21) doubled: the check fails, as it must
+   one denominator changed: the check fails, as it must
+   one more fixed key: the check fails, as it must
+   one right side changed: the check fails, as it must
+   the rules with the class 706 at 24: the check fails, as it must
+   the rules without the step of Sylvester: the check fails, as it must
+   a set of terms that is no decomposition (one entry of one label changed): the check fails, as it must
+   (23) with the table P of the length n + 1: the check fails, as it must
+   (25) with the table P of the length n - w + 1: the check fails, as it must
+   the count of S36 with the labels of the wrong slot: the check fails, as it must
+   the projections of the first labels along a wrong vector: the check fails, as it must
+   the data of the transposed decomposition without the exchange of (26): the check fails, as it must
+   the point without the mean of (21): the check fails, as it must
+   4 s
+GATE passed: the formulas of ROWS.md are the rows of the programs, the facts of its proofs hold on the three real decompositions, and each of the thirteen planted faults makes its check fail
+rc 0
+2027-01-01 18:50:13

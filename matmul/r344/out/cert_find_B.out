@@ -1,13 +1,13 @@
-2027-01-01 17:12:49
+2027-01-01 18:42:40
 case B (the refined rules of words.py): length 32; 2028 unknowns, 13 of them fixed to 0; 21745 rows <=, 16 rows =; built in 12 s
 HiGHS (highs), least common violation: status 0 (Optimization terminated successfully. (HiGHS Status 7: Optim) in 0.9 s
    t = 0.000000e+00
 the program is FEASIBLE in floating point (t = 0 within 1e-7); --attempt: the script goes on
-HiGHS again with the reward 1e-06 for each unknown: status 0 in 64.5 s, t = -0.000e+00, objective -9.388979e-06
+HiGHS again with the reward 1e-06 for each unknown: status 0 in 62.9 s, t = -0.000e+00, objective -9.388979e-06
    multipliers of HiGHS: sum 1.000000000 over the rows <=, least -6.22e-10; 1353 rows <= above 1e-12, 7 rows = not 0
 exact, before the repair: 1360 rows; right side 9.388979e-06; 0 unknowns that are not fixed have a negative combined coefficient, the least 0.000e+00
 exact repair: 0 raises, the largest 0.000e+00; right side now 9.388979e-06
-wrote attempt_B.txt: 1360 rows, 111517 bytes; 78 s in all
+wrote attempt_B.txt: 1360 rows, 111517 bytes; 76 s in all
 RESULT: the program is FEASIBLE in floating point; the attempt has (a) and (b) and the right side 9.388979e-06, which is >= 0; cert_check.py must reject it
 rc 3
-2027-01-01 17:14:07
+2027-01-01 18:43:56

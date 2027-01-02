@@ -1,12 +1,12 @@
-2027-01-01 17:10:43
-case gate31 (the constraints of Wu and Peng at length 31): length 31; 1859 unknowns, 9 of them fixed to 0; 20283 rows <=, 15 rows =; built in 12 s
-HiGHS (highs), least common violation: status 0 (Optimization terminated successfully. (HiGHS Status 7: Optim) in 19.0 s
+2027-01-01 18:40:36
+case gate31 (the constraints of Wu and Peng at length 31): length 31; 1859 unknowns, 9 of them fixed to 0; 20283 rows <=, 15 rows =; built in 11 s
+HiGHS (highs), least common violation: status 0 (Optimization terminated successfully. (HiGHS Status 7: Optim) in 18.5 s
    t = 3.491061e-04
    multipliers of HiGHS: sum 1.000000000 over the rows <=, least 0.00e+00; 24 rows <= above 1e-12, 4 rows = not 0
 exact, before the repair: 28 rows; right side -3.491061e-04; 30 unknowns that are not fixed have a negative combined coefficient, the least -4.375e-18
 exact repair: 18 raises, the largest 4.375e-18; right side now -3.491061e-04
 pruning: 0 rows removed, 30 rows left; right side -3.491061e-04
-wrote cert_gate31.txt: 30 rows, 2393 bytes; 31 s in all
+wrote cert_gate31.txt: 30 rows, 2393 bytes; 30 s in all
 RESULT: a certificate is written; cert_check.py decides whether it holds
 rc 0
-2027-01-01 17:11:15
+2027-01-01 18:41:07

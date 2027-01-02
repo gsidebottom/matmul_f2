@@ -1,4 +1,4 @@
-started 2027-01-01 17:08:54
+started 2027-01-01 18:38:50
 as expected       cert_check_D: RESULT: the certificate HOLDS: the program of case D has no feasible point
 as expected       cert_gates_D: GATE passed: the checker accepts the certificate and rejects the changed ones as listed
 as expected       cert_gates_D: one multiplier removed: the checker rejects 511 of the 511 changed certificates (by the test (a) 0, (b) 510, (c) 1) and accepts 0
@@ -16,5 +16,6 @@ as expected       cert_check_main: RESULT: the certificate is REJECTED: (c) fail
 as expected       cert_check_K: RESULT: the certificate HOLDS: the program of case K has no feasible point
 as expected       cert_check_K_lean: RESULT: the certificate HOLDS: the program of case K has no feasible point
 as expected       gate_rows: GATE passed: the programs of rows344.py and of lp344.py are the same for these cases
+as expected       gate_proofs: GATE passed: the formulas of ROWS.md are the rows of the programs, the facts of its proofs hold on the three real decompositions, and each of the thir
 ALL AS EXPECTED
-ended 2027-01-01 17:19:34
+ended 2027-01-01 18:50:13
