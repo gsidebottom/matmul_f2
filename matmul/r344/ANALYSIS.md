@@ -58,10 +58,11 @@ count of that kind exclude a decomposition of <3,4,4> over F2 with 32 terms? The
 proves that each row of the program holds for every decomposition with 32 terms (S45), given the lemmas S11 to
 S21. So every step of the route has a written argument now, and every computed step has a gate. One thing is
 missing: a reading of the chain by a person, or a formal version. No person has read the lemmas, the rules of
-`words.py` or the proofs of the rows. Until then the bound 33 stays the conjecture S31.
+`words.py` or the proofs of the rows. The paper session read them and found no error (section 10). Until a person
+has read them, the bound 33 stays the conjecture S31.
 
-The three raises are done in the verified program, up to three premises on paper (section 7.2). Section 10 has
-the steps.
+The three raises are done in the verified program, with no premise on paper (section 7.2). Section 10 has the
+steps.
 
 **The margin is thin.** The least violation of the linear program is 0.012 in the units of its scaled rows. This
 is with the bounds of the verified route and the three raises. With two unverified results of our <3,3,4> route
@@ -204,6 +205,13 @@ modulo the matrices q u^T. The rank of a projection:
 under the group G0 of the maps X -> P X Q^T only [3]. Transposed classes have equal bounds in every set of
 bounds of section 4 (`out/gate_lib.out`).
 
+The statement of Tomar's Lean proof has another form (the check of the paper session): every decomposition of
+T334 has lb(W) terms or more whose first factor is outside W. That form gives the bound for the rank of T334 mod
+W. *Proof.* Take a decomposition of T334 mod W with r terms, and lift its first factors to M(3,3). The difference
+of T334 and the sum of the r terms has its first slot in W. Write it as a sum of terms with a first factor in W.
+This gives a decomposition of T334 in which r terms at most have a first factor outside W. So r >= lb(W). End of
+proof. This step is on paper. It is an input of every use of the class table in this document.
+
 **S5 (proved; the cap inequality).** Let W be a subspace of M(3,3) and p a nonzero vector of F^4. Let J be a set
 of terms whose first labels have their projections along p in W. Let e be the dimension of the tests p w^T with
 support inside J. Then
@@ -329,7 +337,7 @@ labels of rank 2 or 3 have a vector p for which their projection has rank 2, by 
 
 We write m1, m2, m3 for these limits: 5, 1, 2, or 3, 1, 2 in the second case.
 
-**S15 (proved; needs S14).** Let n2 and n3 be the numbers of the first labels of rank 2 and 3. The number of the
+**S15 (proved; needs S14 with its limit m2 = 1).** Let n2 and n3 be the numbers of the first labels of rank 2 and 3. The number of the
 pairs of first labels whose sum has rank one is at most
 
     (10)   (3 (m1 - 1) / 2) n2 + 4 n3,   and the second part is 0 if m3 = 1.
@@ -616,7 +624,7 @@ for 21 of them.
 The session that builds the verified search of <3,3,4> ran the raises on 2027-01-01 with its verified driver
 `rank334`. The source is the one of commit 49e9f84 [10], without a change; Verus reports 1,471 verified items and
 0 errors for it. The record is `matmul/r334/verus334/runs/caps/README.md` with the folder `rec/` beside it [10].
-The record was not committed on that day. We read the record. We did not run the program.
+The record is in commit 5ef540b. We read the record. We did not run the program.
 
 **The raises of S27 again (cited: the record above).**
 
@@ -636,6 +644,12 @@ values set by hand:
 
 A subspace of S' has the bound of S' at least, so the three values follow from the table. In this run they are
 premises on paper: the driver has no step for a containment.
+
+A later run removed the premises (cited: `matmul/r334/verus334/runs/mono/README.md`, commit bfbd07c [10]). The
+driver got a step for a containment, and the verified call checks the map of each such step. The three values
+are steps of the verified call now. Its statement: IF 605 classes of dimension 2 to 8 have the bound of the column
+`cert_lb`, THEN the classes 689 and 690 have the bound 23, the class 412 has 22 and the class 706 has 25. No
+raise of the classes 689, 690 and 706 had a leaf.
 
 The same session ran each raise again in a call of its own. In that call every class that the rows of the raise
 do not name has the bound 0. Each result is the same. The bound 25 of the class 706 uses 608 of the 710 classes. It
@@ -969,8 +983,8 @@ The route to a proof, with S11 to S21 as its lemmas:
 | Step | Work | State on 2027-01-01 |
 |---|---|---|
 | 1 | An exact certificate for the linear program: the multipliers of the rows as fractions, and a check in exact arithmetic. | Done for the cases D and K: S32, section 8.4. |
-| 2 | A written proof of each kind of row of the program: the kinds of the relaxation of [2], the rows `n1`, `cap`, x1, x3 and x5, and the excluded weights. | Written: `ROWS.md`, S33 to S45. The proofs do not use [2] as an authority. The gate `gate_proofs.py` compares the formulas of the proofs with the rows of the programs, checks the facts of the proofs on three real decompositions, and fails on each of thirteen planted faults. No second reader yet. |
-| 3 | The three raises of S27 with the verified program of `matmul/r334/verus334`. | Done, up to three premises on paper: section 7.2. A step of the verified program for a containment would remove the premises. |
+| 2 | A written proof of each kind of row of the program: the kinds of the relaxation of [2], the rows `n1`, `cap`, x1, x3 and x5, and the excluded weights. | Written: `ROWS.md`, S33 to S45. The proofs do not use [2] as an authority. The gate `gate_proofs.py` compares the formulas of the proofs with the rows of the programs, checks the facts of the proofs on three real decompositions, and fails on each of thirteen planted faults. The paper session read `ROWS.md` at commit 9c5876c: no error found, and its seven remarks are taken in. No person has read it. |
+| 3 | The three raises of S27 with the verified program of `matmul/r334/verus334`. | Done: section 7.2. A second run of the verified program has the three values that the first run set by hand as steps of the verified call. No premise on paper is left. |
 | 4 | A wider margin. The lift test of class 708 for a remainder of rank 2 in the verified program gives case I (0.159). The verified run covers the ranks 1 and 0 only [10]. | Open, and not needed for the route. The cost is one pass over the leaves of class 708 at level 26 in lift mode. |
 | 5 | A second reading of S11 to S21 and of the rules of `words.py` by a person, then a formal version if wanted. | Open; days. The paper session derived S1 to S21 again and found no error. |
 
@@ -983,6 +997,10 @@ this document.
   with CaDiCaL and `drat-trim`, confirms each optimum of S27.
 - It read the row builder of [10] and `lp344.py`, and it ran case D again: the violation is 0.011823.
 - It found the facts on the class 412 (section 7.1), on the three raised bounds (below) and on [13] (S7).
+- It read `ROWS.md` at commit 9c5876c. It derived S33 to S45 again and found no error. Its tests are
+  `check/rows_recheck.py`, and its seven remarks are in `ROWS.md`, section 8, part F.
+- It wrote a note with its own written argument, `doc/rank344_33.tex` (commit 42bc45c). This document does not
+  use that note.
 - It built every row of the programs of the cases D and K again with its own code (`check/cert_recheck.py`): its
   own rank function, its own character sums by brute force, its own Krawtchouk sums, and the caps and limits of
   its own `check/weights_check.py`. Its programs equal those of `rows344.py` row by row, as fractions. The three
@@ -1061,9 +1079,8 @@ minutes on one thread, the second about 14 minutes. The plain Python scripts run
 and calls `cadical` and `drat-trim`. Each run has no network access.
 
 Not done:
-- a reading of `ROWS.md` by a second reader;
+- a reading of the proofs of this document and of `ROWS.md` by a person;
 - a check of the proofs of [2], [5], [6] and [13];
-- a reading of the proofs of this document by a person;
 - any formal verification of this document. The raises of section 7.2 are the one part that a verified program
   ran.
 
@@ -1096,8 +1113,8 @@ Not done:
     52b19a3: `matmul/r334/README.md` (the <3,3,4> route, its verified run, the survey of the low planes, the exact
     quotient ranks, the lift test of class 708) and `matmul/r334/runs/gate/wupeng_counting_2027-01-01.txt` (the
     test of the count of [2] and its linear program). The verified program is `matmul/r334/verus334`; its source
-    is the one of commit 49e9f84. The record of section 7.2, `matmul/r334/verus334/runs/caps/`, was in the
-    working folder on 2027-01-01 and was not committed.
+    is the one of commit 49e9f84. The records of section 7.2 are `matmul/r334/verus334/runs/caps/`
+    (commit 5ef540b) and `matmul/r334/verus334/runs/mono/` (commit bfbd07c).
 11. J. D. Laderman. "A noncommutative algorithm for multiplying 3 x 3 matrices using 23 multiplications."
     Bulletin of the American Mathematical Society 82 (1976), 126-128.
 12. Tools: HiGHS ([highs.dev](https://highs.dev)) through SciPy; CaDiCaL

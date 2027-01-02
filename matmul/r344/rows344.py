@@ -149,6 +149,7 @@ def program(case, wp, table, wplp):
         co, const = moment(wp, lp, (3, 4), 4, 0, 2, length)
         prog.eq.append((('x3',), co, -const))
     if 'x5' in labels:                       # the pairs with a sum of rank one (S15, display (10))
+        assert mult[2] == 1                  # (10) needs it: a projection of rank two occurs once, so no pair
         co, const = moment(wp, lp, (3, 4), 4, 1, 2, length)
         for r, per in ((2, Fraction(3 * (mult[1] - 1), 2)), (3, Fraction(4 if mult[3] >= 2 else 0))):
             c2, k2 = moment(wp, lp, (3, 4), 4, r, 1, length)

@@ -139,6 +139,7 @@ def program(wp, caps, mult, rows, length=32, fmt=(3, 4, 4)):
         co, const = moment(wp, lp, (3, 4), 4, 0, 2, length)
         lp.equal(co, -const, ('x3',))
     if 'x5' in rows:
+        assert mult[2] == 1                  # S15 needs it: a projection of rank two occurs once, so no pair
         co, const = moment(wp, lp, (3, 4), 4, 1, 2, length)
         for r, per in ((2, 1.5 * (mult[1] - 1)), (3, 4.0 if mult[3] >= 2 else 0.0)):
             c2, k2 = moment(wp, lp, (3, 4), 4, r, 1, length)

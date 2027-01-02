@@ -17,7 +17,9 @@ histograms and the histograms of its transposed image, and take their mean. This
 program of case K, and of the program of case D.
 
 The state of these proofs:
-- One session wrote them. No person and no second session has read them.
+- One session wrote them. A second session, the one that prepares the paper on <3,3,4>, read them on the same
+  day. It derived each statement again and found no error. Its seven remarks are in this version (section 8,
+  part F). Both are sessions of one assistant. No person has read the proofs.
 - `gate_proofs.py` checks three things in exact arithmetic (section 8). The formulas of this document give the
   rows of the program, coefficient by coefficient. The facts that the proofs use hold for every test of three
   real decompositions. The transposition rule holds for them. Thirteen planted faults make the gate fail.
@@ -249,8 +251,10 @@ has the rank a b c, and the decomposition has a b c terms or more. End of proof.
            x6:      h_P(1,w) = 0 for w = 4, 5, 6           for P = X and P = Z                       (S16)
            x7:      h_Y(2,w) = 0 for w = 6, 7                                                       (S17)
 
-In x5, m1 and m3 are the limits of S14. The term 4 mu_P(3,1) is for m3 = 2; it is 0 for m3 = 1. The program of the
-cases K and D has m1 = 3 and m3 = 2 (S44).
+In x5, m1 and m3 are limits of S14. The term 4 mu_P(3,1) is for m3 = 2; it is 0 for m3 = 1. The row also needs
+the limit m2 = 1: a projection of rank two occurs once, so its cluster has no pair. With m2 = 2 the row is false.
+The programs of the cases K and D have the limits 3, 1, 2 (S44), and the scripts refuse to build x5 for another
+m2.
 
 *Proof.* n0: a term with a zero label can be left out, and rank(<3,4,4>) >= 32 by S6 and R1 of S4. n1: S11 says
 that no label of a rectangular slot has rank one. x1: S12 allows 15 labels of rank one in the square slot. x3: by
@@ -328,10 +332,10 @@ The class table gives for each class c:
 - its dimension dim c;
 - the numbers wh_r(c) of the matrices of rank r in the subspace;
 - the number zh_3(c) of the matrices of rank 3 in its annihilator;
-- the bound lb(c);
-- the class tr(c) of the transposed subspace.
+- the bound lb(c).
 
-dim, wh_r and zh_3 are equal for c and tr(c).
+The rules of this section do not use the class of the transposed subspace. `words.py` uses it, and its result is
+the same (S44).
 
 The rules use a set WS of weights and three functions of it.
 
@@ -348,9 +352,10 @@ The rules use a set WS of weights and three functions of it.
   all six sums of two of them are in WS. C(w, 4, WS) is C(w, 3, WS). E(w, WS) is the largest e from 1 to 4 such
   that 3 e' <= w and C(w, e', WS) hold for every e' from 2 to e.
 
-  `words.py` has one more condition in the code test: at most one word of weight 5. In the cases K and D no
-  rank-one test of the square slot has the weight 5 (S41). So the condition holds for every code of this section,
-  and we leave it out of the text.
+  `words.py` has one more condition in its code test: at most one word of weight 5. The rules of this text do
+  not have it. Without the condition E(w, WS) can only be larger, so side(w) and adm(w) can only be larger. So
+  the rules of this text need no proof of that condition. They give the caps and the weights of the two programs
+  all the same (S44).
 
 One step of the rules, for a weight w of WS:
 
@@ -377,7 +382,10 @@ not 0: the first labels of I would be matrices u p^T, against S11. The same hold
 one matrix D, and (9) gives 5 <= 32 - 4 - lb(D) + 1. So lb(D) <= 24. The three point classes have the bounds 25,
 27 and 26. End of proof.
 
-**S42 (proved; the rules are sound. It needs S5, S11, S13, S18, S19, S41 and the class table; case D also needs
+S42 does not need S41. The first step of the rules finds it: every class of side(5) has the dimension 2, and
+2 + 2 > 5 - 3. S41 shows that step by hand.
+
+**S42 (proved; the rules are sound. It needs S5, S11, S13, S18, S19 and the class table; case D also needs
 S21).** Let n = 32, and let the rules start with the set of case K or of case D. For every decomposition of
 <3,4,4> with 32 terms:
 (a) every rank-one test of the square slot has its weight in W_all;
@@ -388,8 +396,9 @@ matrices of W';
 (d) Y0 has at most cap(w) partners of rank 3 in slot X, and at most cap(w) in slot Z.
 
 *Proof.* Call a set WS of weights **good** if every rank-one test of the square slot of every decomposition with
-32 terms has its weight in WS. The start set of case K is good by S13. The start set of case D is good by S13 and
-S21. We show: if WS is good, then (b) and (c) hold with the limits and the sets adm of the step on WS, and so
+32 terms has its weight in WS. The start set of case K is good by S13: such a test has a weight of 5 or more. The
+program fixes every weight that is not in W_all, and the weights 3 and 4 are among them. The start set of case D is
+good by S13 and S21. We show: if WS is good, then (b) and (c) hold with the limits and the sets adm of the step on WS, and so
 Phi(WS) is good. Then every set of the rules is good, and W_all is good. This is (a), and (b) and (c) follow for
 W_all.
 
@@ -459,12 +468,13 @@ End of proof.
 | `n0` | S39 | rank(<3,4,4>) >= 32, from rank(<3,3,4>) >= 28 |
 | `n1` | S39, S11 | the class 709 at 28 |
 | x1 | S39, S12 | rank(<3,3,4>) >= 28 |
-| x3, x5 | S39, S14, S15 | the limits of S44: the classes 706, 707, 708 at 25, 27, 26 |
+| x3, x5 | S39, S14, S15 | S11 and S13, so the class 709 at 28; the limits of S44 with m2 = 1, so the classes 706, 707, 708 at 25, 27, 26 |
 | x6 | S39, S16 | S11, S12, rank(<3,3,4>) >= 28 |
-| x7 | S39, S17 | S13, rank(<3,2,4>) = 20 |
-| `cap`, the fixed weights of the square slot | S42, S43, S44 | S5, S11, S13, S18, S19, S41; the class table with the bounds `ours` and the class 706 at 25; the computation of the rules |
+| x7 | S39, S17 | S13, so S11 and the class 709 at 28; rank(<3,2,4>) = 20 |
+| `cap`, the fixed weights of the square slot | S42, S43, S44 | S5, S11, S13, S18, S19; the class table with the bounds `ours` and the class 706 at 25; the computation of the rules |
 | the same, case D | the line above | and S21, with the exact rank 20 of <2,3,4> |
 | one histogram for the two rectangular slots | S37 | none |
+| the meaning of a class bound | section 2.4 of the analysis | lb(W) bounds the rank of T334 mod W; a step on paper gives this from the form of Tomar's statement |
 
 The bounds `ours` contain the value 20 of the classes 594 and 602, which is the exact rank of <2,3,4> (S7). So
 case K needs that value too, as a bound.
@@ -477,8 +487,10 @@ decomposition with 32 terms gives one. Together they would give rank(<3,4,4>) >=
 as a result. Each link has a written argument now, and each computed link has a gate. No person has read the
 chain, and no proof assistant has checked it. The chain:
 
-1. Tomar's class table [3] and the verified run for the classes 709, 707 and 412 [10].
-2. The raises of the classes 689, 690 and 706 (S27; section 7.2 of the analysis), with three premises on paper.
+1. Tomar's class table [3] and the verified run for the classes 709, 707 and 412 [10]. A step on paper turns the
+   form of Tomar's statement into a bound for the rank of T334 mod W (section 2.4 of the analysis).
+2. The raises of the classes 689, 690 and 706 (S27; section 7.2 of the analysis). The verified program has them
+   without a premise on paper.
 3. rank(<2,3,4>) = 20 [5], [6], [13].
 4. The lemmas S5 and S11 to S21 of the analysis.
 5. The rules of section 6 and their computation (S42, S44).
@@ -535,6 +547,28 @@ one can.
 The first run of the controls found a fault of the gate itself. The two decompositions of `gate_real.py` passed
 part D with and without the exchange, because their data are the same as those of their transposed images. The
 third decomposition was added for that reason.
+
+**F. The check of the paper session (2027-01-01).** The session that prepares the paper on <3,3,4> read this
+document at commit 9c5876c. It derived every statement again without these proofs in view and then compared. It
+found no error. Its own tests passed (`check/rows_recheck.py` -> `check/out/rows_recheck.out`):
+- the two products of S35 (e) are equal for the three formats and all ranks, also for the previous slot, and a
+  direct count for a small format agrees;
+- (23) holds on five random sets of labels, with equal labels and a zero label: it needs no decomposition;
+- (25) holds as linear algebra, on 21 random subspaces with random linear forms;
+- the rules (34) to (36), as this text has them, give the table of S44 for both cases, on two sets of bounds.
+
+Its seven remarks, and where this version has them:
+1. The rules of the text are sound without the condition on words of weight 5, and S41 is no input of S42
+   (section 6.2).
+2. The row x5 needs m2 = 1 (S39).
+3. Two rows of the table under S45 had inputs missing.
+4. The rules do not use the transposed class (section 6.2).
+5. The raises have no premise on paper any more (section 7).
+6. Tomar's statement has another form than lb(W); a step on paper joins them (section 7, and section 2.4 of the
+   analysis).
+7. Why the start set begins at 5 (S42).
+
+Both readers are sessions of one assistant.
 
 What the gates do not show. The rows `cap`, `n1`, x1, x3, x5 and the fixed unknowns hold at length 32 only, and no
 decomposition of that length is known. Their proofs rest on the lemmas of the analysis. Gate A shows that the

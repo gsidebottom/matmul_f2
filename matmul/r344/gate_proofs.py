@@ -215,6 +215,7 @@ def build(n, caps, mult, n1, labels):
         co, const = mu(3, 4, 4, 0, 2)
         add(eq, ('x3',), co, -const)
     if 'x5' in labels:
+        assert mult[2] == 1                      # (28) x5 needs m2 = 1
         co, const = combine([(1, mu(3, 4, 4, 1, 2)), (-Fraction(3 * (mult[1] - 1), 2), mu(3, 4, 4, 2, 1)),
                              (-(4 if mult[3] >= 2 else 0), mu(3, 4, 4, 3, 1))])
         add(ub, ('x5',), co, -const)
