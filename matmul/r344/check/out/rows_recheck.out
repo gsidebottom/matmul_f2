@@ -1,0 +1,12 @@
+2027-01-01 19:28:28
+T1 (S35 e): the two products are equal for the three formats and all ranks, and they are the direct count for the format (2,3,2) (8 pairs of ranks): ok
+T3 (S34, display 23): 165 pairs (r, d) on 5 random sets of labels, with equal labels and a zero label: ok
+T4 (S36, display 25): 376 cases (s, d) on 21 random subspaces with random forms: the sum is |D| times the count, and it is >= 0 (52 of the sums are 0): ok
+T5 (S42, S44) cert_lb with six changed values, case K: 3 steps; weights [9, 11, 13, 14].., limits (3, 1, 2), caps {9: 0, 11: 6, 13: 4, 14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 0, 20: 0}: the table of S44
+T5 (S42, S44) cert_lb with six changed values, case D: 3 steps; weights [11, 13, 14, 15].., limits (3, 1, 2), caps {11: 6, 13: 4, 14: 1, 15: 1, 16: 1, 17: 1, 18: 0, 19: 0, 20: 0}: the table of S44
+T5 (S42, S44) cert_lb with the route of the verified run, case K: 3 steps; weights [9, 11, 13, 14].., limits (3, 1, 2), caps {9: 0, 11: 6, 13: 4, 14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 0, 20: 0}: the table of S44
+T5 (S42, S44) cert_lb with the route of the verified run, case D: 3 steps; weights [11, 13, 14, 15].., limits (3, 1, 2), caps {11: 6, 13: 4, 14: 1, 15: 1, 16: 1, 17: 1, 18: 0, 19: 0, 20: 0}: the table of S44
+T5 control, class 706 at 24: the weight 5 stays and the limit m_1 is 5: ok
+RESULT: every test passed
+rc 0
+2027-01-01 19:28:53
